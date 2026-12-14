@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-dom",
-	"version": "7.1.7",
+	"version": "7.1.8",
 	"description": "TypeScript 7.1.1-rc's \"dom\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-dom.",
 	"keywords": [
 		"typescript",
@@ -26,5 +26,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "2f32d00cb8b8e10fb67f64f9bca003a25a77ae6be707ab7857f31cc647a22e7b"
+	"contentHash": "71a99f135d9cb3522fd77e1e237c003d0a525b41a5200b41e6ffde0e2975b7be"
 }

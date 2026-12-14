@@ -683,8 +683,12 @@ export default {
 	},
 	"crypto.KeyObject": { comment: "Undefined for an asymmetric key.", properties: { symmetricKeySize: "Bytes" } },
 	"net.Socket": {
-		comment: "Undefined for a pipe, or once the socket is destroyed.",
+		comment: [
+			"The addresses and ports are undefined for a pipe, or once the socket is destroyed.",
+			"timeout is the caller's number from setTimeout(), but milliseconds either way, and undefined until set.",
+		].join("\n"),
 		properties: {
+			timeout: "Milliseconds | undefined",
 			bytesRead: "Bytes",
 			bytesWritten: "Bytes",
 			localAddress: "IPv4 | IPv6",

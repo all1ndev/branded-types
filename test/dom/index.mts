@@ -144,6 +144,9 @@ declare const otherCredential: Credential;
 otherCredential.id satisfies B.Base64Url;
 document.URL satisfies B.AbsoluteUrl;
 document.body.baseURI satisfies B.AbsoluteUrl;
+document.referrer satisfies B.AbsoluteUrl | "";
+// @ts-expect-error empty without a referrer
+document.referrer satisfies B.AbsoluteUrl;
 const origin = new URL(raw).origin;
 origin satisfies B.Origin | "null";
 // @ts-expect-error an opaque origin is the string "null"
@@ -167,3 +170,19 @@ if (!Number.isNaN(duration)) duration satisfies B.Seconds;
 media.currentTime satisfies B.Seconds;
 declare const audioData: AudioData;
 audioData.duration satisfies B.Microseconds;
+frame.duration satisfies B.Microseconds | null;
+declare const audioChunk: EncodedAudioChunk;
+declare const videoChunk: EncodedVideoChunk;
+audioChunk.duration satisfies B.Microseconds | null;
+videoChunk.duration satisfies B.Microseconds | null;
+// @ts-expect-error microseconds, not seconds
+videoChunk.duration satisfies B.Seconds | null;
+// @ts-expect-error a caller's timestamp stays plain
+frame.timestamp satisfies B.Microseconds;
+media.currentSrc satisfies B.AbsoluteUrl | "";
+// @ts-expect-error empty before a source is chosen
+media.currentSrc satisfies B.AbsoluteUrl;
+// @ts-expect-error writable, so it stays plain
+media.src satisfies B.AbsoluteUrl;
+declare const motion: DeviceMotionEvent;
+motion.interval satisfies B.Milliseconds;
