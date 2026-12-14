@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2016",
-	"version": "7.1.3",
+	"version": "7.1.4",
 	"description": "TypeScript 7.1.1-rc's \"es2016\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2016.",
 	"keywords": [
 		"typescript",
@@ -19,11 +19,11 @@
 	},
 	"license": "Apache-2.0",
 	"peerDependencies": {
-		"@branded-types/builtins": ">=0.9.0 <1.0.0",
+		"@branded-types/builtins": ">=0.9.1 <1.0.0",
 		"typescript": ">=7.1.1-rc <7.2.0-0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "ba3a64656ea403c913f4e533c0dc5faa71839a390435095a7bbb651b750a7da0"
+	"contentHash": "0175216f39d4e193423208b62c4e9b7d03d70b288d65ccc6075b58ad78de14c5"
 }

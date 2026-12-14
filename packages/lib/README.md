@@ -29,6 +29,8 @@ then:
 pnpm add -D @branded-types/builtins @branded-types/lib@7.1
 ```
 
+pnpm ignores `publicHoistPattern` when the same file sets `shamefullyHoist: false`, without an error, so leave that line out.
+
 With another package manager, check that `node_modules/@typescript/lib-es5` exists after installing. If it doesn't (Yarn Plug'n'Play has no `node_modules`), install each [lib package as its own alias](https://github.com/all1ndev/branded-types/tree/main/packages/lib-es5#install) instead.
 
 Then turn on `libReplacement`:
@@ -46,7 +48,7 @@ Requires TypeScript 7.1. With Node.js, add [`@branded-types/node`](https://githu
 
 ## Caveats
 
-- **A lib that isn't hoisted keeps its plain types, without an error.** If your project already has a `@typescript/lib-*` package of its own at another version, the package manager can't put this package's copy at the top, and TypeScript loads yours. `tsc --explainFiles` shows where each lib file comes from.
+- **A lib that isn't hoisted keeps its plain types, without an error.** If your project already has a `@typescript/lib-*` package of its own at another version, the package manager can't put this package's copy at the top, and TypeScript loads yours. The same happens when pnpm ignores `publicHoistPattern` (see above). `tsc --explainFiles` shows where each lib file comes from.
 - **One TypeScript minor per version.** Update this package with TypeScript, like the lib packages.
 
 ## License
