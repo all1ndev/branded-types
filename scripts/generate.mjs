@@ -16,7 +16,7 @@ import path from "node:path";
 import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
-import { copyVersion } from "./versions.mjs";
+import { copyVersion, familyReference } from "./versions.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 // The package name, as the @types/node copy imports the brands.
@@ -786,6 +786,8 @@ const libPackages = (target, edits, edited, pkg) => {
 		files.set(`${target.folderPrefix}${lib}/${name}`, edited(file, fs.readFileSync(file, "utf8")));
 		(libs.get(lib) ?? libs.set(lib, []).get(lib)).push(name);
 	}
+	// Every lib package and the bundle release together, at one version (see familyVersion).
+	const family = [];
 	for (const [lib, names] of [...libs].sort(([a], [b]) => a.localeCompare(b))) {
 		if (!source.includes(`\`${target.packagePrefix}${lib}\``))
 			throw new EntryError(`${target.name}: ${target.readme} doesn't list ${target.packagePrefix}${lib}`);
@@ -813,26 +815,30 @@ const libPackages = (target, edits, edited, pkg) => {
 				.filter(([f]) => f.startsWith(`${folder}/`))
 				.map(([f, text]) => [f.slice(folder.length + 1), text]),
 		);
-		files.set(`${folder}/package.json`, versioned(path.join(target.out, folder), manifest, version, published));
+		family.push({ folder: path.join(target.out, folder), manifest, published });
 	}
+	const bundle = bundleManifest(target, libs, pkg);
+	// The bundle's dependencies name the family's version, which can't be in its own hash.
+	family.push({ folder: path.join(target.out, target.bundle.folder), manifest: bundle("\0"), published: new Map() });
+	const { version: release, contentHash } = familyVersion(family, version);
+	for (const { folder, manifest } of family.slice(0, -1))
+		files.set(`${path.relative(target.out, folder)}/package.json`, withVersion(manifest, release, contentHash));
+	files.set(`${target.bundle.folder}/package.json`, withVersion(bundle(release), release, contentHash));
 	// After every package has its version, since each README's install snippet names them all.
 	for (const lib of libs.keys()) files.set(`${target.folderPrefix}${lib}/README.md`, withVersions(header + source));
-	files.set(`${target.bundle.folder}/package.json`, bundlePackage(target, libs, files, pkg));
 	return files;
 };
 
-// The bundle depends on each lib package at its version or a later one of the same TypeScript minor,
-// under the name TypeScript loads it by. TypeScript looks for @typescript/lib-* only in the
-// node_modules next to tsconfig.json, so it works where the package manager hoists them there.
-const bundlePackage = (target, libs, files, pkg) => {
+// The bundle depends on each lib package at the family's version, under the name TypeScript loads it
+// by. TypeScript looks for @typescript/lib-* only in the node_modules next to tsconfig.json, so it
+// works where the package manager hoists them there.
+const bundleManifest = (target, libs, pkg) => (release) => {
 	const version = typescriptVersion();
 	const [major, minor] = version.split(".").map(Number);
 	const dependencies = Object.fromEntries(
-		[...libs.keys()].sort().map((lib) => {
-			const folder = `${target.folderPrefix}${lib}`;
-			const { version: copy } = JSON.parse(files.get(`${folder}/package.json`));
-			return [`@typescript/lib-${lib}`, `npm:${target.packagePrefix}${lib}@~${copy}`];
-		}),
+		[...libs.keys()]
+			.sort()
+			.map((lib) => [`@typescript/lib-${lib}`, `npm:${target.packagePrefix}${lib}@${release}`]),
 	);
 	const { folder, packageName } = target.bundle;
 	const manifest = {
@@ -851,7 +857,7 @@ const bundlePackage = (target, libs, files, pkg) => {
 		},
 		publishConfig: { access: "public" },
 	};
-	return versioned(path.join(target.out, folder), manifest, version, new Map());
+	return manifest;
 };
 
 // Each package.json keeps the hash of what its version publishes (see scripts/versions.mjs). The
@@ -868,16 +874,43 @@ const onMain = (file) => {
 		return JSON.parse(text);
 	} catch {}
 };
-const versioned = (folder, manifest, upstream, published) => {
+const hashOf = (manifest, published) => {
 	const hash = crypto.createHash("sha256").update(JSON.stringify(manifest));
 	for (const [file, text] of [...published].filter(([f]) => f !== "README.md").sort(([a], [b]) => (a < b ? -1 : 1)))
 		hash.update(`\0${file}\0${text}`);
-	const contentHash = hash.digest("hex");
+	return hash.digest("hex");
+};
+const committedManifest = (folder) => {
 	const file = path.join(root, folder, "package.json");
-	const committed = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-	const version = copyVersion({ upstream, contentHash, committed, main: () => onMain(file) });
+	return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined;
+};
+const withVersion = (manifest, version, contentHash) => {
 	const { name, ...rest } = manifest;
 	return `${JSON.stringify({ name, version, ...rest, contentHash }, null, "\t")}\n`;
+};
+const versioned = (folder, manifest, upstream, published) => {
+	const contentHash = hashOf(manifest, published);
+	const version = copyVersion({
+		upstream,
+		contentHash,
+		committed: committedManifest(folder) ?? {},
+		main: () => onMain(path.join(root, folder, "package.json")),
+	});
+	return withVersion(manifest, version, contentHash);
+};
+// One version for packages that release together: a change to any of them moves them all, so each
+// version of the bundle installs lib packages of that same version.
+const familyVersion = (family, upstream) => {
+	const hash = crypto.createHash("sha256");
+	for (const { folder, manifest, published } of family) hash.update(`\0${folder}\0${hashOf(manifest, published)}`);
+	const contentHash = hash.digest("hex");
+	const version = copyVersion({
+		upstream,
+		contentHash,
+		committed: familyReference(family.map(({ folder }) => committedManifest(folder))) ?? {},
+		main: () => familyReference(family.map(({ folder }) => onMain(path.join(root, folder, "package.json")))),
+	});
+	return { version, contentHash };
 };
 
 // The versions of the brands package a copy accepts. Minors only add brands (see the package's

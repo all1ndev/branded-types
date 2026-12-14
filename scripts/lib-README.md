@@ -10,7 +10,7 @@ JSON.stringify(value); // Json
 new URL(href).toString(); // AbsoluteUrl, with the DOM lib
 ```
 
-Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release of a package, for a new TypeScript release or a brand change. A package's description names the TypeScript release it copies.
+Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release, for a new TypeScript release or a brand change. Every lib package and `@branded-types/lib` share one version, so a release of any of them is a release of all of them. A package's description names the TypeScript release it copies.
 
 ## Packages
 

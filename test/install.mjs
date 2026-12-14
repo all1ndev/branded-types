@@ -25,7 +25,10 @@ try {
 		const [, packageName] = spec.match(/^npm:(.+)@[^@]+$/);
 		const folder = `packages/${packageName.slice("@branded-types/".length)}`;
 		const { version } = JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8"));
-		if (!spec.endsWith(`@~${version}`)) throw new Error(`${spec} doesn't name ${folder}'s version ${version}`);
+		// The lib copies and the bundle release in lockstep, so each names the bundle's own version.
+		if (!spec.endsWith(`@${version}`)) throw new Error(`${spec} doesn't name ${folder}'s version ${version}`);
+		if (version !== bundle.version)
+			throw new Error(`${folder} is at ${version}, not the bundle's version ${bundle.version}`);
 		return { name, folder, tarball: pack(`./${folder}`) };
 	});
 	const builtins = pack("./packages/builtins");
