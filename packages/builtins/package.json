@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/builtins",
-	"version": "0.9.1",
+	"version": "0.9.2",
 	"description": "Branded types for JavaScript, DOM and Node.js built-in APIs",
 	"keywords": [
 		"typescript",
@@ -35,7 +35,7 @@
 		"prepack": "pnpm --dir ../.. build"
 	},
 	"peerDependencies": {
-		"typescript": ">=5.9.0 || >=7.1.1-rc"
+		"typescript": ">=7.1.1-rc"
 	},
 	"publishConfig": {
 		"access": "public"

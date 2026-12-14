@@ -32,8 +32,6 @@
 		"@typescript/lib-es5": "workspace:@branded-types/lib-es5@*",
 		"@typescript/lib-esnext": "workspace:@branded-types/lib-esnext@*",
 		"prettier": "^3.9.10",
-		"typescript": "^7.1.1-rc",
-		"typescript59": "npm:typescript@~5.9.3",
-		"typescript60": "npm:typescript@~6.0.3"
+		"typescript": "^7.1.1-rc"
 	}
 }

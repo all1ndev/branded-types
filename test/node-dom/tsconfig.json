@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"lib": ["es2024", "dom"]
 	},
-	"include": ["index.mts", "../index.mts", "../libs.mts", "../node24.mts"]
+	"include": ["index.mts", "../index.mts", "../node24.mts"]
 }

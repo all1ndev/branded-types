@@ -283,6 +283,14 @@ new URL(raw).toJSON() satisfies B.AbsoluteUrl;
 // @ts-expect-error
 new URL(raw).pathname satisfies B.AbsoluteUrl;
 
+// es2024 (the lib copies each run loads next to the @types/node copy)
+Date.now() satisfies B.EpochMilliseconds;
+new Date().getTime() satisfies (B.EpochMilliseconds & B.SafeInteger) | B.NaN;
+// @ts-expect-error
+Date.now() satisfies B.PerformanceTimestamp;
+JSON.stringify({}) satisfies B.Json;
+encodeURIComponent(raw) satisfies B.EncodedUriComponent;
+
 // Network addresses
 import dgram from "node:dgram";
 import { monitorEventLoopDelay, PerformanceObserver, type PerformanceObserverEntryList } from "node:perf_hooks";
@@ -581,6 +589,7 @@ declare const clientRequest: http.ClientRequest;
 declare const h2res: http2.Http2ServerResponse;
 res.getHeaderNames() satisfies B.LowercaseHeaderName[];
 res.getHeaderNames() satisfies B.HeaderName[];
+res.getHeaderNames().includes("content-type") satisfies boolean;
 clientRequest.getRawHeaderNames() satisfies B.HeaderName[];
 // @ts-expect-error raw names keep their case
 clientRequest.getRawHeaderNames() satisfies B.LowercaseHeaderName[];

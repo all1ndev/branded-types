@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/node",
-	"version": "26.6.15",
+	"version": "26.6.16",
 	"description": "@types/node 26.6.12 with branded property types from @branded-types/builtins. Install it as an npm alias of @types/node.",
 	"keywords": [
 		"typescript",
@@ -23,11 +23,11 @@
 		"undici-types": "~8.9.0"
 	},
 	"peerDependencies": {
-		"@branded-types/builtins": ">=0.9.1 <1.0.0",
-		"typescript": ">=5.9.0 || >=7.1.1-rc"
+		"@branded-types/builtins": ">=0.9.2 <1.0.0",
+		"typescript": ">=7.1.1-rc"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "0eee35f425536c9bfc792d2ea868c4f6d9e74847f6eb123aee50f3ebd7250666"
+	"contentHash": "4f72ba1bce8527288d6d50b8d42a7bee058895ccf4a7d3dcc38b6ae45166c479"
 }

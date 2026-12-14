@@ -7,5 +7,5 @@
 		"lib": ["es2024"],
 		"libReplacement": true
 	},
-	"include": ["index.mts", "libs.mts", "specifiers.mts", "node26.mts", "node24.mts", "types-node.mts"]
+	"include": ["index.mts", "specifiers.mts", "node26.mts", "node24.mts", "types-node.mts"]
 }

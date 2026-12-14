@@ -1,9 +1,0 @@
-{
-	"extends": "../tsconfig.json",
-	"compilerOptions": {
-		// TypeScript 5.9 and 6.0, which the @types/node copy and the brand types support: the lib copies
-		// are for 7.1 only, so they stay off and the ES brands stay plain.
-		"libReplacement": false
-	},
-	"include": ["../index.mts", "../specifiers.mts", "../node26.mts", "../node24.mts", "../types-node.mts"]
-}
