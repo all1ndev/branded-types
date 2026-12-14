@@ -19,6 +19,7 @@ export type FileDescriptor = Brand<number, "FileDescriptor">;
 /** File type and permission bits, as in `Stats#mode` and `process.umask()`. */
 export type FileMode = Brand<number, "FileMode">;
 
+/** Lowercase hexadecimal, two digits per byte, as `Uint8Array#toHex()` and `hash.digest("hex")` return. */
 export type Hex = Brand<string, "Hex">;
 /** Base64 with the standard alphabet (`+/`). Padding may be omitted. */
 export type Base64 = Brand<string, "Base64">;
@@ -48,10 +49,15 @@ export type BigIntNanoseconds = Brand<bigint, "BigIntNanoseconds">;
 /** Nanoseconds since the Unix epoch, as a bigint: `Temporal.Instant#epochNanoseconds`. */
 export type EpochNanoseconds = Brand<bigint, "EpochNanoseconds">;
 
+/** A size, length or offset in bytes. */
 export type Bytes = Brand<number, "Bytes">;
+/** A size in kilobytes of 1024 bytes, as `process.resourceUsage().maxRSS` is. */
 export type Kilobytes = Brand<number, "Kilobytes">;
+/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. */
 export type UUID = Brand<`${string}-${string}-${string}-${string}-${string}`, "UUID">;
+/** An IPv4 address in dotted-decimal form: `192.168.1.10`. */
 export type IPv4 = Brand<string, "IPv4">;
+/** An IPv6 address: `fe80::1`. Not necessarily in canonical form, since `net.isIPv6()` accepts any valid spelling. */
 export type IPv6 = Brand<string, "IPv6">;
 /** An IP address with a prefix length: `192.168.1.10/24`, `fe80::1/64`. */
 export type Cidr = Brand<string, "Cidr">;
@@ -69,6 +75,7 @@ export type Pem = Brand<string, "Pem">;
 export type ColonHexFingerprint = Brand<string, "ColonHexFingerprint">;
 /** A native memory address, as `node:ffi` returns. */
 export type Pointer = Brand<bigint, "Pointer">;
+/** An `async_hooks` execution or trigger id, as `async_hooks.executionAsyncId()` returns. */
 export type AsyncId = Brand<number, "AsyncId">;
 /** A `setTimeout()` or `setInterval()` handle; `clearTimeout()` and `clearInterval()` accept either. */
 export type TimerId = Brand<number, "TimerId">;
@@ -76,7 +83,9 @@ export type TimerId = Brand<number, "TimerId">;
 export type AnimationFrameId = Brand<number, "AnimationFrameId">;
 /** A `requestIdleCallback()` handle. */
 export type IdleCallbackId = Brand<number, "IdleCallbackId">;
+/** A POSIX user id, as `process.getuid()` returns. */
 export type Uid = Brand<number, "Uid">;
+/** A POSIX group id, as `process.getgid()` returns. */
 export type Gid = Brand<number, "Gid">;
 /** An operating system process id: `process.pid`, `ChildProcess#pid`. */
 export type Pid = Brand<number, "Finite" | "Integer" | "SafeInteger" | "Pid">;

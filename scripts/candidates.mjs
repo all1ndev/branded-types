@@ -6,7 +6,12 @@
 // @types/node from the workspace), so an API a table already brands doesn't show up. Build the copies
 // first (`pnpm build`).
 //
-// Usage: node scripts/candidates.mjs [--json]
+// Most of what it lists stays plain for good (a writable property, a value the caller passes in), so
+// scripts/candidates-baseline.json keeps the keys already looked at, and only the others print:
+// what a table change or an upstream release added since. --all prints every candidate, and --update
+// rewrites the baseline to the current list, after the new ones are branded or judged plain.
+//
+// Usage: node scripts/candidates.mjs [--json] [--all | --update]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,6 +21,9 @@ import { API } from "typescript/sync";
 
 const root = path.resolve(import.meta.dirname, "..");
 const json = process.argv.includes("--json");
+const all = process.argv.includes("--all");
+const update = process.argv.includes("--update");
+const baselineFile = path.join(root, "scripts/candidates-baseline.json");
 
 // Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
 // returns, and suggests a brand.
@@ -241,11 +249,32 @@ for (const entry of members.values()) {
 }
 candidates.sort((a, b) => a.brand.localeCompare(b.brand) || a.key.localeCompare(b.key));
 
+if (update) {
+	const keys = [...new Set(candidates.map((c) => c.key))].sort();
+	fs.writeFileSync(baselineFile, JSON.stringify(keys, null, "\t") + "\n");
+	console.log(`wrote ${path.relative(root, baselineFile)}: ${keys.length} APIs`);
+	process.exit();
+}
+
+const baseline = new Set(JSON.parse(fs.readFileSync(baselineFile, "utf8")));
+const current = new Set(candidates.map((c) => c.key));
+// Baseline keys that are no longer candidates: branded since, or gone upstream.
+const gone = [...baseline].filter((key) => !current.has(key));
+const shown = all ? candidates : candidates.filter((c) => !baseline.has(c.key));
+
 if (json) {
-	console.log(JSON.stringify(candidates, null, "\t"));
+	console.log(JSON.stringify(shown, null, "\t"));
 } else {
-	const byBrand = Map.groupBy(candidates, (c) => c.brand);
-	console.log(`# Brand candidates\n\n${candidates.length} plain APIs whose names suggest a brand.\n`);
+	const byBrand = Map.groupBy(shown, (c) => c.brand);
+	console.log(
+		all
+			? `# Brand candidates\n\n${shown.length} plain APIs whose names suggest a brand.\n`
+			: `# New brand candidates\n\n${shown.length} plain APIs whose names suggest a brand, not in the baseline (${candidates.length - shown.length} more are, \`--all\` lists them).\n`,
+	);
+	if (!all && gone.length)
+		console.log(
+			`${gone.length} baseline APIs are no longer candidates (branded, or gone upstream): \`--update\` drops them.\n`,
+		);
 	for (const [brand, list] of byBrand) {
 		console.log(`## ${brand} (${list.length})\n`);
 		console.log("| API | Kind | Type | Declared | Notes |\n| --- | --- | --- | --- | --- |");

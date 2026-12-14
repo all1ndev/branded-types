@@ -108,16 +108,20 @@ Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_mod
 
 ## Brands
 
-|                    | Brands                                                                                                     | From, for example                                                             |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 📁 Paths and files | `AbsolutePath`, `FileDescriptor`, `FileMode`                                                               | `path.resolve()`, `process.cwd()`, `fs.openSync()`                            |
-| ⏱️ Time            | `EpochMilliseconds`, `PerformanceTimestamp`, `Milliseconds`, `Seconds`, `Minutes`, `Hours`                 | `Date.now()`, `performance.now()`, `fs.statSync().mtimeMs`                    |
-| 📦 Sizes           | `Bytes`, `Kilobytes`                                                                                       | `fs.statSync().size`, `Buffer.byteLength()`, `process.resourceUsage().maxRSS` |
-| 🔢 Numbers         | `Finite`, `Integer`, `SafeInteger`, `Uint32`, `ZeroBased`, `OneBased`, `NaN`                               | `Number.isSafeInteger()`, `array.indexOf()`, `util.getCallSites()`            |
-| 🔤 Encodings       | `Hex`, `Base64`, `Json`, `EncodedUriComponent`, `AbsoluteUrl`, `DataUrl`, `IsoUtcString`, `IsoDate`, `Pem` | `hash.digest("hex")`, `JSON.stringify()`, `date.toISOString()`                |
-| 🪪 Identity        | `UUID`, `Uid`, `Gid`, `AsyncId`, `TimerId`                                                                 | `crypto.randomUUID()`, `os.userInfo().uid`, `window.setTimeout()`             |
-| 🌍 Locales         | `LanguageTag`, `TimeZoneId`, `CurrencyCode`                                                                | `Intl.getCanonicalLocales()`, `Temporal.Now.timeZoneId()`                     |
-| 🌐 Network         | `IPv4`, `IPv6`, `Port`, `Cidr`, `MacAddress`, `HeaderName`                                                 | `net.isIPv4()`, `dns.promises.resolve4()`, `server.address().port`            |
+|                    | Brands                                                                                                                                          | From, for example                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 📁 Paths and files | `AbsolutePath`, `FileDescriptor`, `FileMode`                                                                                                    | `path.resolve()`, `process.cwd()`, `fs.openSync()`                            |
+| ⏱️ Time            | `EpochMilliseconds`, `ValidEpochMilliseconds`, `PerformanceTimestamp`, `EpochNanoseconds`                                                       | `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`  |
+| ⏳ Durations       | `Hours`, `Minutes`, `Seconds`, `Milliseconds`, `Microseconds`, `Nanoseconds`, `BigIntNanoseconds`                                               | `process.uptime()`, `process.cpuUsage().user`, `histogram.minBigInt`          |
+| 📦 Sizes           | `Bytes`, `Kilobytes`                                                                                                                            | `fs.statSync().size`, `Buffer.byteLength()`, `process.resourceUsage().maxRSS` |
+| 🔢 Numbers         | `Finite`, `Integer`, `SafeInteger`, `Uint32`, `ZeroBased`, `OneBased`, `NaN`                                                                    | `Number.isSafeInteger()`, `array.indexOf()`, `util.getCallSites()`            |
+| 🔤 Encodings       | `Hex`, `Base64`, `Base64Url`, `Json`, `Pem`, `ColonHexFingerprint`                                                                              | `hash.digest("hex")`, `JSON.stringify()`, `x509.fingerprint256`               |
+| 🔗 URLs            | `AbsoluteUrl`, `DataUrl`, `Origin`, `EncodedUri`, `EncodedUriComponent`, `FormUrlEncoded`                                                       | `url.toString()`, `canvas.toDataURL()`, `encodeURIComponent()`                |
+| 📅 Dates           | `IsoUtcString`, `IsoInstant`, `IsoDate`, `IsoTime`, `IsoDateTime`, `IsoZonedDateTime`, `IsoYearMonth`, `IsoMonthDay`, `IsoDuration`, `HttpDate` | `date.toISOString()`, `Temporal.PlainDate#toString()`, `date.toUTCString()`   |
+| 📝 Text            | `WellFormedString`, `NfcString`, `NfdString`, `NfkcString`, `NfkdString`, `RegExpSource`, `CssIdentifier`                                       | `String#toWellFormed()`, `String#normalize()`, `RegExp.escape()`              |
+| 🪪 Identity        | `UUID`, `Uid`, `Gid`, `Pid`, `AsyncId`, `TimerId`, `AnimationFrameId`, `IdleCallbackId`, `Pointer`                                              | `crypto.randomUUID()`, `process.pid`, `requestAnimationFrame()`               |
+| 🌍 Locales         | `LanguageTag`, `TimeZoneId`, `CurrencyCode`                                                                                                     | `Intl.getCanonicalLocales()`, `Temporal.Now.timeZoneId()`                     |
+| 🌐 Network         | `IPv4`, `IPv6`, `Port`, `Cidr`, `MacAddress`, `HeaderName`, `LowercaseHeaderName`                                                               | `net.isIPv4()`, `dns.promises.resolve4()`, `server.address().port`            |
 
 See **[API.md](API.md)** for every branded API.
 
