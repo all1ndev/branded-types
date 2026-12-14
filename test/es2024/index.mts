@@ -205,5 +205,11 @@ raw.match(matcher)?.index satisfies B.SafeInteger | undefined;
 new ArrayBuffer(8).byteLength satisfies B.Bytes;
 new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength satisfies B.Bytes;
 new SharedArrayBuffer(8).byteLength satisfies B.Bytes;
+new Uint8Array(8).byteLength satisfies B.Bytes;
+new Float64Array(8).byteOffset satisfies B.Bytes;
+new BigInt64Array(8).byteLength satisfies B.Bytes;
+new DataView(new ArrayBuffer(8)).byteOffset satisfies B.Bytes;
+declare const anyView: ArrayBufferView;
+anyView.byteLength satisfies B.Bytes;
 // @ts-expect-error
 new Uint8Array(8).length satisfies B.Bytes;

@@ -4,12 +4,12 @@ import fsp from "node:fs/promises";
 import crypto from "node:crypto";
 import dgram from "node:dgram";
 import http2 from "node:http2";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
 import dns from "node:dns";
 import tls from "node:tls";
 import util from "node:util";
-import { performance, type PerformanceEntry } from "node:perf_hooks";
+import { performance, type PerformanceEntry, type PerformanceResourceTiming } from "node:perf_hooks";
 import type { StatementResultingChanges } from "node:sqlite";
 import type * as B from "@branded-types/builtins";
 
@@ -73,6 +73,14 @@ process.getgroups?.() satisfies B.Gid[] | undefined;
 // @ts-expect-error a pid isn't a port
 process.pid satisfies B.Port;
 spawn("node").pid satisfies B.Pid | undefined;
+spawnSync("node").pid satisfies B.Pid | 0;
+// @ts-expect-error a failed spawn's pid is 0
+spawnSync("node").pid satisfies B.Pid;
+declare const nodeResource: PerformanceResourceTiming;
+nodeResource.responseEnd satisfies B.PerformanceTimestamp;
+nodeResource.workerStart satisfies B.PerformanceTimestamp;
+// @ts-expect-error a status code isn't a timestamp
+nodeResource.responseStatus satisfies B.PerformanceTimestamp;
 declare const x509: crypto.X509Certificate;
 x509.fingerprint256 satisfies B.ColonHexFingerprint;
 crypto.createSecretKey(Buffer.alloc(32)).symmetricKeySize satisfies B.Bytes | undefined;
