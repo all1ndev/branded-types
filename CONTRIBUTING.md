@@ -4,7 +4,7 @@
 pnpm install
 pnpm test       # builds every package, type-checks every test project, runs runtime checks, installs @branded-types/lib
 pnpm generate   # regenerates the @types/node copy and the lib copies from brands/, and type-checks them
-pnpm candidates # lists APIs still plain in the copies whose names suggest a brand
+pnpm candidates # lists APIs still plain in the copies whose names suggest a brand, beyond the baseline
 ```
 
 The repo uses pnpm, at the version in `package.json`'s `packageManager` field. On Node.js 25 and later, which no longer ship Corepack, install it with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
@@ -77,7 +77,7 @@ An entry's `only` list names `node26` for this copy.
 
 ## Adding a brand
 
-To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the APIs still plain in the copies whose names suggest a brand (`mtimeNs`, `pid`, `href`), with where each is declared; `--json` prints them as JSON. Its matches are guesses from names, so check each against the steps below and the rules in [Brand tables](#brand-tables): a writable property, or a value the caller passes in, stays plain.
+To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the APIs still plain in the copies whose names suggest a brand (`mtimeNs`, `pid`, `href`), with where each is declared; `--json` prints them as JSON. Its matches are guesses from names, so check each against the steps below and the rules in [Brand tables](#brand-tables): a writable property, or a value the caller passes in, stays plain. Most stay plain for good, so [`scripts/candidates-baseline.json`](scripts/candidates-baseline.json) lists the ones already looked at, and only the others print: what a table change or an upstream release added since. `--all` prints every candidate. Once the new ones are branded or judged plain, `pnpm candidates --update` rewrites the baseline, which also drops the ones branded since. The weekly update PR counts the new ones.
 
 1. Add the brand type to `packages/builtins/src/index.ts`.
 2. Add an entry to every table whose upstream has the API (`brands/es2024.mts` and up, `dom.mts`, `web.mts` or `node.mts`) and run `pnpm generate`.

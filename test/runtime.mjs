@@ -152,6 +152,11 @@ assert.match(fs.readFileSync(import.meta.filename, "hex"), /^[0-9a-f]+$/);
 // crypto output formats.
 const ecdh = crypto.createECDH("prime256v1");
 assert.match(ecdh.generateKeys("hex"), /^[0-9a-f]+$/);
+// UUID: lowercase hex in 8-4-4-4-12 groups. randomUUIDv7() is from Node 26.1, and CI also runs 22 and 24.
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+assert.match(crypto.randomUUID(), uuid);
+assert.match(globalThis.crypto.randomUUID(), uuid);
+if (crypto.randomUUIDv7) assert.match(crypto.randomUUIDv7(), uuid);
 const cipher = crypto.createCipheriv("aes-128-cbc", Buffer.alloc(16), Buffer.alloc(16));
 for (const chunk of [cipher.update("a".repeat(37), "utf8", "base64"), cipher.final("base64")]) {
 	assert.equal(Buffer.from(chunk, "base64").toString("base64"), chunk, "cipher chunks are whole base64");
