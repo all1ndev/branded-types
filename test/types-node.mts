@@ -87,6 +87,9 @@ crypto.createSecretKey(Buffer.alloc(32)).symmetricKeySize satisfies B.Bytes | un
 declare const socket: net.Socket;
 socket.bytesRead satisfies B.Bytes;
 socket.remotePort satisfies B.Port | undefined;
+socket.timeout satisfies B.Milliseconds | undefined;
+// @ts-expect-error undefined until setTimeout()
+socket.timeout satisfies B.Milliseconds;
 socket.remoteAddress satisfies B.IPv4 | B.IPv6 | undefined;
 new net.SocketAddress({ address: "127.0.0.1", port: 80 }).port satisfies B.Port;
 declare const rinfo: dgram.RemoteInfo;

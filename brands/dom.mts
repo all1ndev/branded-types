@@ -166,8 +166,8 @@ export default {
 		properties: { timeStamp: "PerformanceTimestamp" },
 	},
 	"Blob": { properties: { size: "Bytes" } },
-	"EncodedAudioChunk": { properties: { byteLength: "Bytes" } },
-	"EncodedVideoChunk": { properties: { byteLength: "Bytes" } },
+	"EncodedAudioChunk": { properties: { byteLength: "Bytes", duration: "Microseconds | null" } },
+	"EncodedVideoChunk": { properties: { byteLength: "Bytes", duration: "Microseconds | null" } },
 	"RTCDataChannel": { properties: { bufferedAmount: "Bytes" } },
 	"RTCIceCandidate": { properties: { port: "Port | null", relatedPort: "Port | null" } },
 	"RTCPeerConnectionIceErrorEvent": { properties: { port: "Port | null" } },
@@ -177,7 +177,10 @@ export default {
 		comment: "WebAuthn's id is rawId in base64url. Only here: a PasswordCredential's id is a username.",
 		properties: { id: "Base64Url" },
 	},
-	"Document": { properties: { URL: "AbsoluteUrl", documentURI: "AbsoluteUrl" } },
+	"Document": {
+		comment: "referrer is empty when there is none, or the referrer policy hides it.",
+		properties: { URL: "AbsoluteUrl", documentURI: "AbsoluteUrl", referrer: 'AbsoluteUrl | ""' },
+	},
 	"Node": { properties: { baseURI: "AbsoluteUrl" } },
 	"ServiceWorker": { properties: { scriptURL: "AbsoluteUrl" } },
 	"ServiceWorkerRegistration": { properties: { scope: "AbsoluteUrl" } },
@@ -191,8 +194,16 @@ export default {
 	"AudioContext": { properties: { baseLatency: "Seconds", outputLatency: "Seconds" } },
 	"AudioBuffer": { properties: { duration: "Seconds" } },
 	"AudioData": { comment: "WebCodecs counts time in microseconds.", properties: { duration: "Microseconds" } },
+	"VideoFrame": {
+		comment: "A frame's or chunk's duration can be the caller's number, but it is microseconds either way.",
+		properties: { duration: "Microseconds | null" },
+	},
+	"DeviceMotionEvent": { properties: { interval: "Milliseconds" } },
 	"HTMLMediaElement": {
-		comment: "NaN before the metadata loads, and Infinity for a live stream, which no type can rule out.",
-		properties: { duration: "Seconds | NaN" },
+		comment: [
+			"duration is NaN before the metadata loads, and Infinity for a live stream, which no type can rule out.",
+			"currentSrc is empty before a source is chosen, and for a srcObject.",
+		].join("\n"),
+		properties: { duration: "Seconds | NaN", currentSrc: 'AbsoluteUrl | ""' },
 	},
 } satisfies Table;

@@ -106,8 +106,6 @@ Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_mod
 }
 ```
 
-Every `lib` from `es2024` up is supported; older ones are not.
-
 ## Brands
 
 |                    | Brands                                                                                                     | From, for example                                                             |
