@@ -1,0 +1,258 @@
+// Lists APIs that are still plain in the copies but whose names suggest a brand: `mtimeNs` returning
+// a bigint, `pid` a number, `href` a string. A starting point for new table entries, not a list to
+// brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
+//
+// It loads the lib copies and the @types/node copy the way a user's program does (libReplacement on,
+// @types/node from the workspace), so an API a table already brands doesn't show up. Build the copies
+// first (`pnpm build`).
+//
+// Usage: node scripts/candidates.mjs [--json]
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { SyntaxKind } from "typescript/ast";
+import * as is from "typescript/ast/is";
+import { API } from "typescript/sync";
+
+const root = path.resolve(import.meta.dirname, "..");
+const json = process.argv.includes("--json");
+
+// Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
+// returns, and suggests a brand.
+const rules = [
+	// Time
+	{ type: "number", last: ["ms", "millis", "milliseconds"], brand: "Milliseconds" },
+	{ type: "number", last: ["us", "micros", "microseconds"], brand: "Microseconds" },
+	{ type: "number", last: ["ns", "nanos", "nanoseconds"], brand: "Nanoseconds" },
+	{ type: "bigint", last: ["ns", "nanos", "nanoseconds", "bigint"], brand: "BigIntNanoseconds or EpochNanoseconds" },
+	{ type: "number", last: ["s", "sec", "secs", "seconds"], brand: "Seconds" },
+	{ type: "number", last: ["minutes"], brand: "Minutes" },
+	{ type: "number", last: ["hours"], brand: "Hours" },
+	{
+		type: "number",
+		last: ["timeout", "delay", "interval", "duration", "elapsed", "uptime", "ttl", "latency"],
+		brand: "a duration (check the unit)",
+	},
+	{
+		type: "number",
+		last: ["time", "timestamp", "now", "stamp", "start", "end", "origin"],
+		brand: "EpochMilliseconds or PerformanceTimestamp (check the clock)",
+	},
+	// Sizes
+	{ type: "number", last: ["bytes", "size", "rss", "mark"], brand: "Bytes" },
+	{ type: "number", words: ["byte"], brand: "Bytes" },
+	{ type: "number", last: ["kb", "kilobytes"], brand: "Kilobytes" },
+	// Identity
+	{ type: "number", last: ["pid", "ppid"], brand: "Pid" },
+	{ type: "number", last: ["port"], brand: "Port" },
+	{ type: "number", last: ["uid"], brand: "Uid" },
+	{ type: "number", last: ["gid"], brand: "Gid" },
+	{ type: "number", last: ["fd"], brand: "FileDescriptor" },
+	{ type: "number", last: ["mode", "umask"], brand: "FileMode" },
+	{ type: "number", last: ["id"], brand: "an id brand (AsyncId, TimerId, …) or a new one" },
+	// Numbers
+	{ type: "number", last: ["line", "lineno", "column", "colno", "col"], brand: "ZeroBased or OneBased" },
+	{ type: "number", last: ["index"], brand: "ZeroBased" },
+	{ type: "number", last: ["count"], brand: "SafeInteger" },
+	// Strings
+	{ type: "string", last: ["path", "dir", "dirname", "filename", "cwd", "homedir", "tmpdir"], brand: "AbsolutePath" },
+	{ type: "string", last: ["url", "href", "uri", "src", "referrer"], brand: "AbsoluteUrl" },
+	{ type: "string", last: ["origin"], brand: "Origin" },
+	{ type: "string", last: ["uuid"], brand: "UUID" },
+	{ type: "string", last: ["address", "ip"], brand: "IPv4 or IPv6" },
+	{ type: "string", last: ["cidr"], brand: "Cidr" },
+	{ type: "string", last: ["mac"], brand: "MacAddress" },
+	{ type: "string", last: ["locale", "lang", "language", "locales"], brand: "LanguageTag" },
+	{ type: "string", last: ["zone"], words: ["time"], brand: "TimeZoneId" },
+	{ type: "string", last: ["currency"], brand: "CurrencyCode" },
+	{ type: "string", last: ["hex", "digest"], brand: "Hex" },
+	{ type: "string", words: ["fingerprint"], brand: "ColonHexFingerprint" },
+	{ type: "string", words: ["base64"], brand: "Base64" },
+	{ type: "string", last: ["base64url"], brand: "Base64Url" },
+	{ type: "string", last: ["json"], brand: "Json" },
+	{ type: "string", last: ["pem"], brand: "Pem" },
+];
+
+// Types whose properties the caller fills in, so their values aren't the runtime's to promise.
+// The inspector protocol's `…ParameterType` types are what a caller sends.
+const callerFilled =
+	/(Options|Init|Config|Configuration|Settings|Args|Arguments|Params|Parameters|ParameterType|Dictionary|Descriptor|Opts)$/;
+
+const words = (name) =>
+	name
+		.replace(/([a-z\d])([A-Z])/g, "$1 $2")
+		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+		.split(/[\s_$]+/)
+		.filter(Boolean)
+		.map((w) => w.toLowerCase());
+
+const match = (name, type) => {
+	const w = words(name);
+	const found = [];
+	for (const rule of rules) {
+		if (rule.type !== type) continue;
+		if (rule.last && !rule.last.includes(w.at(-1))) continue;
+		if (rule.words && !rule.words.every((x) => w.includes(x))) continue;
+		found.push(rule.brand);
+	}
+	return found;
+};
+
+// The primitive a type annotation is made of, when it's only that primitive: `number`,
+// `string | undefined`, `Promise<bigint>`, `readonly number[]`.
+const primitiveOf = (text) => {
+	let t = text.replace(/\s+/g, " ").trim();
+	for (let previous; previous !== t;) {
+		previous = t;
+		t = t
+			.replace(/^\((.*)\)$/, "$1")
+			.replace(/^(?:Promise|PromiseLike|ReadonlyArray|Array)<(.*)>$/, "$1")
+			.replace(/^readonly /, "")
+			.replace(/\[\]$/, "")
+			.replace(/ \| (?:undefined|null)\b/g, "")
+			.replace(/^(?:undefined|null) \| /, "")
+			.trim();
+	}
+	return ["number", "string", "bigint"].includes(t) ? t : undefined;
+};
+
+const branded = (text) => /@branded-types\/builtins|branded\.js"/.test(text);
+
+const api = new API({ cwd: root });
+const empty = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
+fs.writeFileSync(empty, "");
+const program = api
+	.createSnapshot({
+		createPrograms: [
+			{
+				rootFiles: [empty],
+				compilerOptions: {
+					lib: ["lib.esnext.d.ts", "lib.dom.d.ts"],
+					types: ["node"],
+					typeRoots: [path.join(root, "node_modules/@types")],
+					libReplacement: true,
+				},
+			},
+		],
+	})
+	.getProjects()[0].program;
+
+// Every declaration of a member, by key, so an API counts as branded when any overload is.
+const members = new Map();
+
+const hasModifier = (node, kind) => node.modifiers?.some((m) => m.kind === kind);
+
+for (const fileName of program.getSourceFileNames()) {
+	if (fileName === empty) continue;
+	const real = fs.realpathSync(fileName);
+	// A lib file TypeScript loads from its own folder, since no copy has a brand in it.
+	const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !real.startsWith(path.join(root, "packages"));
+	// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
+	// undici-types: the copy can't brand it.
+	if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
+	const source = program.getSourceFile(fileName);
+	const text = source.text;
+	const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
+	const lineOf = (node) => text.slice(0, node.getStart(source)).split("\n").length;
+	const textOf = (node) => text.slice(node.getStart(source), node.end);
+
+	const add = (key, owner, node, typeNode, kind) => {
+		if (!typeNode) return;
+		const typeText = textOf(typeNode);
+		let entry = members.get(key);
+		if (!entry) members.set(key, (entry = { key, owner, name: node.name.text, kind, declarations: [] }));
+		entry.declarations.push({
+			where: `${where}:${lineOf(node)}`,
+			type: typeText,
+			branded: branded(typeText),
+			primitive: primitiveOf(typeText),
+			readonly: kind === "getter" || hasModifier(node, SyntaxKind.ReadonlyKeyword),
+		});
+	};
+
+	// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
+	// namespaces. A global script has none.
+	const visit = (node, scope) => {
+		if (is.isModuleDeclaration(node)) {
+			const name = is.isStringLiteral(node.name) ? node.name.text.replace(/^node:/, "") : node.name.text;
+			const inner = name === "global" ? [] : [...scope, name];
+			if (node.body) visit(node.body, inner);
+			return;
+		}
+		if (is.isModuleBlock(node) || is.isSourceFile(node)) {
+			for (const statement of node.statements) visit(statement, scope);
+			return;
+		}
+		if (is.isFunctionDeclaration(node) && node.name) {
+			add([...scope, node.name.text].join("."), scope.join("."), node, node.type, "function");
+			return;
+		}
+		if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
+			const owner = [...scope, node.name.text].join(".");
+			if (callerFilled.test(node.name.text)) return;
+			for (const member of node.members) {
+				if (!member.name || !(is.isIdentifier(member.name) || is.isStringLiteral(member.name))) continue;
+				const key = `${owner}#${member.name.text}`;
+				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
+					add(key, owner, member, member.type, "method");
+				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
+				else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
+					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type)))
+						add(key, owner, member, member.type.type, "method");
+					else add(key, owner, member, member.type, "property");
+				}
+			}
+		}
+	};
+	visit(source, []);
+}
+
+// A member name branded on any type, so one inherited from a plain base (`StatsBase#size`, branded
+// on `Stats`) can be told apart.
+const brandedNames = new Map();
+for (const entry of members.values())
+	if (entry.declarations.some((d) => d.branded))
+		brandedNames.set(entry.name, [...(brandedNames.get(entry.name) ?? []), entry.key]);
+
+const candidates = [];
+for (const entry of members.values()) {
+	if (entry.declarations.some((d) => d.branded)) continue;
+	const plain = entry.declarations.filter((d) => d.primitive);
+	if (!plain.length) continue;
+	const { primitive } = plain[0];
+	const brands = match(entry.name, primitive);
+	if (!brands.length) continue;
+	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(plain[0].where);
+	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
+	const writable = entry.kind === "property" && !plain.some((d) => d.readonly);
+	if (writable && lib) continue;
+	const notes = [];
+	if (writable) notes.push("writable");
+	const elsewhere = brandedNames.get(entry.name);
+	if (elsewhere) notes.push(`branded on ${elsewhere.slice(0, 3).join(", ")}${elsewhere.length > 3 ? ", …" : ""}`);
+	candidates.push({
+		key: entry.key,
+		kind: entry.kind,
+		type: plain[0].type.replace(/\s+/g, " "),
+		brand: brands.join("; "),
+		where: plain[0].where,
+		notes,
+	});
+}
+candidates.sort((a, b) => a.brand.localeCompare(b.brand) || a.key.localeCompare(b.key));
+
+if (json) {
+	console.log(JSON.stringify(candidates, null, "\t"));
+} else {
+	const byBrand = Map.groupBy(candidates, (c) => c.brand);
+	console.log(`# Brand candidates\n\n${candidates.length} plain APIs whose names suggest a brand.\n`);
+	for (const [brand, list] of byBrand) {
+		console.log(`## ${brand} (${list.length})\n`);
+		console.log("| API | Kind | Type | Declared | Notes |\n| --- | --- | --- | --- | --- |");
+		for (const c of list)
+			console.log(
+				`| \`${c.key}\` | ${c.kind} | \`${c.type.replace(/\|/g, "\\|")}\` | ${c.where} | ${c.notes.join("; ")} |`,
+			);
+		console.log();
+	}
+}

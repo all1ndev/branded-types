@@ -8,6 +8,7 @@
 	"scripts": {
 		"build": "sh scripts/build.sh",
 		"generate": "node scripts/generate.mjs --check",
+		"candidates": "node scripts/candidates.mjs",
 		"test": "pnpm run build && sh scripts/test.sh",
 		"format": "prettier --write --ignore-unknown ."
 	},

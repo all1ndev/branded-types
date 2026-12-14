@@ -4,6 +4,7 @@
 pnpm install
 pnpm test       # builds every package, type-checks every test project, runs runtime checks, installs @branded-types/lib
 pnpm generate   # regenerates the @types/node copy and the lib copies from brands/, and type-checks them
+pnpm candidates # lists APIs still plain in the copies whose names suggest a brand
 ```
 
 The repo uses pnpm, at the version in `package.json`'s `packageManager` field. On Node.js 25 and later, which no longer ship Corepack, install it with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
@@ -75,6 +76,8 @@ An entry's `only` list names `node26` for this copy.
 `packages/lib` is `@branded-types/lib`, so a user installs one package instead of an alias per lib. `pnpm generate` writes its `package.json`: a dependency on each lib copy at its current version (`"@typescript/lib-es5": "npm:@branded-types/lib-es5@~7.1.3"`), so it bumps whenever a copy does. Its README is hand-written. TypeScript only finds a lib package at the top of the `node_modules` next to `tsconfig.json`, so the bundle works only where the package manager hoists its dependencies there: npm does, and pnpm with `publicHoistPattern: ["@typescript/lib-*"]`. It isn't in the workspace (`pnpm-workspace.yaml` excludes it), since its dependencies name versions that merging publishes; the root installs each copy instead. [`test/install.mjs`](test/install.mjs) packs the copies and installs the bundle with npm and with pnpm, with its dependencies pointed at the tarballs, and fails unless TypeScript loads every copy's files from it.
 
 ## Adding a brand
+
+To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the APIs still plain in the copies whose names suggest a brand (`mtimeNs`, `pid`, `href`), with where each is declared; `--json` prints them as JSON. Its matches are guesses from names, so check each against the steps below and the rules in [Brand tables](#brand-tables): a writable property, or a value the caller passes in, stays plain.
 
 1. Add the brand type to `packages/builtins/src/index.ts`.
 2. Add an entry to every table whose upstream has the API (`brands/es2024.mts` and up, `dom.mts`, `web.mts` or `node.mts`) and run `pnpm generate`.
