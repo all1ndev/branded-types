@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2020",
-	"version": "7.1.6",
+	"version": "7.1.7",
 	"description": "TypeScript 7.1.1-rc's \"es2020\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2020.",
 	"keywords": [
 		"typescript",
@@ -25,5 +25,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "f2a65e732135053a845d08b119063ba4ec372204e65e8e40fcc4c4f5426e4921"
+	"contentHash": "2f32d00cb8b8e10fb67f64f9bca003a25a77ae6be707ab7857f31cc647a22e7b"
 }

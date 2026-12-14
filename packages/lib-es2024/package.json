@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2024",
-	"version": "7.1.5",
+	"version": "7.1.7",
 	"description": "TypeScript 7.1.1-rc's \"es2024\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2024.",
 	"keywords": [
 		"typescript",
@@ -25,5 +25,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "1fe91f1d61d8627acc036e8fdfb8a2cff2e72e23780ddb3b0452fcde34f3d84c"
+	"contentHash": "2f32d00cb8b8e10fb67f64f9bca003a25a77ae6be707ab7857f31cc647a22e7b"
 }

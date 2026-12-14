@@ -24,6 +24,27 @@ export const copyVersion = ({ upstream, contentHash, committed = {}, main = () =
 	return `${major}.${minor}.${Number(patch) + 1}`;
 };
 
+// Packages released in lockstep, such as the lib copies and their bundle, share one version and one
+// contentHash: that of all of them together. This is the one package.json copyVersion reads for them,
+// from each one's (undefined where there's none). Its version is the highest of theirs, so the next
+// release passes every version npm has; its contentHash counts only when all of them have that
+// version and hash, so a package that differs, or is new, moves the family on.
+export const familyReference = (manifests) => {
+	const present = manifests.filter(Boolean);
+	if (!present.length) return undefined;
+	const key = (version) => (version?.match(/^(\d+)\.(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
+	const newer = (a, b) => {
+		const [x, y] = [key(a.version), key(b.version)];
+		for (let i = 0; i < 3; i++) if ((x[i] ?? -1) !== (y[i] ?? -1)) return (x[i] ?? -1) > (y[i] ?? -1);
+		return false;
+	};
+	const highest = present.reduce((best, m) => (newer(m, best) ? m : best));
+	const agree =
+		present.length === manifests.length &&
+		present.every((m) => m.version === highest.version && m.contentHash === highest.contentHash);
+	return { version: highest.version, ...(agree && { contentHash: highest.contentHash }) };
+};
+
 const fail = (message) => {
 	throw new Error(message);
 };
