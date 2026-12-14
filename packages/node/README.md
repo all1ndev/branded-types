@@ -46,7 +46,7 @@ Add an override so that dependencies get the same copy, in `package.json`:
 }
 ```
 
-Requires TypeScript 7.1 or later, and `@types/node` 26 or later.
+Requires TypeScript 5.9 or later, and `@types/node` 26 or later. The lib copies, and with them the ES and DOM brands, need TypeScript 7.1: before 7.1, see the [caveats](https://github.com/all1ndev/branded-types/tree/main/packages/builtins#caveats).
 
 ## Branded functions and methods
 
