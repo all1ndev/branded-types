@@ -111,6 +111,10 @@ anyEntry.duration satisfies B.Milliseconds;
 anyEntry.name satisfies B.AbsoluteUrl;
 declare const resource: PerformanceResourceTiming;
 resource.name satisfies B.AbsoluteUrl;
+resource.fetchStart satisfies B.PerformanceTimestamp;
+resource.firstInterimResponseStart satisfies B.PerformanceTimestamp;
+// @ts-expect-error a status code isn't a timestamp
+resource.responseStatus satisfies B.PerformanceTimestamp;
 declare const eventTiming: PerformanceEventTiming;
 eventTiming.processingStart satisfies B.PerformanceTimestamp;
 declare const serverTiming: PerformanceServerTiming;
@@ -123,6 +127,13 @@ new File([raw], "a.txt").size satisfies B.Bytes;
 new File([raw], "a.txt").lastModified satisfies B.EpochMilliseconds;
 declare const channel: RTCDataChannel;
 channel.bufferedAmount satisfies B.Bytes;
+declare const candidate: RTCIceCandidate;
+candidate.port satisfies B.Port | null;
+candidate.relatedPort satisfies B.Port | null;
+// @ts-expect-error a port can be missing
+candidate.port satisfies B.Port;
+declare const iceError: RTCPeerConnectionIceErrorEvent;
+iceError.port satisfies B.Port | null;
 declare const subscription: PushSubscription;
 subscription.endpoint satisfies B.AbsoluteUrl;
 subscription.expirationTime satisfies B.EpochMilliseconds | null;

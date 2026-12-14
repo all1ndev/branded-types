@@ -153,7 +153,7 @@ for (const fileName of program.getSourceFileNames()) {
 	const source = program.getSourceFile(fileName);
 	const text = source.text;
 	const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
-	const lineOf = (node) => text.slice(0, node.getStart(source)).split("\n").length;
+	const lineOf = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 	const textOf = (node) => text.slice(node.getStart(source), node.end);
 
 	const add = (key, owner, node, typeNode, kind) => {

@@ -621,6 +621,23 @@ export default {
 	"ImportMeta": { properties: { dirname: "AbsolutePath", filename: "AbsolutePath" } },
 	"perf_hooks.Performance": { properties: { timeOrigin: "EpochMilliseconds" } },
 	"perf_hooks.PerformanceEntry": { properties: { duration: "Milliseconds" } },
+	"perf_hooks.PerformanceResourceTiming": {
+		comment: "The same timestamps the DOM lib brands, so Node's entries still fit its type.",
+		properties: {
+			connectEnd: "PerformanceTimestamp",
+			connectStart: "PerformanceTimestamp",
+			domainLookupEnd: "PerformanceTimestamp",
+			domainLookupStart: "PerformanceTimestamp",
+			fetchStart: "PerformanceTimestamp",
+			redirectEnd: "PerformanceTimestamp",
+			redirectStart: "PerformanceTimestamp",
+			requestStart: "PerformanceTimestamp",
+			responseEnd: "PerformanceTimestamp",
+			responseStart: "PerformanceTimestamp",
+			secureConnectionStart: "PerformanceTimestamp",
+			workerStart: "PerformanceTimestamp",
+		},
+	},
 	"perf_hooks.EventLoopUtilization": { properties: { idle: "Milliseconds", active: "Milliseconds" } },
 	"dns.SoaRecord": {
 		comment: "RFC 1035 counts SOA timers in seconds.",
@@ -652,6 +669,10 @@ export default {
 	"child_process.ChildProcess": {
 		comment: "Undefined when the spawn failed.",
 		properties: { pid: "Pid | undefined" },
+	},
+	"child_process.SpawnSyncReturns": {
+		comment: "0 when the spawn failed.",
+		properties: { pid: "Pid | 0" },
 	},
 	"crypto.X509Certificate": {
 		properties: {

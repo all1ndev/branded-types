@@ -229,4 +229,19 @@ export default {
 	// Properties of objects only the runtime creates.
 	"ArrayBuffer": { properties: { byteLength: "Bytes", maxByteLength: "Bytes" } },
 	"SharedArrayBuffer": { properties: { byteLength: "Bytes", maxByteLength: "Bytes" } },
+	// Each view declares its own byteLength and byteOffset, so each is listed.
+	"ArrayBufferView": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"DataView": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Int8Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Uint8Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Uint8ClampedArray": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Int16Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Uint16Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Int32Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Uint32Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Float16Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Float32Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Float64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"BigInt64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"BigUint64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
 } satisfies Table;

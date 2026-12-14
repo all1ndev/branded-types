@@ -133,8 +133,25 @@ export default {
 		properties: { duration: "Milliseconds" },
 	},
 	"PerformanceResourceTiming": {
-		comment: "The resolved request URL. Only here: a mark's or measure's name is the caller's string.",
-		properties: { name: "AbsoluteUrl" },
+		comment:
+			"The resolved request URL. Only here: a mark's or measure's name is the caller's string.\nA phase that didn't happen (no redirect, no TLS) reads 0, still on the same clock. @types/node\nbrands the timestamps it shares.",
+		properties: {
+			name: "AbsoluteUrl",
+			connectEnd: "PerformanceTimestamp",
+			connectStart: "PerformanceTimestamp",
+			domainLookupEnd: "PerformanceTimestamp",
+			domainLookupStart: "PerformanceTimestamp",
+			fetchStart: "PerformanceTimestamp",
+			finalResponseHeadersStart: "PerformanceTimestamp",
+			firstInterimResponseStart: "PerformanceTimestamp",
+			redirectEnd: "PerformanceTimestamp",
+			redirectStart: "PerformanceTimestamp",
+			requestStart: "PerformanceTimestamp",
+			responseEnd: "PerformanceTimestamp",
+			responseStart: "PerformanceTimestamp",
+			secureConnectionStart: "PerformanceTimestamp",
+			workerStart: "PerformanceTimestamp",
+		},
 	},
 	"PerformanceEventTiming": {
 		properties: { processingStart: "PerformanceTimestamp", processingEnd: "PerformanceTimestamp" },
@@ -152,6 +169,8 @@ export default {
 	"EncodedAudioChunk": { properties: { byteLength: "Bytes" } },
 	"EncodedVideoChunk": { properties: { byteLength: "Bytes" } },
 	"RTCDataChannel": { properties: { bufferedAmount: "Bytes" } },
+	"RTCIceCandidate": { properties: { port: "Port | null", relatedPort: "Port | null" } },
+	"RTCPeerConnectionIceErrorEvent": { properties: { port: "Port | null" } },
 	"RTCCertificate": { properties: { expires: "EpochMilliseconds" } },
 	"PushSubscription": { properties: { endpoint: "AbsoluteUrl", expirationTime: "EpochMilliseconds | null" } },
 	"PublicKeyCredential": {

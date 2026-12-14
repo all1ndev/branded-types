@@ -71,3 +71,5 @@ zoned.timeZoneId satisfies B.TimeZoneId;
 zoned.hoursInDay satisfies B.Hours;
 // @ts-expect-error a duration, not an instant
 instant.epochNanoseconds satisfies B.BigIntNanoseconds;
+
+new Float16Array(8).byteLength satisfies B.Bytes;
