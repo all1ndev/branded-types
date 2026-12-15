@@ -17,7 +17,7 @@
 		"@branded-types/builtins": "workspace:*",
 		"@total-typescript/ts-reset": "^0.6.1",
 		"@types/node": "workspace:@branded-types/node@*",
-		"@types26/node": "npm:@types/node@^26.6.0",
+		"@types26/node": "npm:@types/node@^26.6.12",
 		"@typescript/lib-dom": "workspace:@branded-types/lib-dom@*",
 		"@typescript/lib-es2015": "workspace:@branded-types/lib-es2015@*",
 		"@typescript/lib-es2016": "workspace:@branded-types/lib-es2016@*",
