@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
     publish:
+        # A run started from the Actions tab can name any branch, and npm trusts this workflow file
+        # whichever one it runs on: only main publishes.
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         permissions:
             contents: read

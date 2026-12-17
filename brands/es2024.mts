@@ -49,7 +49,7 @@ export default {
 		comment: 'A literal "Invalid Date" for an invalid date, so comparing with it narrows to HttpDate.',
 		signatures: ['(): HttpDate | "Invalid Date"'],
 	},
-	"Date#getTimezoneOffset": { signatures: ["(): Minutes"] },
+	"Date#getTimezoneOffset": { comment: "NaN for an invalid date.", signatures: ["(): Minutes | NaN"] },
 	"Date#setTime": { comment: "The setters return the new time value.", ...timeValue("time: number") },
 	"Date#setMilliseconds": timeValue("ms: number"),
 	"Date#setUTCMilliseconds": timeValue("ms: number"),

@@ -75,6 +75,7 @@ assert.ok(
 	Number.isNaN(Date.parse("nope")) && Number.isNaN(new Date(NaN).setUTCHours(1)),
 	"an invalid time value is NaN",
 );
+assert.ok(Number.isNaN(new Date(NaN).getTimezoneOffset()), "an invalid date's offset is NaN");
 assert.ok(Number.isNaN(Date.UTC(275761, 0)), "Date.UTC is NaN past ±8.64e15");
 for (const time of [Date.UTC(275760, 8, 13), Date.UTC(-271821, 3, 20), new Date(1.5).getTime()]) {
 	assert.ok(Number.isSafeInteger(time), "a valid time value is a safe integer");

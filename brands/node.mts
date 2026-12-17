@@ -54,12 +54,6 @@ export default {
 	"BufferConstructor#byteLength": {
 		signatures: ["(string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding): Bytes"],
 	},
-	"btoa": {
-		comment:
-			"Also in shared/web.ts, but that file loads before @types/node declares btoa and atob, and the\noverload from the later file wins.",
-		signatures: ["(data: string): Base64"],
-	},
-	"atob": { signatures: ["(data: string): WellFormedString"] },
 	"ImportMeta#resolve": { signatures: ["(specifier: string, parent?: string | URL): AbsoluteUrl"] },
 	"fetch": {
 		comment:

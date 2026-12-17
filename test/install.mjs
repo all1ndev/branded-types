@@ -12,7 +12,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "install-"));
 const run = (command, args, cwd) =>
 	execFileSync(command, args, { cwd, encoding: "utf8", shell: process.platform === "win32" });
 const pack = (dir) => {
-	// --ignore-scripts: builtins' prepack builds the repo, which the test already did.
+	// --ignore-scripts: builtins' prepack builds its dist, which the test's build already did.
 	const [{ filename }] = JSON.parse(
 		run("npm", ["pack", dir, "--json", "--ignore-scripts", "--pack-destination", tmp], root),
 	);

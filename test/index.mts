@@ -375,9 +375,27 @@ buf.toString("utf8", 0, 1) satisfies B.WellFormedString;
 buf.toString("latin1") satisfies B.WellFormedString;
 // @ts-expect-error
 buf.toString("utf16le") satisfies B.WellFormedString;
-buf.readUInt32LE() satisfies B.SafeInteger;
+buf.readUIntLE(0, 6) satisfies B.SafeInteger;
+buf.readUintLE(0, 6) satisfies B.SafeInteger;
+buf.readUIntBE(0, 6) satisfies B.SafeInteger;
+buf.readUintBE(0, 6) satisfies B.SafeInteger;
+buf.readIntLE(0, 6) satisfies B.SafeInteger;
 buf.readIntBE(0, 6) satisfies B.SafeInteger;
-buf.readInt8(0) satisfies B.SafeInteger;
+buf.readUInt8() satisfies B.SafeInteger;
+buf.readUint8() satisfies B.SafeInteger;
+buf.readInt8() satisfies B.SafeInteger;
+buf.readUInt16LE() satisfies B.SafeInteger;
+buf.readUInt16BE() satisfies B.SafeInteger;
+buf.readUint16LE() satisfies B.SafeInteger;
+buf.readUint16BE() satisfies B.SafeInteger;
+buf.readInt16LE() satisfies B.SafeInteger;
+buf.readInt16BE() satisfies B.SafeInteger;
+buf.readUInt32LE() satisfies B.SafeInteger;
+buf.readUInt32BE() satisfies B.SafeInteger;
+buf.readUint32LE() satisfies B.SafeInteger;
+buf.readUint32BE() satisfies B.SafeInteger;
+buf.readInt32LE() satisfies B.SafeInteger;
+buf.readInt32BE() satisfies B.SafeInteger;
 // @ts-expect-error
 buf.readDoubleLE() satisfies B.Finite;
 
@@ -576,6 +594,7 @@ udp.address().port satisfies B.Port;
 udp.address().port satisfies B.SafeInteger;
 udp.remoteAddress().address satisfies B.IPv4 | B.IPv6;
 udp.getRecvBufferSize() satisfies B.Bytes;
+udp.getSendBufferSize() satisfies B.Bytes;
 udp.getSendQueueSize() satisfies B.Bytes;
 udp.getSendQueueCount() satisfies B.Integer;
 // @ts-expect-error a count
