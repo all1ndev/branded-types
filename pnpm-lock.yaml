@@ -198,7 +198,7 @@ importers:
         specifier: workspace:@branded-types/node@*
         version: link:packages/node
       '@types26/node':
-        specifier: npm:@types/node@^26.6.0
+        specifier: npm:@types/node@^26.6.12
         version: '@types/node@26.6.12'
       '@typescript/lib-dom':
         specifier: workspace:@branded-types/lib-dom@*
