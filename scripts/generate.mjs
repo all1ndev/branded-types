@@ -2,12 +2,13 @@
 // @types/node copy in packages/node and the lib copies in packages/lib-*.
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
-// rewrites them in place (see generateCopy).
+// rewrites them in place (see generateCopy). It also writes the tables of the brand package's API.md
+// and README (see scripts/docs.mjs).
 //
 // Usage: node scripts/generate.mjs [--check] [--verify | --frozen] [target...]
 //   --check    type-check each copy as an install loads it
-//   --verify   write nothing; fail when a committed file of a copy differs from the output (each
-//              package.json, and the lib packages' READMEs)
+//   --verify   write nothing; fail when a committed file differs from the output (each copy's
+//              package.json, the lib packages' READMEs, and the generated tables of the docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
 import { execFileSync } from "node:child_process";
@@ -19,6 +20,7 @@ import { parseArgs } from "node:util";
 import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
+import { DocsError, generateDocs } from "./docs.mjs";
 import { copyVersion, familyReference } from "./versions.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -1015,6 +1017,28 @@ const syncReadmes = () => {
 	return ok;
 };
 
+// The tables of API.md and the brand package's README, which scripts/docs.mjs writes from the brand
+// types and the brand tables. Each run rewrites them, and --verify fails on a stale one.
+const syncDocs = async () => {
+	let output;
+	try {
+		output = await generateDocs({ root, parse });
+	} catch (error) {
+		if (!(error instanceof DocsError)) throw error;
+		console.error(error.message);
+		return false;
+	}
+	let ok = true;
+	for (const [file, text] of output) {
+		if (fs.readFileSync(path.join(root, file), "utf8") === text) continue;
+		if (verifying) {
+			console.error(`${file} has a stale table: run pnpm generate`);
+			ok = false;
+		} else fs.writeFileSync(path.join(root, file), text);
+	}
+	return ok;
+};
+
 // What an install records of every workspace package: its dependencies in pnpm-lock.yaml, and its
 // name and version in node_modules, where `verifyDepsBeforeRun` compares them before each script. Not
 // its peers. The bundle isn't in the workspace (see pnpm-workspace.yaml).
@@ -1179,6 +1203,7 @@ async function main() {
 	}
 	// After the copies, which set their versions.
 	if (!syncReadmes()) ok = false;
+	if (!(await syncDocs())) ok = false;
 	for (const [target, result] of results) {
 		// Only the copies' package.json files and the lib READMEs are committed.
 		if (verifying) {

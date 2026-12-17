@@ -23,10 +23,8 @@ export default {
 	"Intl.Locale#getTimeZones": { signatures: ["(): TimeZoneId[] | undefined"] },
 
 	"Temporal.PlainDate#toString": {
-		comment: [
-			"Options can drop the offset, time zone or seconds, so only the plain calls are branded. Each original",
-			"is restated last, as brands/es2024.mts explains for Math.floor.",
-		].join("\n"),
+		comment: "Options can drop the offset, time zone or seconds, so only the plain calls are branded.",
+		// Each original is restated last, as brands/es2024.mts explains for Math.floor.
 		...iso("IsoDate"),
 	},
 	"Temporal.PlainDate#toJSON": iso("IsoDate"),
@@ -63,10 +61,10 @@ export default {
 	"Temporal.ZonedDateTime": {
 		comment: "A day's length in hours varies around offset changes: 23, 24, 25 or 23.5.",
 		properties: {
+			hoursInDay: "Hours",
 			epochMilliseconds: "ValidEpochMilliseconds",
 			epochNanoseconds: "EpochNanoseconds",
 			timeZoneId: "TimeZoneId",
-			hoursInDay: "Hours",
 		},
 	},
 } satisfies Table;

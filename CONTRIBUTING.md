@@ -49,7 +49,7 @@ Each key names an API as code reaches it:
 
 A key starts at the module with that name (`fs` finds `"fs"` or `"node:fs"`), else at the global; `globalThis.` skips modules, for a global like `process` that is also a module.
 
-An entry lists its branded `signatures` as they'd follow the API's name, or `returns` to copy every original overload with a returned type swapped for its branded alias. A key naming an interface or class (`fs.Stats`, `ImportMeta`) can instead list `properties`, each with its branded type; only the copies can use them. A key naming a global constant (`NaN`) can list its branded type as `constant`, for a constant the runtime makes read-only. An entry's `comment` explains it to whoever edits the table; the copies leave it out. A key can hold an array of entries with different `only` lists when targets need different text. [`brands/types.mts`](brands/types.mts) types all of it, and `pnpm test` type-checks the tables against it: Node loads them with their types stripped.
+An entry lists its branded `signatures` as they'd follow the API's name, or `returns` to copy every original overload with a returned type swapped for its branded alias. A key naming an interface or class (`fs.Stats`, `ImportMeta`) can instead list `properties`, each with its branded type; only the copies can use them. A key naming a global constant (`NaN`) can list its branded type as `constant`, for a constant the runtime makes read-only. An entry's `comment` says what a user of the API should know about the brand (when it holds, what the other case is): `API.md` shows it as the note of the entry's row, and the copies leave it out. What only an editor of the table needs is a comment in the code. A key can hold an array of entries with different `only` lists when targets need different text. [`brands/types.mts`](brands/types.mts) types all of it, and `pnpm test` type-checks the tables against it: Node loads them with their types stripped.
 
 For every entry, the generator finds the original declarations in the copy's upstream, and fails with the entry's name when the API is missing, so a table never creates a method upstream doesn't have. It also fails on a key that two of a copy's tables list. Then, in both copies:
 
@@ -76,15 +76,23 @@ An entry's `only` list names `node26` for this copy.
 
 `packages/lib` is `@branded-types/lib`, so a user installs one package instead of an alias per lib. `pnpm generate` writes its `package.json`: a dependency on each lib copy at the version they all share (`"@typescript/lib-es5": "npm:@branded-types/lib-es5@7.1.7"`), which is its own version too. Its README is hand-written. TypeScript only finds a lib package at the top of the `node_modules` next to `tsconfig.json`, so the bundle works only where the package manager hoists its dependencies there: npm does, and pnpm with `publicHoistPattern: ["@typescript/lib-*"]`. It isn't in the workspace (`pnpm-workspace.yaml` excludes it), since its dependencies name versions that merging publishes; the root installs each copy instead. [`test/install.mjs`](test/install.mjs) packs the copies and installs the bundle with npm and with pnpm, with its dependencies pointed at the tarballs, and fails unless TypeScript loads every copy's files from it.
 
+### The docs' tables
+
+`pnpm generate` also writes the tables of `packages/builtins/API.md` and of the brand package's README ([`scripts/docs.mjs`](scripts/docs.mjs)), and `pnpm test` fails on a stale one. A table sits between a `<!-- generated: … -->` and a `<!-- /generated -->` comment; everything outside them is hand-written and stays.
+
+- The brand tables come from `packages/builtins/src/index.ts`: each brand with its doc comment, in the file's order, under the group whose `// ## Title` line it follows. The line under a title has the group's examples for the README.
+- The API tables come from `brands/`, a row per entry: its key, the type it writes, and its `comment` as the note. Entries next to each other with the same type share a row, and a note covers the APIs of its owner that follow it, so a family's comment goes on its first entry. A method's parameters are shown when they decide the type: several return types, or a branded parameter. The Node.js tables are split by module.
+- A new table in `brands/` needs a `<!-- generated: apis <table> -->` pair in `API.md`: the generator fails until a document shows it.
+
 ## Adding a brand
 
 To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the APIs still plain in the copies whose names suggest a brand (`mtimeNs`, `pid`, `href`), with where each is declared; `--json` prints them as JSON. Its matches are guesses from names, so check each against the steps below and the rules in [Brand tables](#brand-tables): a writable property, or a value the caller passes in, stays plain. Most stay plain for good, so [`scripts/candidates-baseline.json`](scripts/candidates-baseline.json) lists the ones already looked at, and only the others print: what a table change or an upstream release added since. `--all` prints every candidate. Once the new ones are branded or judged plain, `pnpm candidates --update` rewrites the baseline, which also drops the ones branded since. The weekly update PR counts the new ones.
 
-1. Add the brand type to `packages/builtins/src/index.ts`.
+1. Add the brand type to `packages/builtins/src/index.ts`, under its group's `// ## ` line and with a one-line doc comment: the docs list it from there, in that order.
 2. Add an entry to every table whose upstream has the API (`brands/es2024.mts` and up, `dom.mts`, `web.mts` or `node.mts`) and run `pnpm generate`.
 3. Add a `satisfies` line to the tests, and a `@ts-expect-error` line for the plain case that must stay unbranded. `pnpm test` fails when no type test of a project that loads the copy names the entry ([`test/coverage.mjs`](test/coverage.mjs)), and when a `@ts-expect-error` hides anything but one error of the code it names, as in `// @ts-expect-error TS2550: why`, or TS1360, a `satisfies` that doesn't hold, when it names none ([`test/expect-errors.mjs`](test/expect-errors.mjs)).
 4. If the brand claims a runtime fact (a path is absolute, a value is in kilobytes), check it in `test/runtime.mjs`.
-5. List it in `packages/builtins/API.md`. A new brand type also needs a doc comment, and a row in the brand tables of `API.md` and `packages/builtins/README.md`: `pnpm test` fails without them.
+5. Read what `pnpm generate` wrote into the tables of `packages/builtins/API.md` (see [The docs' tables](#the-docs-tables)), and add what a table can't say to the prose around them: what stays plain, and why.
 
 ## Adding a Node version
 

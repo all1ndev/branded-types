@@ -57,7 +57,9 @@ export default {
 	"ImportMeta#resolve": { signatures: ["(specifier: string, parent?: string | URL): AbsoluteUrl"] },
 	"fetch": {
 		comment:
-			"fetch bodies decode as UTF-8 with replacement. undici declares `text` as a property, so branding\nthe global Response would reject undici's own instances: only fetch()'s result is branded, with\nthe brand listed first in the intersection so its `text` wins. The original is restated last,\nas for Math.floor in es2024.",
+			"fetch bodies decode as UTF-8 with replacement. undici declares `text` as a property, so branding the global Response would reject undici's own instances: only fetch()'s result is branded.",
+		// The brand is listed first in the intersection so its `text` wins. The original is restated
+		// last, as for Math.floor in es2024.
 		signatures: [
 			"(input: string | URL | Request, init?: RequestInit): Promise<{ text(): Promise<WellFormedString> } & Response>",
 			// Same parameters as the original, so the generator wouldn't restate it on its own.
@@ -490,8 +492,8 @@ export default {
 		signatures: ["(source: string, destination: Uint8Array): TextEncoderEncodeIntoResult & { written: Bytes }"],
 	},
 	"TextDecoder#decode": {
-		comment:
-			"@types/node 26 declares the global TextDecoder and TextEncoder as extending util's, so they need the\nsame overloads: otherwise the DOM lib's declarations of them no longer match their base.",
+		// @types/node 26 declares the global TextDecoder and TextEncoder as extending util's, so they need
+		// the same overloads: otherwise the DOM lib's declarations of them no longer match their base.
 		signatures: ["(input?: NodeJS.AllowSharedBufferSource, options?: TextDecodeOptions): WellFormedString"],
 	},
 	"TextEncoder#encodeInto": {
@@ -653,13 +655,13 @@ export default {
 	"NodeJS.Process": {
 		comment: "The id functions are missing on Windows, so they stay optional.",
 		properties: {
-			pid: "Pid",
-			ppid: "Pid",
 			getuid: "() => Uid",
 			geteuid: "() => Uid",
 			getgid: "() => Gid",
 			getegid: "() => Gid",
 			getgroups: "() => Gid[]",
+			pid: "Pid",
+			ppid: "Pid",
 		},
 	},
 	"child_process.ChildProcess": {

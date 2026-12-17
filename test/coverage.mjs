@@ -1,39 +1,12 @@
-// Checks what adding a brand asks for besides the table entry (CONTRIBUTING.md#adding-a-brand), so a
-// step left out fails here rather than in a later review:
-// - every brand type has a doc comment, and a row in API.md's and the README's brand tables, which
-//   name no brand that isn't exported;
-// - every table entry is named in a type test of a project that loads its copy.
-// The second is a floor, not proof: it finds an API no test mentions, not a test that proves little.
+// Checks that every table entry is named in a type test of a project that loads its copy, so an
+// entry added without one (CONTRIBUTING.md#adding-a-brand) fails here rather than in a later review.
+// It is a floor, not proof: it finds an API no test mentions, not a test that proves little.
 import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const problems = [];
-
-const brandsFile = "packages/builtins/src/index.ts";
-const lines = read(brandsFile).split("\n");
-const brands = [];
-lines.forEach((line, i) => {
-	const name = line.match(/^export type (\w+) = Brand</)?.[1];
-	if (!name) return;
-	brands.push(name);
-	if (!lines[i - 1].startsWith("/**")) problems.push(`${brandsFile}:${i + 1}: ${name} has no doc comment`);
-});
-
-// The names in the brand column of a document's "## Brands" table.
-const listed = (file) => {
-	const section = read(file).match(/^## Brands\n([^]*?)(?=^## |(?![^]))/m)?.[1];
-	if (!section) throw new Error(`${file} has no "## Brands" section`);
-	const rows = section.split("\n").filter((line) => line.startsWith("|"));
-	return new Set(rows.flatMap((row) => [...row.split("|")[2].matchAll(/`(\w+)`/g)].map((m) => m[1])));
-};
-for (const file of ["packages/builtins/API.md", "packages/builtins/README.md"]) {
-	const names = listed(file);
-	for (const name of brands) if (!names.has(name)) problems.push(`${file}: the brand table doesn't list ${name}`);
-	for (const name of names)
-		if (!brands.includes(name)) problems.push(`${file}: the brand table lists ${name}, which isn't a brand`);
-}
 
 // The type tests of the projects that load each copy, and the tables written into it.
 const tests = (...folders) =>
@@ -79,4 +52,4 @@ for (const { tables, text } of copies)
 if (problems.length) {
 	for (const problem of problems) console.error(problem);
 	process.exitCode = 1;
-} else console.log("every brand is documented, and every table entry is in a type test");
+} else console.log("every table entry is in a type test");
