@@ -72,7 +72,7 @@ APIs in the `es2024` lib and below, so every supported `lib` has them.
 | `Date#getTime()`, `Date#valueOf()`                                                                                                                              | `ValidEpochMilliseconds \| NaN`                      |
 | `Date#toISOString()`                                                                                                                                            | `IsoUtcString`                                       |
 | `Date#toJSON()`                                                                                                                                                 | `IsoUtcString \| null`                               |
-| `Date#getTimezoneOffset()`                                                                                                                                      | `Minutes`                                            |
+| `Date#getTimezoneOffset()`                                                                                                                                      | `Minutes \| NaN`                                     |
 | `Date#setTime()` and every other `Date#set…()` method                                                                                                           | `ValidEpochMilliseconds \| NaN`                      |
 | `Date#toUTCString()`                                                                                                                                            | `HttpDate \| "Invalid Date"`                         |
 | `String#normalize()`, `normalize("NFC")`                                                                                                                        | `NfcString`                                          |
@@ -185,14 +185,14 @@ The [`@types/node` copy](../node/README.md) has these brands written in place, f
 
 ### Paths
 
-| API                                                                                                         | Returns                         |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `path.resolve()`, `process.cwd()`, `os.homedir()`, `os.tmpdir()`, `os.userInfo().homedir`                   | `AbsolutePath`                  |
-| `url.fileURLToPath()`, `module.findPackageJSON()`, `module.getCompileCacheDir()`, `require.resolve.paths()` | `AbsolutePath`                  |
-| `module.enableCompileCache().directory`                                                                     | `AbsolutePath \| undefined`     |
-| `fs.realpathSync()`, `fs.realpathSync.native()`, `fs/promises.realpath()`                                   | `AbsolutePath`                  |
-| `sqlite` `DatabaseSync#location()`                                                                          | `AbsolutePath \| null`          |
-| `path.isAbsolute(p)`                                                                                        | Type guard: `p is AbsolutePath` |
+| API                                                                                                                                      | Returns                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `path.resolve()`, `process.cwd()`, `import.meta.dirname`, `import.meta.filename`, `os.homedir()`, `os.tmpdir()`, `os.userInfo().homedir` | `AbsolutePath`                  |
+| `url.fileURLToPath()`, `module.findPackageJSON()`, `module.getCompileCacheDir()`, `require.resolve.paths()`                              | `AbsolutePath`                  |
+| `module.enableCompileCache().directory`                                                                                                  | `AbsolutePath \| undefined`     |
+| `fs.realpathSync()`, `fs.realpathSync.native()`, `fs/promises.realpath()`                                                                | `AbsolutePath`                  |
+| `sqlite` `DatabaseSync#location()`                                                                                                       | `AbsolutePath \| null`          |
+| `path.isAbsolute(p)`                                                                                                                     | Type guard: `p is AbsolutePath` |
 
 Given an `AbsolutePath`, these keep the brand: `path.join()`, `path.normalize()`, `path.dirname()`, `path.toNamespacedPath()`, `path.parse().dir` and `.root`, `fs.mkdtempSync()`, `fs.mkdirSync(…, { recursive: true })`, `fs/promises.mkdtemp()`, `fs/promises.mkdir(…, { recursive: true })`, `fs.mkdtempDisposableSync().path` and `fs/promises.mkdtempDisposable().path`. `path.posix` and `path.win32` get the same overloads.
 

@@ -4,10 +4,12 @@
 // For each table entry it finds the original declarations in the target's lib or @types/node and
 // rewrites them in place (see generateCopy).
 //
-// Usage: node scripts/generate.mjs [--check] [--verify] [target...]
+// Usage: node scripts/generate.mjs [--check] [--verify | --frozen] [target...]
 //   --check    type-check each copy as an install loads it
 //   --verify   write nothing; fail when a committed file of a copy differs from the output (each
 //              package.json, and the lib packages' READMEs)
+//   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
+//              committed file fails instead of being rewritten
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -64,6 +66,8 @@ const brandsFile = "packages/builtins/src/index.ts";
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const selected = args.filter((a) => !a.startsWith("--"));
+// Both compare the committed files with the output before anything is written.
+const verifying = flag("--verify") || flag("--frozen");
 
 class EntryError extends Error {}
 const fail = (key, target, message) => {
@@ -945,7 +949,7 @@ const syncReadmes = () => {
 		const current = fs.readFileSync(path.join(root, file), "utf8");
 		const updated = withVersions(current);
 		if (current === updated) continue;
-		if (flag("--verify")) {
+		if (verifying) {
 			console.error(`${file} names old versions: run pnpm generate`);
 			ok = false;
 		} else fs.writeFileSync(path.join(root, file), updated);
@@ -1094,7 +1098,13 @@ const checkCopy = (target, { outFile: out, files, checks, config }) => {
 	return diagnostics.length === 0;
 };
 
-await main();
+// Also after an error that isn't a table entry's, which would otherwise leave both behind.
+try {
+	await main();
+} finally {
+	api.close();
+	fs.rmSync(path.dirname(empty), { recursive: true, force: true });
+}
 
 async function main() {
 	let ok = true;
@@ -1113,9 +1123,13 @@ async function main() {
 	if (!syncReadmes()) ok = false;
 	for (const [target, result] of results) {
 		// Only the copies' package.json files and the lib READMEs are committed.
-		if (flag("--verify")) {
-			if (!verifyCopy(target, result)) ok = false;
-			continue;
+		if (verifying) {
+			// A copy that fails stays as it is, so the stale file is still there to compare.
+			if (!verifyCopy(target, result)) {
+				ok = false;
+				continue;
+			}
+			if (flag("--verify")) continue;
 		}
 		writeCopy(target, result);
 		console.log(`wrote ${target.from ? target.out : `${target.out}/${target.folderPrefix}*`}`);
@@ -1123,7 +1137,5 @@ async function main() {
 	}
 	// After the copies are written, since pnpm reads their package.json files.
 	syncInstall(manifests);
-	api.close();
-	fs.rmSync(path.dirname(empty), { recursive: true });
 	process.exitCode = ok ? 0 : 1;
 }

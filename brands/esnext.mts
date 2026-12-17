@@ -25,7 +25,7 @@ export default {
 	"Temporal.PlainDate#toString": {
 		comment: [
 			"Options can drop the offset, time zone or seconds, so only the plain calls are branded. Each original",
-			"is restated last, as es2024/index.ts explains for Math.floor.",
+			"is restated last, as brands/es2024.mts explains for Math.floor.",
 		].join("\n"),
 		...iso("IsoDate"),
 	},

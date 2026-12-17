@@ -1,6 +1,7 @@
 #!/bin/sh
 # Type-checks every test project, runs the runtime and version checks, and installs @branded-types/lib
-# with npm and pnpm.
+# with npm and pnpm. Runs after the build (`pnpm test` builds with --frozen, which also fails on a stale
+# committed file).
 set -e
 projects="
 test
@@ -20,4 +21,3 @@ done
 node test/runtime.mjs
 node test/versions.mjs
 node test/install.mjs
-node scripts/generate.mjs --verify

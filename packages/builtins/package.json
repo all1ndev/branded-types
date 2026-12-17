@@ -32,7 +32,7 @@
 		"API.md"
 	],
 	"scripts": {
-		"prepack": "pnpm --dir ../.. build"
+		"prepack": "rm -rf dist && node ../../node_modules/typescript/bin/tsc -p src"
 	},
 	"peerDependencies": {
 		"typescript": ">=7.1.1-rc"

@@ -50,7 +50,7 @@ Requires TypeScript 7.1 or later, and `@types/node` 26 or later.
 
 ## Branded functions and methods
 
-Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-all1ndevbranded-types-node) lists for Node.js. Written in place, a branded overload replaces the original with the same parameters instead of being added next to it.
+Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-branded-typesnode) lists for Node.js. Written in place, a branded overload replaces the original with the same parameters instead of being added next to it.
 
 ## Branded properties
 
@@ -62,19 +62,21 @@ Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages
 | `Stats#atimeMs`, `#mtimeMs`, `#ctimeMs`, `#birthtimeMs`                                                                                                                    | `EpochMilliseconds`                    |
 | `import.meta.dirname`, `import.meta.filename`                                                                                                                              | `AbsolutePath`                         |
 | `performance.timeOrigin`                                                                                                                                                   | `EpochMilliseconds`                    |
+| `PerformanceResourceTiming#fetchStart`, `#responseEnd` and its other `…Start` and `…End` timestamps                                                                        | `PerformanceTimestamp`                 |
 | `PerformanceEntry#duration`, `EventLoopUtilization#idle`, `#active`                                                                                                        | `Milliseconds`                         |
 | `AddressInfo#address`, `AddressInfo#port`                                                                                                                                  | `IPv4 \| IPv6`, `Port`                 |
 | `SoaRecord#refresh`, `#retry`, `#expire`, `#minttl`                                                                                                                        | `Seconds`                              |
 | `PeerCertificate#fingerprint`, `#fingerprint256`, `#fingerprint512`                                                                                                        | `ColonHexFingerprint`                  |
 | `StatementResultingChanges#changes`, `#lastInsertRowid` (`node:sqlite`)                                                                                                    | `Integer \| bigint`                    |
 | `CallSiteObject#lineNumber`, `#columnNumber` (`util.getCallSites()`)                                                                                                       | `OneBased`                             |
-| `process.pid`, `process.ppid`, `ChildProcess#pid`                                                                                                                          | `Pid`                                  |
+| `process.pid`, `process.ppid`, `ChildProcess#pid`; `SpawnSyncReturns#pid`                                                                                                  | `Pid`; `Pid \| 0`                      |
 | `process.getuid()`, `#geteuid()`, `#getgid()`, `#getegid()`, `#getgroups()`                                                                                                | `Uid`, `Gid`                           |
 | `X509Certificate#fingerprint`, `#fingerprint256`, `#fingerprint512`                                                                                                        | `ColonHexFingerprint`                  |
 | `Socket#remoteAddress`, `#remotePort`, `#localAddress`, `#localPort`; `SocketAddress#address`, `#port`; `dgram` `RemoteInfo#address`, `#port`                              | `IPv4 \| IPv6`, `Port`                 |
 | `Socket#bytesRead`, `#bytesWritten`, `ReadStream#bytesRead`, `WriteStream#bytesWritten`, `Zlib#bytesWritten`, `RemoteInfo#size`, `Blob#size`, `KeyObject#symmetricKeySize` | `Bytes`                                |
 | `RecordWithTtl#address`, `#ttl`; `SrvRecord#port`                                                                                                                          | `IPv4 \| IPv6`, `Seconds`; `Port`      |
 | `FileHandle#fd`                                                                                                                                                            | `FileDescriptor`                       |
+| `Socket#timeout` (`undefined` until set)                                                                                                                                   | `Milliseconds`                         |
 | `Http2Session#localSettings`, `#remoteSettings` size settings; `SessionState` and `StreamState` window and table sizes                                                     | `Bytes`                                |
 | `performance.nodeTiming`: `#nodeStart`, `#v8Start`, `#environment`, `#bootstrapComplete`; `#idleTime`                                                                      | `PerformanceTimestamp`; `Milliseconds` |
 | `URL#origin`                                                                                                                                                               | `Origin \| "null"`                     |

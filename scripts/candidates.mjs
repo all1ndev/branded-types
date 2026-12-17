@@ -129,6 +129,8 @@ const branded = (text) => /@branded-types\/builtins|branded\.js"/.test(text);
 const api = new API({ cwd: root });
 const empty = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
 fs.writeFileSync(empty, "");
+// However the script ends: a thrown error and --update's process.exit() included.
+process.on("exit", () => fs.rmSync(path.dirname(empty), { recursive: true, force: true }));
 const program = api
 	.createSnapshot({
 		createPrograms: [
@@ -214,6 +216,8 @@ for (const fileName of program.getSourceFileNames()) {
 	};
 	visit(source, []);
 }
+// Everything below works from what the loop collected.
+api.close();
 
 // A member name branded on any type, so one inherited from a plain base (`StatsBase#size`, branded
 // on `Stats`) can be told apart.

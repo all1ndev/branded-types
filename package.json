@@ -9,8 +9,9 @@
 		"build": "sh scripts/build.sh",
 		"generate": "node scripts/generate.mjs --check",
 		"candidates": "node scripts/candidates.mjs",
-		"test": "pnpm run build && sh scripts/test.sh",
-		"format": "prettier --write --ignore-unknown ."
+		"test": "sh scripts/build.sh --frozen && sh scripts/test.sh",
+		"format": "prettier --write --ignore-unknown .",
+		"format:check": "prettier --check --ignore-unknown ."
 	},
 	"devDependencies": {
 		"@all1ndev/prettier-config": "^2.0.0",

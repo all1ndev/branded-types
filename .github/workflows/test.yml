@@ -7,6 +7,10 @@ on:
     # The update workflow starts it on its PR's branch: a PR opened with GITHUB_TOKEN starts no workflows.
     workflow_dispatch:
 
+# Nothing here writes to the repository, whatever its default token allows.
+permissions:
+    contents: read
+
 jobs:
     test:
         strategy:
@@ -23,6 +27,7 @@ jobs:
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
             - run: pnpm test
+            - run: pnpm run format:check
 
     # The brands' path claims also need to hold on real Windows paths.
     runtime-windows:

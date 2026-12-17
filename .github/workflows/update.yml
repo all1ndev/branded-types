@@ -71,6 +71,8 @@ jobs:
     # fails here before anyone moves to it.
     latest:
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
         steps:
             - uses: actions/checkout@v7
             # The version in package.json's packageManager field.

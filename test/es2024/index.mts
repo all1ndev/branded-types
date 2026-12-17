@@ -66,6 +66,8 @@ if (Number.isFinite(value)) {
 	value satisfies B.Integer;
 }
 
+new Date().getTimezoneOffset() satisfies B.Minutes | B.NaN;
+// @ts-expect-error NaN for an invalid date
 new Date().getTimezoneOffset() satisfies B.Minutes;
 raw.toWellFormed() satisfies B.WellFormedString;
 if (raw.isWellFormed()) {
