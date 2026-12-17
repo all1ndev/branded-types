@@ -924,6 +924,7 @@ const brandsRange = (version) => {
 // major and minor. Only a new one of those changes them, which each run rewrites, and --verify fails
 // on a stale one.
 const versionedReadmes = [
+	"README.md",
 	"packages/builtins/README.md",
 	"packages/node/README.md",
 	"packages/lib/README.md",
