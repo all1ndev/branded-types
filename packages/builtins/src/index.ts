@@ -150,6 +150,7 @@ export type TimeZoneId = Brand<string, "TimeZoneId">;
 export type NaN = Brand<number, "NaN">;
 /** A number that is not NaN or ±Infinity. */
 export type Finite = Brand<number, "Finite">;
+/** A number with no fractional part, as `Number.isInteger()` checks. Also `Finite`. */
 export type Integer = Brand<number, "Finite" | "Integer">;
 /** An integer between `Number.MIN_SAFE_INTEGER` and `Number.MAX_SAFE_INTEGER`. */
 export type SafeInteger = Brand<number, "Finite" | "Integer" | "SafeInteger">;

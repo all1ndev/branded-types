@@ -952,23 +952,28 @@ const syncReadmes = () => {
 	return ok;
 };
 
-// The dependencies of every workspace package. pnpm-lock.yaml records these, but not a package's
-// version or peers, so only a change here makes it stale. The bundle isn't in the workspace (see
-// pnpm-workspace.yaml).
+// What an install records of every workspace package: its dependencies in pnpm-lock.yaml, and its
+// name and version in node_modules, where `verifyDepsBeforeRun` compares them before each script. Not
+// its peers. The bundle isn't in the workspace (see pnpm-workspace.yaml).
 const bundleFolders = new Set(targets.filter((t) => t.bundle).map((t) => t.bundle.folder));
-const workspaceDependencies = () =>
+const workspaceManifests = () =>
 	JSON.stringify(
 		fs
 			.readdirSync(path.join(root, "packages"))
 			.filter((dir) => !bundleFolders.has(dir))
 			.map((dir) => path.join(root, "packages", dir, "package.json"))
 			.filter((file) => fs.existsSync(file))
-			.map((file) => [file, JSON.parse(fs.readFileSync(file, "utf8")).dependencies ?? {}]),
+			.map((file) => {
+				const { name, version, dependencies = {} } = JSON.parse(fs.readFileSync(file, "utf8"));
+				return [file, name, version, dependencies];
+			}),
 	);
-// Installs again when a regenerated copy's dependencies changed (upstream moved undici-types), so the
-// lockfile and node_modules follow it. `pnpm install --frozen-lockfile` fails on a stale lockfile.
-const syncLockfile = (before) => {
-	if (workspaceDependencies() === before) return;
+// Installs again when a regenerated copy's version or dependencies changed (a brand bumped it,
+// upstream moved undici-types), so the lockfile, node_modules and pnpm's record of the workspace
+// follow it. Otherwise `pnpm install --frozen-lockfile` fails on a stale lockfile, and the next
+// `pnpm test` on a version that isn't the installed one.
+const syncInstall = (before) => {
+	if (workspaceManifests() === before) return;
 	execFileSync("pnpm", ["install", "--no-frozen-lockfile"], {
 		cwd: root,
 		stdio: "inherit",
@@ -1093,7 +1098,7 @@ await main();
 async function main() {
 	let ok = true;
 	const results = [];
-	const dependencies = workspaceDependencies();
+	const manifests = workspaceManifests();
 	for (const target of targets.filter((t) => !selected.length || selected.includes(t.name))) {
 		try {
 			results.push([target, await generateCopy(target)]);
@@ -1116,7 +1121,7 @@ async function main() {
 		if (flag("--check") && !checkCopy(target, result)) ok = false;
 	}
 	// After the copies are written, since pnpm reads their package.json files.
-	syncLockfile(dependencies);
+	syncInstall(manifests);
 	api.close();
 	fs.rmSync(path.dirname(empty), { recursive: true });
 	process.exitCode = ok ? 0 : 1;
