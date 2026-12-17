@@ -81,13 +81,14 @@ jobs:
               with:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
-            # The peer range, not @latest: a range that starts at a prerelease still installs it until a
-            # stable release satisfies it. Saved to package.json and the lockfile, which this job
-            # doesn't commit. Like every install here, a version less than a day old fails it.
+            # The brand types' peer range, not @latest: a range that starts at a prerelease still
+            # installs it until a stable release satisfies it. Saved to package.json and the lockfile,
+            # which this job doesn't commit. Like every install here, a version less than a day old
+            # fails it.
             - run: >-
                   pnpm add --workspace-root --save-dev
                   @types26/node@npm:@types/node@latest
-                  "typescript@>=7.1.1-rc"
+                  "typescript@$(node -p "require('./packages/builtins/package.json').peerDependencies.typescript")"
             - run: pnpm ls @types26/node typescript
             # A new release changes what the copies publish, and so their committed package.json files.
             # Regenerating updates them, and still fails when an entry no longer

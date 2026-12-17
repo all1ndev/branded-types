@@ -15,14 +15,16 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
 
 const root = path.resolve(import.meta.dirname, "..");
-const json = process.argv.includes("--json");
-const all = process.argv.includes("--all");
-const update = process.argv.includes("--update");
+// Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
+const {
+	values: { json, all, update },
+} = parseArgs({ options: { json: { type: "boolean" }, all: { type: "boolean" }, update: { type: "boolean" } } });
 const baselineFile = path.join(root, "scripts/candidates-baseline.json");
 
 // Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it

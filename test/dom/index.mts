@@ -209,3 +209,9 @@ media.currentSrc satisfies B.AbsoluteUrl;
 media.src satisfies B.AbsoluteUrl;
 declare const motion: DeviceMotionEvent;
 motion.interval satisfies B.Milliseconds;
+declare const destination: NavigationDestination;
+destination.url satisfies B.AbsoluteUrl;
+declare const historyEntry: NavigationHistoryEntry;
+historyEntry.url satisfies B.AbsoluteUrl | null;
+// @ts-expect-error null when a referrer policy hides another document's URL
+historyEntry.url satisfies B.AbsoluteUrl;

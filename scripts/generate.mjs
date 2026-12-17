@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
@@ -56,6 +57,9 @@ const targets = [
 		folderPrefix: "lib-",
 		packagePrefix: "@branded-types/lib-",
 		readme: "scripts/lib-README.md",
+		// The lib files mark what the runtime makes read-only (@types/node mostly doesn't), so a
+		// property brand must land on a `readonly` property or a getter.
+		readonlyProperties: true,
 		// One package that depends on every lib package under its @typescript/lib-* name, for a package
 		// manager that hoists them where TypeScript looks. Its README is hand-written.
 		bundle: { folder: "lib", packageName: "@branded-types/lib" },
@@ -63,11 +67,19 @@ const targets = [
 ];
 const brandsFile = "packages/builtins/src/index.ts";
 
-const args = process.argv.slice(2);
-const flag = (name) => args.includes(name);
-const selected = args.filter((a) => !a.startsWith("--"));
+// Strict: a misspelled flag or target fails, rather than run as if it weren't there (`--frozn` would
+// write the copies it was meant to verify, and an unknown target would generate nothing and pass).
+const { values: flags, positionals: selected } = parseArgs({
+	options: { check: { type: "boolean" }, verify: { type: "boolean" }, frozen: { type: "boolean" } },
+	allowPositionals: true,
+});
+const unknown = selected.filter((name) => !targets.some((t) => t.name === name));
+if (unknown.length) {
+	console.error(`unknown target ${unknown.join(", ")}: the targets are ${targets.map((t) => t.name).join(", ")}`);
+	process.exit(1);
+}
 // Both compare the committed files with the output before anything is written.
-const verifying = flag("--verify") || flag("--frozen");
+const verifying = flags.verify || flags.frozen;
 
 class EntryError extends Error {}
 const fail = (key, target, message) => {
@@ -472,6 +484,28 @@ const generateCopy = async (target) => {
 		);
 		if (!own.length) fail(key, target.name, `${target.from} doesn't declare ${site.interface.name}`);
 		const declared = checker.getDeclaredTypeOfSymbol(site.interface);
+		// A type another copy declares too (the DOM lib's Blob and node:buffer's) carries the same
+		// brands in both, or one's objects stop fitting the other's type. A property left plain here
+		// says why in `plain`.
+		const elsewhere = new Set();
+		for (const twin of twins.get(site.interface.name) ?? [])
+			for (const [name, branded] of Object.entries(twin.properties)) {
+				if (!checker.getPropertyOfType(declared, name)) continue;
+				elsewhere.add(name);
+				const here = entry.properties[name];
+				if (here === branded || (here === undefined && entry.plain?.[name])) continue;
+				fail(
+					key,
+					target.name,
+					here === undefined
+						? `${twin.table} brands ${twin.key}#${name} as ${branded}: brand it here too, or say why not in \`plain\``
+						: `brands ${name} as ${here}, but ${twin.table} brands ${twin.key}#${name} as ${branded}`,
+				);
+			}
+		for (const name of Object.keys(entry.plain ?? {})) {
+			if (name in entry.properties) fail(key, target.name, `${name} is both branded and in \`plain\``);
+			if (!elsewhere.has(name)) fail(key, target.name, `\`plain\` lists ${name}, which no other table brands`);
+		}
 		for (const [name, branded] of Object.entries(entry.properties)) {
 			const property =
 				checker.getPropertyOfType(declared, name) ??
@@ -490,6 +524,10 @@ const generateCopy = async (target) => {
 			)
 				fail(key, target.name, `${name} is not a property or a getter without a setter`);
 			if (!declarations.every(ours)) fail(key, target.name, `${name} is declared outside ${target.from}`);
+			const isReadonly = (d) =>
+				is.isGetAccessorDeclaration(d) || d.modifiers?.some((m) => m.kind === SyntaxKind.ReadonlyKeyword);
+			if (target.readonlyProperties && !declarations.every(isReadonly))
+				fail(key, target.name, `${name} is writable: brand only read-only properties`);
 			const text = qualify(key, branded);
 			// Fully qualified, so a type the module keeps to itself (http2's Settings) still resolves.
 			const original = checker.typeToString(
@@ -580,14 +618,13 @@ const generateCopy = async (target) => {
 			return;
 		}
 
-		const isComment = (s) => s.startsWith("//");
 		const wrap = (t) => `declare function f${t};`;
 		if (inherited) {
 			if (!("signatures" in entry)) fail(key, target.name, "inherits the method; list its signatures");
 			const own = declarationsOf(site.interface).filter((d) => is.isInterfaceDeclaration(d) && ours(d));
 			if (!own.length) fail(key, target.name, `${target.from} doesn't declare ${site.interface.name}`);
 			const last = originals.at(-1);
-			const listed = entry.signatures.filter((s) => !isComment(s));
+			const listed = [...entry.signatures];
 			if (parametersKey(listed.at(-1)) !== parametersKey(signatureText(last)))
 				listed.push(signatureText(last, { thisNever: originals.length > 1 }));
 			let addition = additions.find((a) => sameNode(a.home, own[0]));
@@ -598,7 +635,7 @@ const generateCopy = async (target) => {
 				});
 			return;
 		}
-		const branded = entry.signatures.filter((s) => !isComment(s));
+		const branded = entry.signatures;
 		const keyOf = new Map(branded.map((s) => [parametersKey(s), s]));
 		const dropped = originals.filter((d) => keyOf.has(parametersKey(signatureText(d))));
 		const kept = originals.filter((d) => !dropped.includes(d));
@@ -657,8 +694,29 @@ const generateCopy = async (target) => {
 		}
 	};
 
+	// The property entries of the tables this copy doesn't read, by the name of the type each brands.
+	const twins = new Map();
+	for (const other of targets)
+		for (const tableFile of other.tables.filter((t) => !target.tables.includes(t))) {
+			const { default: table } = await import(path.join(root, tableFile));
+			for (const [key, value] of Object.entries(table))
+				for (const entry of [value].flat()) {
+					if (!("properties" in entry) || (entry.only && !entry.only.includes(other.only))) continue;
+					const name = key.split(".").at(-1);
+					const list = twins.get(name) ?? twins.set(name, []).get(name);
+					if (!list.some((t) => t.key === key && t.table === tableFile))
+						list.push({ key, table: tableFile, properties: entry.properties });
+				}
+		}
+
+	// A key in two of a copy's tables would be written once, with nothing saying which entry won.
+	const tableOf = new Map();
 	for (const tableFile of target.tables) {
 		const { default: table, prelude = "" } = await import(path.join(root, tableFile));
+		for (const key of Object.keys(table)) {
+			if (tableOf.has(key)) fail(key, target.name, `is in both ${tableOf.get(key)} and ${tableFile}`);
+			tableOf.set(key, tableFile);
+		}
 		// Prelude aliases, like `type BrandedUUID = UUID` for text inside "node:crypto", are written
 		// out as their types.
 		preludes = new Map();
@@ -1129,11 +1187,11 @@ async function main() {
 				ok = false;
 				continue;
 			}
-			if (flag("--verify")) continue;
+			if (flags.verify) continue;
 		}
 		writeCopy(target, result);
 		console.log(`wrote ${target.from ? target.out : `${target.out}/${target.folderPrefix}*`}`);
-		if (flag("--check") && !checkCopy(target, result)) ok = false;
+		if (flags.check && !checkCopy(target, result)) ok = false;
 	}
 	// After the copies are written, since pnpm reads their package.json files.
 	syncInstall(manifests);

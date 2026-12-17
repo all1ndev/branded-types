@@ -72,7 +72,7 @@ export default {
 			'(form: "NFD"): NfdString',
 			'(form: "NFKC"): NfkcString',
 			'(form: "NFKD"): NfkdString',
-			"// NFC is the default form.",
+			// NFC is the default form.
 			"(): NfcString",
 		],
 	},

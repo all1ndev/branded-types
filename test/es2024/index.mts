@@ -34,7 +34,7 @@ decodeURIComponent(encodeURIComponent(raw)) satisfies string;
 encodeURI(raw) satisfies B.EncodedUriComponent;
 // @ts-expect-error
 raw satisfies B.Json;
-// @ts-expect-error no host APIs are declared
+// @ts-expect-error TS2304: no host APIs are declared
 btoa(raw);
 
 new Date().toISOString() satisfies B.IsoUtcString;
@@ -185,7 +185,7 @@ Intl.getCanonicalLocales(raw).indexOf(raw) satisfies B.SafeInteger;
 declare const integers: readonly B.Integer[];
 integers.lastIndexOf(1.5) satisfies B.SafeInteger;
 declare const letters: ("a" | "b")[];
-// @ts-expect-error unbranded element types stay exact
+// @ts-expect-error TS2769: unbranded element types stay exact
 letters.includes("c");
 
 // A branded overload replaces the original with the same parameters, so a method reflected through

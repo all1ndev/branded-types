@@ -10,5 +10,5 @@ encodeURIComponent(raw) satisfies B.EncodedUriComponent;
 NaN satisfies B.NaN;
 Intl.Collator.supportedLocalesOf(raw) satisfies B.LanguageTag[];
 Intl.DateTimeFormat.supportedLocalesOf([raw]) satisfies B.LanguageTag[];
-// @ts-expect-error no es2015 copy: Number.isNaN isn't declared
+// @ts-expect-error TS2550: no es2015 copy, so Number.isNaN isn't declared
 Number.isNaN(raw);

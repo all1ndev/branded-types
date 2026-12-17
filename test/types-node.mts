@@ -24,7 +24,7 @@ stats.mtimeMs satisfies B.EpochMilliseconds;
 stats.ctimeMs satisfies B.EpochMilliseconds;
 stats.birthtimeMs satisfies B.EpochMilliseconds;
 // Stats built by hand, as memfs or a test fake does, need branded values.
-// @ts-expect-error
+// @ts-expect-error TS2322: a plain number is not Bytes
 ({ ...stats, size: 1 }) satisfies fs.Stats;
 // BigIntStats shares StatsBase and stays unbranded.
 declare const bigStats: fs.BigIntStats;
