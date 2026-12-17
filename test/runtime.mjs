@@ -299,6 +299,72 @@ assert.equal(
 );
 for (const [index, match] of [..."aa".matchAll(/a/g)].entries()) assert.equal(match.index, index);
 
+// The same claims on random inputs, since the samples above are only the cases someone thought of.
+// Seeded, so a failure repeats, and its message has the input.
+let seed = 0x9e3779b9;
+const random = (bound) => {
+	seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+	return Math.floor((seed / 2 ** 32) * bound);
+};
+const pieces = [
+	"/",
+	"\\",
+	".",
+	"..",
+	":",
+	"C:",
+	"c",
+	"a",
+	"?",
+	"*",
+	" ",
+	"",
+	"//",
+	"\\\\",
+	"\\\\?\\",
+	"UNC",
+	"\0",
+	"é",
+];
+const randomPath = () => Array.from({ length: random(7) }, () => pieces[random(pieces.length)]).join("");
+for (const flavor of ["posix", "win32"]) {
+	const p = path[flavor];
+	for (let i = 0; i < 20_000; i++) {
+		const input = randomPath();
+		if (!p.isAbsolute(input)) continue;
+		const rest = [randomPath(), randomPath()];
+		for (const [name, output] of Object.entries({
+			"join": p.join(input, ...rest),
+			"normalize": p.normalize(input),
+			"dirname": p.dirname(input),
+			"toNamespacedPath": p.toNamespacedPath(input),
+			"parse().dir": p.parse(input).dir,
+			"parse().root": p.parse(input).root,
+			"resolve": p.resolve(...rest),
+		})) {
+			assert.ok(p.isAbsolute(output), `${flavor}.${name}: ${JSON.stringify([input, ...rest])} -> ${output}`);
+		}
+	}
+}
+for (let i = 0; i < 2_000; i++) {
+	const bytes = Buffer.from(Array.from({ length: random(12) }, () => random(256)));
+	const from = `bytes ${bytes.toString("hex")}`;
+	for (const encoding of ["utf-8", "utf-16le", "latin1"]) {
+		assert.ok(new TextDecoder(encoding).decode(bytes).isWellFormed(), `TextDecoder(${encoding}): ${from}`);
+	}
+	for (const encoding of ["utf8", "latin1", "ascii"]) {
+		assert.ok(bytes.toString(encoding).isWellFormed(), `Buffer#toString(${encoding}): ${from}`);
+	}
+	assert.match(bytes.toString("hex"), /^([0-9a-f]{2})*$/);
+	assert.match(bytes.toString("base64"), /^[A-Za-z0-9+/]*={0,2}$/);
+	assert.match(bytes.toString("base64url"), /^[A-Za-z0-9_-]*$/);
+	// A time value is NaN or an integer within ±8.64e15, whatever the Date was made from.
+	const time = (random(2) ? 1 : -1) * random(2 ** 31) * 10 ** random(9) + random(2) / 2;
+	const value = new Date(time).getTime();
+	assert.ok(Number.isNaN(value) || (Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15), `Date(${time})`);
+	if (!Number.isNaN(value)) assert.match(new Date(time).toISOString(), /^([+-]\d{6}|\d{4})-\d\d-\d\dT[\d:.]{12}Z$/);
+}
+
 const timeout = setTimeout(() => {
 	assert.equal(+timeout, executionAsyncId(), "a Timeout converts to its async id");
 	console.log("runtime checks passed");

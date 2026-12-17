@@ -13,7 +13,7 @@ export default {
 	"Buffer#toString": {
 		signatures: [
 			"<E extends BinaryEncoding | TextEncoding>(encoding: E, start?: number, end?: number): Encoded<E, string>",
-			'// UTF-8 decoding replaces invalid input with U+FFFD; "utf16le" can give lone surrogates.',
+			// UTF-8 decoding replaces invalid input with U+FFFD; "utf16le" can give lone surrogates.
 			"(encoding?: TextEncoding, start?: number, end?: number): WellFormedString",
 		],
 	},
@@ -75,7 +75,8 @@ export default {
 		signatures: ["(previousValue?: CpuUsage): CpuUsage & { user: Microseconds; system: Microseconds }"],
 	},
 	"NodeJS.Process#umask": {
-		signatures: ["(): FileMode", "// Returns the previous mask.", "(mask: string | number): FileMode"],
+		comment: "Setting the mask returns the previous one.",
+		signatures: ["(): FileMode", "(mask: string | number): FileMode"],
 	},
 	"NodeJS.Process#resourceUsage": {
 		signatures: [
@@ -617,6 +618,7 @@ export default {
 	"perf_hooks.PerformanceEntry": { properties: { duration: "Milliseconds" } },
 	"perf_hooks.PerformanceResourceTiming": {
 		comment: "The same timestamps the DOM lib brands, so Node's entries still fit its type.",
+		plain: { name: "performance.markResourceTiming() takes it from its caller, as any string." },
 		properties: {
 			connectEnd: "PerformanceTimestamp",
 			connectStart: "PerformanceTimestamp",

@@ -12,7 +12,11 @@ ffi.dlsym(lib, "f") satisfies B.Pointer;
 ffi.getRawPointer(new ArrayBuffer(8)) satisfies B.Pointer;
 ffi.getCurrentEventLoop() satisfies B.Pointer;
 ffi.getUint32(pointer) satisfies B.Uint32;
+ffi.getInt8(pointer) satisfies B.SafeInteger;
+ffi.getUint8(pointer) satisfies B.SafeInteger;
 ffi.getInt16(pointer, 2) satisfies B.SafeInteger;
+ffi.getUint16(pointer) satisfies B.SafeInteger;
+ffi.getInt32(pointer) satisfies B.SafeInteger;
 // @ts-expect-error
 ffi.getFloat64(pointer) satisfies B.SafeInteger;
 pointer satisfies bigint;

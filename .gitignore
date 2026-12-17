@@ -1,5 +1,7 @@
 node_modules
 dist
+# test/expect-errors.mjs compiles a copy of test/ here, and removes it.
+/.expect-errors
 # The @types/node copy is built by scripts/generate.mjs; only its README and package.json are committed.
 /packages/node/*
 !/packages/node/README.md

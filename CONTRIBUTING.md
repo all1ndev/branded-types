@@ -2,7 +2,8 @@
 
 ```sh
 pnpm install
-pnpm test       # builds and type-checks every package, type-checks every test project, runs runtime checks, installs @branded-types/lib
+pnpm test       # builds and type-checks every package, type-checks the tables and every test project, runs runtime checks, installs @branded-types/lib
+pnpm check      # pnpm test, then the formatting check: what CI runs
 pnpm generate   # regenerates the @types/node copy and the lib copies from brands/, and type-checks them
 pnpm candidates # lists APIs still plain in the copies whose names suggest a brand, beyond the baseline
 ```
@@ -31,7 +32,7 @@ The root is a private pnpm workspace with the tables, the generator and the test
 | `brands/`                        | Brand tables: where each brand lands. `scripts/generate.mjs` writes them into the copies                      |
 | `test/`                          | Type-level tests (`satisfies`, `@ts-expect-error`) against the copies, and `runtime.mjs`                      |
 
-Each folder has its own `tsconfig.json`, so editors check it against the right `lib` and `@types/node`.
+`brands/` and each test folder have their own `tsconfig.json`, so editors check them against the right `lib` and `@types/node`, and `pnpm test` type-checks every one it finds under them.
 
 ## Brand tables
 
@@ -48,11 +49,11 @@ Each key names an API as code reaches it:
 
 A key starts at the module with that name (`fs` finds `"fs"` or `"node:fs"`), else at the global; `globalThis.` skips modules, for a global like `process` that is also a module.
 
-An entry lists its branded `signatures` as they'd follow the API's name, or `returns` to copy every original overload with a returned type swapped for its branded alias. A key naming an interface or class (`fs.Stats`, `ImportMeta`) can instead list `properties`, each with its branded type; only the copies can use them. A key naming a global constant (`NaN`) can list its branded type as `constant`, for a constant the runtime makes read-only. A `"// text"` line among the signatures and an entry's `comment` explain the entry to whoever edits the table; the copies leave both out. A key can hold several entries with different `only` lists when versions need different text.
+An entry lists its branded `signatures` as they'd follow the API's name, or `returns` to copy every original overload with a returned type swapped for its branded alias. A key naming an interface or class (`fs.Stats`, `ImportMeta`) can instead list `properties`, each with its branded type; only the copies can use them. A key naming a global constant (`NaN`) can list its branded type as `constant`, for a constant the runtime makes read-only. An entry's `comment` explains it to whoever edits the table; the copies leave it out. A key can hold an array of entries with different `only` lists when targets need different text. [`brands/types.mts`](brands/types.mts) types all of it, and `pnpm test` type-checks the tables against it: Node loads them with their types stripped.
 
-For every entry, the generator finds the original declarations in the copy's upstream, and fails with the entry's name when the API is missing, so a table never creates a method upstream doesn't have. Then, in both copies:
+For every entry, the generator finds the original declarations in the copy's upstream, and fails with the entry's name when the API is missing, so a table never creates a method upstream doesn't have. It also fails on a key that two of a copy's tables list. Then, in both copies:
 
-- `properties`: a declared property gets its type replaced; an inherited one (`Stats#size` comes from `StatsBase<T>`) is redeclared in the type's own interface. Brand only types that APIs return: code that builds these objects needs branded values.
+- `properties`: a declared property gets its type replaced; an inherited one (`Stats#size` comes from `StatsBase<T>`) is redeclared in the type's own interface. Brand only types that APIs return: code that builds these objects needs branded values. In the lib copies, the generator fails on a property the lib doesn't mark `readonly` (or declare as a getter); `@types/node` rarely marks them, so check there that the runtime makes it read-only. When both copies' tables brand the type of one name (`Blob` and `buffer.Blob`), a property both types have carries the same brand in both, or the entry that leaves it plain says why in `plain`: the generator fails on any other difference.
 - `constant`: the constant's declared type is replaced.
 - `returns`: each matching overload gets its types swapped where it is, so calls pick the same overload as upstream.
 - `signatures`: the branded overloads go before the first original and replace originals with the same parameters. With `inPlace`, one that replaces an original in a later lib's file goes there instead, for an overload that names a type only that lib declares (`Intl.Collator.supportedLocalesOf` takes es2020's `LocalesArgument`); a lower `lib` doesn't load it. When that drops upstream's last signature, the matching branded one is repeated last, since TypeScript reads the last overload when a function is passed as a value or reflected with `ReturnType`. A kept first original gets a copy of upstream's doc comment.
@@ -81,9 +82,9 @@ To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the API
 
 1. Add the brand type to `packages/builtins/src/index.ts`.
 2. Add an entry to every table whose upstream has the API (`brands/es2024.mts` and up, `dom.mts`, `web.mts` or `node.mts`) and run `pnpm generate`.
-3. Add a `satisfies` line to the tests, and a `@ts-expect-error` line for the plain case that must stay unbranded.
+3. Add a `satisfies` line to the tests, and a `@ts-expect-error` line for the plain case that must stay unbranded. `pnpm test` fails when no type test of a project that loads the copy names the entry ([`test/coverage.mjs`](test/coverage.mjs)), and when a `@ts-expect-error` hides anything but one error of the code it names, as in `// @ts-expect-error TS2550: why`, or TS1360, a `satisfies` that doesn't hold, when it names none ([`test/expect-errors.mjs`](test/expect-errors.mjs)).
 4. If the brand claims a runtime fact (a path is absolute, a value is in kilobytes), check it in `test/runtime.mjs`.
-5. List it in `packages/builtins/API.md`.
+5. List it in `packages/builtins/API.md`. A new brand type also needs a doc comment, and a row in the brand tables of `API.md` and `packages/builtins/README.md`: `pnpm test` fails without them.
 
 ## Adding a Node version
 
@@ -107,9 +108,9 @@ Releases publish from CI; don't publish by hand. [`release.yml`](.github/workflo
 Each package trusts `release.yml` in this repository to publish it. With npm 11.15 or later, logged in to an account that can publish the packages and has 2FA on (the first command asks for it; skipping 2FA for the next 5 minutes on that page covers the rest):
 
 ```sh
-for pkg in builtins node lib lib-dom lib-es5 lib-es2015 lib-es2016 lib-es2017 lib-es2018 lib-es2020 \
-	lib-es2021 lib-es2022 lib-es2023 lib-es2024 lib-es2025 lib-es2026 lib-esnext; do
-	npm trust github "@branded-types/$pkg" --repo all1ndev/branded-types --file release.yml --allow-publish --yes
+for dir in packages/*; do
+	name=$(node -p "require('./$dir/package.json').name")
+	npm trust github "$name" --repo all1ndev/branded-types --file release.yml --allow-publish --yes
 	sleep 2
 done
 npm trust list @branded-types/builtins

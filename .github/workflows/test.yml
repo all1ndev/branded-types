@@ -26,8 +26,8 @@ jobs:
                   node-version: ${{ matrix.node }}
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
-            - run: pnpm test
-            - run: pnpm run format:check
+            # The tests, then the formatting: what a change has to pass.
+            - run: pnpm check
 
     # The brands' path claims also need to hold on real Windows paths.
     runtime-windows:

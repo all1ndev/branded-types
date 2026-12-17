@@ -13,7 +13,7 @@ const total = (unit: string, brand: string) => `(totalOf: TotalOf<"${unit}">): $
 export default {
 	"Uint8Array#toBase64": {
 		signatures: [
-			'// "base64" is the default alphabet.',
+			// "base64" is the default alphabet.
 			'(options?: { alphabet?: "base64" | undefined; omitPadding?: boolean | undefined }): Base64',
 			'(options: { alphabet: "base64url"; omitPadding?: boolean | undefined }): Base64Url',
 		],

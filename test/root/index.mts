@@ -7,5 +7,5 @@ import * as pkg from "@branded-types/builtins";
 path.resolve("x") satisfies AbsolutePath;
 // @ts-expect-error
 JSON.stringify({}) satisfies Json;
-// @ts-expect-error
+// @ts-expect-error TS2339: the brand symbol is not exported
 pkg.brand;

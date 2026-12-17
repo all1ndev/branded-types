@@ -3,13 +3,14 @@
 	"private": true,
 	"packageManager": "pnpm@12.29.0",
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.18"
 	},
 	"scripts": {
 		"build": "sh scripts/build.sh",
 		"generate": "node scripts/generate.mjs --check",
 		"candidates": "node scripts/candidates.mjs",
 		"test": "sh scripts/build.sh --frozen && sh scripts/test.sh",
+		"check": "pnpm test && pnpm format:check",
 		"format": "prettier --write --ignore-unknown .",
 		"format:check": "prettier --check --ignore-unknown ."
 	},

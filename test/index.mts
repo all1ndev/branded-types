@@ -191,7 +191,7 @@ executionAsyncId() satisfies B.FileDescriptor;
 // No forging
 // @ts-expect-error
 raw satisfies B.AbsolutePath;
-// @ts-expect-error
+// @ts-expect-error TS2339: the brand symbol is not exported
 pkg.brand;
 
 // os.userInfo
