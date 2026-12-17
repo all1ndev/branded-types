@@ -23,8 +23,13 @@ jobs:
               with:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
-            - run: pnpm update typescript @types26/node
+            # @types26/node by the name it publishes under: named by its alias, pnpm update leaves the
+            # version where it is and only moves the range in package.json up to it.
+            - run: pnpm update typescript @types/node
             - run: pnpm ls @types26/node typescript
+            # Fails while either can still move within its range (pnpm outdated does go by the alias), so
+            # an update that does nothing can't pass for one with nothing to do.
+            - run: pnpm outdated --compatible typescript @types26/node
             # Updates the copies' committed package.json files, and their versions in the lockfile. A new
             # TypeScript minor can break a table entry: the PR still opens, with the failure, for a fix by
             # hand.
@@ -78,7 +83,7 @@ jobs:
             # stable release satisfies it. Saved to package.json and the lockfile, which this job
             # doesn't commit. Like every install here, a version less than a day old fails it.
             - run: >-
-                  pnpm add --save-dev
+                  pnpm add --workspace-root --save-dev
                   @types26/node@npm:@types/node@latest
                   "typescript@>=7.1.1-rc"
             - run: pnpm ls @types26/node typescript
