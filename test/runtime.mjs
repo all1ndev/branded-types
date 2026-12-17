@@ -207,8 +207,13 @@ const gcResult = gcProfiler.stop();
 assert.ok(Math.abs(gcResult.startTime - Date.now()) < 60_000, "GCProfiler times are epoch milliseconds");
 if (v8.startCpuProfile) JSON.parse(v8.startCpuProfile().stop());
 const elu = performance.eventLoopUtilization();
-assert.ok(elu.idle + elu.active <= performance.now() + 1, "eventLoopUtilization is milliseconds");
-assert.ok(elu.idle + elu.active > performance.now() / 2, "eventLoopUtilization is milliseconds");
+// Counted from the loop's start, not the process's, so a slow startup doesn't fail it. At least 100
+// by now, after the timer above.
+const sinceLoopStart = performance.now() - performance.nodeTiming.loopStart;
+assert.ok(
+	Math.abs(elu.idle + elu.active - sinceLoopStart) < sinceLoopStart / 2,
+	"eventLoopUtilization is milliseconds",
+);
 if (DatabaseSync.prototype.location) {
 	const tmpDb = path.join(tmp, `branded-${process.pid}.db`);
 	const db = new DatabaseSync(tmpDb);
