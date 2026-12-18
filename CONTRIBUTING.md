@@ -8,7 +8,7 @@ pnpm generate   # regenerates the @types/node copy and the lib copies from brand
 pnpm candidates # lists APIs still plain in the copies whose names suggest a brand, beyond the baseline
 ```
 
-The repo uses pnpm, at the version in `package.json`'s `packageManager` field. On Node.js 25 and later, which no longer ship Corepack, install it with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
+The repo needs Node.js 26 or later, and uses pnpm at the version in `package.json`'s `packageManager` field. Node.js no longer ships Corepack, so install pnpm with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
 
 ## Layout
 

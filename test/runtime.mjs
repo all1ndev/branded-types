@@ -105,17 +105,12 @@ assert.ok(new TextDecoder("utf-16le").decode(new Uint8Array([0x00, 0xd8])).isWel
 assert.ok((await new Blob([surrogate]).text()).isWellFormed());
 assert.ok((await new Response(surrogate).text()).isWellFormed());
 assert.equal(new TextEncoder().encodeInto("é", new Uint8Array(4)).written, 2, "encodeInto().written is bytes");
-// es2025 and esnext, on Node versions that have them.
-if (RegExp.escape) assert.ok(new RegExp(RegExp.escape("a.b")).test("a.b"));
-if (Uint8Array.prototype.toBase64) {
-	const bytes = new Uint8Array([251, 255]);
-	assert.equal(bytes.toBase64(), Buffer.from(bytes).toString("base64"));
-	assert.equal(
-		bytes.toBase64({ alphabet: "base64url", omitPadding: true }),
-		Buffer.from(bytes).toString("base64url"),
-	);
-	assert.equal(bytes.toHex(), Buffer.from(bytes).toString("hex"));
-}
+// es2025 and esnext.
+assert.ok(new RegExp(RegExp.escape("a.b")).test("a.b"));
+const bytes = new Uint8Array([251, 255]);
+assert.equal(bytes.toBase64(), Buffer.from(bytes).toString("base64"));
+assert.equal(bytes.toBase64({ alphabet: "base64url", omitPadding: true }), Buffer.from(bytes).toString("base64url"));
+assert.equal(bytes.toHex(), Buffer.from(bytes).toString("hex"));
 
 // URL serializes to an absolute URL.
 assert.ok(URL.canParse(new URL("../a?b#c", "https://example.com/x/y").toString()));
@@ -153,7 +148,7 @@ assert.match(fs.readFileSync(import.meta.filename, "hex"), /^[0-9a-f]+$/);
 // crypto output formats.
 const ecdh = crypto.createECDH("prime256v1");
 assert.match(ecdh.generateKeys("hex"), /^[0-9a-f]+$/);
-// UUID: lowercase hex in 8-4-4-4-12 groups. randomUUIDv7() is from Node 26.1, and CI also runs 22 and 24.
+// UUID: lowercase hex in 8-4-4-4-12 groups. randomUUIDv7() is from Node 26.1.
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 assert.match(crypto.randomUUID(), uuid);
 assert.match(globalThis.crypto.randomUUID(), uuid);
@@ -193,10 +188,8 @@ assert.equal(http2.getDefaultSettings().maxFrameSize, 16384, "http2 settings are
 
 // More units.
 assert.ok(process.hrtime()[1] < 1e9);
-if (process.threadCpuUsage) {
-	const { user } = process.threadCpuUsage();
-	assert.ok(user > 1000 && user < maxCpuMicroseconds, "threadCpuUsage is microseconds");
-}
+const threadCpu = process.threadCpuUsage();
+assert.ok(threadCpu.user > 1000 && threadCpu.user < maxCpuMicroseconds, "threadCpuUsage is microseconds");
 const usedHeap = v8.getHeapStatistics().used_heap_size;
 assert.ok(usedHeap > 1e6 && usedHeap < os.totalmem(), "heap statistics are bytes");
 assert.ok(fs.statSync(".").blksize >= 512, "blksize is bytes");
@@ -205,7 +198,7 @@ const gcProfiler = new v8.GCProfiler();
 gcProfiler.start();
 const gcResult = gcProfiler.stop();
 assert.ok(Math.abs(gcResult.startTime - Date.now()) < 60_000, "GCProfiler times are epoch milliseconds");
-if (v8.startCpuProfile) JSON.parse(v8.startCpuProfile().stop());
+JSON.parse(v8.startCpuProfile().stop());
 const elu = performance.eventLoopUtilization();
 // Counted from the loop's start, not the process's, so a slow startup doesn't fail it. At least 100
 // by now, after the timer above.
@@ -214,7 +207,7 @@ assert.ok(
 	Math.abs(elu.idle + elu.active - sinceLoopStart) < sinceLoopStart / 2,
 	"eventLoopUtilization is milliseconds",
 );
-if (DatabaseSync.prototype.location) {
+{
 	const tmpDb = path.join(tmp, `branded-${process.pid}.db`);
 	const db = new DatabaseSync(tmpDb);
 	assert.ok(path.isAbsolute(db.location()));
@@ -244,7 +237,7 @@ fs.rmSync(cacheDir, { recursive: true, force: true });
 const sourceMap = new SourceMap({ version: 3, sources: ["a.ts"], names: [], mappings: "AAAA" });
 assert.equal(sourceMap.findEntry(0, 0).generatedLine, 0);
 assert.deepEqual([sourceMap.findOrigin(1, 1).lineNumber, sourceMap.findOrigin(1, 1).columnNumber], [1, 1]);
-if (util.getCallSites) {
+{
 	const [callSite] = util.getCallSites();
 	const callLine = fs.readFileSync(import.meta.filename, "utf8").split("\n")[callSite.lineNumber - 1];
 	assert.equal(callSite.columnNumber, callLine.indexOf("getCallSites()") + 1, "getCallSites positions count from 1");
@@ -256,7 +249,7 @@ assert.equal(new Intl.Collator("EN-us").resolvedOptions().locale, "en-US");
 assert.deepEqual(Intl.NumberFormat.supportedLocalesOf("EN-us"), ["en-US"]);
 for (const code of Intl.supportedValuesOf("currency")) assert.match(code, /^[A-Z]{3}$/);
 assert.deepEqual([...new Headers({ "X-Mixed": "1" }).keys()], ["x-mixed"]);
-if (globalThis.Temporal) {
+{
 	assert.equal(
 		Temporal.Instant.from("+275760-09-13T00:00:00Z").epochMilliseconds,
 		8.64e15,

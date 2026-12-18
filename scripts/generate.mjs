@@ -282,12 +282,6 @@ const locate = ({ checker, scope }, key, target, ours, { type: wantType = false 
 				: symbol.getExports().get(name),
 		);
 	const ambientModuleSymbols = new Set();
-	const exportEquals = (module) => {
-		for (const decl of declarationsOf(module)) {
-			const assignment = decl.body?.statements?.find((s) => is.isExportAssignment(s) && s.isExportEquals);
-			if (assignment) return resolve(checker.getSymbolAtLocation(assignment.expression));
-		}
-	};
 	const global = (name, meaning) => checker.getSymbolsInScope(scope, meaning).find((s) => s.name === name);
 	// The interface or class a constant or property is declared with.
 	const typeOf = (symbol) => {
@@ -345,14 +339,7 @@ const locate = ({ checker, scope }, key, target, ours, { type: wantType = false 
 	for (const segment of segments) {
 		if (isNamespace(current)) {
 			owner = undefined;
-			const next = exportOf(current, segment);
-			// A module that exports a constant with `export =`, like "path" in @types/node 22 and 24,
-			// whose members are its type's.
-			const exported = !next && ambientModuleSymbols.has(current) && exportEquals(current);
-			if (exported && isValue(exported)) {
-				owner = typeOf(exported);
-				current = memberOf(owner, segment);
-			} else current = next ?? fail(key, target, `no export named ${segment}`);
+			current = exportOf(current, segment) ?? fail(key, target, `no export named ${segment}`);
 		} else {
 			owner = typeOf(current);
 			current = memberOf(owner, segment);
@@ -366,11 +353,6 @@ const locate = ({ checker, scope }, key, target, ours, { type: wantType = false 
 			symbol: current,
 		};
 	if (current.flags & SymbolFlags.Method && owner) return method(owner, current.name);
-	// A module that exports an object with `export =`, like "path" in @types/node 22 (a PlatformPath).
-	if (current.flags & SymbolFlags.Method) {
-		const parent = declarationsOf(current)[0].parent;
-		return method(resolve(checker.getSymbolAtLocation(parent.name)), current.name);
-	}
 	if (isValue(current)) return call(typeOf(current));
 	return fail(key, target, "is not a function, method or constant");
 };

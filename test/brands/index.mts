@@ -209,7 +209,7 @@ const payload = {
 };
 const mapped = new SourceMap(payload).findEntry(0, 0);
 if ("generatedLine" in mapped) check("ZeroBased", mapped.generatedLine);
-for (const site of util.getCallSites?.() ?? []) check("OneBased", site.lineNumber);
+for (const site of util.getCallSites()) check("OneBased", site.lineNumber);
 check("NaN", NaN);
 const unparsed = Date.parse("nope");
 if (Number.isNaN(unparsed)) check("NaN", unparsed);
@@ -240,21 +240,19 @@ check("FormUrlEncoded", new URLSearchParams({ a: "b c", d: "é" }).toString());
 check("IsoUtcString", new Date().toISOString());
 const utc = new Date().toUTCString();
 if (utc !== "Invalid Date") check("HttpDate", utc);
-if (typeof Temporal !== "undefined") {
-	const instant = Temporal.Now.instant();
-	check("EpochNanoseconds", instant.epochNanoseconds);
-	check("IsoInstant", instant.toString());
-	check("IsoDate", Temporal.Now.plainDateISO().toString());
-	check("IsoTime", Temporal.Now.plainTimeISO().toString());
-	check("IsoDateTime", Temporal.Now.plainDateTimeISO().toString());
-	check("IsoZonedDateTime", Temporal.Now.zonedDateTimeISO().toString());
-	check("IsoYearMonth", Temporal.PlainYearMonth.from("2026-01").toString());
-	check("IsoMonthDay", Temporal.PlainMonthDay.from("01-15").toString());
-	const duration = Temporal.Duration.from({ hours: 36, minutes: 30 });
-	check("IsoDuration", duration.toString());
-	check("Hours", duration.total("hours"));
-	check("TimeZoneId", Temporal.Now.timeZoneId());
-}
+const instant = Temporal.Now.instant();
+check("EpochNanoseconds", instant.epochNanoseconds);
+check("IsoInstant", instant.toString());
+check("IsoDate", Temporal.Now.plainDateISO().toString());
+check("IsoTime", Temporal.Now.plainTimeISO().toString());
+check("IsoDateTime", Temporal.Now.plainDateTimeISO().toString());
+check("IsoZonedDateTime", Temporal.Now.zonedDateTimeISO().toString());
+check("IsoYearMonth", Temporal.PlainYearMonth.from("2026-01").toString());
+check("IsoMonthDay", Temporal.PlainMonthDay.from("01-15").toString());
+const duration = Temporal.Duration.from({ hours: 36, minutes: 30 });
+check("IsoDuration", duration.toString());
+check("Hours", duration.total("hours"));
+check("TimeZoneId", Temporal.Now.timeZoneId());
 
 // Text
 check("WellFormedString", "a\ud800".toWellFormed());
@@ -263,7 +261,7 @@ check("NfcString", "e\u0301".normalize());
 check("NfdString", "é".normalize("NFD"));
 check("NfkcString", "ﬁ".normalize("NFKC"));
 check("NfkdString", "ﬁ".normalize("NFKD"));
-if (RegExp.escape) check("RegExpSource", RegExp.escape("a.b*(c)"));
+check("RegExpSource", RegExp.escape("a.b*(c)"));
 
 // Identity
 check("UUID", crypto.randomUUID());
@@ -299,17 +297,9 @@ message.setHeader(header, "text/plain");
 for (const name of message.getHeaderNames()) check("LowercaseHeaderName", name);
 
 // The brands no value here can have: the DOM's, which Node doesn't run, node:ffi's, which needs a
-// flag, and those of APIs this Node version or platform doesn't have.
+// flag, and a user's and a group's id on Windows, which has neither.
 const absent = new Set<Name>(["DataUrl", "CssIdentifier", "TimerId", "AnimationFrameId", "IdleCallbackId", "Pointer"]);
-const without = (missing: boolean, ...names: Name[]) => {
-	if (missing) for (const name of names) absent.add(name);
-};
-without(typeof Temporal === "undefined", "EpochNanoseconds", "Hours");
-without(typeof Temporal === "undefined", "IsoInstant", "IsoDate", "IsoTime", "IsoDateTime", "IsoZonedDateTime");
-without(typeof Temporal === "undefined", "IsoYearMonth", "IsoMonthDay", "IsoDuration");
-without(!RegExp.escape, "RegExpSource");
-without(!util.getCallSites, "OneBased");
-without(!process.getuid, "Uid", "Gid");
+if (!process.getuid) for (const name of ["Uid", "Gid"] as const) absent.add(name);
 const unchecked = Object.keys(validators).filter((name) => !ran.has(name as Name) && !absent.has(name as Name));
-assert.deepEqual(unchecked, [], "a value checked for each brand this runtime has");
+assert.deepEqual(unchecked, [], "a value checked for each brand Node can give one of");
 console.log(`${ran.size} brands hold on the values their APIs return`);
