@@ -1,0 +1,935 @@
+# What scripts/generate.mjs writes into packages/lib-* for each entry of its tables: under the entry's key
+# and upstream's file, the text it takes out (-) and the text it puts in (+).
+# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
+
+@@ Date.now @@ lib.es5.d.ts
+-now(): number;
++now(): import("@branded-types/builtins").ValidEpochMilliseconds;
+
+@@ Date.parse @@ lib.es5.d.ts
+-parse(s: string): number;
++parse(s: string): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date.UTC @@ lib.es5.d.ts
++UTC(year: number, monthIndex?: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date.UTC @@ lib.es2017.date.d.ts
+-UTC(year: number, monthIndex?: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): number;
+
+@@ Date.UTC @@ lib.es5.d.ts
++UTC(year: number, monthIndex?: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#getTime @@ lib.es5.d.ts
+-getTime(): number;
++getTime(): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#valueOf @@ lib.es5.d.ts
+-valueOf(): number;
++valueOf(): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#toISOString @@ lib.es5.d.ts
+-toISOString(): string;
++toISOString(): import("@branded-types/builtins").IsoUtcString;
+
+@@ Date#toJSON @@ lib.es5.d.ts
+-toJSON(key?: any): string;
++toJSON(key?: any): import("@branded-types/builtins").IsoUtcString | null;
+
+@@ Date#toUTCString @@ lib.es5.d.ts
+-toUTCString(): string;
++toUTCString(): import("@branded-types/builtins").HttpDate | "Invalid Date";
+
+@@ Date#getTimezoneOffset @@ lib.es5.d.ts
+-getTimezoneOffset(): number;
++getTimezoneOffset(): import("@branded-types/builtins").Minutes | import("@branded-types/builtins").NaN;
+
+@@ Date#setTime @@ lib.es5.d.ts
+-setTime(time: number): number;
++setTime(time: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setMilliseconds @@ lib.es5.d.ts
+-setMilliseconds(ms: number): number;
++setMilliseconds(ms: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCMilliseconds @@ lib.es5.d.ts
+-setUTCMilliseconds(ms: number): number;
++setUTCMilliseconds(ms: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setSeconds @@ lib.es5.d.ts
+-setSeconds(sec: number, ms?: number): number;
++setSeconds(sec: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCSeconds @@ lib.es5.d.ts
+-setUTCSeconds(sec: number, ms?: number): number;
++setUTCSeconds(sec: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setMinutes @@ lib.es5.d.ts
+-setMinutes(min: number, sec?: number, ms?: number): number;
++setMinutes(min: number, sec?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCMinutes @@ lib.es5.d.ts
+-setUTCMinutes(min: number, sec?: number, ms?: number): number;
++setUTCMinutes(min: number, sec?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setHours @@ lib.es5.d.ts
+-setHours(hours: number, min?: number, sec?: number, ms?: number): number;
++setHours(hours: number, min?: number, sec?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCHours @@ lib.es5.d.ts
+-setUTCHours(hours: number, min?: number, sec?: number, ms?: number): number;
++setUTCHours(hours: number, min?: number, sec?: number, ms?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setDate @@ lib.es5.d.ts
+-setDate(date: number): number;
++setDate(date: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCDate @@ lib.es5.d.ts
+-setUTCDate(date: number): number;
++setUTCDate(date: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setMonth @@ lib.es5.d.ts
+-setMonth(month: number, date?: number): number;
++setMonth(month: number, date?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCMonth @@ lib.es5.d.ts
+-setUTCMonth(month: number, date?: number): number;
++setUTCMonth(month: number, date?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setFullYear @@ lib.es5.d.ts
+-setFullYear(year: number, month?: number, date?: number): number;
++setFullYear(year: number, month?: number, date?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ Date#setUTCFullYear @@ lib.es5.d.ts
+-setUTCFullYear(year: number, month?: number, date?: number): number;
++setUTCFullYear(year: number, month?: number, date?: number): import("@branded-types/builtins").ValidEpochMilliseconds | import("@branded-types/builtins").NaN;
+
+@@ String#normalize @@ lib.es2015.core.d.ts
++normalize(form: "NFC"): import("@branded-types/builtins").NfcString;
++normalize(form: "NFD"): import("@branded-types/builtins").NfdString;
++normalize(form: "NFKC"): import("@branded-types/builtins").NfkcString;
++normalize(form: "NFKD"): import("@branded-types/builtins").NfkdString;
++normalize(): import("@branded-types/builtins").NfcString;
+
+@@ String#isWellFormed @@ lib.es2024.string.d.ts
+-isWellFormed(): boolean;
++isWellFormed(): this is import("@branded-types/builtins").WellFormedString;
+
+@@ String#toWellFormed @@ lib.es2024.string.d.ts
+-toWellFormed(): string;
++toWellFormed(): import("@branded-types/builtins").WellFormedString;
+
+@@ String#indexOf @@ lib.es5.d.ts
+-indexOf(searchString: string, position?: number): number;
++indexOf(searchString: string, position?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ String#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchString: string, position?: number): number;
++lastIndexOf(searchString: string, position?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ String#search @@ lib.es5.d.ts
+-search(regexp: string | RegExp): number;
++search(regexp: string | RegExp): import("@branded-types/builtins").SafeInteger;
+
+@@ String#codePointAt @@ lib.es2015.core.d.ts
+-codePointAt(pos: number): number | undefined;
++codePointAt(pos: number): import("@branded-types/builtins").SafeInteger | undefined;
+
+@@ Array#includes @@ lib.es2016.array.include.d.ts
+-includes(searchElement: T, fromIndex?: number): boolean;
++includes(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): boolean;
++includes(searchElement: T, fromIndex?: number): boolean;
+
+@@ Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: T, fromIndex?: number): number;
++indexOf(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): import("@branded-types/builtins").SafeInteger;
++indexOf(searchElement: T, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: T, fromIndex?: number): number;
++lastIndexOf(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): import("@branded-types/builtins").SafeInteger;
++lastIndexOf(searchElement: T, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Array#findIndex @@ lib.es2015.core.d.ts
+-findIndex(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): number;
++findIndex(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any): number;
++findLastIndex(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Array#push @@ lib.es5.d.ts
+-push(...items: T[]): number;
++push(...items: T[]): import("@branded-types/builtins").SafeInteger;
+
+@@ Array#unshift @@ lib.es5.d.ts
+-unshift(...items: T[]): number;
++unshift(...items: T[]): import("@branded-types/builtins").SafeInteger;
+
+@@ ReadonlyArray#includes @@ lib.es2016.array.include.d.ts
+-includes(searchElement: T, fromIndex?: number): boolean;
++includes(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): boolean;
++includes(searchElement: T, fromIndex?: number): boolean;
+
+@@ ReadonlyArray#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: T, fromIndex?: number): number;
++indexOf(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): import("@branded-types/builtins").SafeInteger;
++indexOf(searchElement: T, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ReadonlyArray#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: T, fromIndex?: number): number;
++lastIndexOf(searchElement: (T extends string & import("@branded-types/builtins").BrandTags<string> ? string : T extends number & import("@branded-types/builtins").BrandTags<string> ? number : T extends bigint & import("@branded-types/builtins").BrandTags<string> ? bigint : T), fromIndex?: number): import("@branded-types/builtins").SafeInteger;
++lastIndexOf(searchElement: T, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ReadonlyArray#findIndex @@ lib.es2015.core.d.ts
+-findIndex(predicate: (value: T, index: number, obj: readonly T[]) => unknown, thisArg?: any): number;
++findIndex(predicate: (value: T, index: number, obj: readonly T[]) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ ReadonlyArray#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Number.isNaN @@ lib.es2015.core.d.ts
+-isNaN(number: unknown): boolean;
++isNaN(number: unknown): number is import("@branded-types/builtins").NaN;
+
+@@ isNaN @@ lib.es5.d.ts
+-declare function isNaN(number: number): boolean;
++declare function isNaN(number: number): number is import("@branded-types/builtins").NaN;
+
+@@ NumberConstructor @@ lib.es5.d.ts
+-NaN: number
++NaN: import("@branded-types/builtins").NaN
+
+@@ NaN @@ lib.es5.d.ts
+-NaN: number
++NaN: import("@branded-types/builtins").NaN
+
+@@ Number.isFinite @@ lib.es2015.core.d.ts
+-isFinite(number: unknown): boolean;
++isFinite(number: unknown): number is import("@branded-types/builtins").Finite;
+
+@@ Number.isInteger @@ lib.es2015.core.d.ts
+-isInteger(number: unknown): boolean;
++isInteger(number: unknown): number is import("@branded-types/builtins").Integer;
+
+@@ Number.isSafeInteger @@ lib.es2015.core.d.ts
+-isSafeInteger(number: unknown): boolean;
++isSafeInteger(number: unknown): number is import("@branded-types/builtins").SafeInteger;
+
+@@ Math.floor @@ lib.es5.d.ts
++floor(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
+
+@@ Math.ceil @@ lib.es5.d.ts
++ceil(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
+
+@@ Math.round @@ lib.es5.d.ts
++round(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
+
+@@ Math.trunc @@ lib.es2015.core.d.ts
++trunc(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
+
+@@ Math.clz32 @@ lib.es2015.core.d.ts
+-clz32(x: number): number;
++clz32(x: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Math.imul @@ lib.es2015.core.d.ts
+-imul(x: number, y: number): number;
++imul(x: number, y: number): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getInt8 @@ lib.es5.d.ts
+-getInt8(byteOffset: number): number;
++getInt8(byteOffset: number): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getInt16 @@ lib.es5.d.ts
+-getInt16(byteOffset: number, littleEndian?: boolean): number;
++getInt16(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getInt32 @@ lib.es5.d.ts
+-getInt32(byteOffset: number, littleEndian?: boolean): number;
++getInt32(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getUint8 @@ lib.es5.d.ts
+-getUint8(byteOffset: number): number;
++getUint8(byteOffset: number): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getUint16 @@ lib.es5.d.ts
+-getUint16(byteOffset: number, littleEndian?: boolean): number;
++getUint16(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getUint32 @@ lib.es5.d.ts
+-getUint32(byteOffset: number, littleEndian?: boolean): number;
++getUint32(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
+
+@@ Intl.getCanonicalLocales @@ lib.es2016.intl.d.ts
+-function getCanonicalLocales(locale?: string | readonly string[]): string[];
++function getCanonicalLocales(locale?: string | readonly string[]): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.supportedValuesOf @@ lib.es2022.intl.d.ts
++function supportedValuesOf(key: "timeZone"): import("@branded-types/builtins").TimeZoneId[];
++function supportedValuesOf(key: "currency"): import("@branded-types/builtins").CurrencyCode[];
+
+@@ Intl.Locale#toString @@ lib.es2020.intl.d.ts
+-toString(): UnicodeBCP47LocaleIdentifier;
++toString(): import("@branded-types/builtins").LanguageTag;
+
+@@ Intl.DateTimeFormat#resolvedOptions @@ lib.es5.d.ts
+-resolvedOptions(): ResolvedDateTimeFormatOptions;
++resolvedOptions(): ResolvedDateTimeFormatOptions & { locale: import("@branded-types/builtins").LanguageTag; timeZone: import("@branded-types/builtins").TimeZoneId };
+
+@@ Intl.Collator#resolvedOptions @@ lib.es5.d.ts
+-resolvedOptions(): ResolvedCollatorOptions;
++resolvedOptions(): ResolvedCollatorOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.NumberFormat#resolvedOptions @@ lib.es5.d.ts
+-resolvedOptions(): ResolvedNumberFormatOptions;
++resolvedOptions(): ResolvedNumberFormatOptions & { locale: import("@branded-types/builtins").LanguageTag; currency?: import("@branded-types/builtins").CurrencyCode };
+
+@@ Intl.PluralRules#resolvedOptions @@ lib.es2018.intl.d.ts
+-resolvedOptions(): ResolvedPluralRulesOptions;
++resolvedOptions(): ResolvedPluralRulesOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.RelativeTimeFormat#resolvedOptions @@ lib.es2020.intl.d.ts
+-resolvedOptions(): ResolvedRelativeTimeFormatOptions;
++resolvedOptions(): ResolvedRelativeTimeFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.DisplayNames#resolvedOptions @@ lib.es2020.intl.d.ts
+-resolvedOptions(): ResolvedDisplayNamesOptions;
++resolvedOptions(): ResolvedDisplayNamesOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.ListFormat#resolvedOptions @@ lib.es2021.intl.d.ts
+-resolvedOptions(): ResolvedListFormatOptions;
++resolvedOptions(): ResolvedListFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.Segmenter#resolvedOptions @@ lib.es2022.intl.d.ts
+-resolvedOptions(): ResolvedSegmenterOptions;
++resolvedOptions(): ResolvedSegmenterOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Intl.DateTimeFormat.supportedLocalesOf @@ lib.es5.d.ts
+-supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): string[];
++supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.DateTimeFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): string[];
++supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.Collator.supportedLocalesOf @@ lib.es5.d.ts
+-supportedLocalesOf(locales: string | string[], options?: CollatorOptions): string[];
++supportedLocalesOf(locales: string | string[], options?: CollatorOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.Collator.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): string[];
++supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.NumberFormat.supportedLocalesOf @@ lib.es5.d.ts
+-supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): string[];
++supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.NumberFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): string[];
++supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.PluralRules.supportedLocalesOf @@ lib.es2018.intl.d.ts
+-supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit"; }): string[];
++supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.PluralRules.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit"; }): string[];
++supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").LanguageTag[];
+
+@@ JSON.stringify @@ lib.es5.d.ts
+-stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): string;
++stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): import("@branded-types/builtins").Json;
++stringify(value: any, replacer?: (number | string)[] | null, space?: string | number): import("@branded-types/builtins").Json;
+-stringify(value: any, replacer?: (number | string)[] | null, space?: string | number): string;
+
+@@ encodeURIComponent @@ lib.es5.d.ts
+-declare function encodeURIComponent(uriComponent: string | number | boolean): string;
++declare function encodeURIComponent(uriComponent: string | number | boolean): import("@branded-types/builtins").EncodedUriComponent;
+
+@@ encodeURI @@ lib.es5.d.ts
+-declare function encodeURI(uri: string): string;
++declare function encodeURI(uri: string): import("@branded-types/builtins").EncodedUri;
+
+@@ Math.sign @@ lib.es2015.core.d.ts
++sign(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
+
+@@ Array#keys @@ lib.es2015.iterable.d.ts
+-keys(): ArrayIterator<number>;
++keys(): ArrayIterator<import("@branded-types/builtins").SafeInteger>;
+
+@@ Array#entries @@ lib.es2015.iterable.d.ts
+-entries(): ArrayIterator<[number, T]>;
++entries(): ArrayIterator<[import("@branded-types/builtins").SafeInteger, T]>;
+
+@@ ReadonlyArray#keys @@ lib.es2015.iterable.d.ts
+-keys(): ArrayIterator<number>;
++keys(): ArrayIterator<import("@branded-types/builtins").SafeInteger>;
+
+@@ ReadonlyArray#entries @@ lib.es2015.iterable.d.ts
+-entries(): ArrayIterator<[number, T]>;
++entries(): ArrayIterator<[import("@branded-types/builtins").SafeInteger, T]>;
+
+@@ RegExp#exec @@ lib.es5.d.ts
+-exec(string: string): RegExpExecArray | null;
++exec(string: string): (RegExpExecArray & { index: import("@branded-types/builtins").SafeInteger }) | null;
+
+@@ String#match @@ lib.es5.d.ts
+-match(regexp: string | RegExp): RegExpMatchArray | null;
++match(regexp: string | RegExp): (RegExpMatchArray & { index?: import("@branded-types/builtins").SafeInteger }) | null;
+
+@@ String#matchAll @@ lib.es2020.string.d.ts
+-matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>;
++matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: import("@branded-types/builtins").SafeInteger }>;
+
+@@ ArrayBuffer @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+
+@@ ArrayBuffer @@ lib.es2024.arraybuffer.d.ts
+-maxByteLength: number
++maxByteLength: import("@branded-types/builtins").Bytes
+
+@@ SharedArrayBuffer @@ lib.es2017.sharedmemory.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+
+@@ SharedArrayBuffer @@ lib.es2024.sharedmemory.d.ts
+-maxByteLength: number
++maxByteLength: import("@branded-types/builtins").Bytes
+
+@@ ArrayBufferView @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ DataView @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Int8Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Uint8Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Uint8ClampedArray @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Int16Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Uint16Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Int32Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Uint32Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Float16Array @@ lib.es2025.float16.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Float32Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ Float64Array @@ lib.es5.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ BigInt64Array @@ lib.es2020.bigint.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ BigUint64Array @@ lib.es2020.bigint.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-byteOffset: number
++byteOffset: import("@branded-types/builtins").Bytes
+
+@@ RegExp.escape @@ lib.es2025.regexp.d.ts
+-escape(string: string): string;
++escape(string: string): import("@branded-types/builtins").RegExpSource;
+
+@@ Intl.DurationFormat#resolvedOptions @@ lib.es2025.intl.d.ts
+-resolvedOptions(): ResolvedDurationFormatOptions;
++resolvedOptions(): ResolvedDurationFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
+
+@@ Uint8Array#toBase64 @@ lib.es2026.typedarrays.d.ts
++toBase64(options?: { alphabet?: "base64" | undefined; omitPadding?: boolean | undefined }): import("@branded-types/builtins").Base64;
++toBase64(options: { alphabet: "base64url"; omitPadding?: boolean | undefined }): import("@branded-types/builtins").Base64Url;
+
+@@ Uint8Array#toHex @@ lib.es2026.typedarrays.d.ts
+-toHex(): string;
++toHex(): import("@branded-types/builtins").Hex;
+
+@@ Intl.Locale#getTimeZones @@ lib.esnext.intl.d.ts
+-getTimeZones(): string[] | undefined;
++getTimeZones(): import("@branded-types/builtins").TimeZoneId[] | undefined;
+
+@@ Temporal.PlainDate#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoDate;
+
+@@ Temporal.PlainDate#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoDate;
+
+@@ Temporal.PlainTime#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoTime;
+
+@@ Temporal.PlainTime#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoTime;
+
+@@ Temporal.PlainDateTime#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoDateTime;
+
+@@ Temporal.PlainDateTime#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoDateTime;
+
+@@ Temporal.ZonedDateTime#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoZonedDateTime;
+
+@@ Temporal.ZonedDateTime#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoZonedDateTime;
+
+@@ Temporal.Instant#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoInstant;
+
+@@ Temporal.Instant#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoInstant;
+
+@@ Temporal.Duration#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoDuration;
+
+@@ Temporal.Duration#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoDuration;
+
+@@ Temporal.Duration#total @@ lib.esnext.temporal.d.ts
++total(totalOf: (Temporal.PluralizeUnit<"hour"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"hour"> }))): import("@branded-types/builtins").Hours;
++total(totalOf: (Temporal.PluralizeUnit<"minute"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"minute"> }))): import("@branded-types/builtins").Minutes;
++total(totalOf: (Temporal.PluralizeUnit<"second"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"second"> }))): import("@branded-types/builtins").Seconds;
++total(totalOf: (Temporal.PluralizeUnit<"millisecond"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"millisecond"> }))): import("@branded-types/builtins").Milliseconds;
++total(totalOf: (Temporal.PluralizeUnit<"microsecond"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"microsecond"> }))): import("@branded-types/builtins").Microseconds;
++total(totalOf: (Temporal.PluralizeUnit<"nanosecond"> | (Temporal.DurationTotalOptions & { unit: Temporal.PluralizeUnit<"nanosecond"> }))): import("@branded-types/builtins").Nanoseconds;
+
+@@ Temporal.Now.timeZoneId @@ lib.esnext.temporal.d.ts
+-function timeZoneId(): string;
++function timeZoneId(): import("@branded-types/builtins").TimeZoneId;
+
+@@ Temporal.PlainYearMonth#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoYearMonth;
+
+@@ Temporal.PlainYearMonth#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoYearMonth;
+
+@@ Temporal.PlainMonthDay#toString @@ lib.esnext.temporal.d.ts
++toString(): import("@branded-types/builtins").IsoMonthDay;
+
+@@ Temporal.PlainMonthDay#toJSON @@ lib.esnext.temporal.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").IsoMonthDay;
+
+@@ Temporal.Instant @@ lib.esnext.temporal.d.ts
+-epochMilliseconds: number
++epochMilliseconds: import("@branded-types/builtins").ValidEpochMilliseconds
+-epochNanoseconds: bigint
++epochNanoseconds: import("@branded-types/builtins").EpochNanoseconds
+
+@@ Temporal.ZonedDateTime @@ lib.esnext.temporal.d.ts
+-hoursInDay: number
++hoursInDay: import("@branded-types/builtins").Hours
+-epochMilliseconds: number
++epochMilliseconds: import("@branded-types/builtins").ValidEpochMilliseconds
+-epochNanoseconds: bigint
++epochNanoseconds: import("@branded-types/builtins").EpochNanoseconds
+-timeZoneId: string
++timeZoneId: import("@branded-types/builtins").TimeZoneId
+
+@@ Crypto#randomUUID @@ lib.dom.d.ts
+-randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
++randomUUID(): import("@branded-types/builtins").UUID;
+
+@@ Performance#now @@ lib.dom.d.ts
+-now(): DOMHighResTimeStamp;
++now(): import("@branded-types/builtins").PerformanceTimestamp;
+
+@@ Performance#mark @@ lib.dom.d.ts
++mark(markName: string, markOptions?: PerformanceMarkOptions & { startTime?: import("@branded-types/builtins").PerformanceTimestamp | undefined }): PerformanceMark & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp };
+
+@@ Performance#measure @@ lib.dom.d.ts
+-measure(measureName: string, startOrMeasureOptions?: string | PerformanceMeasureOptions, endMark?: string): PerformanceMeasure;
++measure(measureName: string): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, measureOptions: PerformanceMeasureOptions & { start: import("@branded-types/builtins").PerformanceTimestamp }): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, startOrMeasureOptions?: string | PerformanceMeasureOptions, endMark?: string): PerformanceMeasure & { readonly duration: import("@branded-types/builtins").Milliseconds };
+
+@@ Performance#getEntries @@ lib.dom.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ Performance#getEntriesByName @@ lib.dom.d.ts
+-getEntriesByName(name: string, type?: string): PerformanceEntryList;
++getEntriesByName(name: string, type?: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ Performance#getEntriesByType @@ lib.dom.d.ts
+-getEntriesByType(type: string): PerformanceEntryList;
++getEntriesByType(type: "resource"): (PerformanceResourceTiming & (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds }) & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly transferSize: import("@branded-types/builtins").Bytes; readonly encodedBodySize: import("@branded-types/builtins").Bytes; readonly decodedBodySize: import("@branded-types/builtins").Bytes; })[];
++getEntriesByType(type: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntries @@ lib.dom.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntriesByName @@ lib.dom.d.ts
+-getEntriesByName(name: string, type?: string): PerformanceEntryList;
++getEntriesByName(name: string, type?: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntriesByType @@ lib.dom.d.ts
+-getEntriesByType(type: string): PerformanceEntryList;
++getEntriesByType(type: "resource"): (PerformanceResourceTiming & (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds }) & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly transferSize: import("@branded-types/builtins").Bytes; readonly encodedBodySize: import("@branded-types/builtins").Bytes; readonly decodedBodySize: import("@branded-types/builtins").Bytes; })[];
++getEntriesByType(type: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserver#takeRecords @@ lib.dom.d.ts
+-takeRecords(): PerformanceEntryList;
++takeRecords(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ IdleDeadline#timeRemaining @@ lib.dom.d.ts
+-timeRemaining(): DOMHighResTimeStamp;
++timeRemaining(): import("@branded-types/builtins").Milliseconds;
+
+@@ WindowOrWorkerGlobalScope#setTimeout @@ lib.dom.d.ts
+-setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ WindowOrWorkerGlobalScope#setInterval @@ lib.dom.d.ts
+-setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ AnimationFrameProvider#requestAnimationFrame @@ lib.dom.d.ts
+-requestAnimationFrame(callback: FrameRequestCallback): number;
++requestAnimationFrame(callback: FrameRequestCallback): import("@branded-types/builtins").AnimationFrameId;
+
+@@ Window#requestIdleCallback @@ lib.dom.d.ts
+-requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): number;
++requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): import("@branded-types/builtins").IdleCallbackId;
+
+@@ requestAnimationFrame @@ lib.dom.d.ts
+-declare function requestAnimationFrame(callback: FrameRequestCallback): number;
++declare function requestAnimationFrame(callback: FrameRequestCallback): import("@branded-types/builtins").AnimationFrameId;
+
+@@ requestIdleCallback @@ lib.dom.d.ts
+-declare function requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): number;
++declare function requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): import("@branded-types/builtins").IdleCallbackId;
+
+@@ TimeRanges#start @@ lib.dom.d.ts
+-start(index: number): number;
++start(index: number): import("@branded-types/builtins").Seconds;
+
+@@ TimeRanges#end @@ lib.dom.d.ts
+-end(index: number): number;
++end(index: number): import("@branded-types/builtins").Seconds;
+
+@@ SVGAnimationElement#getCurrentTime @@ lib.dom.d.ts
+-getCurrentTime(): number;
++getCurrentTime(): import("@branded-types/builtins").Seconds;
+
+@@ SVGAnimationElement#getStartTime @@ lib.dom.d.ts
+-getStartTime(): number;
++getStartTime(): import("@branded-types/builtins").Seconds;
+
+@@ SVGAnimationElement#getSimpleDuration @@ lib.dom.d.ts
+-getSimpleDuration(): number;
++getSimpleDuration(): import("@branded-types/builtins").Seconds;
+
+@@ SVGSVGElement#getCurrentTime @@ lib.dom.d.ts
+-getCurrentTime(): number;
++getCurrentTime(): import("@branded-types/builtins").Seconds;
+
+@@ AudioContext#getOutputTimestamp @@ lib.dom.d.ts
+-getOutputTimestamp(): AudioTimestamp;
++getOutputTimestamp(): AudioTimestamp & { contextTime?: import("@branded-types/builtins").Seconds; performanceTime?: import("@branded-types/builtins").PerformanceTimestamp };
+
+@@ AudioData#allocationSize @@ lib.dom.d.ts
+-allocationSize(options: AudioDataCopyToOptions): number;
++allocationSize(options: AudioDataCopyToOptions): import("@branded-types/builtins").Bytes;
+
+@@ VideoFrame#allocationSize @@ lib.dom.d.ts
+-allocationSize(options?: VideoFrameCopyToOptions): number;
++allocationSize(options?: VideoFrameCopyToOptions): import("@branded-types/builtins").Bytes;
+
+@@ StorageManager#estimate @@ lib.dom.d.ts
+-estimate(): Promise<StorageEstimate>;
++estimate(): Promise<StorageEstimate & { quota?: import("@branded-types/builtins").Bytes; usage?: import("@branded-types/builtins").Bytes }>;
+
+@@ TextEncoder#encodeInto @@ lib.dom.d.ts
+-encodeInto(source: string, destination: Uint8Array<ArrayBufferLike>): TextEncoderEncodeIntoResult;
++encodeInto(source: string, destination: Uint8Array<ArrayBufferLike>): TextEncoderEncodeIntoResult & { written: import("@branded-types/builtins").Bytes };
+
+@@ TextDecoder#decode @@ lib.dom.d.ts
+-decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): string;
++decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): import("@branded-types/builtins").WellFormedString;
+
+@@ Blob#text @@ lib.dom.d.ts
+-text(): Promise<string>;
++text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Body#text @@ lib.dom.d.ts
+-text(): Promise<string>;
++text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Location#toString @@ lib.dom.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ HTMLCanvasElement#toDataURL @@ lib.dom.d.ts
+-toDataURL(type?: string, quality?: number): string;
++toDataURL(type?: string, quality?: number): import("@branded-types/builtins").DataUrl;
+
+@@ Headers#[Symbol.iterator] @@ lib.dom.d.ts
+-[Symbol.iterator](): HeadersIterator<[string, string]>;
++[Symbol.iterator](): HeadersIterator<[import("@branded-types/builtins").LowercaseHeaderName, string]>;
+
+@@ Headers#entries @@ lib.dom.d.ts
+-entries(): HeadersIterator<[string, string]>;
++entries(): HeadersIterator<[import("@branded-types/builtins").LowercaseHeaderName, string]>;
+
+@@ Headers#keys @@ lib.dom.d.ts
+-keys(): HeadersIterator<string>;
++keys(): HeadersIterator<import("@branded-types/builtins").LowercaseHeaderName>;
+
+@@ ImportMeta#resolve @@ lib.dom.d.ts
+-resolve(specifier: string): string;
++resolve(specifier: string): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ CSS.escape @@ lib.dom.d.ts
+-function escape(ident: string): string;
++function escape(ident: string): import("@branded-types/builtins").CssIdentifier;
+
+@@ Performance @@ lib.dom.d.ts
+-timeOrigin: DOMHighResTimeStamp
++timeOrigin: import("@branded-types/builtins").EpochMilliseconds
+
+@@ PerformanceEntry @@ lib.dom.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds
+
+@@ PerformanceResourceTiming @@ lib.dom.d.ts
+-connectEnd: DOMHighResTimeStamp
++connectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-connectStart: DOMHighResTimeStamp
++connectStart: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupEnd: DOMHighResTimeStamp
++domainLookupEnd: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupStart: DOMHighResTimeStamp
++domainLookupStart: import("@branded-types/builtins").PerformanceTimestamp
+-fetchStart: DOMHighResTimeStamp
++fetchStart: import("@branded-types/builtins").PerformanceTimestamp
+-finalResponseHeadersStart: DOMHighResTimeStamp
++finalResponseHeadersStart: import("@branded-types/builtins").PerformanceTimestamp
+-firstInterimResponseStart: DOMHighResTimeStamp
++firstInterimResponseStart: import("@branded-types/builtins").PerformanceTimestamp
+-redirectEnd: DOMHighResTimeStamp
++redirectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-redirectStart: DOMHighResTimeStamp
++redirectStart: import("@branded-types/builtins").PerformanceTimestamp
+-requestStart: DOMHighResTimeStamp
++requestStart: import("@branded-types/builtins").PerformanceTimestamp
+-responseEnd: DOMHighResTimeStamp
++responseEnd: import("@branded-types/builtins").PerformanceTimestamp
+-responseStart: DOMHighResTimeStamp
++responseStart: import("@branded-types/builtins").PerformanceTimestamp
+-secureConnectionStart: DOMHighResTimeStamp
++secureConnectionStart: import("@branded-types/builtins").PerformanceTimestamp
+-workerStart: DOMHighResTimeStamp
++workerStart: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ PerformanceEventTiming @@ lib.dom.d.ts
+-processingStart: DOMHighResTimeStamp
++processingStart: import("@branded-types/builtins").PerformanceTimestamp
+-processingEnd: DOMHighResTimeStamp
++processingEnd: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ PerformanceServerTiming @@ lib.dom.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds
+
+@@ VideoPlaybackQuality @@ lib.dom.d.ts
+-creationTime: DOMHighResTimeStamp
++creationTime: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ Event @@ lib.dom.d.ts
+-timeStamp: DOMHighResTimeStamp
++timeStamp: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ Blob @@ lib.dom.d.ts
+-size: number
++size: import("@branded-types/builtins").Bytes
+
+@@ EncodedAudioChunk @@ lib.dom.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+
+@@ EncodedVideoChunk @@ lib.dom.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+
+@@ RTCDataChannel @@ lib.dom.d.ts
+-bufferedAmount: number
++bufferedAmount: import("@branded-types/builtins").Bytes
+
+@@ RTCIceCandidate @@ lib.dom.d.ts
+-port: number | null
++port: import("@branded-types/builtins").Port | null
+-relatedPort: number | null
++relatedPort: import("@branded-types/builtins").Port | null
+
+@@ RTCPeerConnectionIceErrorEvent @@ lib.dom.d.ts
+-port: number | null
++port: import("@branded-types/builtins").Port | null
+
+@@ RTCCertificate @@ lib.dom.d.ts
+-expires: EpochTimeStamp
++expires: import("@branded-types/builtins").EpochMilliseconds
+
+@@ PushSubscription @@ lib.dom.d.ts
+-endpoint: string
++endpoint: import("@branded-types/builtins").AbsoluteUrl
+-expirationTime: EpochTimeStamp | null
++expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ Document @@ lib.dom.d.ts
+-referrer: string
++referrer: import("@branded-types/builtins").AbsoluteUrl | ""
+-URL: string
++URL: import("@branded-types/builtins").AbsoluteUrl
+-documentURI: string
++documentURI: import("@branded-types/builtins").AbsoluteUrl
+
+@@ Node @@ lib.dom.d.ts
+-baseURI: string
++baseURI: import("@branded-types/builtins").AbsoluteUrl
+
+@@ ServiceWorker @@ lib.dom.d.ts
+-scriptURL: string
++scriptURL: import("@branded-types/builtins").AbsoluteUrl
+
+@@ ServiceWorkerRegistration @@ lib.dom.d.ts
+-scope: string
++scope: import("@branded-types/builtins").AbsoluteUrl
+
+@@ NavigationDestination @@ lib.dom.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl
+
+@@ NavigationHistoryEntry @@ lib.dom.d.ts
+-url: string | null
++url: import("@branded-types/builtins").AbsoluteUrl | null
+
+@@ URL @@ lib.dom.d.ts
+-origin: string
++origin: import("@branded-types/builtins").Origin | "null"
+
+@@ Location @@ lib.dom.d.ts
+-origin: string
++origin: import("@branded-types/builtins").Origin | "null"
+
+@@ BaseAudioContext @@ lib.dom.d.ts
+-currentTime: number
++currentTime: import("@branded-types/builtins").Seconds
+
+@@ AudioContext @@ lib.dom.d.ts
+-baseLatency: number
++baseLatency: import("@branded-types/builtins").Seconds
+-outputLatency: number
++outputLatency: import("@branded-types/builtins").Seconds
+
+@@ AudioBuffer @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Seconds
+
+@@ AudioData @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrame @@ lib.dom.d.ts
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+
+@@ DeviceMotionEvent @@ lib.dom.d.ts
+-interval: number
++interval: import("@branded-types/builtins").Milliseconds
+
+@@ HTMLMediaElement @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
+-currentSrc: string
++currentSrc: import("@branded-types/builtins").AbsoluteUrl | ""
+
+@@ URL#toString @@ lib.dom.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URL#toJSON @@ lib.dom.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URLSearchParams#toString @@ lib.dom.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").FormUrlEncoded;
+
+@@ btoa @@ lib.dom.d.ts
+-declare function btoa(data: string): string;
++declare function btoa(data: string): import("@branded-types/builtins").Base64;
+
+@@ atob @@ lib.dom.d.ts
+-declare function atob(data: string): string;
++declare function atob(data: string): import("@branded-types/builtins").WellFormedString;
+
+@@ PerformanceResourceTiming @@ lib.dom.d.ts
++PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;
+
+@@ PublicKeyCredential @@ lib.dom.d.ts
++PublicKeyCredential { readonly id: import("@branded-types/builtins").Base64Url;

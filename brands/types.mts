@@ -13,6 +13,11 @@ type Kinds = {
 		// Each overload that replaces an original in a later lib's file goes there instead, for one
 		// that names a type only that lib declares. A lower lib then doesn't load it.
 		inPlace?: true;
+		// What the signatures say on purpose that upstream's types don't: they take an argument
+		// upstream doesn't, or return a type its result doesn't include, as Date#toJSON returns null.
+		// Without it the generator's check fails on the difference, and with it on an entry that has
+		// none.
+		corrects?: string;
 	};
 	returns: {
 		// Copies every original overload whose return type is made of these types (and undefined),

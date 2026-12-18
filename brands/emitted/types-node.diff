@@ -1,0 +1,1133 @@
+# What scripts/generate.mjs writes into packages/node for each entry of its tables: under the entry's key
+# and upstream's file, the text it takes out (-) and the text it puts in (+).
+# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
+
+@@ fs.statSync @@ fs.d.ts
+-statSync(path: PathLike): Stats;
++statSync(path: PathLike): import("./branded.js").BrandedStats;
+-statSync(path: PathLike, options?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined; }): Stats;
++statSync(path: PathLike, options?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined; }): import("./branded.js").BrandedStats;
+-statSync(path: PathLike, options: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false; }): Stats | undefined;
++statSync(path: PathLike, options: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false; }): import("./branded.js").BrandedStats | undefined;
+
+@@ fs.lstatSync @@ fs.d.ts
+-lstatSync(path: PathLike): Stats;
++lstatSync(path: PathLike): import("./branded.js").BrandedStats;
+-lstatSync(path: PathLike, options?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined; }): Stats;
++lstatSync(path: PathLike, options?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined; }): import("./branded.js").BrandedStats;
+-lstatSync(path: PathLike, options: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false; }): Stats | undefined;
++lstatSync(path: PathLike, options: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false; }): import("./branded.js").BrandedStats | undefined;
+
+@@ Buffer#toString @@ buffer.d.ts
++toString<E extends import("./branded.js").BinaryEncoding | import("./branded.js").TextEncoding>(encoding: E, start?: number, end?: number): import("./branded.js").Encoded<E, string>;
++toString(encoding?: import("./branded.js").TextEncoding, start?: number, end?: number): import("@branded-types/builtins").WellFormedString;
+
+@@ Buffer#readUIntLE @@ buffer.d.ts
+-readUIntLE(offset: number, byteLength: number): number;
++readUIntLE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUintLE @@ buffer.d.ts
+-readUintLE(offset: number, byteLength: number): number;
++readUintLE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUIntBE @@ buffer.d.ts
+-readUIntBE(offset: number, byteLength: number): number;
++readUIntBE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUintBE @@ buffer.d.ts
+-readUintBE(offset: number, byteLength: number): number;
++readUintBE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readIntLE @@ buffer.d.ts
+-readIntLE(offset: number, byteLength: number): number;
++readIntLE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readIntBE @@ buffer.d.ts
+-readIntBE(offset: number, byteLength: number): number;
++readIntBE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUInt8 @@ buffer.d.ts
+-readUInt8(offset?: number): number;
++readUInt8(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUint8 @@ buffer.d.ts
+-readUint8(offset?: number): number;
++readUint8(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUInt16LE @@ buffer.d.ts
+-readUInt16LE(offset?: number): number;
++readUInt16LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUint16LE @@ buffer.d.ts
+-readUint16LE(offset?: number): number;
++readUint16LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUInt16BE @@ buffer.d.ts
+-readUInt16BE(offset?: number): number;
++readUInt16BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUint16BE @@ buffer.d.ts
+-readUint16BE(offset?: number): number;
++readUint16BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUInt32LE @@ buffer.d.ts
+-readUInt32LE(offset?: number): number;
++readUInt32LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUint32LE @@ buffer.d.ts
+-readUint32LE(offset?: number): number;
++readUint32LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUInt32BE @@ buffer.d.ts
+-readUInt32BE(offset?: number): number;
++readUInt32BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readUint32BE @@ buffer.d.ts
+-readUint32BE(offset?: number): number;
++readUint32BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readInt8 @@ buffer.d.ts
+-readInt8(offset?: number): number;
++readInt8(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readInt16LE @@ buffer.d.ts
+-readInt16LE(offset?: number): number;
++readInt16LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readInt16BE @@ buffer.d.ts
+-readInt16BE(offset?: number): number;
++readInt16BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readInt32LE @@ buffer.d.ts
+-readInt32LE(offset?: number): number;
++readInt32LE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#readInt32BE @@ buffer.d.ts
+-readInt32BE(offset?: number): number;
++readInt32BE(offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Buffer#write @@ buffer.d.ts
+-write(string: string, encoding?: BufferEncoding): number;
++write(string: string, encoding?: BufferEncoding): import("@branded-types/builtins").Bytes;
++write(string: string, offset: number, encoding?: BufferEncoding): import("@branded-types/builtins").Bytes;
++write(string: string, offset: number, length: number, encoding?: BufferEncoding): import("@branded-types/builtins").Bytes;
+-write(string: string, offset: number, encoding?: BufferEncoding): number;
+-write(string: string, offset: number, length: number, encoding?: BufferEncoding): number;
+
+@@ Buffer#copy @@ buffer.d.ts
+-copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
++copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): import("@branded-types/builtins").Bytes;
+
+@@ BufferConstructor#byteLength @@ buffer.d.ts
+-byteLength( string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding, ): number;
++byteLength(string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding): import("@branded-types/builtins").Bytes;
+
+@@ ImportMeta#resolve @@ web-globals/importmeta.d.ts
+-resolve(specifier: string, parent?: string | URL): string;
++resolve(specifier: string, parent?: string | URL): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ fetch @@ web-globals/fetch.d.ts
+-function fetch( input: string | URL | Request, init?: RequestInit, ): Promise<Response>;
++function fetch(input: string | URL | Request, init?: RequestInit): Promise<{ text(): Promise<import("@branded-types/builtins").WellFormedString> } & Response>;
++function fetch(input: string | URL | Request, init?: RequestInit): Promise<Response>;
+
+@@ NodeJS.Process#cwd @@ process.d.ts
+-cwd(): string;
++cwd(): import("@branded-types/builtins").AbsolutePath;
+
+@@ NodeJS.Process#uptime @@ process.d.ts
+-uptime(): number;
++uptime(): import("@branded-types/builtins").Seconds;
+
+@@ NodeJS.Process#availableMemory @@ process.d.ts
+-availableMemory(): number;
++availableMemory(): import("@branded-types/builtins").Bytes;
+
+@@ NodeJS.Process#constrainedMemory @@ process.d.ts
+-constrainedMemory(): number;
++constrainedMemory(): import("@branded-types/builtins").Bytes;
+
+@@ NodeJS.Process#cpuUsage @@ process.d.ts
+-cpuUsage(previousValue?: CpuUsage): CpuUsage;
++cpuUsage(previousValue?: CpuUsage): CpuUsage & { user: import("@branded-types/builtins").Microseconds; system: import("@branded-types/builtins").Microseconds };
+
+@@ NodeJS.Process#threadCpuUsage @@ process.d.ts
+-threadCpuUsage(previousValue?: CpuUsage): CpuUsage;
++threadCpuUsage(previousValue?: CpuUsage): CpuUsage & { user: import("@branded-types/builtins").Microseconds; system: import("@branded-types/builtins").Microseconds };
+
+@@ NodeJS.Process#umask @@ process.d.ts
+-umask(): number;
++umask(): import("@branded-types/builtins").FileMode;
++umask(mask: string | number): import("@branded-types/builtins").FileMode;
+-umask(mask: string | number): number;
+
+@@ NodeJS.Process#resourceUsage @@ process.d.ts
+-resourceUsage(): ResourceUsage;
++resourceUsage(): ResourceUsage & { userCPUTime: import("@branded-types/builtins").Microseconds; systemCPUTime: import("@branded-types/builtins").Microseconds; maxRSS: import("@branded-types/builtins").Kilobytes; };
+
+@@ globalThis.process.hrtime @@ process.d.ts
++(time: [number, number]): [import("@branded-types/builtins").Seconds, import("@branded-types/builtins").Nanoseconds];
+
+@@ globalThis.process.memoryUsage @@ process.d.ts
+-(): MemoryUsage;
++(): { [K in keyof MemoryUsage]: import("@branded-types/builtins").Bytes };
+
+@@ NodeJS.MemoryUsageFn#rss @@ process.d.ts
+-rss(): number;
++rss(): import("@branded-types/builtins").Bytes;
+
+@@ NodeJS.Timeout#[Symbol.toPrimitive] @@ timers.d.ts
+-[Symbol.toPrimitive](): number;
++[Symbol.toPrimitive](): import("@branded-types/builtins").AsyncId;
+
+@@ NodeJS.RequireResolve#paths @@ module.d.ts
+-paths(request: string): string[] | null;
++paths(request: string): import("@branded-types/builtins").AbsolutePath[] | null;
+
+@@ path.resolve @@ path.d.ts
+-function resolve(...paths: string[]): string;
++function resolve(...paths: string[]): import("@branded-types/builtins").AbsolutePath;
+
+@@ path.join @@ path.d.ts
++function join(path: import("@branded-types/builtins").AbsolutePath, ...paths: string[]): import("@branded-types/builtins").AbsolutePath;
+
+@@ path.normalize @@ path.d.ts
++function normalize(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
+
+@@ path.dirname @@ path.d.ts
++function dirname(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
+
+@@ path.toNamespacedPath @@ path.d.ts
++function toNamespacedPath(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
+
+@@ path.parse @@ path.d.ts
++function parse(path: import("@branded-types/builtins").AbsolutePath): ParsedPath & { root: import("@branded-types/builtins").AbsolutePath; dir: import("@branded-types/builtins").AbsolutePath };
+
+@@ path.isAbsolute @@ path.d.ts
+-function isAbsolute(path: string): boolean;
++function isAbsolute(path: string): path is import("@branded-types/builtins").AbsolutePath;
+
+@@ url.fileURLToPath @@ url.d.ts
++function fileURLToPath(url: string | URL, options?: FileUrlToPathOptions & { windows?: false | undefined }): import("@branded-types/builtins").AbsolutePath;
+
+@@ url.format @@ url.d.ts
++function format(urlObject: URL): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ url.URL#toString @@ url.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ url.URL#toJSON @@ url.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ url.URLSearchParams#toString @@ url.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").FormUrlEncoded;
+
+@@ module.findPackageJSON @@ module.d.ts
+-function findPackageJSON(specifier: string | URL, base?: string | URL): string | undefined;
++function findPackageJSON(specifier: string | URL, base?: string | URL): import("@branded-types/builtins").AbsolutePath | undefined;
+
+@@ module.getCompileCacheDir @@ module.d.ts
+-function getCompileCacheDir(): string | undefined;
++function getCompileCacheDir(): import("@branded-types/builtins").AbsolutePath | undefined;
+
+@@ module.enableCompileCache @@ module.d.ts
+-function enableCompileCache(options?: string | EnableCompileCacheOptions): EnableCompileCacheResult;
++function enableCompileCache(options?: string | EnableCompileCacheOptions): EnableCompileCacheResult & { directory?: import("@branded-types/builtins").AbsolutePath };
+
+@@ module.SourceMap#findEntry @@ module.d.ts
+-findEntry(lineOffset: number, columnOffset: number): SourceMapping | {};
++findEntry(lineOffset: number, columnOffset: number): import("./branded.js").ZeroBasedSourceMapping<SourceMapping> | {};
+
+@@ module.SourceMap#findOrigin @@ module.d.ts
+-findOrigin(lineNumber: number, columnNumber: number): SourceOrigin | {};
++findOrigin(lineNumber: number, columnNumber: number): import("./branded.js").OneBasedPosition<SourceOrigin> | {};
+
+@@ child_process.execSync @@ child_process.d.ts
++function execSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding = any>(command: string, options: ExecSyncOptions & { encoding: E }): import("./branded.js").Encoded<E>;
+
+@@ child_process.execFileSync @@ child_process.d.ts
++function execFileSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding = any>(file: string, options: ExecFileSyncOptions & { encoding: E }): import("./branded.js").Encoded<E>;
++function execFileSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding = any>(file: string, args: readonly string[], options: ExecFileSyncOptions & { encoding: E }): import("./branded.js").Encoded<E>;
+
+@@ child_process.spawnSync @@ child_process.d.ts
++function spawnSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding = any>(command: string, options: SpawnSyncOptions & { encoding: E }): SpawnSyncReturns<import("./branded.js").Encoded<E>>;
++function spawnSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding = any>(command: string, args: readonly string[], options: SpawnSyncOptions & { encoding: E }): SpawnSyncReturns<import("./branded.js").Encoded<E>>;
+
+@@ stream.getDefaultHighWaterMark @@ stream.d.ts
++function getDefaultHighWaterMark(objectMode: false): import("@branded-types/builtins").Bytes;
++function getDefaultHighWaterMark(objectMode: true): import("@branded-types/builtins").Integer;
+
+@@ querystring.escape @@ querystring.d.ts
+-function escape(str: string): string;
++function escape(str: string): import("@branded-types/builtins").EncodedUriComponent;
+
+@@ fs.realpathSync @@ fs.d.ts
++function realpathSync(path: PathLike, options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
+
+@@ fs.realpathSync.native @@ fs.d.ts
++function native(path: PathLike, options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
+
+@@ fs.mkdtempSync @@ fs.d.ts
++function mkdtempSync(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
+
+@@ fs.mkdtempDisposableSync @@ fs.d.ts
++function mkdtempDisposableSync(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("./branded.js").PathEncodingOption): DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath };
+
+@@ fs.mkdirSync @@ fs.d.ts
++function mkdirSync(path: import("@branded-types/builtins").AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): import("@branded-types/builtins").AbsolutePath | undefined;
+
+@@ fs.openSync @@ fs.d.ts
+-function openSync(path: PathLike, flags: OpenMode, mode?: Mode | null): number;
++function openSync(path: PathLike, flags: OpenMode, mode?: Mode | null): import("@branded-types/builtins").FileDescriptor;
+
+@@ fs.openAsBlob @@ fs.d.ts
+-function openAsBlob(path: PathLike, options?: OpenAsBlobOptions): Promise<Blob>;
++function openAsBlob(path: PathLike, options?: OpenAsBlobOptions): Promise<Blob & { readonly size: import("@branded-types/builtins").Bytes }>;
+
+@@ fs.readFileSync @@ fs.d.ts
++function readFileSync<E extends import("./branded.js").TextEncoding | import("./branded.js").BinaryEncoding>(path: PathOrFileDescriptor, options: E | { encoding: E; flag?: string | undefined }): import("./branded.js").Encoded<E>;
+
+@@ fs.readSync @@ fs.d.ts
+-function readSync( fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null, ): number;
++function readSync(fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): import("@branded-types/builtins").Bytes;
++function readSync(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): import("@branded-types/builtins").Bytes;
+-function readSync(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): number;
+
+@@ fs.writeSync @@ fs.d.ts
+-function writeSync( fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null, ): number;
++function writeSync(fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): import("@branded-types/builtins").Bytes;
++function writeSync(fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null): import("@branded-types/builtins").Bytes;
+-function writeSync( fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null, ): number;
+
+@@ fs.readvSync @@ fs.d.ts
+-function readvSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): number;
++function readvSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
+
+@@ fs.writevSync @@ fs.d.ts
+-function writevSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): number;
++function writevSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
+
+@@ fs.fstatSync @@ fs.d.ts
+-function fstatSync( fd: number, options?: StatOptions & { bigint?: false | undefined; }, ): Stats;
++function fstatSync(fd: number, options?: StatOptions & { bigint?: false | undefined }): import("./branded.js").BrandedStats;
+
+@@ fs.statfsSync @@ fs.d.ts
+-function statfsSync( path: PathLike, options?: StatFsOptions & { bigint?: false | undefined; }, ): StatsFs;
++function statfsSync(path: PathLike, options?: StatFsOptions & { bigint?: false | undefined }): import("./branded.js").BrandedStatsFs;
+
+@@ fs/promises.realpath @@ fs/promises.d.ts
++function realpath(path: PathLike, options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;
+
+@@ fs/promises.mkdtemp @@ fs/promises.d.ts
++function mkdtemp(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;
+
+@@ fs/promises.mkdtempDisposable @@ fs/promises.d.ts
++function mkdtempDisposable(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("../branded.js").PathEncodingOption): Promise<DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath }>;
+
+@@ fs/promises.mkdir @@ fs/promises.d.ts
++function mkdir(path: import("@branded-types/builtins").AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): Promise<import("@branded-types/builtins").AbsolutePath | undefined>;
+
+@@ fs/promises.open @@ fs/promises.d.ts
+-function open(path: PathLike, flags?: string | number, mode?: Mode): Promise<FileHandle>;
++function open(path: PathLike, flags?: string | number, mode?: Mode): Promise<FileHandle & { readonly fd: import("@branded-types/builtins").FileDescriptor }>;
+
+@@ fs/promises.readFile @@ fs/promises.d.ts
++function readFile<E extends import("../branded.js").TextEncoding | import("../branded.js").BinaryEncoding>(path: PathLike | FileHandle, options: E | { encoding: E; flag?: OpenMode | undefined; signal?: AbortSignal | undefined }): Promise<import("../branded.js").Encoded<E>>;
+
+@@ fs/promises.stat @@ fs/promises.d.ts
+-function stat(path: PathLike): Promise<Stats>;
++function stat(path: PathLike): Promise<import("../branded.js").BrandedStats>;
++function stat(path: PathLike, opts?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined }): Promise<import("../branded.js").BrandedStats>;
++function stat(path: PathLike, opts: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false }): Promise<import("../branded.js").BrandedStats | undefined>;
+-function stat( path: PathLike, opts?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined; }, ): Promise<Stats>;
+-function stat( path: PathLike, opts: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false; }, ): Promise<Stats | undefined>;
+
+@@ fs/promises.lstat @@ fs/promises.d.ts
+-function lstat( path: PathLike, opts?: StatOptions & { bigint?: false | undefined; }, ): Promise<Stats>;
++function lstat(path: PathLike, opts?: StatOptions & { bigint?: false | undefined }): Promise<import("../branded.js").BrandedStats>;
+
+@@ fs/promises.statfs @@ fs/promises.d.ts
+-function statfs( path: PathLike, opts?: StatFsOptions & { bigint?: false | undefined; }, ): Promise<StatsFs>;
++function statfs(path: PathLike, opts?: StatFsOptions & { bigint?: false | undefined }): Promise<import("../branded.js").BrandedStatsFs>;
+
+@@ fs/promises.FileHandle#stat @@ fs/promises.d.ts
+-stat( opts?: StatOptions & { bigint?: false | undefined; }, ): Promise<Stats>;
++stat(opts?: StatOptions & { bigint?: false | undefined }): Promise<import("../branded.js").BrandedStats>;
+
+@@ fs/promises.FileHandle#readFile @@ fs/promises.d.ts
++readFile<E extends import("../branded.js").TextEncoding | import("../branded.js").BinaryEncoding>(options: E | { encoding: E; signal?: AbortSignal | undefined }): Promise<import("../branded.js").Encoded<E>>;
+
+@@ fs/promises.FileHandle#read @@ fs/promises.d.ts
+-read<T extends NodeJS.ArrayBufferView>( buffer: T, offset?: number | null, length?: number | null, position?: ReadPosition | null, ): Promise<FileReadResult<T>>;
++read<T extends NodeJS.ArrayBufferView>(buffer: T, offset?: number | null, length?: number | null, position?: ReadPosition | null): Promise<FileReadResult<T> & { bytesRead: import("@branded-types/builtins").Bytes }>;
++read<T extends NodeJS.ArrayBufferView>(buffer: T, options?: ReadOptions): Promise<FileReadResult<T> & { bytesRead: import("@branded-types/builtins").Bytes }>;
++read<T extends NodeJS.ArrayBufferView = NonSharedBuffer>(options?: ReadOptionsWithBuffer<T>): Promise<FileReadResult<T> & { bytesRead: import("@branded-types/builtins").Bytes }>;
+-read<T extends NodeJS.ArrayBufferView>( buffer: T, options?: ReadOptions, ): Promise<FileReadResult<T>>;
+-read<T extends NodeJS.ArrayBufferView = NonSharedBuffer>( options?: ReadOptionsWithBuffer<T>, ): Promise<FileReadResult<T>>;
+
+@@ fs/promises.FileHandle#readv @@ fs/promises.d.ts
+-readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>( buffers: TBuffers, position?: number, ): Promise<ReadVResult<TBuffers>>;
++readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>(buffers: TBuffers, position?: number): Promise<ReadVResult<TBuffers> & { bytesRead: import("@branded-types/builtins").Bytes }>;
+
+@@ fs/promises.FileHandle#write @@ fs/promises.d.ts
+-write<TBuffer extends NodeJS.ArrayBufferView>( buffer: TBuffer, offset?: number | null, length?: number | null, position?: number | null, ): Promise<{ bytesWritten: number; buffer: TBuffer; }>;
++write<TBuffer extends NodeJS.ArrayBufferView>(buffer: TBuffer, offset?: number | null, length?: number | null, position?: number | null): Promise<{ bytesWritten: import("@branded-types/builtins").Bytes; buffer: TBuffer }>;
++write<TBuffer extends Uint8Array>(buffer: TBuffer, options?: { offset?: number; length?: number; position?: number }): Promise<{ bytesWritten: import("@branded-types/builtins").Bytes; buffer: TBuffer }>;
++write(data: string, position?: number | null, encoding?: BufferEncoding | null): Promise<{ bytesWritten: import("@branded-types/builtins").Bytes; buffer: string }>;
+-write<TBuffer extends Uint8Array>( buffer: TBuffer, options?: { offset?: number; length?: number; position?: number }, ): Promise<{ bytesWritten: number; buffer: TBuffer; }>;
+-write( data: string, position?: number | null, encoding?: BufferEncoding | null, ): Promise<{ bytesWritten: number; buffer: string; }>;
+
+@@ fs/promises.FileHandle#writev @@ fs/promises.d.ts
+-writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>( buffers: TBuffers, position?: number, ): Promise<WriteVResult<TBuffers>>;
++writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>(buffers: TBuffers, position?: number): Promise<WriteVResult<TBuffers> & { bytesWritten: import("@branded-types/builtins").Bytes }>;
+
+@@ buffer.resolveObjectURL @@ buffer.d.ts
+-export function resolveObjectURL(id: string): Blob | undefined;
++export function resolveObjectURL(id: string): (Blob & { readonly size: import("@branded-types/builtins").Bytes }) | undefined;
+
+@@ buffer.Blob#text @@ buffer.d.ts
+-text(): Promise<string>;
++text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ buffer.Blob#textStream @@ buffer.d.ts
+-textStream(): ReadableStream<string>;
++textStream(): import("node:stream/web").ReadableStream<import("@branded-types/builtins").WellFormedString>;
+
+@@ os.homedir @@ os.d.ts
+-function homedir(): string;
++function homedir(): import("@branded-types/builtins").AbsolutePath;
+
+@@ os.tmpdir @@ os.d.ts
+-function tmpdir(): string;
++function tmpdir(): import("@branded-types/builtins").AbsolutePath;
+
+@@ os.uptime @@ os.d.ts
+-function uptime(): number;
++function uptime(): import("@branded-types/builtins").Seconds;
+
+@@ os.totalmem @@ os.d.ts
+-function totalmem(): number;
++function totalmem(): import("@branded-types/builtins").Bytes;
+
+@@ os.freemem @@ os.d.ts
+-function freemem(): number;
++function freemem(): import("@branded-types/builtins").Bytes;
+
+@@ os.availableParallelism @@ os.d.ts
+-function availableParallelism(): number;
++function availableParallelism(): import("@branded-types/builtins").SafeInteger;
+
+@@ os.cpus @@ os.d.ts
+-function cpus(): CpuInfo[];
++function cpus(): (CpuInfo & { times: { user: import("@branded-types/builtins").Milliseconds; nice: import("@branded-types/builtins").Milliseconds; sys: import("@branded-types/builtins").Milliseconds; idle: import("@branded-types/builtins").Milliseconds; irq: import("@branded-types/builtins").Milliseconds }; })[];
+
+@@ os.userInfo @@ os.d.ts
++function userInfo(options?: UserInfoOptionsWithStringEncoding & { encoding?: import("./branded.js").TextEncoding | undefined }): UserInfo<string> & { uid: import("@branded-types/builtins").Uid; gid: import("@branded-types/builtins").Gid; homedir: import("@branded-types/builtins").AbsolutePath };
+
+@@ os.networkInterfaces @@ os.d.ts
+-function networkInterfaces(): NodeJS.Dict<NetworkInterfaceInfo[]>;
++function networkInterfaces(): NodeJS.Dict< ( | (NetworkInterfaceInfoIPv4 & { address: import("@branded-types/builtins").IPv4; netmask: import("@branded-types/builtins").IPv4; mac: import("@branded-types/builtins").MacAddress; cidr: import("@branded-types/builtins").Cidr | null }) | (NetworkInterfaceInfoIPv6 & { address: import("@branded-types/builtins").IPv6; netmask: import("@branded-types/builtins").IPv6; mac: import("@branded-types/builtins").MacAddress; cidr: import("@branded-types/builtins").Cidr | null }) )[] >;
+
+@@ crypto.Hash#digest @@ crypto.d.ts
++digest<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Hmac#digest @@ crypto.d.ts
++digest<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Cipheriv#update @@ crypto.d.ts
++update<E extends import("./branded.js").BinaryEncoding>(data: string | NodeJS.ArrayBufferView, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Cipheriv#final @@ crypto.d.ts
++final<E extends import("./branded.js").BinaryEncoding>(outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Decipheriv#update @@ crypto.d.ts
++update<E extends import("./branded.js").BinaryEncoding>(data: string | NodeJS.ArrayBufferView, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Decipheriv#final @@ crypto.d.ts
++final<E extends import("./branded.js").BinaryEncoding>(outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.Sign#sign @@ crypto.d.ts
++sign<E extends import("./branded.js").BinaryEncoding>(privateKey: KeyLike | SignKeyObjectInput | SignPrivateKeyInput | SignRawPrivateKeyInput | SignJsonWebKeyInput, outputFormat: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#generateKeys @@ crypto.d.ts
++generateKeys<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#computeSecret @@ crypto.d.ts
++computeSecret<E extends import("./branded.js").BinaryEncoding>(otherPublicKey: BinaryLike, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#getPrime @@ crypto.d.ts
++getPrime<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#getGenerator @@ crypto.d.ts
++getGenerator<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#getPublicKey @@ crypto.d.ts
++getPublicKey<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.DiffieHellman#getPrivateKey @@ crypto.d.ts
++getPrivateKey<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.ECDH#generateKeys @@ crypto.d.ts
++generateKeys<E extends import("./branded.js").BinaryEncoding>(encoding: E, format?: ECDHKeyFormat): import("./branded.js").Encoded<E>;
+
+@@ crypto.ECDH#computeSecret @@ crypto.d.ts
++computeSecret<E extends import("./branded.js").BinaryEncoding>(otherPublicKey: BinaryLike, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.ECDH#getPrivateKey @@ crypto.d.ts
++getPrivateKey<E extends import("./branded.js").BinaryEncoding>(encoding: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.ECDH#getPublicKey @@ crypto.d.ts
++getPublicKey<E extends import("./branded.js").BinaryEncoding>(encoding: E, format?: ECDHKeyFormat): import("./branded.js").Encoded<E>;
+
+@@ crypto.KeyObject#export @@ crypto.d.ts
++export(options: (PublicKeyExportOptions | PrivateKeyExportOptions) & { format: "pem" }): import("@branded-types/builtins").Pem;
++export(options: JwkKeyExportOptions): import("./branded.js").BrandedJsonWebKey<webcrypto.JsonWebKey>;
+
+@@ crypto.X509Certificate#checkIP @@ crypto.d.ts
+-checkIP(ip: string): string | undefined;
++checkIP(ip: string): import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6 | undefined;
+
+@@ crypto.X509Certificate#toJSON @@ crypto.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").Pem;
+
+@@ crypto.X509Certificate#toString @@ crypto.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").Pem;
+
+@@ crypto.X509Certificate#toLegacyObject @@ crypto.d.ts
+-toLegacyObject(): PeerCertificate;
++toLegacyObject(): import("./branded.js").BrandedPeerCertificate;
+
+@@ crypto.hash @@ crypto.d.ts
++function hash(algorithm: string, data: BinaryLike): import("@branded-types/builtins").Hex;
++function hash<E extends import("./branded.js").BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.randomUUID @@ crypto.d.ts
+-function randomUUID(options?: RandomUUIDOptions): UUID;
++function randomUUID(options?: RandomUUIDOptions): (import("@branded-types/builtins").UUID);
+
+@@ crypto.randomInt @@ crypto.d.ts
+-function randomInt(max: number): number;
++function randomInt(max: number): import("@branded-types/builtins").SafeInteger;
++function randomInt(min: number, max: number): import("@branded-types/builtins").SafeInteger;
+-function randomInt(min: number, max: number): number;
+
+@@ crypto.randomUUIDv7 @@ crypto.d.ts
+-function randomUUIDv7(options?: RandomUUIDV7Options): UUID;
++function randomUUIDv7(options?: RandomUUIDV7Options): (import("@branded-types/builtins").UUID);
+
+@@ crypto.getCipherInfo @@ crypto.d.ts
+-function getCipherInfo(nameOrNid: string | number, options?: CipherInfoOptions): CipherInfo | undefined;
++function getCipherInfo(nameOrNid: string | number, options?: CipherInfoOptions): (CipherInfo & { keyLength: import("@branded-types/builtins").Bytes; blockSize?: import("@branded-types/builtins").Bytes; ivLength?: import("@branded-types/builtins").Bytes }) | undefined;
+
+@@ crypto.secureHeapUsed @@ crypto.d.ts
+-function secureHeapUsed(): SecureHeapUsage;
++function secureHeapUsed(): SecureHeapUsage & { total: import("@branded-types/builtins").Bytes; min: import("@branded-types/builtins").Bytes; used: import("@branded-types/builtins").Bytes };
+
+@@ crypto.webcrypto.Crypto#randomUUID @@ crypto.d.ts
+-randomUUID(): UUID;
++randomUUID(): (import("@branded-types/builtins").UUID);
+
+@@ tls.getCACertificates @@ tls.d.ts
+-function getCACertificates(type?: "default" | "system" | "bundled" | "extra"): string[];
++function getCACertificates(type?: "default" | "system" | "bundled" | "extra"): import("@branded-types/builtins").Pem[];
+
+@@ tls.TLSSocket#getCertificate @@ tls.d.ts
+-getCertificate(): PeerCertificate | object | null;
++getCertificate(): import("./branded.js").BrandedPeerCertificate | object | null;
+
+@@ perf_hooks.monitorEventLoopDelay @@ perf_hooks.d.ts
+-function monitorEventLoopDelay(options?: EventLoopMonitorOptions): ELDHistogram;
++function monitorEventLoopDelay(options?: EventLoopMonitorOptions): import("./branded.js").EventLoopDelays & ELDHistogram;
+
+@@ perf_hooks.eventLoopUtilization @@ perf_hooks.d.ts
+-function eventLoopUtilization( utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization, ): EventLoopUtilization;
++function eventLoopUtilization(utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization): import("./branded.js").BrandedEventLoopUtilization;
+
+@@ perf_hooks.Performance#now @@ perf_hooks.d.ts
+-now(): number;
++now(): import("@branded-types/builtins").PerformanceTimestamp;
+
+@@ perf_hooks.Performance#mark @@ perf_hooks.d.ts
++mark(markName: string, markOptions?: PerformanceMarkOptions & { startTime?: import("@branded-types/builtins").PerformanceTimestamp | undefined }): PerformanceMark & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp };
+
+@@ perf_hooks.Performance#measure @@ perf_hooks.d.ts
+-measure(measureName: string, startMark?: string, endMark?: string): PerformanceMeasure;
++measure(measureName: string): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, startMark?: string, endMark?: string): PerformanceMeasure & { readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, options: PerformanceMeasureOptions & { start: import("@branded-types/builtins").PerformanceTimestamp }, endMark?: string): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, options: PerformanceMeasureOptions, endMark?: string): PerformanceMeasure & { readonly duration: import("@branded-types/builtins").Milliseconds };
+-measure(measureName: string, options: PerformanceMeasureOptions, endMark?: string): PerformanceMeasure;
+
+@@ perf_hooks.Performance#getEntries @@ perf_hooks.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.Performance#getEntriesByName @@ perf_hooks.d.ts
+-getEntriesByName(name: string, type?: EntryType): PerformanceEntryList;
++getEntriesByName(name: string, type?: EntryType): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.Performance#getEntriesByType @@ perf_hooks.d.ts
+-getEntriesByType(type: EntryType): PerformanceEntryList;
++getEntriesByType(type: "resource"): import("./branded.js").BrandedPerformanceResourceTiming[];
++getEntriesByType(type: EntryType): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.Performance#eventLoopUtilization @@ perf_hooks.d.ts
+-eventLoopUtilization( utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization, ): EventLoopUtilization;
++eventLoopUtilization(utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization): import("./branded.js").BrandedEventLoopUtilization;
+
+@@ perf_hooks.PerformanceObserverEntryList#getEntries @@ perf_hooks.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.PerformanceObserverEntryList#getEntriesByName @@ perf_hooks.d.ts
+-getEntriesByName(name: string, type?: EntryType): PerformanceEntryList;
++getEntriesByName(name: string, type?: EntryType): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.PerformanceObserverEntryList#getEntriesByType @@ perf_hooks.d.ts
+-getEntriesByType(type: EntryType): PerformanceEntryList;
++getEntriesByType(type: "resource"): import("./branded.js").BrandedPerformanceResourceTiming[];
++getEntriesByType(type: EntryType): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ perf_hooks.PerformanceObserver#takeRecords @@ perf_hooks.d.ts
+-takeRecords(): PerformanceEntryList;
++takeRecords(): import("./branded.js").BrandedPerformanceEntry[];
+
+@@ v8.cachedDataVersionTag @@ v8.d.ts
+-function cachedDataVersionTag(): number;
++function cachedDataVersionTag(): import("@branded-types/builtins").Uint32;
+
+@@ v8.getHeapStatistics @@ v8.d.ts
+-function getHeapStatistics(): HeapInfo;
++function getHeapStatistics(): import("./branded.js").SizesInBytes<HeapInfo>;
+
+@@ v8.getHeapSpaceStatistics @@ v8.d.ts
+-function getHeapSpaceStatistics(): HeapSpaceInfo[];
++function getHeapSpaceStatistics(): import("./branded.js").SizesInBytes<HeapSpaceInfo>[];
+
+@@ v8.getHeapCodeStatistics @@ v8.d.ts
+-function getHeapCodeStatistics(): HeapCodeStatistics;
++function getHeapCodeStatistics(): import("./branded.js").SizesInBytes<HeapCodeStatistics>;
+
+@@ v8.SyncCPUProfileHandle#stop @@ v8.d.ts
+-stop(): string;
++stop(): import("@branded-types/builtins").Json;
+
+@@ v8.SyncHeapProfileHandle#stop @@ v8.d.ts
+-stop(): string;
++stop(): import("@branded-types/builtins").Json;
+
+@@ v8.CPUProfileHandle#stop @@ v8.d.ts
+-stop(): Promise<string>;
++stop(): Promise<import("@branded-types/builtins").Json>;
+
+@@ v8.HeapProfileHandle#stop @@ v8.d.ts
+-stop(): Promise<string>;
++stop(): Promise<import("@branded-types/builtins").Json>;
+
+@@ v8.GCProfiler#stop @@ v8.d.ts
+-stop(): GCProfilerResult;
++stop(): { startTime: import("@branded-types/builtins").EpochMilliseconds; endTime: import("@branded-types/builtins").EpochMilliseconds; statistics: import("./branded.js").BrandedGCStatistics<GCProfilerResult["statistics"][number]>[]; } & GCProfilerResult;
+
+@@ worker_threads.Worker#cpuUsage @@ worker_threads.d.ts
+-cpuUsage(prev?: NodeJS.CpuUsage): Promise<NodeJS.CpuUsage>;
++cpuUsage(prev?: NodeJS.CpuUsage): Promise<NodeJS.CpuUsage & { user: import("@branded-types/builtins").Microseconds; system: import("@branded-types/builtins").Microseconds }>;
+
+@@ worker_threads.Worker#getHeapStatistics @@ worker_threads.d.ts
+-getHeapStatistics(): Promise<HeapInfo>;
++getHeapStatistics(): Promise<import("./branded.js").SizesInBytes<HeapInfo>>;
+
+@@ vm.measureMemory @@ vm.d.ts
+-function measureMemory(options?: MeasureMemoryOptions): Promise<MemoryMeasurement>;
++function measureMemory(options?: MeasureMemoryOptions): Promise<{ total: { jsMemoryEstimate: import("@branded-types/builtins").Bytes; jsMemoryRange: [import("@branded-types/builtins").Bytes, import("@branded-types/builtins").Bytes] } } & MemoryMeasurement>;
+
+@@ util.toUSVString @@ util.d.ts
+-export function toUSVString(string: string): string;
++export function toUSVString(string: string): import("@branded-types/builtins").WellFormedString;
+
+@@ util.getCallSites @@ util.d.ts
+-export function getCallSites(frameCount?: number, options?: GetCallSitesOptions): CallSiteObject[];
++export function getCallSites(frameCount?: number, options?: GetCallSitesOptions): import("./branded.js").BrandedCallSite[];
++export function getCallSites(options: GetCallSitesOptions): import("./branded.js").BrandedCallSite[];
+-export function getCallSites(options: GetCallSitesOptions): CallSiteObject[];
+
+@@ util.TextDecoder#decode @@ util.d.ts
+-decode(input?: NodeJS.AllowSharedBufferSource, options?: TextDecodeOptions): string;
++decode(input?: NodeJS.AllowSharedBufferSource, options?: TextDecodeOptions): import("@branded-types/builtins").WellFormedString;
+
+@@ util.TextEncoder#encodeInto @@ util.d.ts
+-encodeInto(source: string, destination: Uint8Array): TextEncoderEncodeIntoResult;
++encodeInto(source: string, destination: Uint8Array): TextEncoderEncodeIntoResult & { written: import("@branded-types/builtins").Bytes };
+
+@@ zlib.crc32 @@ zlib.d.ts
+-function crc32(data: string | NodeJS.ArrayBufferView, value?: number): number;
++function crc32(data: string | NodeJS.ArrayBufferView, value?: number): import("@branded-types/builtins").Uint32;
+
+@@ sqlite.DatabaseSync#location @@ sqlite.d.ts
+-location(dbName?: string): string | null;
++location(dbName?: string): import("@branded-types/builtins").AbsolutePath | null;
+
+@@ sqlite.StatementSync#run @@ sqlite.d.ts
+-run(...anonymousParameters: SQLInputValue[]): StatementResultingChanges;
++run(...anonymousParameters: SQLInputValue[]): import("./branded.js").BrandedChanges;
++run(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): import("./branded.js").BrandedChanges;
+-run( namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[] ): StatementResultingChanges;
+
+@@ sqlite.SQLTagStore#run @@ sqlite.d.ts
+-run(stringElements: TemplateStringsArray, ...boundParameters: SQLInputValue[]): StatementResultingChanges;
++run(stringElements: TemplateStringsArray, ...boundParameters: SQLInputValue[]): import("./branded.js").BrandedChanges;
+
+@@ tty.WriteStream#getWindowSize @@ tty.d.ts
+-getWindowSize(): [number, number];
++getWindowSize(): [columns: import("@branded-types/builtins").Integer, rows: import("@branded-types/builtins").Integer];
+
+@@ readline.Interface#getCursorPos @@ readline.d.ts
+-getCursorPos(): CursorPos;
++getCursorPos(): CursorPos & { rows: import("@branded-types/builtins").ZeroBased; cols: import("@branded-types/builtins").ZeroBased };
+
+@@ test.test.MockFunctionContext#callCount @@ test.d.ts
+-callCount(): number;
++callCount(): import("@branded-types/builtins").Integer;
+
+@@ test.test.MockPropertyContext#accessCount @@ test.d.ts
+-accessCount(): number;
++accessCount(): import("@branded-types/builtins").Integer;
+
+@@ ffi.dlsym @@ ffi.d.ts
+-function dlsym(handle: DynamicLibrary, symbol: string): bigint;
++function dlsym(handle: DynamicLibrary, symbol: string): import("@branded-types/builtins").Pointer;
+
+@@ ffi.getRawPointer @@ ffi.d.ts
+-function getRawPointer(source: ArrayBuffer | NodeJS.ArrayBufferView): bigint;
++function getRawPointer(source: ArrayBuffer | NodeJS.ArrayBufferView): import("@branded-types/builtins").Pointer;
+
+@@ ffi.getCurrentEventLoop @@ ffi.d.ts
+-function getCurrentEventLoop(): bigint;
++function getCurrentEventLoop(): import("@branded-types/builtins").Pointer;
+
+@@ ffi.getInt8 @@ ffi.d.ts
+-function getInt8(pointer: bigint, offset?: number): number;
++function getInt8(pointer: bigint, offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ffi.getUint8 @@ ffi.d.ts
+-function getUint8(pointer: bigint, offset?: number): number;
++function getUint8(pointer: bigint, offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ffi.getInt16 @@ ffi.d.ts
+-function getInt16(pointer: bigint, offset?: number): number;
++function getInt16(pointer: bigint, offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ffi.getUint16 @@ ffi.d.ts
+-function getUint16(pointer: bigint, offset?: number): number;
++function getUint16(pointer: bigint, offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ffi.getInt32 @@ ffi.d.ts
+-function getInt32(pointer: bigint, offset?: number): number;
++function getInt32(pointer: bigint, offset?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ ffi.getUint32 @@ ffi.d.ts
+-function getUint32(pointer: bigint, offset?: number): number;
++function getUint32(pointer: bigint, offset?: number): import("@branded-types/builtins").Uint32;
+
+@@ ffi.DynamicLibrary#getSymbol @@ ffi.d.ts
+-getSymbol(name: string): bigint;
++getSymbol(name: string): import("@branded-types/builtins").Pointer;
+
+@@ ffi.DynamicLibrary#getSymbols @@ ffi.d.ts
+-getSymbols(): Record<string, bigint>;
++getSymbols(): Record<string, import("@branded-types/builtins").Pointer>;
+
+@@ ffi.DynamicLibrary#registerCallback @@ ffi.d.ts
+-registerCallback(callback: () => void): bigint;
++registerCallback(callback: () => void): import("@branded-types/builtins").Pointer;
++registerCallback<const T extends FunctionSignature>(signature: T, callback: CallbackFunctionFromSignature<T>): import("@branded-types/builtins").Pointer;
+-registerCallback<const T extends FunctionSignature>( signature: T, callback: CallbackFunctionFromSignature<T>, ): bigint;
+
+@@ net.isIPv4 @@ net.d.ts
+-function isIPv4(input: string): boolean;
++function isIPv4(input: string): input is import("@branded-types/builtins").IPv4;
+
+@@ net.isIPv6 @@ net.d.ts
+-function isIPv6(input: string): boolean;
++function isIPv6(input: string): input is import("@branded-types/builtins").IPv6;
+
+@@ net.getDefaultAutoSelectFamilyAttemptTimeout @@ net.d.ts
+-function getDefaultAutoSelectFamilyAttemptTimeout(): number;
++function getDefaultAutoSelectFamilyAttemptTimeout(): import("@branded-types/builtins").Milliseconds;
+
+@@ net.Server#address @@ net.d.ts
+-address(): AddressInfo | string | null;
++address(): import("./branded.js").BrandedAddressInfo | string | null;
+
+@@ net.Socket#address @@ net.d.ts
+-address(): AddressInfo | {};
++address(): import("./branded.js").BrandedAddressInfo | {};
+
+@@ net.BoundSocket#address @@ net.d.ts
+-address(): AddressInfo;
++address(): import("./branded.js").BrandedAddressInfo;
+
+@@ dgram.Socket#address @@ dgram.d.ts
+-address(): AddressInfo;
++address(): import("./branded.js").BrandedAddressInfo;
+
+@@ dgram.Socket#remoteAddress @@ dgram.d.ts
+-remoteAddress(): AddressInfo;
++remoteAddress(): import("./branded.js").BrandedAddressInfo;
+
+@@ dgram.Socket#bindSync @@ dgram.d.ts
+-bindSync(options?: BindSyncOptions): AddressInfo;
++bindSync(options?: BindSyncOptions): import("./branded.js").BrandedAddressInfo;
+
+@@ dgram.Socket#getRecvBufferSize @@ dgram.d.ts
+-getRecvBufferSize(): number;
++getRecvBufferSize(): import("@branded-types/builtins").Bytes;
+
+@@ dgram.Socket#getSendBufferSize @@ dgram.d.ts
+-getSendBufferSize(): number;
++getSendBufferSize(): import("@branded-types/builtins").Bytes;
+
+@@ dgram.Socket#getSendQueueSize @@ dgram.d.ts
+-getSendQueueSize(): number;
++getSendQueueSize(): import("@branded-types/builtins").Bytes;
+
+@@ dgram.Socket#getSendQueueCount @@ dgram.d.ts
+-getSendQueueCount(): number;
++getSendQueueCount(): import("@branded-types/builtins").Integer;
+
+@@ http.validateHeaderName @@ http.d.ts
+-function validateHeaderName(name: string): void;
++function validateHeaderName(name: string): asserts name is import("@branded-types/builtins").HeaderName;
+
+@@ http.OutgoingMessage#getHeaderNames @@ http.d.ts
+-getHeaderNames(): string[];
++getHeaderNames(): import("@branded-types/builtins").LowercaseHeaderName[];
+
+@@ http.ClientRequest#getRawHeaderNames @@ http.d.ts
+-getRawHeaderNames(): string[];
++getRawHeaderNames(): import("@branded-types/builtins").HeaderName[];
+
+@@ http2.getDefaultSettings @@ http2.d.ts
+-function getDefaultSettings(): Settings;
++function getDefaultSettings(): import("./branded.js").BrandedSettings;
+
+@@ http2.getUnpackedSettings @@ http2.d.ts
+-function getUnpackedSettings(buf: Uint8Array): Settings;
++function getUnpackedSettings(buf: Uint8Array): import("./branded.js").BrandedSettings;
+
+@@ dns/promises.lookup @@ dns/promises.d.ts
+-function lookup(hostname: string, family: number): Promise<LookupAddress>;
++function lookup(hostname: string, family: number): Promise<import("../branded.js").BrandedLookupAddress>;
++function lookup(hostname: string, options: LookupOneOptions): Promise<import("../branded.js").BrandedLookupAddress>;
++function lookup(hostname: string, options: LookupAllOptions): Promise<import("../branded.js").BrandedLookupAddress[]>;
++function lookup(hostname: string, options: LookupOptions): Promise<import("../branded.js").BrandedLookupAddress | import("../branded.js").BrandedLookupAddress[]>;
++function lookup(hostname: string): Promise<import("../branded.js").BrandedLookupAddress>;
+-function lookup(hostname: string, options: LookupOneOptions): Promise<LookupAddress>;
+-function lookup(hostname: string, options: LookupAllOptions): Promise<LookupAddress[]>;
+-function lookup(hostname: string, options: LookupOptions): Promise<LookupAddress | LookupAddress[]>;
+-function lookup(hostname: string): Promise<LookupAddress>;
+
+@@ dns/promises.resolve @@ dns/promises.d.ts
+-function resolve(hostname: string): Promise<string[]>;
++function resolve(hostname: string): Promise<import("@branded-types/builtins").IPv4[]>;
++function resolve(hostname: string, rrtype: "A"): Promise<import("@branded-types/builtins").IPv4[]>;
++function resolve(hostname: string, rrtype: "AAAA"): Promise<import("@branded-types/builtins").IPv6[]>;
+
+@@ dns/promises.resolve4 @@ dns/promises.d.ts
+-function resolve4(hostname: string): Promise<string[]>;
++function resolve4(hostname: string): Promise<import("@branded-types/builtins").IPv4[]>;
++function resolve4(hostname: string, options: ResolveWithTtlOptions): Promise<(RecordWithTtl & { address: import("@branded-types/builtins").IPv4; ttl: import("@branded-types/builtins").Seconds })[]>;
+-function resolve4(hostname: string, options: ResolveWithTtlOptions): Promise<RecordWithTtl[]>;
+
+@@ dns/promises.resolve6 @@ dns/promises.d.ts
+-function resolve6(hostname: string): Promise<string[]>;
++function resolve6(hostname: string): Promise<import("@branded-types/builtins").IPv6[]>;
++function resolve6(hostname: string, options: ResolveWithTtlOptions): Promise<(RecordWithTtl & { address: import("@branded-types/builtins").IPv6; ttl: import("@branded-types/builtins").Seconds })[]>;
+-function resolve6(hostname: string, options: ResolveWithTtlOptions): Promise<RecordWithTtl[]>;
+
+@@ dns/promises.resolveSoa @@ dns/promises.d.ts
+-function resolveSoa(hostname: string): Promise<SoaRecord>;
++function resolveSoa(hostname: string): Promise<import("../branded.js").BrandedSoaRecord>;
+
+@@ dns/promises.resolveSrv @@ dns/promises.d.ts
+-function resolveSrv(hostname: string): Promise<SrvRecord[]>;
++function resolveSrv(hostname: string): Promise<(SrvRecord & { port: import("@branded-types/builtins").Port })[]>;
+
+@@ async_hooks.executionAsyncId @@ async_hooks.d.ts
+-function executionAsyncId(): number;
++function executionAsyncId(): import("@branded-types/builtins").AsyncId;
+
+@@ async_hooks.triggerAsyncId @@ async_hooks.d.ts
+-function triggerAsyncId(): number;
++function triggerAsyncId(): import("@branded-types/builtins").AsyncId;
+
+@@ async_hooks.AsyncResource#asyncId @@ async_hooks.d.ts
+-asyncId(): number;
++asyncId(): import("@branded-types/builtins").AsyncId;
+
+@@ async_hooks.AsyncResource#triggerAsyncId @@ async_hooks.d.ts
+-triggerAsyncId(): number;
++triggerAsyncId(): import("@branded-types/builtins").AsyncId;
+
+@@ net.AddressInfo @@ net.d.ts
+-address: string
++address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-port: number
++port: import("@branded-types/builtins").Port
+
+@@ ImportMeta @@ web-globals/importmeta.d.ts
+-dirname: string
++dirname: import("@branded-types/builtins").AbsolutePath
+-filename: string
++filename: import("@branded-types/builtins").AbsolutePath
+
+@@ perf_hooks.Performance @@ perf_hooks.d.ts
+-timeOrigin: number
++timeOrigin: import("@branded-types/builtins").EpochMilliseconds
+
+@@ perf_hooks.PerformanceEntry @@ perf_hooks.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Milliseconds
+
+@@ perf_hooks.PerformanceResourceTiming @@ perf_hooks.d.ts
+-connectEnd: number
++connectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-connectStart: number
++connectStart: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupEnd: number
++domainLookupEnd: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupStart: number
++domainLookupStart: import("@branded-types/builtins").PerformanceTimestamp
+-fetchStart: number
++fetchStart: import("@branded-types/builtins").PerformanceTimestamp
+-redirectEnd: number
++redirectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-redirectStart: number
++redirectStart: import("@branded-types/builtins").PerformanceTimestamp
+-requestStart: number
++requestStart: import("@branded-types/builtins").PerformanceTimestamp
+-responseEnd: number
++responseEnd: import("@branded-types/builtins").PerformanceTimestamp
+-responseStart: number
++responseStart: import("@branded-types/builtins").PerformanceTimestamp
+-secureConnectionStart: number
++secureConnectionStart: import("@branded-types/builtins").PerformanceTimestamp
+-workerStart: number
++workerStart: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ perf_hooks.EventLoopUtilization @@ perf_hooks.d.ts
+-idle: number
++idle: import("@branded-types/builtins").Milliseconds
+-active: number
++active: import("@branded-types/builtins").Milliseconds
+
+@@ dns.SoaRecord @@ dns.d.ts
+-refresh: number
++refresh: import("@branded-types/builtins").Seconds
+-retry: number
++retry: import("@branded-types/builtins").Seconds
+-expire: number
++expire: import("@branded-types/builtins").Seconds
+-minttl: number
++minttl: import("@branded-types/builtins").Seconds
+
+@@ tls.PeerCertificate @@ tls.d.ts
+-fingerprint: string
++fingerprint: import("@branded-types/builtins").ColonHexFingerprint
+-fingerprint256: string
++fingerprint256: import("@branded-types/builtins").ColonHexFingerprint
+-fingerprint512: string
++fingerprint512: import("@branded-types/builtins").ColonHexFingerprint
+
+@@ sqlite.StatementResultingChanges @@ sqlite.d.ts
+-changes: number | bigint
++changes: import("@branded-types/builtins").Integer | bigint
+-lastInsertRowid: number | bigint
++lastInsertRowid: import("@branded-types/builtins").Integer | bigint
+
+@@ util.CallSiteObject @@ util.d.ts
+-lineNumber: number
++lineNumber: import("@branded-types/builtins").OneBased
+-columnNumber: number
++columnNumber: import("@branded-types/builtins").OneBased
+
+@@ NodeJS.Process @@ process.d.ts
+-getuid: () => number
++getuid: () => import("@branded-types/builtins").Uid
+-geteuid: () => number
++geteuid: () => import("@branded-types/builtins").Uid
+-getgid: () => number
++getgid: () => import("@branded-types/builtins").Gid
+-getegid: () => number
++getegid: () => import("@branded-types/builtins").Gid
+-getgroups: () => number[]
++getgroups: () => import("@branded-types/builtins").Gid[]
+-pid: number
++pid: import("@branded-types/builtins").Pid
+-ppid: number
++ppid: import("@branded-types/builtins").Pid
+
+@@ child_process.ChildProcess @@ child_process.d.ts
+-pid: number | undefined
++pid: import("@branded-types/builtins").Pid | undefined
+
+@@ child_process.SpawnSyncReturns @@ child_process.d.ts
+-pid: number
++pid: import("@branded-types/builtins").Pid | 0
+
+@@ crypto.X509Certificate @@ crypto.d.ts
+-fingerprint: string
++fingerprint: import("@branded-types/builtins").ColonHexFingerprint
+-fingerprint256: string
++fingerprint256: import("@branded-types/builtins").ColonHexFingerprint
+-fingerprint512: string
++fingerprint512: import("@branded-types/builtins").ColonHexFingerprint
+
+@@ crypto.KeyObject @@ crypto.d.ts
+-symmetricKeySize: number
++symmetricKeySize: import("@branded-types/builtins").Bytes
+
+@@ net.Socket @@ net.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds | undefined
+-bytesRead: number
++bytesRead: import("@branded-types/builtins").Bytes
+-bytesWritten: number
++bytesWritten: import("@branded-types/builtins").Bytes
+-localAddress: string
++localAddress: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-localPort: number
++localPort: import("@branded-types/builtins").Port
+-remoteAddress: string | undefined
++remoteAddress: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6 | undefined
+-remotePort: number | undefined
++remotePort: import("@branded-types/builtins").Port | undefined
+
+@@ net.SocketAddress @@ net.d.ts
+-address: string
++address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-port: number
++port: import("@branded-types/builtins").Port
+
+@@ dgram.RemoteInfo @@ dgram.d.ts
+-address: string
++address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-port: number
++port: import("@branded-types/builtins").Port
+-size: number
++size: import("@branded-types/builtins").Bytes
+
+@@ dns.RecordWithTtl @@ dns.d.ts
+-address: string
++address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-ttl: number
++ttl: import("@branded-types/builtins").Seconds
+
+@@ dns.SrvRecord @@ dns.d.ts
+-port: number
++port: import("@branded-types/builtins").Port
+
+@@ zlib.Zlib @@ zlib.d.ts
+-bytesWritten: number
++bytesWritten: import("@branded-types/builtins").Bytes
+
+@@ fs.ReadStream @@ fs.d.ts
+-bytesRead: number
++bytesRead: import("@branded-types/builtins").Bytes
+
+@@ fs.WriteStream @@ fs.d.ts
+-bytesWritten: number
++bytesWritten: import("@branded-types/builtins").Bytes
+
+@@ fs/promises.FileHandle @@ fs/promises.d.ts
+-fd: number
++fd: import("@branded-types/builtins").FileDescriptor
+
+@@ http2.Http2Session @@ http2.d.ts
+-localSettings: Settings
++localSettings: import("./branded.js").BrandedSettings
+-remoteSettings: Settings
++remoteSettings: import("./branded.js").BrandedSettings
+
+@@ http2.SessionState @@ http2.d.ts
+-effectiveLocalWindowSize: number | undefined
++effectiveLocalWindowSize: import("@branded-types/builtins").Bytes | undefined
+-effectiveRecvDataLength: number | undefined
++effectiveRecvDataLength: import("@branded-types/builtins").Bytes | undefined
+-localWindowSize: number | undefined
++localWindowSize: import("@branded-types/builtins").Bytes | undefined
+-remoteWindowSize: number | undefined
++remoteWindowSize: import("@branded-types/builtins").Bytes | undefined
+-deflateDynamicTableSize: number | undefined
++deflateDynamicTableSize: import("@branded-types/builtins").Bytes | undefined
+-inflateDynamicTableSize: number | undefined
++inflateDynamicTableSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ http2.StreamState @@ http2.d.ts
+-localWindowSize: number | undefined
++localWindowSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ perf_hooks.PerformanceNodeTiming @@ perf_hooks.d.ts
+-nodeStart: number
++nodeStart: import("@branded-types/builtins").PerformanceTimestamp
+-v8Start: number
++v8Start: import("@branded-types/builtins").PerformanceTimestamp
+-environment: number
++environment: import("@branded-types/builtins").PerformanceTimestamp
+-bootstrapComplete: number
++bootstrapComplete: import("@branded-types/builtins").PerformanceTimestamp
+-idleTime: number
++idleTime: import("@branded-types/builtins").Milliseconds
+
+@@ buffer.Blob @@ buffer.d.ts
+-size: number
++size: import("@branded-types/builtins").Bytes
+
+@@ url.URL @@ url.d.ts
+-origin: string
++origin: import("@branded-types/builtins").Origin | "null"
+
+@@ btoa @@ web-globals/blob.d.ts
+-function btoa(data: string): string;
++function btoa(data: string): import("@branded-types/builtins").Base64;
+
+@@ atob @@ web-globals/blob.d.ts
+-function atob(data: string): string;
++function atob(data: string): import("@branded-types/builtins").WellFormedString;
+
+@@ TextDecoder#decode @@ web-globals/encoding.d.ts
++TextDecoder { decode(input?: NodeJS.AllowSharedBufferSource, options?: import("node:util").TextDecodeOptions): import("@branded-types/builtins").WellFormedString;
+
+@@ TextEncoder#encodeInto @@ web-globals/encoding.d.ts
++TextEncoder { encodeInto(source: string, destination: Uint8Array): import("node:util").TextEncoderEncodeIntoResult & { written: import("@branded-types/builtins").Bytes };
+
+@@ fs.Stats @@ fs.d.ts
++Stats { size: import("@branded-types/builtins").Bytes;
++Stats { blksize: import("@branded-types/builtins").Bytes;
++Stats { mode: import("@branded-types/builtins").FileMode;
++Stats { uid: import("@branded-types/builtins").Uid;
++Stats { gid: import("@branded-types/builtins").Gid;
++Stats { atimeMs: import("@branded-types/builtins").EpochMilliseconds;
++Stats { mtimeMs: import("@branded-types/builtins").EpochMilliseconds;
++Stats { ctimeMs: import("@branded-types/builtins").EpochMilliseconds;
++Stats { birthtimeMs: import("@branded-types/builtins").EpochMilliseconds;
+
+@@ fs.StatsFs @@ fs.d.ts
++StatsFs { bsize: import("@branded-types/builtins").Bytes;
++StatsFs { frsize: import("@branded-types/builtins").Bytes;
+
+@@ Event @@ web-globals/events.d.ts
++Event { readonly timeStamp: import("@branded-types/builtins").PerformanceTimestamp;
+
+@@ URL#toString @@ web-globals/url.d.ts
++URL { toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URL#toJSON @@ web-globals/url.d.ts
++URL { toJSON(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URLSearchParams#toString @@ web-globals/url.d.ts
++URLSearchParams { toString(): import("@branded-types/builtins").FormUrlEncoded;

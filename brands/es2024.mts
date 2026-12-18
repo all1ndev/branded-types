@@ -44,7 +44,11 @@ export default {
 		comment: "Throws a RangeError for an invalid date, so the brand always holds.",
 		signatures: ["(): IsoUtcString"],
 	},
-	"Date#toJSON": { comment: "null for an invalid date.", signatures: ["(key?: any): IsoUtcString | null"] },
+	"Date#toJSON": {
+		comment: "null for an invalid date.",
+		corrects: "Upstream types the result as a string, and an invalid date's is null.",
+		signatures: ["(key?: any): IsoUtcString | null"],
+	},
 	"Date#toUTCString": {
 		comment: 'A literal "Invalid Date" for an invalid date, so comparing with it narrows to HttpDate.',
 		signatures: ['(): HttpDate | "Invalid Date"'],
