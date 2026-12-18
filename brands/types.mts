@@ -2,7 +2,7 @@
 // "fs.readFileSync"); scripts/generate.mjs finds where each supported version declares it.
 
 // The copies a table can be written into, as scripts/generate.mjs names them in each target's `only`.
-export type Target = "lib" | "node26";
+export type Target = "lib" | "node";
 
 // An entry is one of these kinds, and never two: the generator reads only the first it finds.
 type Kinds = {

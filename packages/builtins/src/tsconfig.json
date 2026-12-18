@@ -3,7 +3,7 @@
 	"compilerOptions": {
 		// The brand types need no host. The generator loads this config too, with its own `lib` and
 		// `types` for each copy.
-		"typeRoots": ["../../../node_modules/@types26"],
+		"typeRoots": ["../../../node_modules/@types-upstream"],
 		"types": [],
 		"rootDir": ".",
 		"outDir": "../dist",

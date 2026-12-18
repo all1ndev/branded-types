@@ -11,6 +11,7 @@ for project in $(find brands test -name tsconfig.json | sort); do
 done
 node test/expect-errors.mjs
 node test/coverage.mjs
+node test/readmes.mjs
 node test/runtime.mjs
 node test/versions.mjs
 node test/install.mjs

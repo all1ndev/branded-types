@@ -18,7 +18,7 @@ import * as is from "typescript/ast/is";
 
 export const documents = ["packages/builtins/API.md", "packages/builtins/README.md"];
 const brandsFile = "packages/builtins/src/index.ts";
-const helpersFile = "packages/node/branded.d.ts";
+const helpersFile = "templates/node/branded.d.ts";
 const tableFile = (name) => `brands/${name}.mts`;
 
 export class DocsError extends Error {}
@@ -67,6 +67,30 @@ const code = (text) => (text.includes("`") ? `\`\` ${escape(oneLine(text))} \`\`
 const table = (header, rows) =>
 	[header, header.map(() => "---"), ...rows].map((cells) => `| ${cells.join(" | ")} |`).join("\n");
 
+// Types with one instance, which code reaches by a name of its own: a table names the type, since
+// that is what the generator rewrites, and the docs name the instance, as `process.cwd()`.
+const instances = {
+	"NodeJS.Process": "process",
+	"NodeJS.MemoryUsageFn": "process.memoryUsage",
+	"NodeJS.RequireResolve": "require.resolve",
+	"perf_hooks.Performance": "perf_hooks.performance",
+	"BufferConstructor": "Buffer",
+	"NumberConstructor": "Number",
+	"ImportMeta": "import.meta",
+	"Crypto": "crypto",
+	"Performance": "performance",
+	"Document": "document",
+	"Location": "location",
+	"Window": "window",
+};
+const seenInstances = new Set();
+// An API's owner and how its member follows it: `#` for a member of a type's instances, `.` for one
+// reached by name.
+const owned = (owner, separator) => {
+	if (!Object.hasOwn(instances, owner)) return { owner, separator };
+	seenInstances.add(owner);
+	return { owner: instances[owner], separator: "." };
+};
 // A key's parts: `Date#getTime` is the member getTime of Date, `fs.readFileSync` of fs, and `btoa`
 // of nothing. `globalThis.` only tells the generator where to look.
 const split = (key) => {
@@ -74,7 +98,7 @@ const split = (key) => {
 	const at = shown.includes("#") ? shown.indexOf("#") : shown.lastIndexOf(".");
 	return at < 0
 		? { owner: "", separator: "", name: shown }
-		: { owner: shown.slice(0, at), separator: shown[at], name: shown.slice(at + 1) };
+		: { ...owned(shown.slice(0, at), shown[at]), name: shown.slice(at + 1) };
 };
 
 export const generateDocs = async ({ root, parse }) => {
@@ -132,7 +156,7 @@ export const generateDocs = async ({ root, parse }) => {
 				};
 				if ("properties" in entry)
 					for (const [property, type] of Object.entries(entry.properties))
-						add({ owner: key.replace(/^globalThis\./, ""), separator: "#", name: property }, type);
+						add({ ...owned(key.replace(/^globalThis\./, ""), "#"), name: property }, type);
 				else if ("constant" in entry) add({ owner, separator, name: member }, entry.constant);
 				else if ("returns" in entry)
 					add({ owner, separator, name: `${member}()` }, Object.values(entry.returns).join(" | "));
@@ -226,6 +250,9 @@ export const generateDocs = async ({ root, parse }) => {
 		const options = await prettier.resolveConfig(path.join(root, file));
 		output.set(file, await prettier.format(parts.join(""), { ...options, filepath: path.join(root, file) }));
 	}
+	for (const type of Object.keys(instances))
+		if (!seenInstances.has(type))
+			throw new DocsError(`scripts/docs.mjs: no table has a key of ${type}, which \`instances\` names`);
 	// A table no document shows would be a set of brands no one can look up.
 	for (const name of fs.readdirSync(path.join(root, "brands")).map((f) => f.match(/^(.+)\.mts$/)?.[1]))
 		if (name && name !== "types" && !used.has(name))

@@ -141,3 +141,6 @@ performance.nodeTiming.bootstrapComplete satisfies B.PerformanceTimestamp;
 performance.nodeTiming.idleTime satisfies B.Milliseconds;
 new Blob(["a"]).size satisfies B.Bytes;
 new URL("https://a").origin satisfies B.Origin | "null";
+new Event("a").timeStamp satisfies B.PerformanceTimestamp;
+// @ts-expect-error a reading of the performance clock, not of the wall clock
+new Event("a").timeStamp satisfies B.EpochMilliseconds;

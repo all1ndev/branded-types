@@ -731,7 +731,11 @@ export default {
 			idleTime: "Milliseconds",
 		},
 	},
-	// The DOM lib brands its Blob and URL the same way, so Node's stay assignable to them.
+	// The DOM lib brands its Blob, URL and Event the same way, so Node's stay assignable to them.
 	"buffer.Blob": { properties: { size: "Bytes" } },
 	"url.URL": { properties: { origin: 'Origin | "null"' } },
+	"Event": {
+		comment: "Set when the event is created, on performance.now()'s clock.",
+		properties: { timeStamp: "PerformanceTimestamp" },
+	},
 } satisfies Table;
