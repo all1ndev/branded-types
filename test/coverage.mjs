@@ -42,7 +42,9 @@ for (const { tables, text } of copies)
 			const member = (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");
 			const names = [value]
 				.flat()
-				.flatMap((entry) => (entry.properties ? Object.keys(entry.properties) : [member]));
+				.flatMap((entry) =>
+					entry.properties ? Object.keys({ ...entry.properties, ...entry.getters }) : [member],
+				);
 			for (const name of new Set(names))
 				if (!new RegExp(`(?<![\\w$])${name.replace(/[.$]/g, "\\$&")}(?![\\w$])`).test(text))
 					problems.push(`${file}: no type test names ${name}, for ${key}`);

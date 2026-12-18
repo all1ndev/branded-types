@@ -289,8 +289,15 @@ export default {
 	},
 	// An opaque origin (a data: URL, a sandboxed frame) serializes as the string "null". An <a>'s origin
 	// is "" when its href is missing or invalid, so HyperlinkElementUtils stays plain.
-	"URL": { properties: { origin: 'Origin | "null"' } },
-	"Location": { properties: { origin: 'Origin | "null"' } },
+	// href is writable, and reads back the URL as the browser serialized it: assigning an invalid URL
+	// throws, and assigning to location.href navigates. So it is branded for what reads it only.
+	"URL": {
+		comment:
+			"href reads back the serialized URL whatever was assigned, so reading it gives the brand and assigning takes any string.",
+		properties: { origin: 'Origin | "null"' },
+		getters: { href: "AbsoluteUrl" },
+	},
+	"Location": { properties: { origin: 'Origin | "null"' }, getters: { href: "AbsoluteUrl" } },
 	"BaseAudioContext": { properties: { currentTime: "Seconds" } },
 	"AudioContext": { properties: { baseLatency: "Seconds", outputLatency: "Seconds" } },
 	"AudioBuffer": { properties: { duration: "Seconds" } },

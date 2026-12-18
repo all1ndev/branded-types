@@ -490,6 +490,8 @@ function locate(
 
 // Copies a target's @types/node or lib files with every table entry written in place:
 // - `constant`: a global constant's declared type, or an exported one's, is replaced.
+// - `getters`, of a `properties` entry: a writable property the type declares becomes a getter of
+//   the brand and a setter of the declared type.
 // - `properties`: a property the type declares gets its type replaced; one it inherits, like
 //   Stats#size from StatsBase<T>, is redeclared in the type's own interface with upstream's comment,
 //   which TypeScript allows for a subtype.
@@ -767,7 +769,12 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const declared = checker.getDeclaredTypeOfSymbol(site.interface);
 		const settled = settledProperties.get(site.interface.name) ?? new Set();
 		settledProperties.set(site.interface.name, settled);
-		for (const name of [...Object.keys(entry.properties), ...Object.keys(entry.plain ?? {})]) settled.add(name);
+		// Every brand the entry writes: on a read-only property, or on what reads a writable one.
+		const getters = entry.getters ?? {};
+		const brands = { ...entry.properties, ...getters };
+		for (const name of Object.keys(getters))
+			if (name in entry.properties) fail(key, target.name, `${name} is in both \`properties\` and \`getters\``);
+		for (const name of [...Object.keys(brands), ...Object.keys(entry.plain ?? {})]) settled.add(name);
 		// A type another copy declares too (the DOM lib's Blob and node:buffer's) carries the same
 		// brands in both, or one's objects stop fitting the other's type. A property left plain here
 		// says why in `plain`.
@@ -776,7 +783,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			for (const [name, branded] of Object.entries(twin.properties)) {
 				if (!checker.getPropertyOfType(declared, name)) continue;
 				elsewhere.add(name);
-				const here = entry.properties[name];
+				const here = brands[name];
 				if (here === branded || (here === undefined && entry.plain?.[name])) continue;
 				fail(
 					key,
@@ -787,14 +794,37 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				);
 			}
 		for (const name of Object.keys(entry.plain ?? {})) {
-			if (name in entry.properties) fail(key, target.name, `${name} is both branded and in \`plain\``);
+			if (name in brands) fail(key, target.name, `${name} is both branded and in \`plain\``);
 			if (!elsewhere.has(name)) fail(key, target.name, `\`plain\` lists ${name}, which no other table brands`);
 		}
-		for (const [name, branded] of Object.entries(entry.properties)) {
+		for (const [name, branded] of Object.entries(brands)) {
 			const property =
 				checker.getPropertyOfType(declared, name) ??
 				fail(key, target.name, `${site.interface.name} has no property named ${name}`);
 			const declarations = declarationsOf(property);
+			if (Object.hasOwn(getters, name)) {
+				// A writable property becomes a getter of the brand and a setter of the declared type.
+				const [d, ...others] = declarations;
+				if (!d || others.length || !(is.isPropertySignatureDeclaration(d) || is.isPropertyDeclaration(d)))
+					fail(key, target.name, `${name} is not a property declared once, which \`getters\` is for`);
+				if (d.modifiers?.some((m: Declaration) => m.kind === SyntaxKind.ReadonlyKeyword))
+					fail(key, target.name, `${name} is read-only: brand it in \`properties\``);
+				if (d.modifiers?.length || d.postfixToken || !d.type)
+					fail(key, target.name, `${name} can't be declared as a getter and a setter`);
+				if (!ours(d)) fail(key, target.name, `${name} is declared outside ${upstreamName}`);
+				if (!own.some((o) => sameNode(o, d.parent)))
+					fail(key, target.name, `${name} is inherited: \`getters\` takes a property the type declares`);
+				const text = qualify(key, branded);
+				checks.push({ key, name, text, original: typeText(checker.getTypeOfSymbol(property)) });
+				const source = d.getSourceFile();
+				const declaredType = source.text.slice(d.type.getStart(source), d.type.end);
+				addEdit(d, {
+					start: d.getStart(source),
+					end: d.end,
+					text: `get ${name}(): ${text};\n${lineIndent(d)}set ${name}(value: ${declaredType});`,
+				});
+				continue;
+			}
 			// A getter without a setter is a read-only property; its return type is the one to replace.
 			if (
 				!declarations.every(
@@ -1016,7 +1046,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 					const list = twins.get(name) ?? [];
 					twins.set(name, list);
 					if (!list.some((t) => t.key === key && t.table === tableFile))
-						list.push({ key, table: tableFile, properties: entry.properties });
+						list.push({ key, table: tableFile, properties: { ...entry.properties, ...entry.getters } });
 				}
 		}
 

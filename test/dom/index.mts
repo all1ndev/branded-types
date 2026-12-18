@@ -70,8 +70,21 @@ new TextDecoder().decode() satisfies B.WellFormedString;
 (await new Request(raw).text()) satisfies B.WellFormedString;
 location.toString() satisfies B.AbsoluteUrl;
 import.meta.resolve(raw) satisfies B.AbsoluteUrl;
-// @ts-expect-error
+// href is writable: reading it gives the brand, and assigning to it takes any string.
 location.href satisfies B.AbsoluteUrl;
+new URL(raw).href satisfies B.AbsoluteUrl;
+location.href = raw;
+new URL(raw).href = raw;
+location.href += "#a";
+// @ts-expect-error TS2322: a number is no more assignable than before
+location.href = 1;
+// @ts-expect-error writable, and not what the browser serialized: the rest of a URL stays plain
+new URL(raw).pathname satisfies B.AbsoluteUrl;
+// @ts-expect-error "" for an <a> without an href, and the attribute as written when it doesn't parse
+document.createElement("a").href satisfies B.AbsoluteUrl;
+// A URL built by hand needs a branded href, as it needs a branded origin.
+// @ts-expect-error TS2322: a plain string is not an AbsoluteUrl
+({ ...new URL(raw), href: raw }) satisfies URL;
 CSS.escape(raw) satisfies B.CssIdentifier;
 
 declare const canvas: HTMLCanvasElement;

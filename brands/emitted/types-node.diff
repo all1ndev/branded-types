@@ -1306,6 +1306,9 @@
 @@ url.URL @@ url.d.ts
 -origin: string
 +origin: import("@branded-types/builtins").Origin | "null"
+-href: string;
++get href(): import("@branded-types/builtins").AbsoluteUrl;
++set href(value: string);
 
 @@ btoa @@ web-globals/blob.d.ts
 -function btoa(data: string): string;

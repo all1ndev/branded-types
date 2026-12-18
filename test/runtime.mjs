@@ -421,6 +421,55 @@ for (let i = 0; i < 2_000; i++) {
 	assert.equal(Buffer.from("abc").lastIndexOf("zz"), -1);
 	assert.equal(Buffer.from("abcabc").lastIndexOf("c", -2, "latin1"), 2);
 
+	// What prints to stderr when used, each in a child process whose stderr is read rather than
+	// shown: the inspector's "Debugger listening", and the zip API's ExperimentalWarning.
+	/** @param {string} script */
+	const quietly = (script) =>
+		JSON.parse(
+			execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+				encoding: "utf8",
+				stdio: ["ignore", "pipe", "pipe"],
+			}),
+		);
+	const [inactive, inspected] = quietly(`
+		import inspector from "node:inspector";
+		const inactive = inspector.url() ?? null;
+		inspector.open(0, "127.0.0.1");
+		console.log(JSON.stringify([inactive, inspector.url()]));
+		inspector.close();
+	`);
+	assert.equal(inactive, null, "the inspector has no URL while it is inactive");
+	assert.equal(new URL(inspected).href, inspected, "the inspector's URL is a URL's href");
+	const [size, compressedSize, mode, maxContentSize] = quietly(`
+		import zlib from "node:zlib";
+		const made = zlib.ZipEntry.createSync("a.txt", Buffer.from("hello ".repeat(20)), { mode: 0o644 });
+		const archive = Buffer.concat([...zlib.createZipArchiveSync([made])]);
+		const [entry] = new zlib.ZipBuffer(archive).values();
+		console.log(JSON.stringify([entry.size, entry.compressedSize, entry.mode, zlib.getMaxZipContentSize()]));
+	`);
+	assert.equal(size, 120, "a zip entry's size is its content's bytes");
+	assert.ok(Number.isSafeInteger(compressedSize) && compressedSize > 0 && compressedSize < size);
+	assert.equal(mode, 0o644, "a zip entry's mode is its permission bits");
+	assert.ok(Number.isSafeInteger(maxContentSize) && maxContentSize > 0);
+	// A socket bound before it has a server: its descriptor, or -1 where sockets have none (Windows).
+	const bound = new net.BoundSocket({ port: 0, host: "127.0.0.1" });
+	assert.ok(Number.isSafeInteger(bound.fd()) && bound.fd() >= -1);
+	assert.ok(net.isIP(bound.address().address));
+	bound.close();
+
+	// A URL's href reads back the serialized URL, whatever was assigned to it or to its parts.
+	const written = new URL("https://a/b");
+	written.href = "HTTP://EXAMPLE.com:80/a b?c d#e f";
+	assert.equal(written.href, "http://example.com/a%20b?c%20d#e%20f");
+	assert.throws(() => {
+		written.href = "not a URL";
+	}, TypeError);
+	written.host = "ex ample";
+	written.pathname = "/\u00e9";
+	written.hash = "";
+	assert.equal(written.href, "http://example.com/%C3%A9?c%20d");
+	assert.equal(new URL(written.href).href, written.href);
+
 	// A thread has its id while it runs.
 	assert.equal(threadId, 0, "the main thread's id is 0");
 	const thread = new Worker("", { eval: true });
