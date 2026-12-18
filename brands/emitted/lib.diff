@@ -842,6 +842,10 @@
 -function escape(ident: string): string;
 +function escape(ident: string): import("@branded-types/builtins").CssIdentifier;
 
+@@ WebGL2RenderingContextBase#getUniformBlockIndex @@ lib.dom.d.ts
+-getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): GLuint;
++getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
+
 @@ Performance @@ lib.dom.d.ts
 -timeOrigin: DOMHighResTimeStamp
 +timeOrigin: import("@branded-types/builtins").EpochMilliseconds
@@ -935,6 +939,40 @@
 @@ LargestContentfulPaint @@ lib.dom.d.ts
 -url: string
 +url: import("@branded-types/builtins").AbsoluteUrl | ""
+-loadTime: DOMHighResTimeStamp
++loadTime: import("@branded-types/builtins").PerformanceTimestamp
+-renderTime: DOMHighResTimeStamp
++renderTime: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ PaintTimingMixin @@ lib.dom.d.ts
+-paintTime: DOMHighResTimeStamp
++paintTime: import("@branded-types/builtins").PerformanceTimestamp
+-presentationTime: DOMHighResTimeStamp | null
++presentationTime: import("@branded-types/builtins").PerformanceTimestamp | null
+
+@@ PerformanceNavigationTiming @@ lib.dom.d.ts
+-domComplete: DOMHighResTimeStamp
++domComplete: import("@branded-types/builtins").PerformanceTimestamp
+-domContentLoadedEventEnd: DOMHighResTimeStamp
++domContentLoadedEventEnd: import("@branded-types/builtins").PerformanceTimestamp
+-domContentLoadedEventStart: DOMHighResTimeStamp
++domContentLoadedEventStart: import("@branded-types/builtins").PerformanceTimestamp
+-domInteractive: DOMHighResTimeStamp
++domInteractive: import("@branded-types/builtins").PerformanceTimestamp
+-loadEventEnd: DOMHighResTimeStamp
++loadEventEnd: import("@branded-types/builtins").PerformanceTimestamp
+-loadEventStart: DOMHighResTimeStamp
++loadEventStart: import("@branded-types/builtins").PerformanceTimestamp
+-unloadEventEnd: DOMHighResTimeStamp
++unloadEventEnd: import("@branded-types/builtins").PerformanceTimestamp
+-unloadEventStart: DOMHighResTimeStamp
++unloadEventStart: import("@branded-types/builtins").PerformanceTimestamp
+-redirectCount: number
++redirectCount: import("@branded-types/builtins").SafeInteger
+
+@@ GeolocationPosition @@ lib.dom.d.ts
+-timestamp: EpochTimeStamp
++timestamp: import("@branded-types/builtins").EpochMilliseconds
 
 @@ PerformanceEventTiming @@ lib.dom.d.ts
 -processingStart: DOMHighResTimeStamp
@@ -985,6 +1023,10 @@
 @@ WebTransportDatagramDuplexStream @@ lib.dom.d.ts
 -maxDatagramSize: number
 +maxDatagramSize: import("@branded-types/builtins").Bytes
+
+@@ GPUBuffer @@ lib.dom.d.ts
+-size: GPUSize64Out
++size: import("@branded-types/builtins").Bytes
 
 @@ GPUSupportedLimits @@ lib.dom.d.ts
 -maxBufferSize: number
@@ -1152,10 +1194,6 @@
 -redirectCount: number
 +redirectCount: import("@branded-types/builtins").SafeInteger
 
-@@ PerformanceNavigationTiming @@ lib.dom.d.ts
--redirectCount: number
-+redirectCount: import("@branded-types/builtins").SafeInteger
-
 @@ Selection @@ lib.dom.d.ts
 -rangeCount: number
 +rangeCount: import("@branded-types/builtins").SafeInteger
@@ -1163,6 +1201,18 @@
 @@ Gamepad @@ lib.dom.d.ts
 -index: number
 +index: import("@branded-types/builtins").SafeInteger
+-timestamp: DOMHighResTimeStamp
++timestamp: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ GPUQuerySet @@ lib.dom.d.ts
+-count: GPUSize32Out
++count: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTexture @@ lib.dom.d.ts
+-mipLevelCount: GPUIntegerCoordinateOut
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-sampleCount: GPUSize32Out
++sampleCount: import("@branded-types/builtins").SafeInteger
 
 @@ HTMLOptionElement @@ lib.dom.d.ts
 -index: number
