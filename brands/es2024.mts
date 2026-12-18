@@ -31,6 +31,13 @@ const typedArraySearch = (name: string, value = "number", self = "obj: this") =>
 		`predicate: (value: ${value}, index: number, array: this) => unknown, thisArg?: any`,
 	),
 });
+// Not for Uint8Array: Buffer overrides its indexOf() and lastIndexOf(), and upstream's @types/node,
+// which a project can use with the lib copies, returns a plain number from them. Its Buffer would
+// stop being a Uint8Array (test/stock-node). The @types/node copy brands Buffer's own.
+const typedArrayIndexOf = (name: string, value = "number") => ({
+	[`${name}#indexOf`]: safeInteger(`searchElement: ${value}, fromIndex?: number`),
+	[`${name}#lastIndexOf`]: safeInteger(`searchElement: ${value}, fromIndex?: number`),
+});
 // A time value: NaN for an invalid date, else an integer within ±8.64e15, so a safe one.
 const timeValue = (parameters: string) => ({
 	signatures: [`(${parameters}): ValidEpochMilliseconds | NaN`],
@@ -136,6 +143,16 @@ export default {
 	...typedArraySearch("Float64Array"),
 	...typedArraySearch("BigInt64Array", "bigint", "array: BigInt64Array<TArrayBuffer>"),
 	...typedArraySearch("BigUint64Array", "bigint", "array: BigUint64Array<TArrayBuffer>"),
+	...typedArrayIndexOf("Int8Array"),
+	...typedArrayIndexOf("Uint8ClampedArray"),
+	...typedArrayIndexOf("Int16Array"),
+	...typedArrayIndexOf("Uint16Array"),
+	...typedArrayIndexOf("Int32Array"),
+	...typedArrayIndexOf("Uint32Array"),
+	...typedArrayIndexOf("Float32Array"),
+	...typedArrayIndexOf("Float64Array"),
+	...typedArrayIndexOf("BigInt64Array", "bigint"),
+	...typedArrayIndexOf("BigUint64Array", "bigint"),
 
 	"Number.isNaN": { signatures: ["(number: unknown): number is NaN"] },
 	"isNaN": {

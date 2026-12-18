@@ -79,5 +79,7 @@ instant.epochNanoseconds satisfies B.BigIntNanoseconds;
 
 new Float16Array(8).byteLength satisfies B.Bytes;
 new Float16Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
+new Float16Array(8).indexOf(1) satisfies B.SafeInteger;
+new Float16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
 new Float16Array(8).findLastIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
 JSON.rawJSON(raw).rawJSON satisfies B.Json;

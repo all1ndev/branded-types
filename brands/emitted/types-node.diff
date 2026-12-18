@@ -22,6 +22,22 @@
 +toString<E extends import("./branded.js").BinaryEncoding | import("./branded.js").TextEncoding>(encoding: E, start?: number, end?: number): import("./branded.js").Encoded<E, string>;
 +toString(encoding?: import("./branded.js").TextEncoding, start?: number, end?: number): import("@branded-types/builtins").WellFormedString;
 
+@@ Buffer#indexOf @@ buffer.d.ts
+-indexOf( value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding, ): number;
++indexOf(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): import("@branded-types/builtins").SafeInteger;
++indexOf(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): import("@branded-types/builtins").SafeInteger;
++indexOf(value: string | number | Uint8Array, encoding: BufferEncoding): import("@branded-types/builtins").SafeInteger;
+-indexOf(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): number;
+-indexOf(value: string | number | Uint8Array, encoding: BufferEncoding): number;
+
+@@ Buffer#lastIndexOf @@ buffer.d.ts
+-lastIndexOf( value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding, ): number;
++lastIndexOf(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): import("@branded-types/builtins").SafeInteger;
++lastIndexOf(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): import("@branded-types/builtins").SafeInteger;
++lastIndexOf(value: string | number | Uint8Array, encoding: BufferEncoding): import("@branded-types/builtins").SafeInteger;
+-lastIndexOf(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): number;
+-lastIndexOf(value: string | number | Uint8Array, encoding: BufferEncoding): number;
+
 @@ Buffer#readUIntLE @@ buffer.d.ts
 -readUIntLE(offset: number, byteLength: number): number;
 +readUIntLE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
@@ -888,6 +904,22 @@
 @@ zlib.getMaxZipContentSize @@ zlib.d.ts
 -function getMaxZipContentSize(): number;
 +function getMaxZipContentSize(): import("@branded-types/builtins").Bytes;
+
+@@ NodeJS.CallSite#getLineNumber @@ globals.d.ts
+-getLineNumber(): number | null;
++getLineNumber(): import("@branded-types/builtins").OneBased | null;
+
+@@ NodeJS.CallSite#getColumnNumber @@ globals.d.ts
+-getColumnNumber(): number | null;
++getColumnNumber(): import("@branded-types/builtins").OneBased | null;
+
+@@ NodeJS.CallSite#getEnclosingLineNumber @@ globals.d.ts
+-getEnclosingLineNumber(): number | null;
++getEnclosingLineNumber(): import("@branded-types/builtins").OneBased | null;
+
+@@ NodeJS.CallSite#getEnclosingColumnNumber @@ globals.d.ts
+-getEnclosingColumnNumber(): number | null;
++getEnclosingColumnNumber(): import("@branded-types/builtins").OneBased | null;
 
 @@ NodeJS.CallSite#getPromiseIndex @@ globals.d.ts
 -getPromiseIndex(): number | null;

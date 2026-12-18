@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2015",
-	"version": "7.1.12",
+	"version": "7.1.13",
 	"description": "TypeScript 7.1.2's \"es2015\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2015.",
 	"keywords": [
 		"typescript",
@@ -25,5 +25,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "bd767b1873aac96ad6cec7f857847fe0eda665924f3343c52077257989a562cb"
+	"contentHash": "28954d085f842937a2663e4cadeda263cae543e616c7a25aa4dfcf1d87d63843"
 }

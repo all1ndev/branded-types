@@ -200,8 +200,30 @@ new BigInt64Array(8).findIndex((item) => item > 1n) satisfies B.SafeInteger;
 new BigInt64Array(8).findLastIndex((item) => item > 1n) satisfies B.SafeInteger;
 new BigUint64Array(8).findIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
 new BigUint64Array(8).findLastIndex((item) => item > 1n) satisfies B.SafeInteger;
-// @ts-expect-error a typed array's indexOf() stays plain
+new Int8Array(8).indexOf(1) satisfies B.SafeInteger;
+new Int8Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Uint8ClampedArray(8).indexOf(1) satisfies B.SafeInteger;
+new Uint8ClampedArray(8).lastIndexOf(1, 2) satisfies B.SafeInteger;
+new Int16Array(8).indexOf(1) satisfies B.SafeInteger;
+new Int16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Uint16Array(8).indexOf(1) satisfies B.SafeInteger;
+new Uint16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Int32Array(8).indexOf(1) satisfies B.SafeInteger;
+new Int32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Uint32Array(8).indexOf(1) satisfies B.SafeInteger;
+new Uint32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Float32Array(8).indexOf(1) satisfies B.SafeInteger;
+new Float32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new Float64Array(8).indexOf(1) satisfies B.SafeInteger;
+new Float64Array(8).lastIndexOf(1) satisfies B.SafeInteger;
+new BigInt64Array(8).indexOf(1n) satisfies B.SafeInteger;
+new BigInt64Array(8).lastIndexOf(1n) satisfies B.SafeInteger;
+new BigUint64Array(8).indexOf(1n) satisfies B.SafeInteger;
+new BigUint64Array(8).lastIndexOf(1n) satisfies B.SafeInteger;
+// @ts-expect-error plain, so that upstream's Buffer, which overrides it, is still a Uint8Array
 new Uint8Array(8).indexOf(1) satisfies B.SafeInteger;
+// @ts-expect-error
+new Uint8Array(8).lastIndexOf(1) satisfies B.SafeInteger;
 raw.indexOf("a") satisfies B.SafeInteger;
 raw.lastIndexOf("a", 1) satisfies B.SafeInteger;
 raw.search(/a/) satisfies B.SafeInteger;

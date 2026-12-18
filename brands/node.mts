@@ -17,6 +17,21 @@ export default {
 			"(encoding?: TextEncoding, start?: number, end?: number): WellFormedString",
 		],
 	},
+	"Buffer#indexOf": {
+		comment: "A buffer is shorter than 2 ** 53 bytes, so an index into it is safe.",
+		signatures: [
+			"(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, encoding: BufferEncoding): SafeInteger",
+		],
+	},
+	"Buffer#lastIndexOf": {
+		signatures: [
+			"(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, encoding: BufferEncoding): SafeInteger",
+		],
+	},
 	"Buffer#readUIntLE": {
 		comment: "At most 6 bytes, so below 2 ** 48.",
 		signatures: ["(offset: number, byteLength: number): SafeInteger"],
@@ -607,6 +622,14 @@ export default {
 		signatures: ["(): FileDescriptor | -1"],
 	},
 	"zlib.getMaxZipContentSize": { signatures: ["(): Bytes"] },
+	"NodeJS.CallSite#getLineNumber": {
+		comment:
+			"A V8 call site counts from 1, as util.getCallSites() does, and has no position in a built-in function.",
+		signatures: ["(): OneBased | null"],
+	},
+	"NodeJS.CallSite#getColumnNumber": { signatures: ["(): OneBased | null"] },
+	"NodeJS.CallSite#getEnclosingLineNumber": { signatures: ["(): OneBased | null"] },
+	"NodeJS.CallSite#getEnclosingColumnNumber": { signatures: ["(): OneBased | null"] },
 	"NodeJS.CallSite#getPromiseIndex": {
 		comment: "The index of the promise that settled, in Promise.all() or Promise.any().",
 		signatures: ["(): SafeInteger | null"],

@@ -276,6 +276,86 @@
 -findLastIndex( predicate: ( value: bigint, index: number, array: this, ) => unknown, thisArg?: any, ): number;
 +findLastIndex(predicate: (value: bigint, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
 
+@@ Int8Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Int8Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8ClampedArray#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8ClampedArray#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Int16Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Int16Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint16Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint16Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Int32Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Int32Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint32Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint32Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Float32Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Float32Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Float64Array#indexOf @@ lib.es5.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Float64Array#lastIndexOf @@ lib.es5.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ BigInt64Array#indexOf @@ lib.es2020.bigint.d.ts
+-indexOf(searchElement: bigint, fromIndex?: number): number;
++indexOf(searchElement: bigint, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ BigInt64Array#lastIndexOf @@ lib.es2020.bigint.d.ts
+-lastIndexOf(searchElement: bigint, fromIndex?: number): number;
++lastIndexOf(searchElement: bigint, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ BigUint64Array#indexOf @@ lib.es2020.bigint.d.ts
+-indexOf(searchElement: bigint, fromIndex?: number): number;
++indexOf(searchElement: bigint, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ BigUint64Array#lastIndexOf @@ lib.es2020.bigint.d.ts
+-lastIndexOf(searchElement: bigint, fromIndex?: number): number;
++lastIndexOf(searchElement: bigint, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
 @@ Number.isNaN @@ lib.es2015.core.d.ts
 -isNaN(number: unknown): boolean;
 +isNaN(number: unknown): number is import("@branded-types/builtins").NaN;
@@ -576,6 +656,14 @@
 @@ Float16Array#findIndex @@ lib.es2025.float16.d.ts
 -findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
 +findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float16Array#indexOf @@ lib.es2025.float16.d.ts
+-indexOf(searchElement: number, fromIndex?: number): number;
++indexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
+
+@@ Float16Array#lastIndexOf @@ lib.es2025.float16.d.ts
+-lastIndexOf(searchElement: number, fromIndex?: number): number;
++lastIndexOf(searchElement: number, fromIndex?: number): import("@branded-types/builtins").SafeInteger;
 
 @@ Float16Array#findLastIndex @@ lib.es2025.float16.d.ts
 -findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;

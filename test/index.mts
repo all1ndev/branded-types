@@ -189,6 +189,24 @@ boundSocket.fd() satisfies B.FileDescriptor | -1;
 // @ts-expect-error -1 where a socket has no descriptor
 boundSocket.fd() satisfies B.FileDescriptor;
 declare const v8CallSite: NodeJS.CallSite;
+v8CallSite.getLineNumber() satisfies B.OneBased | null;
+v8CallSite.getColumnNumber() satisfies B.OneBased | null;
+v8CallSite.getEnclosingLineNumber() satisfies B.OneBased | null;
+v8CallSite.getEnclosingColumnNumber() satisfies B.OneBased | null;
+// @ts-expect-error null in a built-in function
+v8CallSite.getLineNumber() satisfies B.OneBased;
+declare const searched: Buffer;
+searched.indexOf(raw) satisfies B.SafeInteger;
+searched.indexOf(1, 2, 3) satisfies B.SafeInteger;
+searched.indexOf(raw, 1, "utf8") satisfies B.SafeInteger;
+searched.indexOf(raw, "latin1") satisfies B.SafeInteger;
+searched.lastIndexOf(searched) satisfies B.SafeInteger;
+searched.lastIndexOf(raw, 1, "utf8") satisfies B.SafeInteger;
+searched.lastIndexOf(raw, "hex") satisfies B.SafeInteger;
+// A Buffer is still a Uint8Array, whose own indexOf() stays plain.
+searched satisfies Uint8Array;
+// @ts-expect-error
+new Uint8Array(searched).indexOf(1) satisfies B.SafeInteger;
 v8CallSite.getPromiseIndex() satisfies B.SafeInteger | null;
 // @ts-expect-error a position in the script, which stays plain
 v8CallSite.getPosition() satisfies B.SafeInteger;
