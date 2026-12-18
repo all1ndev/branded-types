@@ -13,3 +13,7 @@ window.setTimeout(() => {}, 1) satisfies B.TimerId;
 new (await import("node:buffer")).Blob(["a"]).size satisfies B.Bytes;
 const nodeUrl: URL = new (await import("node:url")).URL("https://a");
 nodeUrl.origin satisfies B.Origin | "null";
+
+// The DOM's Navigator and Node's merge, and both brand the languages.
+navigator.language satisfies B.LanguageTag;
+navigator.languages satisfies readonly B.LanguageTag[];

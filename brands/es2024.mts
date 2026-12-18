@@ -21,6 +21,16 @@ const arraySearch = (returns: string) => ({
 	],
 });
 const safeInteger = (parameters: string) => ({ signatures: [`(${parameters}): SafeInteger`] });
+// Each typed array declares its own findIndex() and findLastIndex(). The bigint arrays name
+// themselves in findIndex()'s predicate, where the others say "this".
+const typedArraySearch = (name: string, value = "number", self = "obj: this") => ({
+	[`${name}#findIndex`]: safeInteger(
+		`predicate: (value: ${value}, index: number, ${self}) => boolean, thisArg?: any`,
+	),
+	[`${name}#findLastIndex`]: safeInteger(
+		`predicate: (value: ${value}, index: number, array: this) => unknown, thisArg?: any`,
+	),
+});
 // A time value: NaN for an invalid date, else an integer within ±8.64e15, so a safe one.
 const timeValue = (parameters: string) => ({
 	signatures: [`(${parameters}): ValidEpochMilliseconds | NaN`],
@@ -115,6 +125,17 @@ export default {
 	"ReadonlyArray#findLastIndex": safeInteger(
 		"predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any",
 	),
+	...typedArraySearch("Int8Array"),
+	...typedArraySearch("Uint8Array"),
+	...typedArraySearch("Uint8ClampedArray"),
+	...typedArraySearch("Int16Array"),
+	...typedArraySearch("Uint16Array"),
+	...typedArraySearch("Int32Array"),
+	...typedArraySearch("Uint32Array"),
+	...typedArraySearch("Float32Array"),
+	...typedArraySearch("Float64Array"),
+	...typedArraySearch("BigInt64Array", "bigint", "array: BigInt64Array<TArrayBuffer>"),
+	...typedArraySearch("BigUint64Array", "bigint", "array: BigUint64Array<TArrayBuffer>"),
 
 	"Number.isNaN": { signatures: ["(number: unknown): number is NaN"] },
 	"isNaN": {

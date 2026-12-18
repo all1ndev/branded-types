@@ -56,7 +56,7 @@ Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages
 
 ## Branded properties
 
-Read-only properties of objects Node.js creates are branded on the types themselves: `fs.Stats#size` is `Bytes`, `process.pid` a `Pid`, `import.meta.dirname` an `AbsolutePath`, `URL#origin` an `Origin | "null"`. [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-branded-typesnode) lists every one, by module. `BigIntStats` and `BigIntStatsFs` stay unbranded.
+Read-only properties of objects Node.js creates are branded on the types themselves: `fs.Stats#size` is `Bytes`, `process.pid` a `Pid`, `import.meta.dirname` an `AbsolutePath`, `URL#origin` an `Origin | "null"`. [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-branded-typesnode) lists every one, by module. `BigIntStats` brands only its nanosecond timestamps, as `EpochNanoseconds`, and `BigIntStatsFs` stays unbranded.
 
 ## Caveats
 

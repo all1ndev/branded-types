@@ -12,6 +12,7 @@ import net from "node:net";
 import dns from "node:dns";
 import dnsp from "node:dns/promises";
 import { AsyncResource, executionAsyncId, triggerAsyncId } from "node:async_hooks";
+import inspector from "node:inspector";
 import type * as B from "@branded-types/builtins";
 import * as pkg from "@branded-types/builtins";
 
@@ -180,6 +181,17 @@ process.constrainedMemory() satisfies B.Bytes;
 executionAsyncId() satisfies B.AsyncId;
 triggerAsyncId() satisfies B.AsyncId;
 new AsyncResource("x").asyncId() satisfies B.AsyncId;
+inspector.url() satisfies B.AbsoluteUrl | undefined;
+// @ts-expect-error undefined while the inspector is inactive
+inspector.url() satisfies B.AbsoluteUrl;
+declare const boundSocket: net.BoundSocket;
+boundSocket.fd() satisfies B.FileDescriptor | -1;
+// @ts-expect-error -1 where a socket has no descriptor
+boundSocket.fd() satisfies B.FileDescriptor;
+declare const v8CallSite: NodeJS.CallSite;
+v8CallSite.getPromiseIndex() satisfies B.SafeInteger | null;
+// @ts-expect-error a position in the script, which stays plain
+v8CallSite.getPosition() satisfies B.SafeInteger;
 new AsyncResource("x").triggerAsyncId() satisfies B.AsyncId;
 
 // Brands don't mix
@@ -585,6 +597,7 @@ import tty from "node:tty";
 import readline from "node:readline";
 import { mock } from "node:test";
 zlib.crc32(raw) satisfies B.Uint32;
+zlib.getMaxZipContentSize() satisfies B.Bytes;
 const db = new DatabaseSync(":memory:");
 db.location() satisfies B.AbsolutePath | null;
 db.prepare(raw).run().changes satisfies B.Integer | bigint;

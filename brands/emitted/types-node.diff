@@ -873,6 +873,36 @@
 -triggerAsyncId(): number;
 +triggerAsyncId(): import("@branded-types/builtins").AsyncId;
 
+@@ worker_threads.threadId @@ worker_threads.d.ts
+-worker_threads.threadId: number
++worker_threads.threadId: import("@branded-types/builtins").ThreadId
+
+@@ inspector.url @@ inspector.d.ts
+-function url(): string | undefined;
++function url(): import("@branded-types/builtins").AbsoluteUrl | undefined;
+
+@@ net.BoundSocket#fd @@ net.d.ts
+-fd(): number;
++fd(): import("@branded-types/builtins").FileDescriptor | -1;
+
+@@ zlib.getMaxZipContentSize @@ zlib.d.ts
+-function getMaxZipContentSize(): number;
++function getMaxZipContentSize(): import("@branded-types/builtins").Bytes;
+
+@@ NodeJS.CallSite#getPromiseIndex @@ globals.d.ts
+-getPromiseIndex(): number | null;
++getPromiseIndex(): import("@branded-types/builtins").SafeInteger | null;
+
+@@ fs.BigIntStats @@ fs.d.ts
+-atimeNs: bigint
++atimeNs: import("@branded-types/builtins").EpochNanoseconds
+-mtimeNs: bigint
++mtimeNs: import("@branded-types/builtins").EpochNanoseconds
+-ctimeNs: bigint
++ctimeNs: import("@branded-types/builtins").EpochNanoseconds
+-birthtimeNs: bigint
++birthtimeNs: import("@branded-types/builtins").EpochNanoseconds
+
 @@ net.AddressInfo @@ net.d.ts
 -address: string
 +address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
@@ -918,6 +948,12 @@
 +secureConnectionStart: import("@branded-types/builtins").PerformanceTimestamp
 -workerStart: number
 +workerStart: import("@branded-types/builtins").PerformanceTimestamp
+-transferSize: number
++transferSize: import("@branded-types/builtins").Bytes
+-encodedBodySize: number
++encodedBodySize: import("@branded-types/builtins").Bytes
+-decodedBodySize: number
++decodedBodySize: import("@branded-types/builtins").Bytes
 
 @@ perf_hooks.EventLoopUtilization @@ perf_hooks.d.ts
 -idle: number
@@ -1021,6 +1057,16 @@
 -size: number
 +size: import("@branded-types/builtins").Bytes
 
+@@ net.DropArgument @@ net.d.ts
+-localAddress: string
++localAddress: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-localPort: number
++localPort: import("@branded-types/builtins").Port
+-remoteAddress: string
++remoteAddress: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
+-remotePort: number
++remotePort: import("@branded-types/builtins").Port
+
 @@ dns.RecordWithTtl @@ dns.d.ts
 -address: string
 +address: import("@branded-types/builtins").IPv4 | import("@branded-types/builtins").IPv6
@@ -1035,6 +1081,120 @@
 -bytesWritten: number
 +bytesWritten: import("@branded-types/builtins").Bytes
 
+@@ worker_threads.Worker @@ worker_threads.d.ts
+-threadId: number
++threadId: import("@branded-types/builtins").ThreadId | -1
+
+@@ http2.Http2Stream @@ http2.d.ts
+-id: number | undefined
++id: import("@branded-types/builtins").Http2StreamId | undefined
+
+@@ zlib.ZipEntry @@ zlib.d.ts
+-size: number
++size: import("@branded-types/builtins").Bytes
+-compressedSize: number
++compressedSize: import("@branded-types/builtins").Bytes
+-mode: number
++mode: import("@branded-types/builtins").FileMode
+
+@@ quic.QuicSession @@ quic.d.ts
+-maxDatagramSize: number
++maxDatagramSize: import("@branded-types/builtins").Bytes
+
+@@ vfs.RealFSProvider @@ vfs.d.ts
+-rootPath: string
++rootPath: import("@branded-types/builtins").AbsolutePath
+
+@@ stream/iter.Broadcast @@ stream/iter.d.ts
+-consumerCount: number
++consumerCount: import("@branded-types/builtins").Integer
+
+@@ stream/iter.Share @@ stream/iter.d.ts
+-consumerCount: number
++consumerCount: import("@branded-types/builtins").Integer
+
+@@ stream/iter.SyncShare @@ stream/iter.d.ts
+-consumerCount: number
++consumerCount: import("@branded-types/builtins").Integer
+
+@@ events.EventEmitter.EventEmitterAsyncResource @@ events.d.ts
+-asyncId: number
++asyncId: import("@branded-types/builtins").AsyncId
+-triggerAsyncId: number
++triggerAsyncId: import("@branded-types/builtins").AsyncId
+
+@@ NodeJS.ProcessRelease @@ process.d.ts
+-sourceUrl: string | undefined
++sourceUrl: import("@branded-types/builtins").AbsoluteUrl | undefined
+-headersUrl: string | undefined
++headersUrl: import("@branded-types/builtins").AbsoluteUrl | undefined
+-libUrl: string | undefined
++libUrl: import("@branded-types/builtins").AbsoluteUrl | undefined
+
+@@ test.test.TestContext @@ test.d.ts
+-filePath: string | undefined
++filePath: import("@branded-types/builtins").AbsolutePath | undefined
+
+@@ test.test.SuiteContext @@ test.d.ts
+-filePath: string | undefined
++filePath: import("@branded-types/builtins").AbsolutePath | undefined
+
+@@ test.test.EventData.LocationInfo @@ test.d.ts
+-line: number
++line: import("@branded-types/builtins").OneBased
+-column: number
++column: import("@branded-types/builtins").OneBased
+
+@@ test.test.EventData.TestPlan @@ test.d.ts
+-count: number
++count: import("@branded-types/builtins").Integer
+
+@@ test.test.EventData.TestComplete @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestDequeue @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestEnqueue @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestFail @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestLog @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestPass @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestStart @@ test.d.ts
+-testId: number
++testId: import("@branded-types/builtins").TestId
+-parentId: number | undefined
++parentId: import("@branded-types/builtins").TestId | undefined
+
+@@ test.test.EventData.TestSummary @@ test.d.ts
+-duration_ms: number
++duration_ms: import("@branded-types/builtins").Milliseconds
+
 @@ fs.ReadStream @@ fs.d.ts
 -bytesRead: number
 +bytesRead: import("@branded-types/builtins").Bytes
@@ -1046,6 +1206,10 @@
 @@ fs/promises.FileHandle @@ fs/promises.d.ts
 -fd: number
 +fd: import("@branded-types/builtins").FileDescriptor
+
+@@ fs.Utf8Stream @@ fs.d.ts
+-fd: number
++fd: import("@branded-types/builtins").FileDescriptor | -1
 
 @@ http2.Http2Session @@ http2.d.ts
 -localSettings: Settings
@@ -1066,6 +1230,10 @@
 +deflateDynamicTableSize: import("@branded-types/builtins").Bytes | undefined
 -inflateDynamicTableSize: number | undefined
 +inflateDynamicTableSize: import("@branded-types/builtins").Bytes | undefined
+-nextStreamID: number | undefined
++nextStreamID: import("@branded-types/builtins").Http2StreamId | undefined
+-lastProcStreamID: number | undefined
++lastProcStreamID: import("@branded-types/builtins").Http2StreamId | undefined
 
 @@ http2.StreamState @@ http2.d.ts
 -localWindowSize: number | undefined
@@ -1082,6 +1250,22 @@
 +bootstrapComplete: import("@branded-types/builtins").PerformanceTimestamp
 -idleTime: number
 +idleTime: import("@branded-types/builtins").Milliseconds
+-loopStart: number
++loopStart: import("@branded-types/builtins").PerformanceTimestamp | -1
+-loopExit: number
++loopExit: import("@branded-types/builtins").PerformanceTimestamp | -1
+
+@@ perf_hooks.UVMetrics @@ perf_hooks.d.ts
+-loopCount: number
++loopCount: import("@branded-types/builtins").Integer
+-events: number
++events: import("@branded-types/builtins").Integer
+-eventsWaiting: number
++eventsWaiting: import("@branded-types/builtins").Integer
+
+@@ perf_hooks.Histogram @@ perf_hooks.d.ts
+-count: number
++count: import("@branded-types/builtins").Integer
 
 @@ buffer.Blob @@ buffer.d.ts
 -size: number
@@ -1120,8 +1304,15 @@
 +StatsFs { bsize: import("@branded-types/builtins").Bytes;
 +StatsFs { frsize: import("@branded-types/builtins").Bytes;
 
+@@ cluster.Worker @@ cluster.d.ts
++Worker { id: import("@branded-types/builtins").ClusterWorkerId;
+
 @@ Event @@ web-globals/events.d.ts
 +Event { readonly timeStamp: import("@branded-types/builtins").PerformanceTimestamp;
+
+@@ Navigator @@ web-globals/navigator.d.ts
++Navigator { readonly language: import("@branded-types/builtins").LanguageTag;
++Navigator { readonly languages: readonly import("@branded-types/builtins").LanguageTag[];
 
 @@ URL#toString @@ web-globals/url.d.ts
 +URL { toString(): import("@branded-types/builtins").AbsoluteUrl;

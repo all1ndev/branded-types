@@ -6,6 +6,7 @@ import crypto, { randomInt } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import http2 from "node:http2";
+import { EventEmitterAsyncResource, once } from "node:events";
 import { createRequire, enableCompileCache, findPackageJSON, SourceMap } from "node:module";
 import net from "node:net";
 import os from "node:os";
@@ -13,10 +14,12 @@ import path from "node:path";
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import querystring from "node:querystring";
 import { DatabaseSync } from "node:sqlite";
+import { run } from "node:test";
 import tls from "node:tls";
 import url, { fileURLToPath } from "node:url";
 import util from "node:util";
 import v8 from "node:v8";
+import { threadId, Worker } from "node:worker_threads";
 import zlib from "node:zlib";
 
 // AbsolutePath: overloads that keep the brand, under both POSIX and Windows rules.
@@ -361,6 +364,77 @@ for (let i = 0; i < 2_000; i++) {
 	const value = new Date(time).getTime();
 	assert.ok(Number.isNaN(value) || (Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15), `Date(${time})`);
 	if (!Number.isNaN(value)) assert.match(new Date(time).toISOString(), /^([+-]\d{6}|\d{4})-\d\d-\d\dT[\d:.]{12}Z$/);
+}
+
+// Properties of objects Node creates.
+{
+	const big = fs.statSync(".", { bigint: true });
+	const plain = fs.statSync(".");
+	assert.ok(Math.abs(Number(big.mtimeNs / 1_000_000n) - plain.mtimeMs) < 1, "mtimeNs is nanoseconds since the epoch");
+	assert.equal(performance.nodeTiming.loopExit, -1, "loopExit is -1 while the loop runs");
+	assert.ok(performance.nodeTiming.loopStart > 0, "loopStart is a timestamp once the loop runs");
+	assert.ok(Number.isInteger(performance.nodeTiming.uvMetricsInfo.loopCount));
+	const resource = new EventEmitterAsyncResource({ name: "runtime" });
+	assert.equal(resource.asyncId, resource.asyncResource.asyncId(), "an emitter resource has its resource's async id");
+	assert.equal(resource.triggerAsyncId, resource.asyncResource.triggerAsyncId());
+	for (const release of [process.release.sourceUrl, process.release.headersUrl, process.release.libUrl])
+		if (release !== undefined) assert.equal(new URL(release).href, release, "a release URL is a URL's href");
+	assert.equal(JSON.rawJSON("1.50").rawJSON, "1.50");
+	assert.throws(() => JSON.rawJSON("{}"), SyntaxError, "rawJSON() takes only the JSON of a primitive");
+	assert.equal(Temporal.ZonedDateTime.from("2026-01-01T00:00+05:30[Asia/Kolkata]").offsetNanoseconds, 19_800e9);
+	assert.equal(
+		new Float64Array([0.5, NaN]).findLastIndex((item) => item > 1),
+		-1,
+	);
+	assert.deepEqual(Intl.getCanonicalLocales(navigator.language), [navigator.language]);
+
+	// A thread has its id while it runs.
+	assert.equal(threadId, 0, "the main thread's id is 0");
+	const thread = new Worker("", { eval: true });
+	assert.ok(thread.threadId > 0);
+	await once(thread, "exit");
+	assert.equal(thread.threadId, -1, "a thread that has exited has no id");
+
+	// A stream that opens its file asynchronously has no descriptor until then.
+	const log = path.join(tmp, `branded-${process.pid}.log`);
+	const utf8 = new fs.Utf8Stream({ dest: log, sync: false });
+	assert.equal(utf8.fd, -1);
+	await once(utf8, "ready");
+	assert.ok(Number.isSafeInteger(utf8.fd) && utf8.fd >= 0);
+	utf8.end();
+	await once(utf8, "close");
+	fs.rmSync(log);
+
+	// What a server tells 'drop' listeners about the connection it refused.
+	const server = net.createServer().listen(0, "127.0.0.1");
+	await once(server, "listening");
+	server.maxConnections = 0;
+	const client = net.connect(server.address().port, "127.0.0.1").on("error", () => {});
+	const [dropped] = await once(server, "drop");
+	assert.ok(net.isIP(dropped.localAddress) && net.isIP(dropped.remoteAddress), "drop has IP addresses");
+	assert.equal(dropped.localPort, server.address().port);
+	assert.ok(Number.isInteger(dropped.remotePort) && dropped.remotePort <= 65535);
+	client.destroy();
+	server.close();
+
+	// The test runner: a context's file path, and where its events say a test is.
+	const testFile = path.join(tmp, `branded-${process.pid}.test.mjs`);
+	fs.writeFileSync(
+		testFile,
+		'import { test } from "node:test";\n  test("a", (t) => {\n\tglobalThis.brandedFilePath = t.filePath;\n});\n',
+	);
+	const events = await run({ files: [testFile], isolation: "none" }).toArray();
+	fs.rmSync(testFile);
+	assert.equal(globalThis.brandedFilePath, testFile, "a test's filePath is its file's absolute path");
+	const start = events.find((event) => event.type === "test:start")?.data;
+	assert.deepEqual([start?.line, start?.column], [2, 3], "a test's line and column count from 1");
+	const plan = events.find((event) => event.type === "test:plan")?.data;
+	assert.equal(plan?.count, 1);
+	const summary = events.find((event) => event.type === "test:summary")?.data;
+	assert.ok(
+		summary && summary.duration_ms >= 0 && summary.duration_ms < 60_000,
+		"a summary's duration is milliseconds",
+	);
 }
 
 const timeout = setTimeout(() => {

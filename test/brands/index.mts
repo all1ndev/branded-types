@@ -9,16 +9,21 @@
 // number, since nothing in 250 says milliseconds. Node runs the file itself, with its types stripped.
 import assert from "node:assert/strict";
 import { executionAsyncId } from "node:async_hooks";
+import cluster from "node:cluster";
 import crypto from "node:crypto";
+import { EventEmitterAsyncResource, once } from "node:events";
 import fs from "node:fs";
 import http from "node:http";
+import http2 from "node:http2";
 import { SourceMap } from "node:module";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { monitorEventLoopDelay } from "node:perf_hooks";
+import { createHistogram, monitorEventLoopDelay } from "node:perf_hooks";
+import { run } from "node:test";
 import tls from "node:tls";
 import util from "node:util";
+import { threadId, Worker } from "node:worker_threads";
 import zlib from "node:zlib";
 import type * as B from "@branded-types/builtins";
 
@@ -117,6 +122,11 @@ const validators = {
 	TimerId: (value: B.TimerId) => count(value) && value > 0,
 	AnimationFrameId: (value: B.AnimationFrameId) => count(value) && value > 0,
 	IdleCallbackId: (value: B.IdleCallbackId) => count(value) && value > 0,
+	ThreadId: (value: B.ThreadId) => count(value),
+	ClusterWorkerId: (value: B.ClusterWorkerId) => count(value) && value > 0,
+	Http2StreamId: (value: B.Http2StreamId) => within(value, 2 ** 31 - 1),
+	TestId: (value: B.TestId) => count(value),
+	InteractionId: (value: B.InteractionId) => count(value) && value > 0,
 	Pointer: (value: B.Pointer) => bigint(value),
 
 	LanguageTag: (value: B.LanguageTag) => parses(() => assert.deepEqual(Intl.getCanonicalLocales(value), [value])),
@@ -168,6 +178,10 @@ check("FileMode", process.umask());
 // Time and durations
 check("EpochMilliseconds", stats.mtimeMs);
 check("EpochMilliseconds", performance.timeOrigin);
+check("EpochNanoseconds", fs.statSync(file, { bigint: true }).mtimeNs);
+const loopStart = performance.nodeTiming.loopStart;
+if (loopStart !== -1) check("PerformanceTimestamp", loopStart);
+check("Nanoseconds", Temporal.Now.zonedDateTimeISO().offsetNanoseconds);
 check("ValidEpochMilliseconds", Date.now());
 check("PerformanceTimestamp", performance.now());
 const offset = new Date().getTimezoneOffset();
@@ -197,6 +211,12 @@ if (Number.isFinite(fraction)) {
 }
 check("SafeInteger", ["a"].indexOf("a"));
 check("SafeInteger", crypto.randomInt(10));
+check(
+	"SafeInteger",
+	new Uint8Array(2).findIndex((item) => item > 1),
+);
+check("Integer", createHistogram().count);
+check("Integer", performance.nodeTiming.uvMetricsInfo.loopCount);
 check("Uint32", zlib.crc32("a"));
 const payload = {
 	version: 3,
@@ -222,6 +242,7 @@ check("Base64", hash().digest("base64"));
 check("Base64", btoa("a"));
 check("Base64Url", hash().digest("base64url"));
 check("Json", JSON.stringify({ a: [1, "b"] }));
+check("Json", JSON.rawJSON('"a"').rawJSON);
 for (const certificate of tls.getCACertificates().slice(0, 3)) {
 	check("Pem", certificate);
 	check("ColonHexFingerprint", new crypto.X509Certificate(certificate).fingerprint256);
@@ -231,6 +252,8 @@ for (const certificate of tls.getCACertificates().slice(0, 3)) {
 const url = new URL("https://example.com:8080/a b?c=d#e");
 check("AbsoluteUrl", url.toString());
 check("AbsoluteUrl", url.toJSON());
+const { sourceUrl } = process.release;
+if (sourceUrl !== undefined) check("AbsoluteUrl", sourceUrl);
 if (url.origin !== "null") check("Origin", url.origin);
 check("EncodedUri", encodeURI("https://example.com/a b/é"));
 check("EncodedUriComponent", encodeURIComponent("a b/é?"));
@@ -272,9 +295,46 @@ if (gid !== undefined) check("Gid", gid);
 check("Pid", process.pid);
 check("Pid", process.ppid);
 check("AsyncId", executionAsyncId());
+check("AsyncId", new EventEmitterAsyncResource({ name: "brands" }).asyncId);
+check("ThreadId", threadId);
+const thread = new Worker("", { eval: true });
+if (thread.threadId !== -1) check("ThreadId", thread.threadId);
+await once(thread, "exit");
+// A worker process that runs an empty script, and a test file with one test.
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "brands-"));
+const emptyScript = path.join(scratch, "empty.mjs");
+fs.writeFileSync(emptyScript, "");
+cluster.setupPrimary({ exec: emptyScript, silent: true });
+const clusterWorker = cluster.fork();
+check("ClusterWorkerId", clusterWorker.id);
+clusterWorker.kill();
+await once(clusterWorker, "exit");
+const testFile = path.join(scratch, "a.test.mjs");
+fs.writeFileSync(testFile, 'import { test } from "node:test";\ntest("a", () => {});\n');
+for await (const event of run({ files: [testFile], isolation: "none" }))
+	if (event.type === "test:start") check("TestId", event.data.testId);
+fs.rmSync(scratch, { recursive: true });
+const h2Server = http2.createServer().listen(0, "127.0.0.1");
+h2Server.on("stream", (stream: http2.ServerHttp2Stream) => {
+	stream.respond();
+	stream.end();
+});
+await once(h2Server, "listening");
+const h2Address = h2Server.address();
+if (h2Address !== null && typeof h2Address === "object") {
+	const h2Session = http2.connect(`http://127.0.0.1:${h2Address.port}`);
+	const h2Request = h2Session.request();
+	await once(h2Request, "response");
+	if (h2Request.id !== undefined) check("Http2StreamId", h2Request.id);
+	const { nextStreamID } = h2Session.state;
+	if (nextStreamID !== undefined) check("Http2StreamId", nextStreamID);
+	h2Session.destroy();
+}
+h2Server.close();
 
 // Locales
 for (const tag of Intl.getCanonicalLocales(["EN-us", "zh-hant"])) check("LanguageTag", tag);
+check("LanguageTag", navigator.language);
 check("TimeZoneId", new Intl.DateTimeFormat("en", { timeZone: "Europe/Paris" }).resolvedOptions().timeZone);
 for (const currency of Intl.supportedValuesOf("currency")) check("CurrencyCode", currency);
 
@@ -298,7 +358,15 @@ for (const name of message.getHeaderNames()) check("LowercaseHeaderName", name);
 
 // The brands no value here can have: the DOM's, which Node doesn't run, node:ffi's, which needs a
 // flag, and a user's and a group's id on Windows, which has neither.
-const absent = new Set<Name>(["DataUrl", "CssIdentifier", "TimerId", "AnimationFrameId", "IdleCallbackId", "Pointer"]);
+const absent = new Set<Name>([
+	"DataUrl",
+	"CssIdentifier",
+	"TimerId",
+	"AnimationFrameId",
+	"IdleCallbackId",
+	"InteractionId",
+	"Pointer",
+]);
 if (!process.getuid) for (const name of ["Uid", "Gid"] as const) absent.add(name);
 const unchecked = Object.keys(validators).filter((name) => !ran.has(name as Name) && !absent.has(name as Name));
 assert.deepEqual(unchecked, [], "a value checked for each brand Node can give one of");

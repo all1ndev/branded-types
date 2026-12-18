@@ -175,6 +175,16 @@ export type TimerId = Brand<number, "TimerId">;
 export type AnimationFrameId = Brand<number, "AnimationFrameId">;
 /** A `requestIdleCallback()` handle. */
 export type IdleCallbackId = Brand<number, "IdleCallbackId">;
+/** A worker thread's id: `worker_threads.threadId`, which is 0 on the main thread, and `Worker#threadId`. */
+export type ThreadId = Brand<number, "ThreadId">;
+/** A `node:cluster` worker's id, which is its key in `cluster.workers`. */
+export type ClusterWorkerId = Brand<number, "ClusterWorkerId">;
+/** An HTTP/2 stream identifier, as `Http2Stream#id` is. */
+export type Http2StreamId = Brand<number, "Http2StreamId">;
+/** A test's id in the events `node:test` gives a reporter, unique within the test file's process. */
+export type TestId = Brand<number, "TestId">;
+/** A user interaction's id, which the event timing entries of one interaction share. */
+export type InteractionId = Brand<number, "InteractionId">;
 /** A native memory address, as `node:ffi` returns. */
 export type Pointer = Brand<bigint, "Pointer">;
 

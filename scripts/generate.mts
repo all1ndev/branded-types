@@ -489,7 +489,7 @@ function locate(
 }
 
 // Copies a target's @types/node or lib files with every table entry written in place:
-// - `constant`: a global constant's declared type is replaced.
+// - `constant`: a global constant's declared type, or an exported one's, is replaced.
 // - `properties`: a property the type declares gets its type replaced; one it inherits, like
 //   Stats#size from StatsBase<T>, is redeclared in the type's own interface with upstream's comment,
 //   which TypeScript allows for a subtype.
@@ -703,10 +703,26 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				: site.kind === "call"
 					? ownerType(site.interface)
 					: `typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`;
+		// `this` in a method's signature is the type that has the method (the typed arrays pass it to
+		// findIndex()'s predicate), and the check writes the signature's types outside of that type.
+		const self = site.kind === "method" && site.interface ? ownerType(site.interface) : undefined;
+		const spelled = (node: Declaration) => {
+			if (self === undefined) return text(node);
+			const source = node.getSourceFile();
+			let spelling = "";
+			let from = node.getStart(source);
+			const visit = (n: Declaration) => {
+				if (!is.isThisTypeNode(n)) return n.forEachChild(visit);
+				spelling += source.text.slice(from, n.getStart(source)) + self;
+				from = n.end;
+			};
+			visit(node);
+			return (spelling + source.text.slice(from, node.end)).replace(/\s*\n\s*/g, " ");
+		};
 		// A type predicate is checked as what a call gives: a boolean, or nothing for an assertion.
 		if (!declaration.type) return fail(key, target.name, `${signature} returns no type`);
-		const returned = text(declaration.type);
-		const predicate = returned.match(/^(asserts\s+)?[\w$]+(\s+is\s|$)/);
+		const predicate = text(declaration.type).match(/^(asserts\s+)?[\w$]+(\s+is\s|$)/);
+		const returned = spelled(declaration.type);
 		// Each parameter as a tuple element, and the members of a parameter that is a union: upstream
 		// may take each in an overload of its own, as Temporal.Duration#total takes a unit or options.
 		const parameters = declaration.parameters
@@ -715,9 +731,10 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				if (!p.type) return fail(key, target.name, `${signature} has a parameter without a type`);
 				let type = p.type;
 				while (is.isParenthesizedTypeNode(type)) type = type.type;
-				const members = is.isUnionTypeNode(type) && !p.dotDotDotToken ? type.types.map(text) : [text(p.type)];
+				const members =
+					is.isUnionTypeNode(type) && !p.dotDotDotToken ? type.types.map(spelled) : [spelled(p.type)];
 				const element = (t: string) => (p.dotDotDotToken ? `...${t}` : p.questionToken ? `(${t})?` : t);
-				return { whole: element(text(p.type)), members: members.map(element) };
+				return { whole: element(spelled(p.type)), members: members.map(element) };
 			});
 		const combinations = parameters.reduce((all, p) => all.flatMap((list) => p.members.map((m) => [...list, m])), [
 			[],
@@ -827,10 +844,19 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		}
 	};
 
-	// A global constant, like `NaN`: its declared type is replaced.
+	// A global constant, like `NaN`, or one a module exports, like "worker_threads.threadId": its
+	// declared type is replaced.
 	const brandConstant = (key: string, entry: ConstantEntry) => {
-		const symbol = checker.getSymbolsInScope(scope, SymbolFlags.Variable).find((s) => s.name === key);
-		if (!symbol) fail(key, target.name, "is not a global constant");
+		const [first = "", exported, ...more] = key.split(".");
+		const module =
+			exported === undefined || more.length
+				? undefined
+				: (ambientModule(checker, first) ?? ambientModule(checker, `node:${first}`));
+		const symbol = module
+			? checker.getExportsOfModule(module).find((s) => s.name === exported)
+			: checker.getSymbolsInScope(scope, SymbolFlags.Variable).find((s) => s.name === key);
+		if (!symbol)
+			fail(key, target.name, module ? `is not a constant that ${first} exports` : "is not a global constant");
 		const declarations = declarationsOf(symbol).filter(is.isVariableDeclaration);
 		if (!declarations.length || !declarations.every(ours))
 			fail(key, target.name, `is not a variable declared in ${upstreamName}`);

@@ -33,7 +33,8 @@ type Kinds = {
 		plain?: Record<string, string>;
 	};
 	constant: {
-		// For a key naming a global constant (`NaN`): its branded type, which replaces the declared one.
+		// For a key naming a global constant (`NaN`) or one a module exports (`worker_threads.threadId`):
+		// its branded type, which replaces the declared one.
 		// Only for a constant the runtime makes read-only, whatever the declaration says.
 		constant: string;
 	};
