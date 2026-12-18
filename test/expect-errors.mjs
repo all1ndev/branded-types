@@ -18,6 +18,7 @@ const directive = /\/\/ @ts-expect-error\b(?: (TS\d+)\b)?.*$/;
 const unnamed = "TS1360";
 
 // Every tsconfig.json under a folder, and every type test.
+/** @param {string} dir @param {(name: string) => boolean} test */
 const find = (dir, test) =>
 	fs
 		.readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -70,7 +71,10 @@ try {
 	for (const [where, code] of expected) {
 		const errors = [...(found.get(where) ?? [])];
 		// The directive's own line, one above the line it covers.
-		const at = where.replace(/:(\d+)$/, (_, row) => `:${row - 1}`);
+		const at = where.replace(
+			/:(\d+)$/,
+			(/** @type {string} */ _, /** @type {string} */ row) => `:${Number(row) - 1}`,
+		);
 		if (!errors.length) problems.push(`test/${at}: the directive hides no error`);
 		else if (errors.length > 1) problems.push(`test/${at}: the directive hides ${errors.join(" and ")}`);
 		else if (!errors[0].startsWith(`${code} `))

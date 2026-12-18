@@ -5,10 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
+/** @param {string} file */
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const problems = [];
 
 // The type tests of the projects that load each copy, and the tables written into it.
+/** @param {string[]} folders */
 const tests = (...folders) =>
 	folders
 		.flatMap((folder) => fs.readdirSync(path.join(root, folder)).map((name) => path.join(folder, name)))
@@ -23,6 +25,7 @@ const copies = [
 	{ tables: ["node", "web"], text: tests("test", "test/node-dom") },
 ];
 // Entries a test reaches without naming them, each with the test's text that does.
+/** @type {Record<string, string>} */
 const unnamed = {
 	"Headers#[Symbol.iterator]": "for (const [name] of headers)",
 };
@@ -31,9 +34,9 @@ for (const { tables, text } of copies)
 		const file = `brands/${table}.mts`;
 		const { default: entries } = await import(path.join(root, file));
 		for (const [key, value] of Object.entries(entries)) {
-			if (key in unnamed) {
-				if (!text.includes(unnamed[key]))
-					problems.push(`${file}: no type test has "${unnamed[key]}", for ${key}`);
+			const reached = unnamed[key];
+			if (reached !== undefined) {
+				if (!text.includes(reached)) problems.push(`${file}: no type test has "${reached}", for ${key}`);
 				continue;
 			}
 			const member = (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");

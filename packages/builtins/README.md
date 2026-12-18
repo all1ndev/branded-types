@@ -140,6 +140,7 @@ Brands are erased at compile time.
 - **New brands can break inference.** `let p = path.resolve(x); p = "other"` stops compiling, because `p` is now an `AbsolutePath`.
 - **Arithmetic drops brands.** `performance.now() - start` is a plain `number`.
 - **Brands mark the unit, not validity, except where `NaN` can be typed.** A value that can be `NaN` says so: `Date.parse("nope")` is `ValidEpochMilliseconds | NaN` and `HTMLMediaElement#duration` is `Seconds | NaN` until `Number.isNaN()` rules `NaN` out. `Infinity` has no type, so `duration` is still a `Seconds` for a live stream. An invalid date's strings are in the types too: `Date#toUTCString()` is `HttpDate | "Invalid Date"`.
+- **An `any` argument isn't taken for a brand.** `any` fits every parameter, so an overload that keeps a brand doesn't take it: `path.dirname(value)` is a plain `string` when `value` is `any`. An options object typed `any` still gets the branded result of `performance.mark()` and `measure()`.
 - **An original overload with a literal parameter wins.** TypeScript tries overloads whose parameters are literal types first, in declaration order, so the DOM's `crypto.subtle.exportKey("jwk")` stays plain.
 - **Values from the host's configuration are only as valid as that configuration.** Node doesn't check `HOME`, `TMPDIR` or `NODE_PATH`, so `os.homedir()`, `os.tmpdir()` and `require.resolve.paths()` can be relative when they are. A default `resolvedOptions().timeZone` or `.locale`, and `Temporal.Now.timeZoneId()`, follow `TZ` and `LANG`: an unset or invalid `TZ` gives `Etc/Unknown`, which `Intl` and Temporal reject, or `undefined`.
 - **`AbsolutePath` is absolute in the path flavor that made it.** `path.win32` on POSIX, or `path.posix` on Windows, gives paths the host's `path.isAbsolute()` rejects.
@@ -151,8 +152,8 @@ Brands are erased at compile time.
 
 ## Compatibility
 
-- TypeScript 7.1 or later (7.1.1-rc and up).
-- Node.js types through `@branded-types/node`, a copy of `@types/node` 26.6.0 or later.
+- TypeScript 7.1.2 or later.
+- Node.js types through `@branded-types/node`, a copy of `@types/node` 26.
 - ES and DOM types through `@branded-types/lib-*`, copies of the lib files of the TypeScript minor in their version, for any `lib` from `es5` up.
 - Both `fs` and `node:fs` style imports, in ES modules and CommonJS.
 

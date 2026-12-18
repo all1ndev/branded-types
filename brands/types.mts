@@ -1,7 +1,7 @@
 // The format of a brand table. Each key names an API as code reaches it ("Math.floor",
-// "fs.readFileSync"); scripts/generate.mjs finds where each supported version declares it.
+// "fs.readFileSync"); scripts/generate.mts finds where each supported version declares it.
 
-// The copies a table can be written into, as scripts/generate.mjs names them in each target's `only`.
+// The copies a table can be written into, as scripts/generate.mts names them in each target's `only`.
 export type Target = "lib" | "node";
 
 // An entry is one of these kinds, and never two: the generator reads only the first it finds.

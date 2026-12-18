@@ -1,7 +1,7 @@
 // A copy's version, as DefinitelyTyped versions @types packages: the major and minor are upstream's,
 // and the patch counts the copy's releases in that minor. It goes up whenever what the copy publishes
 // changes (upstream's files, a brand, a dependency range), so a brand ships without waiting for an
-// upstream release. A copy of a prerelease (TypeScript 7.1.1-rc) gets a plain version too: npm ranges
+// upstream release. A copy of a prerelease (a TypeScript 7.2.0-rc) gets a plain version too: npm ranges
 // skip prereleases, and the install snippets name a range (`@7.1`). Its description and peer range
 // still name the prerelease.
 //
@@ -12,19 +12,25 @@
 //
 // An unchanged copy keeps its committed version. A changed one moves one past its version on main, so
 // a branch that regenerates keeps one bump; without main, past the committed one.
-/**
- * @typedef {{ version?: string, contentHash?: string }} Manifest
- * @param {{ upstream: string, contentHash: string, committed?: Manifest, main?: () => Manifest | undefined }} copy
- */
-export const copyVersion = ({ upstream, contentHash, committed = {}, main = () => undefined }) => {
+// What the rule reads of a copy's package.json.
+export type Released = { version?: string | undefined; contentHash?: string | undefined };
+export const copyVersion = ({
+	upstream,
+	contentHash,
+	committed = {},
+	main = () => undefined,
+}: {
+	upstream: string;
+	contentHash: string;
+	committed?: Released;
+	main?: () => Released | undefined;
+}) => {
 	const [, major, minor] = upstream.match(/^(\d+)\.(\d+)\.\d+(-.+)?$/) ?? fail(`${upstream} is not a version`);
-	// A version from before copies of prereleases got plain ones (7.1.2-rc) moves on.
-	const plain = (version) => /^\d+\.\d+\.\d+$/.test(version ?? "");
-	if (committed.contentHash === contentHash && plain(committed.version)) return committed.version;
+	if (committed.version && committed.contentHash === contentHash) return committed.version;
 	const base = main() ?? committed;
 	const [, baseMajor, baseMinor, patch] = base.version?.match(/^(\d+)\.(\d+)\.(\d+)/) ?? [];
 	if (baseMajor !== major || baseMinor !== minor) return `${major}.${minor}.0`;
-	if (base.contentHash === contentHash && plain(base.version)) return base.version;
+	if (base.version && base.contentHash === contentHash) return base.version;
 	return `${major}.${minor}.${Number(patch) + 1}`;
 };
 
@@ -33,11 +39,11 @@ export const copyVersion = ({ upstream, contentHash, committed = {}, main = () =
 // from each one's (undefined where there's none). Its version is the highest of theirs, so the next
 // release passes every version npm has; its contentHash counts only when all of them have that
 // version and hash, so a package that differs, or is new, moves the family on.
-export const familyReference = (manifests) => {
-	const present = manifests.filter(Boolean);
+export const familyReference = (manifests: (Released | undefined)[]): Released | undefined => {
+	const present = manifests.filter((m) => m !== undefined);
 	if (!present.length) return undefined;
-	const key = (version) => (version?.match(/^(\d+)\.(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
-	const newer = (a, b) => {
+	const key = (version: string | undefined) => (version?.match(/^(\d+)\.(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
+	const newer = (a: Released, b: Released) => {
 		const [x, y] = [key(a.version), key(b.version)];
 		for (let i = 0; i < 3; i++) if ((x[i] ?? -1) !== (y[i] ?? -1)) return (x[i] ?? -1) > (y[i] ?? -1);
 		return false;
@@ -49,7 +55,6 @@ export const familyReference = (manifests) => {
 	return { version: highest.version, ...(agree && { contentHash: highest.contentHash }) };
 };
 
-/** @type {(message: string) => never} */
-const fail = (message) => {
+function fail(message: string): never {
 	throw new Error(message);
-};
+}

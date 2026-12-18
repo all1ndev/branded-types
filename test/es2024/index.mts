@@ -84,6 +84,13 @@ Math.round(finite) satisfies B.Integer;
 Math.trunc(finite) satisfies B.Integer;
 // @ts-expect-error Math.floor(Infinity) is Infinity
 Math.floor(num) satisfies B.Integer;
+// An `any` argument fits a Finite parameter as it fits any other, so it isn't taken for one.
+declare const anyNumber: any;
+Math.floor(anyNumber) satisfies number;
+// @ts-expect-error
+Math.floor(anyNumber) satisfies B.Integer;
+// @ts-expect-error
+Math.sign(anyNumber) satisfies B.Integer;
 // Passed as a value, the original signature applies.
 [num].map(Math.round) satisfies number[];
 Array.from([num], Math.trunc) satisfies number[];

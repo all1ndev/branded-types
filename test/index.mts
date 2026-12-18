@@ -474,6 +474,21 @@ declare const anyEncoding: any;
 buf.toString(anyEncoding) satisfies string;
 // @ts-expect-error
 buf.toString(anyEncoding) satisfies B.Hex;
+// Nor is an `any` path an absolute one: it would fit a branded parameter, as it fits any other.
+declare const anyPath: any;
+path.dirname(anyPath) satisfies string;
+// @ts-expect-error
+path.dirname(anyPath) satisfies B.AbsolutePath;
+// @ts-expect-error
+path.join(anyPath, raw) satisfies B.AbsolutePath;
+// @ts-expect-error
+path.parse(anyPath).dir satisfies B.AbsolutePath;
+// @ts-expect-error
+fs.mkdtempSync(anyPath) satisfies B.AbsolutePath;
+(async () => {
+	// @ts-expect-error
+	(await fsp.mkdtemp(anyPath)) satisfies B.AbsolutePath;
+})();
 // @ts-expect-error
 fs.readFileSync(raw, anyEncoding) satisfies B.WellFormedString;
 // @ts-expect-error

@@ -1,4 +1,4 @@
-// Checks that scripts/generate.mjs refuses what it should, and says why. Each case breaks the tables
+// Checks that scripts/generate.mts refuses what it should, and says why. Each case breaks the tables
 // in one way, in a copy of brands/, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
+/** @param {string} text */
 const signature = (text) => `{ signatures: [${JSON.stringify(text)}] }`;
 // A case: the table to break, the text to replace in it (or an entry to add when there is none),
 // and what the generator has to say. The cases of a run break different entries, so one run of the
@@ -148,6 +149,7 @@ const cases = [
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "generator-"));
 // Breaks a copy of the tables in every way the run's cases say, and runs the generator on it.
+/** @param {string} name @param {typeof cases} list */
 const run = async (name, list) => {
 	const tables = path.join(folder, name.replace(/\W+/g, "-"));
 	fs.cpSync(path.join(root, "brands"), tables, { recursive: true });
@@ -164,7 +166,7 @@ const run = async (name, list) => {
 	const stderr = await new Promise((resolve) =>
 		execFile(
 			process.execPath,
-			["scripts/generate.mjs", "--verify", "--tables", tables, ...name.split(" ").reverse()],
+			["scripts/generate.mts", "--verify", "--tables", tables, ...name.split(" ").reverse()],
 			{ cwd: root },
 			(error, _, output) => resolve(error ? output : "the generator accepted the tables"),
 		),
