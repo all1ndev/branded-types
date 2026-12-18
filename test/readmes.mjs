@@ -77,8 +77,8 @@ try {
 		);
 	} catch (error) {
 		// tsc exits with 2 when it reports errors, which the ❌ lines are.
-		if (!error.stdout) throw error;
-		output = error.stdout;
+		if (!(error instanceof Error && "stdout" in error && error.stdout)) throw error;
+		output = String(error.stdout);
 	}
 	const problems = [];
 	const found = new Map([...blocks.keys()].map((file) => [file, new Set()]));
@@ -89,12 +89,13 @@ try {
 			continue;
 		}
 		const block = blocks.get(path.basename(file));
-		found.get(path.basename(file)).add(Number(row));
+		if (!block) throw new Error(`tsc reported ${file}, which is no README's example`);
+		found.get(path.basename(file))?.add(Number(row));
 		if (!block.errors.has(Number(row))) problems.push(`${block.readme}:${row}: ${message}`);
 	}
 	for (const [file, { readme, errors }] of blocks)
 		for (const row of errors)
-			if (!found.get(file).has(row)) problems.push(`${readme}:${row}: marked ❌, but it compiles`);
+			if (!found.get(file)?.has(row)) problems.push(`${readme}:${row}: marked ❌, but it compiles`);
 	if (problems.length) {
 		for (const problem of problems) console.error(problem);
 		process.exitCode = 1;

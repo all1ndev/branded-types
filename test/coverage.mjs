@@ -36,10 +36,7 @@ for (const { tables, text } of copies)
 					problems.push(`${file}: no type test has "${unnamed[key]}", for ${key}`);
 				continue;
 			}
-			const member = key
-				.split(/[.#]/)
-				.at(-1)
-				.replace(/^\[(.+)\]$/, "$1");
+			const member = (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");
 			const names = [value]
 				.flat()
 				.flatMap((entry) => (entry.properties ? Object.keys(entry.properties) : [member]));

@@ -5,13 +5,16 @@
 # --frozen, which also fails on a stale committed file).
 set -e
 echo "typescript $(node node_modules/typescript/bin/tsc -v)"
-# Every project there is, so a new one runs without being listed here: the tables, then the tests.
-for project in $(find brands test -name tsconfig.json | sort); do
+# Every project there is, so a new one runs without being listed here: the tables, the scripts and
+# the tests Node runs, then the type tests.
+for project in $(find brands scripts test -name tsconfig.json | sort); do
 	node node_modules/typescript/bin/tsc -p "$project"
 done
 node test/expect-errors.mjs
 node test/coverage.mjs
 node test/readmes.mjs
 node test/runtime.mjs
+node test/brands/index.mts
 node test/versions.mjs
+node test/generator.mjs
 node test/install.mjs

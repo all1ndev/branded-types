@@ -12,6 +12,10 @@
 //
 // An unchanged copy keeps its committed version. A changed one moves one past its version on main, so
 // a branch that regenerates keeps one bump; without main, past the committed one.
+/**
+ * @typedef {{ version?: string, contentHash?: string }} Manifest
+ * @param {{ upstream: string, contentHash: string, committed?: Manifest, main?: () => Manifest | undefined }} copy
+ */
 export const copyVersion = ({ upstream, contentHash, committed = {}, main = () => undefined }) => {
 	const [, major, minor] = upstream.match(/^(\d+)\.(\d+)\.\d+(-.+)?$/) ?? fail(`${upstream} is not a version`);
 	// A version from before copies of prereleases got plain ones (7.1.2-rc) moves on.
@@ -45,6 +49,7 @@ export const familyReference = (manifests) => {
 	return { version: highest.version, ...(agree && { contentHash: highest.contentHash }) };
 };
 
+/** @type {(message: string) => never} */
 const fail = (message) => {
 	throw new Error(message);
 };

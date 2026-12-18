@@ -33,13 +33,16 @@ const readBrands = (root) => {
 		const title = line.match(/^\/\/ ## (.+)$/)?.[1];
 		if (title) {
 			const examples = [];
-			for (let j = i + 1; lines[j]?.startsWith("// "); j++) examples.push(lines[j].slice(3));
+			for (const next of lines.slice(i + 1)) {
+				if (!next.startsWith("// ")) break;
+				examples.push(next.slice(3));
+			}
 			groups.push({ title, examples: examples.join(" "), brands: [] });
 			return;
 		}
 		const name = line.match(/^export type (\w+) = Brand</)?.[1];
 		if (!name) return;
-		const doc = lines[i - 1].match(/^\/\*\* (.+) \*\/$/)?.[1];
+		const doc = lines[i - 1]?.match(/^\/\*\* (.+) \*\/$/)?.[1];
 		if (!doc) throw new DocsError(`${at}: ${name} needs a one-line doc comment, which API.md shows`);
 		if (!groups.length) throw new DocsError(`${at}: ${name} is above the first "// ## Group" line`);
 		groups.at(-1).brands.push({ name, doc });
@@ -125,6 +128,7 @@ export const generateDocs = async ({ root, parse }) => {
 	// a family (`Date#setTime` for the setters); another owner's APIs start a row of their own.
 	// `section` names the part of the document a key's row goes in, which a run stays within.
 	const used = new Set();
+	/** @param {string} name @param {(key: string) => string} section */
 	const rowsOf = async (name, section = () => "") => {
 		used.add(name);
 		const { default: entries, prelude = "" } = await import(path.join(root, tableFile(name)));
@@ -240,7 +244,7 @@ export const generateDocs = async ({ root, parse }) => {
 		const text = fs.readFileSync(path.join(root, file), "utf8");
 		const parts = text.split(/(<!-- generated: [^>]*? -->\n[^]*?<!-- \/generated -->)/);
 		for (let i = 1; i < parts.length; i += 2) {
-			const [kind, ...args] = parts[i].match(/^<!-- generated: ([^>]*?) -->/)[1].split(" ");
+			const [kind = "", ...args] = (parts[i]?.match(/^<!-- generated: ([^>]*?) -->/)?.[1] ?? "").split(" ");
 			if (!regions[kind]) throw new DocsError(`${file}: no generated table is called "${kind}"`);
 			parts[i] =
 				`<!-- generated: ${[kind, ...args].join(" ")} -->\n\n${await regions[kind](args)}\n\n<!-- /generated -->`;

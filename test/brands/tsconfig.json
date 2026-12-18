@@ -1,0 +1,10 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// Every lib, for the Temporal and es2025 brands: Node runs the file itself, with its types
+		// stripped, on versions that may not have those APIs.
+		"lib": ["esnext"],
+		"libReplacement": true
+	},
+	"include": ["index.mts"]
+}

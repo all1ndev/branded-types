@@ -5,13 +5,15 @@
 // rewrites them in place (see generateCopy). It also writes the tables of the brand package's API.md
 // and README (see scripts/docs.mjs).
 //
-// Usage: node scripts/generate.mjs [--check] [--verify | --frozen] [target...]
+// Usage: node scripts/generate.mjs [--check] [--verify | --frozen] [--tables <folder>] [target...]
 //   --check    type-check each copy as an install loads it, and each branded signature against
 //              upstream
 //   --verify   write nothing; fail when a committed file differs from the output (each copy's
 //              package.json, the lib packages' READMEs, and the generated tables of the docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
+//   --tables   a folder to read the tables from instead of brands/, as test/generator.mjs does
+//              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -77,9 +79,17 @@ const brandsFile = "packages/builtins/src/index.ts";
 // Strict: a misspelled flag or target fails, rather than run as if it weren't there (`--frozn` would
 // write the copies it was meant to verify, and an unknown target would generate nothing and pass).
 const { values: flags, positionals: selected } = parseArgs({
-	options: { check: { type: "boolean" }, verify: { type: "boolean" }, frozen: { type: "boolean" } },
+	options: {
+		check: { type: "boolean" },
+		verify: { type: "boolean" },
+		frozen: { type: "boolean" },
+		tables: { type: "string" },
+	},
 	allowPositionals: true,
 });
+// A table, by its name in a target's list: from brands/, or from the folder --tables names.
+const loadTable = (file) =>
+	import(path.resolve(flags.tables ?? path.join(root, path.dirname(file)), path.basename(file)));
 const unknown = selected.filter((name) => !targets.some((t) => t.name === name));
 if (unknown.length) {
 	console.error(`unknown target ${unknown.join(", ")}: the targets are ${targets.map((t) => t.name).join(", ")}`);
@@ -89,6 +99,8 @@ if (unknown.length) {
 const verifying = flags.verify || flags.frozen;
 
 class EntryError extends Error {}
+// Typed as never returning, so that what follows a call knows what the call ruled out.
+/** @type {(key: string, target: string, message: string) => never} */
 const fail = (key, target, message) => {
 	throw new EntryError(`${target}: ${key}: ${message}`);
 };
@@ -96,22 +108,31 @@ const fail = (key, target, message) => {
 const api = new API({ cwd: root });
 // A program needs a root file to load anything, so one that only wants the lib and @types/node gets
 // an empty one. It also serves as the location for looking up globals.
+/** @type {string} */
 const empty = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "generate-")), "empty.ts");
 fs.writeFileSync(empty, "");
 const createProject = (rootFiles, options) => {
 	const project = api
 		.createSnapshot({ createPrograms: [{ rootFiles: [empty, ...rootFiles], compilerOptions: options }] })
 		.getProjects()[0];
-	return { program: project.program, checker: project.checker, scope: project.program.getSourceFile(empty) };
+	const scope = project?.program.getSourceFile(empty);
+	if (!project || !scope) throw new Error("TypeScript made no program of the root file");
+	return { program: project.program, checker: project.checker, scope };
 };
 const declarationsOf = (symbol) => symbol.declarations.map((handle) => handle.resolve());
 
 const parse = (text) => api.createSourceFile("x.ts", text).sourceFile;
 const print = (node) => api.printer.printNode(node).replace(/\s+/g, " ");
 const withoutComments = (text) => text.replace(/\/\*[^]*?\*\/|\/\/[^\n]*/g, "");
+// A table's signature, parsed as the declaration of a function `f` with it.
+const functionOf = (signature) => {
+	const [declaration] = parse(`declare function f${signature};`).statements;
+	if (!declaration || !is.isFunctionDeclaration(declaration)) throw new Error(`${signature} is not a signature`);
+	return declaration;
+};
 // What decides whether a signature restates another: its type parameters and parameters.
 const parametersKey = (signature) => {
-	const decl = parse(`declare function f${withoutComments(signature)};`).statements[0];
+	const decl = functionOf(withoutComments(signature));
 	return [...(decl.typeParameters ?? []), ...decl.parameters].map(print).join(", ");
 };
 
@@ -121,8 +142,13 @@ const exportedNames = (file) => {
 	for (const statement of source.statements) {
 		if (is.isExportDeclaration(statement) && statement.exportClause && is.isNamedExports(statement.exportClause))
 			for (const element of statement.exportClause.elements) names.add(element.name.text);
-		else if (statement.modifiers?.some((m) => m.kind === SyntaxKind.ExportKeyword) && statement.name)
-			names.add(statement.name.text);
+		else {
+			// Whatever kind of declaration it is, when it has a name and is exported.
+			const { modifiers, name } = /** @type {{ modifiers?: { kind: number }[], name?: { text: string } }} */ (
+				statement
+			);
+			if (name && modifiers?.some((m) => m.kind === SyntaxKind.ExportKeyword)) names.add(name.text);
+		}
 	}
 	return names;
 };
@@ -346,7 +372,7 @@ const locate = ({ checker, scope }, key, target, ours, { type: wantType = false 
 		return method(resolve(checker.getSymbolAtLocation(parent.name)), current.name);
 	}
 	if (isValue(current)) return call(typeOf(current));
-	fail(key, target, "is not a function, method or constant");
+	return fail(key, target, "is not a function, method or constant");
 };
 
 // Copies a target's @types/node or lib files with every table entry written in place:
@@ -406,7 +432,7 @@ const generateCopy = async (target) => {
 	const instantiate = ({ parameters, type }, args) => {
 		if (!parameters.length) return type;
 		const wrap = (t) => `type X<${parameters.join(", ")}> = ${t};`;
-		const [before] = wrap("\0").split("\0");
+		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(type));
 		const edits = referencedNames(source)
 			.filter(
@@ -421,7 +447,7 @@ const generateCopy = async (target) => {
 	};
 	// Replaces each prelude alias, its type arguments already qualified, by its qualified type.
 	const expandPreludes = (key, text, wrap) => {
-		const [before] = wrap("\0").split("\0");
+		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(text));
 		const edits = [];
 		let covered = 0;
@@ -440,8 +466,13 @@ const generateCopy = async (target) => {
 		// An argument can name another alias.
 		return edits.length ? expandPreludes(key, applyEdits(text, edits), wrap) : text;
 	};
+	/**
+	 * @param {string} key
+	 * @param {string} text
+	 * @param {{ at?: any, origin?: any, wrap?: (text: string) => string }} [where]
+	 */
 	const qualify = (key, text, { at, origin = at, wrap = (t) => `type T = ${t};` } = {}) => {
-		const [before] = wrap("\0").split("\0");
+		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(text));
 		const edits = [];
 		for (const id of referencedNames(source)) {
@@ -483,6 +514,10 @@ const generateCopy = async (target) => {
 	// text it puts in, after a `label` when the text alone wouldn't say what it is of.
 	const emitted = [];
 	let entryKey;
+	/**
+	 * @param {any} node
+	 * @param {{ start: number, end: number, text: string, label?: string, record?: boolean }} change
+	 */
 	const addEdit = (node, { label = "", record = true, ...edit }) => {
 		const source = node.getSourceFile();
 		(edits.get(source.fileName) ?? edits.set(source.fileName, []).get(source.fileName)).push(edit);
@@ -527,7 +562,7 @@ const generateCopy = async (target) => {
 			probes.push({ key, signature, corrects: entry.corrects, skipped: error.message });
 			return;
 		}
-		const declaration = parse(`declare function f${qualified};`).statements[0];
+		const declaration = functionOf(qualified);
 		const own = (declaration.typeParameters ?? []).map((p) => ({
 			name: p.name.text,
 			// `const` is for a function's type parameter, and the check declares it on a type.
@@ -547,6 +582,7 @@ const generateCopy = async (target) => {
 				`typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`,
 		}[site.kind]();
 		// A type predicate is checked as what a call gives: a boolean, or nothing for an assertion.
+		if (!declaration.type) return fail(key, target.name, `${signature} returns no type`);
 		const returned = text(declaration.type);
 		const predicate = returned.match(/^(asserts\s+)?[\w$]+(\s+is\s|$)/);
 		// Each parameter as a tuple element, and the members of a parameter that is a union: upstream
@@ -554,6 +590,7 @@ const generateCopy = async (target) => {
 		const parameters = declaration.parameters
 			.filter((p) => p.name.getText() !== "this")
 			.map((p) => {
+				if (!p.type) return fail(key, target.name, `${signature} has a parameter without a type`);
 				let type = p.type;
 				while (is.isParenthesizedTypeNode(type)) type = type.type;
 				const members = is.isUnionTypeNode(type) && !p.dotDotDotToken ? type.types.map(text) : [text(p.type)];
@@ -562,7 +599,7 @@ const generateCopy = async (target) => {
 			});
 		const combinations = parameters.reduce(
 			(all, p) => all.flatMap((list) => p.members.map((m) => [...list, m])),
-			[[]],
+			/** @type {string[][]} */ ([[]]),
 		);
 		probes.push({
 			key,
@@ -584,7 +621,7 @@ const generateCopy = async (target) => {
 	const written = new Map();
 
 	const brandProperties = (key, entry) => {
-		const site = locate(project, key, target.only, () => true, { type: true });
+		const site = locate(project, key, target.name, () => true, { type: true });
 		const own = declarationsOf(site.interface).filter(
 			(d) => (is.isInterfaceDeclaration(d) || is.isClassDeclaration(d)) && ours(d),
 		);
@@ -688,7 +725,7 @@ const generateCopy = async (target) => {
 	};
 
 	const brandSignatures = (key, entry) => {
-		const site = locate(project, key, target.only, () => true);
+		const site = locate(project, key, target.name, () => true);
 		const originals = site.declarations;
 		if (!originals.length) fail(key, target.name, "has no original declaration");
 		// A method the key's type inherits, like the global URL's toString from Object or the global
@@ -818,7 +855,7 @@ const generateCopy = async (target) => {
 	const twins = new Map();
 	for (const other of targets)
 		for (const tableFile of other.tables.filter((t) => !target.tables.includes(t))) {
-			const { default: table } = await import(path.join(root, tableFile));
+			const { default: table } = await loadTable(tableFile);
 			for (const [key, value] of Object.entries(table))
 				for (const entry of [value].flat()) {
 					if (!("properties" in entry) || (entry.only && !entry.only.includes(other.only))) continue;
@@ -831,12 +868,24 @@ const generateCopy = async (target) => {
 
 	// A key in two of a copy's tables would be written once, with nothing saying which entry won.
 	const tableOf = new Map();
-	for (const tableFile of target.tables) {
-		const { default: table, prelude = "" } = await import(path.join(root, tableFile));
-		for (const key of Object.keys(table)) {
-			if (tableOf.has(key)) fail(key, target.name, `is in both ${tableOf.get(key)} and ${tableFile}`);
-			tableOf.set(key, tableFile);
+	// Every entry that fails is reported, not only the first: a table can have more than one mistake,
+	// and each run costs a program.
+	const failures = [];
+	const attempt = (run) => {
+		try {
+			run();
+		} catch (error) {
+			if (!(error instanceof EntryError)) throw error;
+			failures.push(error.message);
 		}
+	};
+	for (const tableFile of target.tables) {
+		const { default: table, prelude = "" } = await loadTable(tableFile);
+		for (const key of Object.keys(table))
+			attempt(() => {
+				if (tableOf.has(key)) fail(key, target.name, `is in both ${tableOf.get(key)} and ${tableFile}`);
+				tableOf.set(key, tableFile);
+			});
 		// Prelude aliases, like `type BrandedUUID = UUID` for text inside "node:crypto", are written
 		// out as their types.
 		preludes = new Map();
@@ -848,18 +897,20 @@ const generateCopy = async (target) => {
 				const type = qualify("prelude", text, wrap ? { wrap } : {});
 				preludes.set(statement.name.text, { parameters, type });
 			}
-		for (const [key, value] of Object.entries(table)) {
-			const variants = [value].flat().filter((e) => !e.only || e.only.includes(target.only));
-			if (variants.length > 1) fail(key, target.name, "has more than one entry for this target");
-			const [entry] = variants;
-			if (!entry) continue;
-			entryKey = key;
-			if ("properties" in entry) brandProperties(key, entry);
-			else if ("constant" in entry) brandConstant(key, entry);
-			else brandSignatures(key, entry);
-		}
+		for (const [key, value] of Object.entries(table))
+			attempt(() => {
+				const variants = [value].flat().filter((e) => !e.only || e.only.includes(target.only));
+				if (variants.length > 1) fail(key, target.name, "has more than one entry for this target");
+				const [entry] = variants;
+				if (!entry) return;
+				entryKey = key;
+				if ("properties" in entry) brandProperties(key, entry);
+				else if ("constant" in entry) brandConstant(key, entry);
+				else brandSignatures(key, entry);
+			});
 	}
 	entryKey = undefined;
+	if (failures.length) throw new EntryError(failures.join("\n"));
 	// The same rule for a type only another copy's tables brand: where this copy declares a global
 	// type of that name with the property, --check asserts that it carries the brand here too. A
 	// property declared outside the copy (undici's, behind Node's Request) can't be branded, and a
@@ -1176,7 +1227,7 @@ const versionedReadmes = [
 ];
 const withVersions = (text) => {
 	const read = (folder) => JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8")).version;
-	const [node] = read(targets.find((t) => t.name === "types-node").from).split(".");
+	const [node] = read(targets.flatMap((t) => (t.name === "types-node" ? [t.from] : []))[0]).split(".");
 	const [major, minor] = typescriptVersion().split(".");
 	return text
 		.replaceAll(/(npm:@branded-types\/node@)[\w.-]+/g, `$1${node}`)
@@ -1228,7 +1279,7 @@ const syncDocs = async () => {
 // What an install records of every workspace package: its dependencies in pnpm-lock.yaml, and its
 // name and version in node_modules, where `verifyDepsBeforeRun` compares them before each script. Not
 // its peers. The bundle isn't in the workspace (see pnpm-workspace.yaml).
-const bundleFolders = new Set(targets.filter((t) => t.bundle).map((t) => t.bundle.folder));
+const bundleFolders = new Set(targets.flatMap((t) => (t.bundle ? [t.bundle.folder] : [])));
 const workspaceManifests = () =>
 	JSON.stringify(
 		fs
@@ -1287,6 +1338,7 @@ const verifyCopy = (target, { outFile: out, files, snapshot }) => {
 		if (current !== files.get(file)) errors.push(`${target.out}/${file} is out of date: run pnpm generate`);
 	}
 	if (!target.from) {
+		/** @type {Set<string>} */
 		const folders = new Set(committed.map((f) => path.dirname(f)).filter((f) => isGenerated(target, f)));
 		for (const name of fs.readdirSync(out))
 			if (isGenerated(target, name) && !folders.has(name))
