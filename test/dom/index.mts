@@ -125,11 +125,20 @@ resource.finalResponseHeadersStart satisfies B.PerformanceTimestamp;
 resource.firstInterimResponseStart satisfies B.PerformanceTimestamp;
 resource.responseEnd satisfies B.PerformanceTimestamp;
 resource.workerStart satisfies B.PerformanceTimestamp;
+resource.transferSize satisfies B.Bytes;
+resource.encodedBodySize satisfies B.Bytes;
+resource.decodedBodySize satisfies B.Bytes;
 // @ts-expect-error a status code isn't a timestamp
 resource.responseStatus satisfies B.PerformanceTimestamp;
 declare const eventTiming: PerformanceEventTiming;
 eventTiming.processingStart satisfies B.PerformanceTimestamp;
 eventTiming.processingEnd satisfies B.PerformanceTimestamp;
+eventTiming.interactionId satisfies B.InteractionId | 0;
+// @ts-expect-error 0 for an event that is no part of an interaction
+eventTiming.interactionId satisfies B.InteractionId;
+declare const pointerEvent: PointerEvent;
+// @ts-expect-error a script can construct the event with any id
+pointerEvent.pointerId satisfies B.InteractionId;
 declare const playbackQuality: VideoPlaybackQuality;
 playbackQuality.creationTime satisfies B.PerformanceTimestamp;
 declare const serverTiming: PerformanceServerTiming;
@@ -142,9 +151,13 @@ new File([raw], "a.txt").size satisfies B.Bytes;
 new File([raw], "a.txt").lastModified satisfies B.EpochMilliseconds;
 declare const channel: RTCDataChannel;
 channel.bufferedAmount satisfies B.Bytes;
+channel.maxPacketLifeTime satisfies B.Milliseconds | null;
+// @ts-expect-error a count of retransmissions
+channel.maxRetransmits satisfies B.Milliseconds | null;
 declare const candidate: RTCIceCandidate;
 candidate.port satisfies B.Port | null;
 candidate.relatedPort satisfies B.Port | null;
+candidate.sdpMLineIndex satisfies B.SafeInteger | null;
 // @ts-expect-error a port can be missing
 candidate.port satisfies B.Port;
 declare const iceError: RTCPeerConnectionIceErrorEvent;
@@ -200,8 +213,13 @@ audioChunk.duration satisfies B.Microseconds | null;
 videoChunk.duration satisfies B.Microseconds | null;
 // @ts-expect-error microseconds, not seconds
 videoChunk.duration satisfies B.Seconds | null;
-// @ts-expect-error a caller's timestamp stays plain
+// A presentation timestamp can be the caller's number too, and is microseconds either way.
 frame.timestamp satisfies B.Microseconds;
+audioData.timestamp satisfies B.Microseconds;
+audioChunk.timestamp satisfies B.Microseconds;
+videoChunk.timestamp satisfies B.Microseconds;
+// @ts-expect-error microseconds, not seconds
+frame.timestamp satisfies B.Seconds;
 media.currentSrc satisfies B.AbsoluteUrl | "";
 // @ts-expect-error empty before a source is chosen
 media.currentSrc satisfies B.AbsoluteUrl;
@@ -211,7 +229,126 @@ declare const motion: DeviceMotionEvent;
 motion.interval satisfies B.Milliseconds;
 declare const destination: NavigationDestination;
 destination.url satisfies B.AbsoluteUrl;
+destination.index satisfies B.SafeInteger;
 declare const historyEntry: NavigationHistoryEntry;
 historyEntry.url satisfies B.AbsoluteUrl | null;
+historyEntry.index satisfies B.SafeInteger;
+// @ts-expect-error -1 for an entry that has left the history
+historyEntry.index satisfies B.ZeroBased;
 // @ts-expect-error null when a referrer policy hides another document's URL
 historyEntry.url satisfies B.AbsoluteUrl;
+
+// The deprecated navigation timings, which count from the Unix epoch.
+const timing = performance.timing;
+timing.connectEnd satisfies B.EpochMilliseconds;
+timing.connectStart satisfies B.EpochMilliseconds;
+timing.domComplete satisfies B.EpochMilliseconds;
+timing.domContentLoadedEventEnd satisfies B.EpochMilliseconds;
+timing.domContentLoadedEventStart satisfies B.EpochMilliseconds;
+timing.domInteractive satisfies B.EpochMilliseconds;
+timing.domLoading satisfies B.EpochMilliseconds;
+timing.domainLookupEnd satisfies B.EpochMilliseconds;
+timing.domainLookupStart satisfies B.EpochMilliseconds;
+timing.fetchStart satisfies B.EpochMilliseconds;
+timing.loadEventEnd satisfies B.EpochMilliseconds;
+timing.loadEventStart satisfies B.EpochMilliseconds;
+timing.navigationStart satisfies B.EpochMilliseconds;
+timing.redirectEnd satisfies B.EpochMilliseconds;
+timing.redirectStart satisfies B.EpochMilliseconds;
+timing.requestStart satisfies B.EpochMilliseconds;
+timing.responseEnd satisfies B.EpochMilliseconds;
+timing.responseStart satisfies B.EpochMilliseconds;
+timing.secureConnectionStart satisfies B.EpochMilliseconds;
+timing.unloadEventEnd satisfies B.EpochMilliseconds;
+timing.unloadEventStart satisfies B.EpochMilliseconds;
+// @ts-expect-error since the Unix epoch, not the time origin
+timing.fetchStart satisfies B.PerformanceTimestamp;
+performance.navigation.redirectCount satisfies B.SafeInteger;
+declare const navigationTiming: PerformanceNavigationTiming;
+navigationTiming.redirectCount satisfies B.SafeInteger;
+performance.interactionCount satisfies B.SafeInteger;
+declare const largestPaint: LargestContentfulPaint;
+largestPaint.url satisfies B.AbsoluteUrl | "";
+// @ts-expect-error empty when the largest paint is text
+largestPaint.url satisfies B.AbsoluteUrl;
+// @ts-expect-error an area in pixels
+largestPaint.size satisfies B.Bytes;
+
+declare const xhr: XMLHttpRequest;
+xhr.responseURL satisfies B.AbsoluteUrl | "";
+// @ts-expect-error empty until a response arrives
+xhr.responseURL satisfies B.AbsoluteUrl;
+declare const sheet: CSSStyleSheet;
+sheet.href satisfies B.AbsoluteUrl | null;
+declare const importRule: CSSImportRule;
+// @ts-expect-error as the rule spells it, which can be relative
+importRule.href satisfies B.AbsoluteUrl;
+declare const image: HTMLImageElement;
+// @ts-expect-error a source that doesn't parse is kept as written
+image.currentSrc satisfies B.AbsoluteUrl | "";
+navigator.language satisfies B.LanguageTag;
+navigator.languages satisfies readonly B.LanguageTag[];
+// @ts-expect-error the caller's string
+new Notification(raw).lang satisfies B.LanguageTag;
+
+declare const datagrams: WebTransportDatagramDuplexStream;
+datagrams.maxDatagramSize satisfies B.Bytes;
+// @ts-expect-error writable, and a count of datagrams
+datagrams.incomingHighWaterMark satisfies B.Bytes;
+declare const sctp: RTCSctpTransport;
+// @ts-expect-error Infinity when the peer takes a message of any size
+sctp.maxMessageSize satisfies B.Bytes;
+declare const byteController: ReadableByteStreamController;
+// @ts-expect-error negative past the high water mark, which can be a fraction
+byteController.desiredSize satisfies B.Bytes | null;
+declare const limits: GPUSupportedLimits;
+limits.maxBufferSize satisfies B.Bytes;
+limits.maxUniformBufferBindingSize satisfies B.Bytes;
+limits.maxStorageBufferBindingSize satisfies B.Bytes;
+limits.maxComputeWorkgroupStorageSize satisfies B.Bytes;
+limits.maxColorAttachmentBytesPerSample satisfies B.Bytes;
+limits.maxVertexBufferArrayStride satisfies B.Bytes;
+limits.minUniformBufferOffsetAlignment satisfies B.Bytes;
+limits.minStorageBufferOffsetAlignment satisfies B.Bytes;
+// @ts-expect-error a count of bind groups
+limits.maxBindGroups satisfies B.Bytes;
+
+declare const animationEvent: AnimationEvent;
+animationEvent.elapsedTime satisfies B.Seconds;
+declare const transitionEvent: TransitionEvent;
+transitionEvent.elapsedTime satisfies B.Seconds;
+declare const audioProcessing: AudioProcessingEvent;
+audioProcessing.playbackTime satisfies B.Seconds;
+declare const utterance: SpeechSynthesisEvent;
+utterance.charIndex satisfies B.SafeInteger;
+// @ts-expect-error seconds by the specification, and milliseconds in browsers that predate it
+utterance.elapsedTime satisfies B.Seconds;
+
+// Counts and indexes that Web IDL makes integers.
+declare const analyser: AnalyserNode;
+analyser.frequencyBinCount satisfies B.SafeInteger;
+// @ts-expect-error writable, so it stays plain
+analyser.fftSize satisfies B.SafeInteger;
+audioContext.destination.maxChannelCount satisfies B.SafeInteger;
+declare const imageTrack: ImageTrack;
+imageTrack.frameCount satisfies B.SafeInteger;
+// @ts-expect-error Infinity for an image that loops forever
+imageTrack.repetitionCount satisfies B.SafeInteger;
+declare const imageTracks: ImageTrackList;
+imageTracks.selectedIndex satisfies B.SafeInteger;
+document.childElementCount satisfies B.SafeInteger;
+document.body.childElementCount satisfies B.SafeInteger;
+getSelection()?.rangeCount satisfies B.SafeInteger | undefined;
+navigator.getGamepads()[0]?.index satisfies B.SafeInteger | undefined;
+declare const option: HTMLOptionElement;
+option.index satisfies B.SafeInteger;
+declare const cell: HTMLTableCellElement;
+cell.cellIndex satisfies B.SafeInteger;
+declare const row: HTMLTableRowElement;
+row.rowIndex satisfies B.SafeInteger;
+row.sectionRowIndex satisfies B.SafeInteger;
+declare const recognition: SpeechRecognitionEvent;
+recognition.resultIndex satisfies B.SafeInteger;
+declare const select: HTMLSelectElement;
+// @ts-expect-error writable, so it stays plain
+select.selectedIndex satisfies B.SafeInteger;

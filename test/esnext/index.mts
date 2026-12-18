@@ -69,7 +69,15 @@ zoned.epochMilliseconds satisfies B.EpochMilliseconds & B.SafeInteger;
 zoned.epochNanoseconds satisfies B.EpochNanoseconds;
 zoned.timeZoneId satisfies B.TimeZoneId;
 zoned.hoursInDay satisfies B.Hours;
+zoned.offsetNanoseconds satisfies B.Nanoseconds;
+// @ts-expect-error a duration, not an instant
+zoned.offsetNanoseconds satisfies B.EpochNanoseconds;
+// @ts-expect-error a field of the duration, not all of it
+duration.hours satisfies B.Hours;
 // @ts-expect-error a duration, not an instant
 instant.epochNanoseconds satisfies B.BigIntNanoseconds;
 
 new Float16Array(8).byteLength satisfies B.Bytes;
+new Float16Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
+new Float16Array(8).findLastIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
+JSON.rawJSON(raw).rawJSON satisfies B.Json;

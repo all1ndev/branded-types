@@ -127,7 +127,7 @@ export default {
 
 	// Properties of objects only the browser creates. Undici's Request, WebSocket and EventSource back
 	// Node's globals, and the @types/node copy can't brand them, so their URLs stay plain.
-	"Performance": { properties: { timeOrigin: "EpochMilliseconds" } },
+	"Performance": { properties: { timeOrigin: "EpochMilliseconds", interactionCount: "SafeInteger" } },
 	"PerformanceEntry": {
 		comment: "A measure's duration can be the caller's number, but it is milliseconds either way.",
 		properties: { duration: "Milliseconds" },
@@ -151,10 +151,49 @@ export default {
 			responseStart: "PerformanceTimestamp",
 			secureConnectionStart: "PerformanceTimestamp",
 			workerStart: "PerformanceTimestamp",
+			transferSize: "Bytes",
+			encodedBodySize: "Bytes",
+			decodedBodySize: "Bytes",
 		},
 	},
+	"PerformanceTiming": {
+		comment:
+			"The deprecated navigation timings count from the Unix epoch, and read 0 for a phase that didn't happen.",
+		properties: {
+			connectEnd: "EpochMilliseconds",
+			connectStart: "EpochMilliseconds",
+			domComplete: "EpochMilliseconds",
+			domContentLoadedEventEnd: "EpochMilliseconds",
+			domContentLoadedEventStart: "EpochMilliseconds",
+			domInteractive: "EpochMilliseconds",
+			domLoading: "EpochMilliseconds",
+			domainLookupEnd: "EpochMilliseconds",
+			domainLookupStart: "EpochMilliseconds",
+			fetchStart: "EpochMilliseconds",
+			loadEventEnd: "EpochMilliseconds",
+			loadEventStart: "EpochMilliseconds",
+			navigationStart: "EpochMilliseconds",
+			redirectEnd: "EpochMilliseconds",
+			redirectStart: "EpochMilliseconds",
+			requestStart: "EpochMilliseconds",
+			responseEnd: "EpochMilliseconds",
+			responseStart: "EpochMilliseconds",
+			secureConnectionStart: "EpochMilliseconds",
+			unloadEventEnd: "EpochMilliseconds",
+			unloadEventStart: "EpochMilliseconds",
+		},
+	},
+	"LargestContentfulPaint": {
+		comment: "The image's request URL, and empty when the largest paint is text.",
+		properties: { url: 'AbsoluteUrl | ""' },
+	},
 	"PerformanceEventTiming": {
-		properties: { processingStart: "PerformanceTimestamp", processingEnd: "PerformanceTimestamp" },
+		comment: "interactionId is 0 for an event that is no part of an interaction.",
+		properties: {
+			processingStart: "PerformanceTimestamp",
+			processingEnd: "PerformanceTimestamp",
+			interactionId: "InteractionId | 0",
+		},
 	},
 	"PerformanceServerTiming": {
 		comment: "The Server-Timing header's dur=, which the spec fixes in milliseconds.",
@@ -166,10 +205,33 @@ export default {
 		properties: { timeStamp: "PerformanceTimestamp" },
 	},
 	"Blob": { properties: { size: "Bytes" } },
-	"EncodedAudioChunk": { properties: { byteLength: "Bytes", duration: "Microseconds | null" } },
-	"EncodedVideoChunk": { properties: { byteLength: "Bytes", duration: "Microseconds | null" } },
-	"RTCDataChannel": { properties: { bufferedAmount: "Bytes" } },
-	"RTCIceCandidate": { properties: { port: "Port | null", relatedPort: "Port | null" } },
+	"EncodedAudioChunk": {
+		properties: { byteLength: "Bytes", duration: "Microseconds | null", timestamp: "Microseconds" },
+	},
+	"EncodedVideoChunk": {
+		properties: { byteLength: "Bytes", duration: "Microseconds | null", timestamp: "Microseconds" },
+	},
+	"RTCDataChannel": {
+		comment: "maxPacketLifeTime is the caller's number from createDataChannel(), but milliseconds either way.",
+		properties: { bufferedAmount: "Bytes", maxPacketLifeTime: "Milliseconds | null" },
+	},
+	"WebTransportDatagramDuplexStream": { properties: { maxDatagramSize: "Bytes" } },
+	"GPUSupportedLimits": {
+		comment: "The limits WebGPU counts in bytes: buffer and binding sizes, strides and offset alignments.",
+		properties: {
+			maxBufferSize: "Bytes",
+			maxUniformBufferBindingSize: "Bytes",
+			maxStorageBufferBindingSize: "Bytes",
+			maxComputeWorkgroupStorageSize: "Bytes",
+			maxColorAttachmentBytesPerSample: "Bytes",
+			maxVertexBufferArrayStride: "Bytes",
+			minUniformBufferOffsetAlignment: "Bytes",
+			minStorageBufferOffsetAlignment: "Bytes",
+		},
+	},
+	"RTCIceCandidate": {
+		properties: { port: "Port | null", relatedPort: "Port | null", sdpMLineIndex: "SafeInteger | null" },
+	},
 	"RTCPeerConnectionIceErrorEvent": { properties: { port: "Port | null" } },
 	"RTCCertificate": { properties: { expires: "EpochMilliseconds" } },
 	"PushSubscription": { properties: { endpoint: "AbsoluteUrl", expirationTime: "EpochMilliseconds | null" } },
@@ -184,8 +246,19 @@ export default {
 	"Node": { properties: { baseURI: "AbsoluteUrl" } },
 	"ServiceWorker": { properties: { scriptURL: "AbsoluteUrl" } },
 	"ServiceWorkerRegistration": { properties: { scope: "AbsoluteUrl" } },
-	"NavigationDestination": { properties: { url: "AbsoluteUrl" } },
-	"NavigationHistoryEntry": { properties: { url: "AbsoluteUrl | null" } },
+	"NavigationDestination": {
+		comment: "index is -1 for a destination that isn't in the history, or an entry that has left it.",
+		properties: { url: "AbsoluteUrl", index: "SafeInteger" },
+	},
+	"NavigationHistoryEntry": { properties: { url: "AbsoluteUrl | null", index: "SafeInteger" } },
+	"XMLHttpRequest": {
+		comment: "Empty until a response arrives, and after a network error.",
+		properties: { responseURL: 'AbsoluteUrl | ""' },
+	},
+	"StyleSheet": {
+		comment: "null for an inline or a constructed sheet.",
+		properties: { href: "AbsoluteUrl | null" },
+	},
 	// An opaque origin (a data: URL, a sandboxed frame) serializes as the string "null". An <a>'s origin
 	// is "" when its href is missing or invalid, so HyperlinkElementUtils stays plain.
 	"URL": { properties: { origin: 'Origin | "null"' } },
@@ -193,10 +266,23 @@ export default {
 	"BaseAudioContext": { properties: { currentTime: "Seconds" } },
 	"AudioContext": { properties: { baseLatency: "Seconds", outputLatency: "Seconds" } },
 	"AudioBuffer": { properties: { duration: "Seconds" } },
-	"AudioData": { comment: "WebCodecs counts time in microseconds.", properties: { duration: "Microseconds" } },
+	"AudioData": {
+		comment: "WebCodecs counts time in microseconds, a presentation timestamp included.",
+		properties: { duration: "Microseconds", timestamp: "Microseconds" },
+	},
 	"VideoFrame": {
-		comment: "A frame's or chunk's duration can be the caller's number, but it is microseconds either way.",
-		properties: { duration: "Microseconds | null" },
+		comment:
+			"A frame's or chunk's duration and timestamp can be the caller's numbers, but they are microseconds either way.",
+		properties: { duration: "Microseconds | null", timestamp: "Microseconds" },
+	},
+	"AnimationEvent": {
+		comment: "CSS counts an animation's or transition's elapsed time in seconds, whoever made the event.",
+		properties: { elapsedTime: "Seconds" },
+	},
+	"TransitionEvent": { properties: { elapsedTime: "Seconds" } },
+	"AudioProcessingEvent": {
+		comment: "On the clock of BaseAudioContext#currentTime.",
+		properties: { playbackTime: "Seconds" },
 	},
 	"DeviceMotionEvent": { properties: { interval: "Milliseconds" } },
 	"HTMLMediaElement": {
@@ -206,4 +292,31 @@ export default {
 		].join("\n"),
 		properties: { duration: "Seconds | NaN", currentSrc: 'AbsoluteUrl | ""' },
 	},
+	"NavigatorLanguage": {
+		comment:
+			"The browser's configured languages, which it doesn't validate: an edited preference can hold anything.",
+		properties: { language: "LanguageTag", languages: "ReadonlyArray<LanguageTag>" },
+	},
+
+	// Counts and indexes: Web IDL declares them as integers, and converts a caller's number to one.
+	"AnalyserNode": {
+		comment: "The DOM's counts and indexes are integers. An index with no place (a row outside a table) is -1.",
+		properties: { frequencyBinCount: "SafeInteger" },
+	},
+	"AudioDestinationNode": { properties: { maxChannelCount: "SafeInteger" } },
+	"ImageTrack": {
+		comment: "repetitionCount stays plain: it is Infinity for an image that loops forever.",
+		properties: { frameCount: "SafeInteger" },
+	},
+	"ImageTrackList": { properties: { selectedIndex: "SafeInteger" } },
+	"ParentNode": { properties: { childElementCount: "SafeInteger" } },
+	"PerformanceNavigation": { properties: { redirectCount: "SafeInteger" } },
+	"PerformanceNavigationTiming": { properties: { redirectCount: "SafeInteger" } },
+	"Selection": { properties: { rangeCount: "SafeInteger" } },
+	"Gamepad": { properties: { index: "SafeInteger" } },
+	"HTMLOptionElement": { properties: { index: "SafeInteger" } },
+	"HTMLTableCellElement": { properties: { cellIndex: "SafeInteger" } },
+	"HTMLTableRowElement": { properties: { rowIndex: "SafeInteger", sectionRowIndex: "SafeInteger" } },
+	"SpeechRecognitionEvent": { properties: { resultIndex: "SafeInteger" } },
+	"SpeechSynthesisEvent": { properties: { charIndex: "SafeInteger" } },
 } satisfies Table;

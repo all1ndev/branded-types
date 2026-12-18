@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/builtins",
-	"version": "0.9.3",
+	"version": "0.9.4",
 	"description": "Branded types for JavaScript, DOM and Node.js built-in APIs",
 	"keywords": [
 		"typescript",

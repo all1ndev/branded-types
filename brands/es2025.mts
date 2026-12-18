@@ -4,6 +4,13 @@ import type { Table } from "./types.mts";
 
 export default {
 	"RegExp.escape": { signatures: ["(string: string): RegExpSource"] },
+	// As the other typed arrays' in brands/es2024.mts.
+	"Float16Array#findIndex": {
+		signatures: ["(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): SafeInteger"],
+	},
+	"Float16Array#findLastIndex": {
+		signatures: ["(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): SafeInteger"],
+	},
 	"Intl.DurationFormat#resolvedOptions": {
 		signatures: ["(): ResolvedDurationFormatOptions & { locale: LanguageTag }"],
 	},

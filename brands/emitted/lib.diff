@@ -188,6 +188,94 @@
 -findLastIndex( predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any, ): number;
 +findLastIndex(predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
 
+@@ Int8Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Int8Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: (value: number, index: number, array: this) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: (value: number, index: number, array: this) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8ClampedArray#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint8ClampedArray#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Int16Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Int16Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: (value: number, index: number, array: this) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint16Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint16Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Int32Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Int32Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: (value: number, index: number, array: this) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint32Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Uint32Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float32Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float32Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float64Array#findIndex @@ lib.es5.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float64Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ BigInt64Array#findIndex @@ lib.es2020.bigint.d.ts
+-findIndex(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ BigInt64Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: bigint, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: bigint, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ BigUint64Array#findIndex @@ lib.es2020.bigint.d.ts
+-findIndex(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ BigUint64Array#findLastIndex @@ lib.es2023.array.d.ts
+-findLastIndex( predicate: ( value: bigint, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: bigint, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
 @@ Number.isNaN @@ lib.es2015.core.d.ts
 -isNaN(number: unknown): boolean;
 +isNaN(number: unknown): number is import("@branded-types/builtins").NaN;
@@ -485,6 +573,14 @@
 -escape(string: string): string;
 +escape(string: string): import("@branded-types/builtins").RegExpSource;
 
+@@ Float16Array#findIndex @@ lib.es2025.float16.d.ts
+-findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;
++findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Float16Array#findLastIndex @@ lib.es2025.float16.d.ts
+-findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
++findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
 @@ Intl.DurationFormat#resolvedOptions @@ lib.es2025.intl.d.ts
 -resolvedOptions(): ResolvedDurationFormatOptions;
 +resolvedOptions(): ResolvedDurationFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
@@ -578,6 +674,8 @@
 @@ Temporal.ZonedDateTime @@ lib.esnext.temporal.d.ts
 -hoursInDay: number
 +hoursInDay: import("@branded-types/builtins").Hours
+-offsetNanoseconds: number
++offsetNanoseconds: import("@branded-types/builtins").Nanoseconds
 -epochMilliseconds: number
 +epochMilliseconds: import("@branded-types/builtins").ValidEpochMilliseconds
 -epochNanoseconds: bigint
@@ -747,6 +845,8 @@
 @@ Performance @@ lib.dom.d.ts
 -timeOrigin: DOMHighResTimeStamp
 +timeOrigin: import("@branded-types/builtins").EpochMilliseconds
+-interactionCount: number
++interactionCount: import("@branded-types/builtins").SafeInteger
 
 @@ PerformanceEntry @@ lib.dom.d.ts
 -duration: DOMHighResTimeStamp
@@ -781,12 +881,68 @@
 +secureConnectionStart: import("@branded-types/builtins").PerformanceTimestamp
 -workerStart: DOMHighResTimeStamp
 +workerStart: import("@branded-types/builtins").PerformanceTimestamp
+-transferSize: number
++transferSize: import("@branded-types/builtins").Bytes
+-encodedBodySize: number
++encodedBodySize: import("@branded-types/builtins").Bytes
+-decodedBodySize: number
++decodedBodySize: import("@branded-types/builtins").Bytes
+
+@@ PerformanceTiming @@ lib.dom.d.ts
+-connectEnd: number
++connectEnd: import("@branded-types/builtins").EpochMilliseconds
+-connectStart: number
++connectStart: import("@branded-types/builtins").EpochMilliseconds
+-domComplete: number
++domComplete: import("@branded-types/builtins").EpochMilliseconds
+-domContentLoadedEventEnd: number
++domContentLoadedEventEnd: import("@branded-types/builtins").EpochMilliseconds
+-domContentLoadedEventStart: number
++domContentLoadedEventStart: import("@branded-types/builtins").EpochMilliseconds
+-domInteractive: number
++domInteractive: import("@branded-types/builtins").EpochMilliseconds
+-domLoading: number
++domLoading: import("@branded-types/builtins").EpochMilliseconds
+-domainLookupEnd: number
++domainLookupEnd: import("@branded-types/builtins").EpochMilliseconds
+-domainLookupStart: number
++domainLookupStart: import("@branded-types/builtins").EpochMilliseconds
+-fetchStart: number
++fetchStart: import("@branded-types/builtins").EpochMilliseconds
+-loadEventEnd: number
++loadEventEnd: import("@branded-types/builtins").EpochMilliseconds
+-loadEventStart: number
++loadEventStart: import("@branded-types/builtins").EpochMilliseconds
+-navigationStart: number
++navigationStart: import("@branded-types/builtins").EpochMilliseconds
+-redirectEnd: number
++redirectEnd: import("@branded-types/builtins").EpochMilliseconds
+-redirectStart: number
++redirectStart: import("@branded-types/builtins").EpochMilliseconds
+-requestStart: number
++requestStart: import("@branded-types/builtins").EpochMilliseconds
+-responseEnd: number
++responseEnd: import("@branded-types/builtins").EpochMilliseconds
+-responseStart: number
++responseStart: import("@branded-types/builtins").EpochMilliseconds
+-secureConnectionStart: number
++secureConnectionStart: import("@branded-types/builtins").EpochMilliseconds
+-unloadEventEnd: number
++unloadEventEnd: import("@branded-types/builtins").EpochMilliseconds
+-unloadEventStart: number
++unloadEventStart: import("@branded-types/builtins").EpochMilliseconds
+
+@@ LargestContentfulPaint @@ lib.dom.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl | ""
 
 @@ PerformanceEventTiming @@ lib.dom.d.ts
 -processingStart: DOMHighResTimeStamp
 +processingStart: import("@branded-types/builtins").PerformanceTimestamp
 -processingEnd: DOMHighResTimeStamp
 +processingEnd: import("@branded-types/builtins").PerformanceTimestamp
+-interactionId: number
++interactionId: import("@branded-types/builtins").InteractionId | 0
 
 @@ PerformanceServerTiming @@ lib.dom.d.ts
 -duration: DOMHighResTimeStamp
@@ -809,22 +965,52 @@
 +byteLength: import("@branded-types/builtins").Bytes
 -duration: number | null
 +duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
 
 @@ EncodedVideoChunk @@ lib.dom.d.ts
 -byteLength: number
 +byteLength: import("@branded-types/builtins").Bytes
 -duration: number | null
 +duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
 
 @@ RTCDataChannel @@ lib.dom.d.ts
 -bufferedAmount: number
 +bufferedAmount: import("@branded-types/builtins").Bytes
+-maxPacketLifeTime: number | null
++maxPacketLifeTime: import("@branded-types/builtins").Milliseconds | null
+
+@@ WebTransportDatagramDuplexStream @@ lib.dom.d.ts
+-maxDatagramSize: number
++maxDatagramSize: import("@branded-types/builtins").Bytes
+
+@@ GPUSupportedLimits @@ lib.dom.d.ts
+-maxBufferSize: number
++maxBufferSize: import("@branded-types/builtins").Bytes
+-maxUniformBufferBindingSize: number
++maxUniformBufferBindingSize: import("@branded-types/builtins").Bytes
+-maxStorageBufferBindingSize: number
++maxStorageBufferBindingSize: import("@branded-types/builtins").Bytes
+-maxComputeWorkgroupStorageSize: number
++maxComputeWorkgroupStorageSize: import("@branded-types/builtins").Bytes
+-maxColorAttachmentBytesPerSample: number
++maxColorAttachmentBytesPerSample: import("@branded-types/builtins").Bytes
+-maxVertexBufferArrayStride: number
++maxVertexBufferArrayStride: import("@branded-types/builtins").Bytes
+-minUniformBufferOffsetAlignment: number
++minUniformBufferOffsetAlignment: import("@branded-types/builtins").Bytes
+-minStorageBufferOffsetAlignment: number
++minStorageBufferOffsetAlignment: import("@branded-types/builtins").Bytes
 
 @@ RTCIceCandidate @@ lib.dom.d.ts
 -port: number | null
 +port: import("@branded-types/builtins").Port | null
 -relatedPort: number | null
 +relatedPort: import("@branded-types/builtins").Port | null
+-sdpMLineIndex: number | null
++sdpMLineIndex: import("@branded-types/builtins").SafeInteger | null
 
 @@ RTCPeerConnectionIceErrorEvent @@ lib.dom.d.ts
 -port: number | null
@@ -863,10 +1049,22 @@
 @@ NavigationDestination @@ lib.dom.d.ts
 -url: string
 +url: import("@branded-types/builtins").AbsoluteUrl
+-index: number
++index: import("@branded-types/builtins").SafeInteger
 
 @@ NavigationHistoryEntry @@ lib.dom.d.ts
 -url: string | null
 +url: import("@branded-types/builtins").AbsoluteUrl | null
+-index: number
++index: import("@branded-types/builtins").SafeInteger
+
+@@ XMLHttpRequest @@ lib.dom.d.ts
+-responseURL: string
++responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
+
+@@ StyleSheet @@ lib.dom.d.ts
+-href: string | null
++href: import("@branded-types/builtins").AbsoluteUrl | null
 
 @@ URL @@ lib.dom.d.ts
 -origin: string
@@ -893,10 +1091,26 @@
 @@ AudioData @@ lib.dom.d.ts
 -duration: number
 +duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
 
 @@ VideoFrame @@ lib.dom.d.ts
 -duration: number | null
 +duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ AnimationEvent @@ lib.dom.d.ts
+-elapsedTime: number
++elapsedTime: import("@branded-types/builtins").Seconds
+
+@@ TransitionEvent @@ lib.dom.d.ts
+-elapsedTime: number
++elapsedTime: import("@branded-types/builtins").Seconds
+
+@@ AudioProcessingEvent @@ lib.dom.d.ts
+-playbackTime: number
++playbackTime: import("@branded-types/builtins").Seconds
 
 @@ DeviceMotionEvent @@ lib.dom.d.ts
 -interval: number
@@ -907,6 +1121,70 @@
 +duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
 -currentSrc: string
 +currentSrc: import("@branded-types/builtins").AbsoluteUrl | ""
+
+@@ NavigatorLanguage @@ lib.dom.d.ts
+-language: string
++language: import("@branded-types/builtins").LanguageTag
+-languages: ReadonlyArray<string>
++languages: ReadonlyArray<import("@branded-types/builtins").LanguageTag>
+
+@@ AnalyserNode @@ lib.dom.d.ts
+-frequencyBinCount: number
++frequencyBinCount: import("@branded-types/builtins").SafeInteger
+
+@@ AudioDestinationNode @@ lib.dom.d.ts
+-maxChannelCount: number
++maxChannelCount: import("@branded-types/builtins").SafeInteger
+
+@@ ImageTrack @@ lib.dom.d.ts
+-frameCount: number
++frameCount: import("@branded-types/builtins").SafeInteger
+
+@@ ImageTrackList @@ lib.dom.d.ts
+-selectedIndex: number
++selectedIndex: import("@branded-types/builtins").SafeInteger
+
+@@ ParentNode @@ lib.dom.d.ts
+-childElementCount: number
++childElementCount: import("@branded-types/builtins").SafeInteger
+
+@@ PerformanceNavigation @@ lib.dom.d.ts
+-redirectCount: number
++redirectCount: import("@branded-types/builtins").SafeInteger
+
+@@ PerformanceNavigationTiming @@ lib.dom.d.ts
+-redirectCount: number
++redirectCount: import("@branded-types/builtins").SafeInteger
+
+@@ Selection @@ lib.dom.d.ts
+-rangeCount: number
++rangeCount: import("@branded-types/builtins").SafeInteger
+
+@@ Gamepad @@ lib.dom.d.ts
+-index: number
++index: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLOptionElement @@ lib.dom.d.ts
+-index: number
++index: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLTableCellElement @@ lib.dom.d.ts
+-cellIndex: number
++cellIndex: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLTableRowElement @@ lib.dom.d.ts
+-rowIndex: number
++rowIndex: import("@branded-types/builtins").SafeInteger
+-sectionRowIndex: number
++sectionRowIndex: import("@branded-types/builtins").SafeInteger
+
+@@ SpeechRecognitionEvent @@ lib.dom.d.ts
+-resultIndex: number
++resultIndex: import("@branded-types/builtins").SafeInteger
+
+@@ SpeechSynthesisEvent @@ lib.dom.d.ts
+-charIndex: number
++charIndex: import("@branded-types/builtins").SafeInteger
 
 @@ URL#toString @@ lib.dom.d.ts
 -toString(): string;
@@ -927,6 +1205,9 @@
 @@ atob @@ lib.dom.d.ts
 -declare function atob(data: string): string;
 +declare function atob(data: string): import("@branded-types/builtins").WellFormedString;
+
+@@ RawJSON @@ lib.es2026.json.d.ts
++RawJSON { readonly rawJSON: import("@branded-types/builtins").Json;
 
 @@ PerformanceResourceTiming @@ lib.dom.d.ts
 +PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;

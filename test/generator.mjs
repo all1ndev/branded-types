@@ -78,6 +78,13 @@ const cases = [
 		says: "types-node: buffer.Blob: `plain` lists type, which no other table brands",
 	},
 	{
+		name: "a constant its module doesn't export",
+		run: "types-node",
+		table: "node",
+		add: `"os.nope": { constant: "Bytes" }`,
+		says: "types-node: os.nope: is not a constant that os exports",
+	},
+	{
 		name: "a method its type doesn't have",
 		run: "lib",
 		table: "es2024",
@@ -136,6 +143,13 @@ const cases = [
 		replace: `"os.tmpdir": ${signature("(): AbsolutePath")}`,
 		add: `"os.tmpdir": ${signature("(): Bytes")}`,
 		says: "types-node: os.tmpdir: (): Bytes returns a type upstream's result doesn't include",
+	},
+	{
+		name: "a brand of a type upstream doesn't return, from a signature that says `this`",
+		run: "lib --check",
+		table: "es2024",
+		add: `"Int8Array#find": ${signature("(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): Hex | undefined")}`,
+		says: "lib: Int8Array#find: (predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): Hex | undefined returns a type upstream's result doesn't include",
 	},
 	{
 		name: "a `corrects` with nothing to correct",

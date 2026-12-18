@@ -54,14 +54,23 @@ export default {
 	"Temporal.PlainMonthDay#toString": iso("IsoMonthDay"),
 	"Temporal.PlainMonthDay#toJSON": iso("IsoMonthDay"),
 
+	"RawJSON": {
+		comment: "JSON.rawJSON() throws unless its text is the JSON of a string, number, boolean or null.",
+		properties: { rawJSON: "Json" },
+	},
+
 	"Temporal.Instant": {
 		comment: "An Instant is always within Date's range, so its milliseconds are a safe integer.",
 		properties: { epochMilliseconds: "ValidEpochMilliseconds", epochNanoseconds: "EpochNanoseconds" },
 	},
 	"Temporal.ZonedDateTime": {
-		comment: "A day's length in hours varies around offset changes: 23, 24, 25 or 23.5.",
+		comment: [
+			"A day's length in hours varies around offset changes: 23, 24, 25 or 23.5.",
+			"offsetNanoseconds is the offset from UTC: positive east of it, where Date#getTimezoneOffset() is negative.",
+		].join("\n"),
 		properties: {
 			hoursInDay: "Hours",
+			offsetNanoseconds: "Nanoseconds",
 			epochMilliseconds: "ValidEpochMilliseconds",
 			epochNanoseconds: "EpochNanoseconds",
 			timeZoneId: "TimeZoneId",

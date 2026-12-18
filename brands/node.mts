@@ -597,6 +597,20 @@ export default {
 	"async_hooks.triggerAsyncId": { signatures: ["(): AsyncId"] },
 	"async_hooks.AsyncResource#asyncId": { signatures: ["(): AsyncId"] },
 	"async_hooks.AsyncResource#triggerAsyncId": { signatures: ["(): AsyncId"] },
+	"worker_threads.threadId": { comment: "0 on the main thread.", constant: "ThreadId" },
+	"inspector.url": {
+		comment: "Undefined while the inspector is inactive.",
+		signatures: ["(): AbsoluteUrl | undefined"],
+	},
+	"net.BoundSocket#fd": {
+		comment: "-1 on a platform that exposes no descriptor for a socket, such as Windows.",
+		signatures: ["(): FileDescriptor | -1"],
+	},
+	"zlib.getMaxZipContentSize": { signatures: ["(): Bytes"] },
+	"NodeJS.CallSite#getPromiseIndex": {
+		comment: "The index of the promise that settled, in Promise.all() or Promise.any().",
+		signatures: ["(): SafeInteger | null"],
+	},
 
 	// Property brands. Each type is one an API returns, not one callers pass in, so only code that
 	// builds these objects itself has to change.
@@ -611,6 +625,16 @@ export default {
 			mtimeMs: "EpochMilliseconds",
 			ctimeMs: "EpochMilliseconds",
 			birthtimeMs: "EpochMilliseconds",
+		},
+	},
+	"fs.BigIntStats": {
+		comment:
+			"Only the nanosecond timestamps: the sizes and the millisecond times are bigints, which no other brand is.",
+		properties: {
+			atimeNs: "EpochNanoseconds",
+			mtimeNs: "EpochNanoseconds",
+			ctimeNs: "EpochNanoseconds",
+			birthtimeNs: "EpochNanoseconds",
 		},
 	},
 	"fs.StatsFs": { properties: { bsize: "Bytes", frsize: "Bytes" } },
@@ -634,6 +658,9 @@ export default {
 			responseStart: "PerformanceTimestamp",
 			secureConnectionStart: "PerformanceTimestamp",
 			workerStart: "PerformanceTimestamp",
+			transferSize: "Bytes",
+			encodedBodySize: "Bytes",
+			decodedBodySize: "Bytes",
 		},
 	},
 	"perf_hooks.EventLoopUtilization": { properties: { idle: "Milliseconds", active: "Milliseconds" } },
@@ -700,18 +727,88 @@ export default {
 		properties: { address: "IPv4 | IPv6", port: "Port" },
 	},
 	"dgram.RemoteInfo": { properties: { address: "IPv4 | IPv6", port: "Port", size: "Bytes" } },
+	"net.DropArgument": {
+		comment: "What a server's 'drop' event gets. A pipe's connection has no addresses or ports.",
+		properties: {
+			localAddress: "IPv4 | IPv6",
+			localPort: "Port",
+			remoteAddress: "IPv4 | IPv6",
+			remotePort: "Port",
+		},
+	},
 	"dns.RecordWithTtl": { properties: { address: "IPv4 | IPv6", ttl: "Seconds" } },
 	"dns.SrvRecord": { properties: { port: "Port" } },
 	"zlib.Zlib": { properties: { bytesWritten: "Bytes" } },
+	"worker_threads.Worker": {
+		comment: "-1 once the thread has exited.",
+		properties: { threadId: "ThreadId | -1" },
+	},
+	"cluster.Worker": { properties: { id: "ClusterWorkerId" } },
+	"http2.Http2Stream": {
+		comment: "Undefined until the stream has its identifier, which a client's request gets once it is ready.",
+		properties: { id: "Http2StreamId | undefined" },
+	},
+	"zlib.ZipEntry": {
+		comment: "mode has the permission bits only, and is 0 for an archive not written on a Unix-like system.",
+		properties: { size: "Bytes", compressedSize: "Bytes", mode: "FileMode" },
+	},
+	"quic.QuicSession": {
+		comment: "0 when the peer takes no datagrams, or before the handshake completes.",
+		properties: { maxDatagramSize: "Bytes" },
+	},
+	"vfs.RealFSProvider": {
+		comment: "The constructor resolves the root it is given.",
+		properties: { rootPath: "AbsolutePath" },
+	},
+	"stream/iter.Broadcast": { properties: { consumerCount: "Integer" } },
+	"stream/iter.Share": { properties: { consumerCount: "Integer" } },
+	"stream/iter.SyncShare": { properties: { consumerCount: "Integer" } },
+	"events.EventEmitter.EventEmitterAsyncResource": {
+		properties: { asyncId: "AsyncId", triggerAsyncId: "AsyncId" },
+	},
+	"NodeJS.ProcessRelease": {
+		comment: "Undefined in a build that isn't a release.",
+		properties: {
+			sourceUrl: "AbsoluteUrl | undefined",
+			headersUrl: "AbsoluteUrl | undefined",
+			libUrl: "AbsoluteUrl | undefined",
+		},
+	},
+	"test.test.TestContext": {
+		comment: "The test file's path, and undefined in the REPL.",
+		properties: { filePath: "AbsolutePath | undefined" },
+	},
+	"test.test.SuiteContext": { properties: { filePath: "AbsolutePath | undefined" } },
+	"test.test.EventData.LocationInfo": {
+		comment: "Where a reporter's event says the test is defined, counted from 1 as in a stack trace.",
+		properties: { line: "OneBased", column: "OneBased" },
+	},
+	"test.test.EventData.TestPlan": { properties: { count: "Integer" } },
+	"test.test.EventData.TestComplete": {
+		comment: "parentId is the enclosing test's id.",
+		properties: { testId: "TestId", parentId: "TestId | undefined" },
+	},
+	"test.test.EventData.TestDequeue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestEnqueue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestFail": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestLog": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestPass": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestStart": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestSummary": { properties: { duration_ms: "Milliseconds" } },
 	"fs.ReadStream": { properties: { bytesRead: "Bytes" } },
 	"fs.WriteStream": { properties: { bytesWritten: "Bytes" } },
 	"fs/promises.FileHandle": { properties: { fd: "FileDescriptor" } },
+	"fs.Utf8Stream": {
+		comment: "-1 until an asynchronous stream has opened its file.",
+		properties: { fd: "FileDescriptor | -1" },
+	},
 	"http2.Http2Session": {
 		comment: "The settings a session negotiated, as getDefaultSettings() returns them.",
 		properties: { localSettings: "BrandedSettings", remoteSettings: "BrandedSettings" },
 	},
 	"http2.SessionState": {
-		comment: "HTTP/2 flow-control windows and HPACK table sizes are octets.",
+		comment:
+			"HTTP/2 flow-control windows and HPACK table sizes are octets. lastProcStreamID is 0 before the session has processed a stream.",
 		properties: {
 			effectiveLocalWindowSize: "Bytes | undefined",
 			effectiveRecvDataLength: "Bytes | undefined",
@@ -719,23 +816,34 @@ export default {
 			remoteWindowSize: "Bytes | undefined",
 			deflateDynamicTableSize: "Bytes | undefined",
 			inflateDynamicTableSize: "Bytes | undefined",
+			nextStreamID: "Http2StreamId | undefined",
+			lastProcStreamID: "Http2StreamId | undefined",
 		},
 	},
 	"http2.StreamState": { properties: { localWindowSize: "Bytes | undefined" } },
 	"perf_hooks.PerformanceNodeTiming": {
+		comment: "loopStart and loopExit are -1 until the event loop has started, and exited.",
 		properties: {
 			nodeStart: "PerformanceTimestamp",
 			v8Start: "PerformanceTimestamp",
 			environment: "PerformanceTimestamp",
 			bootstrapComplete: "PerformanceTimestamp",
 			idleTime: "Milliseconds",
+			loopStart: "PerformanceTimestamp | -1",
+			loopExit: "PerformanceTimestamp | -1",
 		},
 	},
+	"perf_hooks.UVMetrics": { properties: { loopCount: "Integer", events: "Integer", eventsWaiting: "Integer" } },
+	"perf_hooks.Histogram": { properties: { count: "Integer" } },
 	// The DOM lib brands its Blob, URL and Event the same way, so Node's stay assignable to them.
 	"buffer.Blob": { properties: { size: "Bytes" } },
 	"url.URL": { properties: { origin: 'Origin | "null"' } },
 	"Event": {
 		comment: "Set when the event is created, on performance.now()'s clock.",
 		properties: { timeStamp: "PerformanceTimestamp" },
+	},
+	"Navigator": {
+		comment: "The default locale of the process, as Intl resolves it.",
+		properties: { language: "LanguageTag", languages: "readonly LanguageTag[]" },
 	},
 } satisfies Table;
