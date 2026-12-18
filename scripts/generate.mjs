@@ -33,12 +33,16 @@ const targets = [
 		name: "types-node",
 		tables: ["brands/node.mts", "brands/web.mts"],
 		// The entries an `only` list gives this name apply.
-		only: "node26",
+		only: "node",
 		config: "packages/builtins/src/tsconfig.json",
 		types: ["node"],
-		from: "node_modules/@types26/node",
-		// Hand-written helper types, kept in the copy's folder: each copy file imports them by a
-		// relative path, which resolves however the copy is installed.
+		// Upstream's @types/node, under an alias that names no major: moving to a new one changes
+		// only its version in the root package.json.
+		from: "node_modules/@types-upstream/node",
+		// The copy's hand-written files: its README, and the helper types, which go in the copy's
+		// folder, where each copy file imports them by a relative path that resolves however the
+		// copy is installed.
+		templates: "templates/node",
 		helpers: "branded.d.ts",
 		out: "packages/node",
 		packageName: "@branded-types/node",
@@ -58,13 +62,13 @@ const targets = [
 		out: "packages",
 		folderPrefix: "lib-",
 		packagePrefix: "@branded-types/lib-",
-		readme: "scripts/lib-README.md",
+		readme: "templates/lib-copies/README.md",
 		// The lib files mark what the runtime makes read-only (@types/node mostly doesn't), so a
 		// property brand must land on a `readonly` property or a getter.
 		readonlyProperties: true,
 		// One package that depends on every lib package under its @typescript/lib-* name, for a package
-		// manager that hoists them where TypeScript looks. Its README is hand-written.
-		bundle: { folder: "lib", packageName: "@branded-types/lib" },
+		// manager that hoists them where TypeScript looks.
+		bundle: { folder: "lib", packageName: "@branded-types/lib", readme: "templates/lib/README.md" },
 	},
 ];
 const brandsFile = "packages/builtins/src/index.ts";
@@ -378,7 +382,8 @@ const generateCopy = async (target) => {
 	const modules = new Map();
 	for (const name of exportedNames(brandsFile)) modules.set(name, brandsModule);
 	if (target.helpers)
-		for (const name of exportedNames(path.join(target.out, target.helpers))) modules.set(name, helpersPlaceholder);
+		for (const name of exportedNames(path.join(target.templates, target.helpers)))
+			modules.set(name, helpersPlaceholder);
 
 	// Table text with each brand and helper qualified by the module that exports it, and a prelude
 	// alias replaced by its type. Every other name means what it means where upstream declares the
@@ -477,6 +482,8 @@ const generateCopy = async (target) => {
 	};
 	const additions = [];
 	const checks = [];
+	// The properties this copy's tables brand or leave plain with a reason, by the name of their type.
+	const settledProperties = new Map();
 	const written = new Map();
 
 	const brandProperties = (key, entry) => {
@@ -486,6 +493,9 @@ const generateCopy = async (target) => {
 		);
 		if (!own.length) fail(key, target.name, `${target.from} doesn't declare ${site.interface.name}`);
 		const declared = checker.getDeclaredTypeOfSymbol(site.interface);
+		const settled = settledProperties.get(site.interface.name) ?? new Set();
+		settledProperties.set(site.interface.name, settled);
+		for (const name of [...Object.keys(entry.properties), ...Object.keys(entry.plain ?? {})]) settled.add(name);
 		// A type another copy declares too (the DOM lib's Blob and node:buffer's) carries the same
 		// brands in both, or one's objects stop fitting the other's type. A property left plain here
 		// says why in `plain`.
@@ -740,6 +750,37 @@ const generateCopy = async (target) => {
 			else brandSignatures(key, entry);
 		}
 	}
+	// The same rule for a type only another copy's tables brand: where this copy declares a global
+	// type of that name with the property, --check asserts that it carries the brand here too. A
+	// property declared outside the copy (undici's, behind Node's Request) can't be branded, and a
+	// brand written with more than brand names is left to the tables' own entries.
+	const parity = [];
+	const brandNames = exportedNames(brandsFile);
+	const globals = new Map(checker.getSymbolsInScope(scope, SymbolFlags.Type).map((s) => [s.name, s]));
+	for (const [name, list] of twins) {
+		const symbol = globals.get(name);
+		if (!symbol || !(symbol.flags & (SymbolFlags.Interface | SymbolFlags.Class))) continue;
+		if (declarationsOf(symbol).some((d) => d.typeParameters?.length)) continue;
+		const declared = checker.getDeclaredTypeOfSymbol(symbol);
+		for (const twin of list)
+			for (const [property, branded] of Object.entries(twin.properties)) {
+				if (settledProperties.get(name)?.has(property)) continue;
+				const member = checker.getPropertyOfType(declared, property);
+				if (!member || !declarationsOf(member).every(ours)) continue;
+				const words = branded.replace(/"[^"]*"/g, "").match(/[A-Za-z_$][\w$]*/g) ?? [];
+				if (!words.every((word) => brandNames.has(word) || word === "null" || word === "undefined")) continue;
+				const text = branded.replace(/[A-Za-z_$][\w$]*/g, (word) =>
+					brandNames.has(word) ? `import("${brandsModule}").${word}` : word,
+				);
+				parity.push({
+					type: name,
+					property,
+					text,
+					message: `${target.name}: ${name}: ${twin.table} brands ${twin.key}#${property} as ${branded}: brand it here too, or say why not in \`plain\``,
+				});
+			}
+	}
+
 	for (const { home, members } of additions) {
 		const source = home.getSourceFile();
 		const close = home.end - 1;
@@ -768,7 +809,13 @@ const generateCopy = async (target) => {
 	// The brands package, which the copy peers on.
 	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages/builtins/package.json"), "utf8"));
 	if (!target.from)
-		return { outFile: path.join(root, target.out), files: libPackages(target, edits, edited, pkg), checks, config };
+		return {
+			outFile: path.join(root, target.out),
+			files: libPackages(target, edits, edited, pkg),
+			checks,
+			parity,
+			config,
+		};
 
 	// Every upstream file but its package.json and README, and the folders for TypeScript 5.6 and 5.7,
 	// which this package doesn't support.
@@ -805,10 +852,10 @@ const generateCopy = async (target) => {
 		publishConfig: { access: "public" },
 	};
 	// The helpers are hand-written, but published with the rest.
-	const helpers = fs.readFileSync(path.join(root, target.out, target.helpers), "utf8");
-	const published = new Map([...files, [target.helpers, helpers]]);
-	files.set("package.json", versioned(target.out, manifest, upstream.version, published));
-	return { outFile: path.join(root, target.out), files, checks, config };
+	files.set(target.helpers, fs.readFileSync(path.join(root, target.templates, target.helpers), "utf8"));
+	files.set("package.json", versioned(target.out, manifest, upstream.version, files));
+	files.set("README.md", generatedReadme(path.join(target.templates, "README.md")));
+	return { outFile: path.join(root, target.out), files, checks, parity, config };
 };
 
 // The folder TypeScript loads its lib files from.
@@ -836,8 +883,6 @@ const libPackages = (target, edits, edited, pkg) => {
 	const version = typescriptVersion();
 	const [major, minor] = version.split(".").map(Number);
 	const source = fs.readFileSync(path.join(root, target.readme), "utf8");
-	// An HTML comment, which GitHub and npm don't show.
-	const header = `<!-- Generated by scripts/generate.mjs from ${target.readme}. Do not edit. -->\n\n`;
 	// TypeScript's license and notice, which Apache-2.0 asks copies to keep.
 	const legal = ["LICENSE", "NOTICE.txt"].map((f) => [
 		f,
@@ -889,7 +934,8 @@ const libPackages = (target, edits, edited, pkg) => {
 		files.set(`${path.relative(target.out, folder)}/package.json`, withVersion(manifest, release, contentHash));
 	files.set(`${target.bundle.folder}/package.json`, withVersion(bundle(release), release, contentHash));
 	// After every package has its version, since each README's install snippet names them all.
-	for (const lib of libs.keys()) files.set(`${target.folderPrefix}${lib}/README.md`, withVersions(header + source));
+	for (const lib of libs.keys()) files.set(`${target.folderPrefix}${lib}/README.md`, generatedReadme(target.readme));
+	files.set(`${target.bundle.folder}/README.md`, generatedReadme(target.bundle.readme));
 	return files;
 };
 
@@ -990,9 +1036,9 @@ const brandsRange = (version) => {
 const versionedReadmes = [
 	"README.md",
 	"packages/builtins/README.md",
-	"packages/node/README.md",
-	"packages/lib/README.md",
-	"scripts/lib-README.md",
+	"templates/node/README.md",
+	"templates/lib/README.md",
+	"templates/lib-copies/README.md",
 ];
 const withVersions = (text) => {
 	const read = (folder) => JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8")).version;
@@ -1003,6 +1049,12 @@ const withVersions = (text) => {
 		.replaceAll(/(npm:@branded-types\/lib-[a-z0-9]+@)[\w.-]+/g, `$1${major}.${minor}`)
 		.replaceAll(/(@branded-types\/lib@)[\w.-]+/g, `$1${major}.${minor}`);
 };
+// A generated package's README: its hand-written source in templates/, under an HTML comment, which
+// GitHub and npm don't show, and with its install snippet at the current versions.
+const generatedReadme = (source) =>
+	withVersions(
+		`<!-- Generated by scripts/generate.mjs from ${source}. Do not edit. -->\n\n${fs.readFileSync(path.join(root, source), "utf8")}`,
+	);
 const syncReadmes = () => {
 	let ok = true;
 	for (const file of versionedReadmes) {
@@ -1068,17 +1120,15 @@ const syncInstall = (before) => {
 	});
 };
 
-// The files a copy commits, so the workspace can install it and GitHub shows each lib package's
-// README: every package.json, and the lib packages' READMEs.
+// The files a copy commits, so the workspace can install it and GitHub shows each package's README:
+// every package.json and README.
 const isCommitted = (target, file) =>
-	path.basename(file) === "package.json" || (!target.from && path.basename(file) === "README.md");
-// What a copy generates in its folder: all of packages/node but its hand-written
-// README and helpers and the node_modules pnpm links its dependencies into, or every packages/lib-*
-// folder.
-const isGenerated = (target, name) =>
 	target.from
-		? name !== "README.md" && name !== target.helpers && name !== "node_modules"
-		: name.startsWith(target.folderPrefix);
+		? ["package.json", "README.md"].includes(file)
+		: /^(package\.json|README\.md)$/.test(path.basename(file));
+// What a copy generates in its folder: all of packages/node but the node_modules pnpm links its
+// dependencies into, or every packages/lib-* folder. Their hand-written files are in templates/.
+const isGenerated = (target, name) => (target.from ? name !== "node_modules" : name.startsWith(target.folderPrefix));
 
 // The helpers' module, as text that lands in `folder` (relative to the copy's root) imports it.
 const helpersPlaceholder = "\0helpers";
@@ -1133,19 +1183,24 @@ const writeCopy = (target, { outFile: out, files }) => {
 };
 
 // Type-checks the copy on its own, and that every branded type narrows the one it replaces.
-const checkCopy = (target, { outFile: out, files, checks, config }) => {
+const checkCopy = (target, { outFile: out, files, checks, parity, config }) => {
 	const file = path.join(path.dirname(empty), "check.mts");
-	fs.writeFileSync(
-		file,
-		[
-			"export {};",
-			...checks.flatMap(({ key, name, text, original }, i) => [
-				`// ${key}#${name}`,
-				`export declare const branded${i}: ${target.helpers ? text.replaceAll(`import("${helpersPlaceholder}")`, `import(${JSON.stringify(path.join(out, target.helpers).replace(/\.d\.ts$/, ".js"))})`) : text};`,
-				`export const original${i}: ${original} = branded${i};`,
-			]),
-		].join("\n"),
+	const lines = [
+		"export {};",
+		...checks.flatMap(({ key, name, text, original }, i) => [
+			`// ${key}#${name}`,
+			`export declare const branded${i}: ${target.helpers ? text.replaceAll(`import("${helpersPlaceholder}")`, `import(${JSON.stringify(path.join(out, target.helpers).replace(/\.d\.ts$/, ".js"))})`) : text};`,
+			`export const original${i}: ${original} = branded${i};`,
+		]),
+	];
+	// Each on a line of its own, so an error's line says which property it is about.
+	const parityLine = new Map(
+		parity.map(({ type, property, text, message }, i) => {
+			lines.push(`export const parity${i}: ${text} = (null! as ${type})[${JSON.stringify(property)}];`);
+			return [lines.length, message];
+		}),
 	);
+	fs.writeFileSync(file, lines.join("\n"));
 	const options = { ...config.options, noEmit: true, declaration: false, emitDeclarationOnly: false };
 	delete options.isolatedDeclarations;
 	delete options.rootDir;
@@ -1176,7 +1231,11 @@ const checkCopy = (target, { outFile: out, files, checks, config }) => {
 		...program.getSyntacticDiagnostics(),
 		...program.getSemanticDiagnostics(),
 	];
-	if (diagnostics.length) console.error(formatDiagnostics(diagnostics, api).trim());
+	if (diagnostics.length) {
+		const report = formatDiagnostics(diagnostics, api).trim();
+		console.error(report);
+		for (const [line, message] of parityLine) if (report.includes(`check.mts(${line},`)) console.error(message);
+	}
 	return diagnostics.length === 0;
 };
 

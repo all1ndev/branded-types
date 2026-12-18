@@ -285,6 +285,11 @@ assert.equal(new URL("http://localhost:8080/a").origin, "http://localhost:8080")
 assert.equal(new URL("data:text/plain,a").origin, "null");
 assert.equal(new url.URL("https://example.com/a").origin, "https://example.com");
 
+// An event's timeStamp is a reading of performance.now()'s clock, taken when it is created.
+const beforeEvent = performance.now();
+const eventTime = new Event("a").timeStamp;
+assert.ok(beforeEvent <= eventTime && eventTime <= performance.now(), `Event#timeStamp: ${eventTime}`);
+
 // Pid, sockets and byte counts.
 assert.ok(Number.isSafeInteger(process.pid) && Number.isSafeInteger(process.ppid), "pids are integers");
 const child = spawnSync(process.execPath, ["-e", "console.log(process.pid)"], { encoding: "utf8" });

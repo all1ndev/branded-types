@@ -6,8 +6,8 @@ Each package replaces one of TypeScript's `@typescript/lib-*` packages: it holds
 
 ```ts
 Date.now(); // EpochMilliseconds
-JSON.stringify(value); // Json
-new URL(href).toString(); // AbsoluteUrl, with the DOM lib
+JSON.stringify({ ok: true }); // Json
+new URL("https://example.com").toString(); // AbsoluteUrl, with the DOM lib
 ```
 
 Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release, for a new TypeScript release or a brand change. Every lib package and `@branded-types/lib` share one version, so a release of any of them is a release of all of them. A package's description names the TypeScript release it copies.

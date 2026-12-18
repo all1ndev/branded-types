@@ -1,13 +1,15 @@
 node_modules
 dist
-# test/expect-errors.mjs compiles a copy of test/ here, and removes it.
+# test/expect-errors.mjs compiles a copy of test/ here, and test/readmes.mjs the READMEs' examples:
+# each removes its folder.
 /.expect-errors
-# The @types/node copy is built by scripts/generate.mjs; only its README and package.json are committed.
+/.readmes
+# The generated packages: scripts/generate.mjs builds the @types/node copy and the lib copies, and
+# only each package's README and package.json are committed. Their hand-written files are in
+# templates/.
 /packages/node/*
 !/packages/node/README.md
 !/packages/node/package.json
-!/packages/node/branded.d.ts
-# The lib copies are built the same way; only each package's README and package.json are committed.
 /packages/lib-*/*
 !/packages/lib-*/README.md
 !/packages/lib-*/package.json
