@@ -266,9 +266,38 @@ timing.fetchStart satisfies B.PerformanceTimestamp;
 performance.navigation.redirectCount satisfies B.SafeInteger;
 declare const navigationTiming: PerformanceNavigationTiming;
 navigationTiming.redirectCount satisfies B.SafeInteger;
+// The navigation's milestones, typed through the DOMHighResTimeStamp alias upstream.
+navigationTiming.domComplete satisfies B.PerformanceTimestamp;
+navigationTiming.domContentLoadedEventEnd satisfies B.PerformanceTimestamp;
+navigationTiming.domContentLoadedEventStart satisfies B.PerformanceTimestamp;
+navigationTiming.domInteractive satisfies B.PerformanceTimestamp;
+navigationTiming.loadEventEnd satisfies B.PerformanceTimestamp;
+navigationTiming.loadEventStart satisfies B.PerformanceTimestamp;
+navigationTiming.unloadEventEnd satisfies B.PerformanceTimestamp;
+navigationTiming.unloadEventStart satisfies B.PerformanceTimestamp;
+// @ts-expect-error since the time origin, not the Unix epoch
+navigationTiming.domComplete satisfies B.EpochMilliseconds;
 performance.interactionCount satisfies B.SafeInteger;
 declare const largestPaint: LargestContentfulPaint;
 largestPaint.url satisfies B.AbsoluteUrl | "";
+largestPaint.loadTime satisfies B.PerformanceTimestamp;
+largestPaint.renderTime satisfies B.PerformanceTimestamp;
+largestPaint.paintTime satisfies B.PerformanceTimestamp;
+largestPaint.presentationTime satisfies B.PerformanceTimestamp | null;
+declare const paint: PerformancePaintTiming;
+paint.paintTime satisfies B.PerformanceTimestamp;
+// @ts-expect-error null where the browser doesn't expose the time
+paint.presentationTime satisfies B.PerformanceTimestamp;
+declare const position: GeolocationPosition;
+position.timestamp satisfies B.EpochMilliseconds;
+// @ts-expect-error since the Unix epoch
+position.timestamp satisfies B.PerformanceTimestamp;
+declare const intersection: IntersectionObserverEntry;
+// @ts-expect-error a script can construct the entry with any time
+intersection.time satisfies B.PerformanceTimestamp;
+declare const recorded: BlobEvent;
+// @ts-expect-error a script can construct the event, and browsers differ on what the time counts from
+recorded.timecode satisfies B.PerformanceTimestamp;
 // @ts-expect-error empty when the largest paint is text
 largestPaint.url satisfies B.AbsoluteUrl;
 // @ts-expect-error an area in pixels
@@ -340,6 +369,24 @@ document.childElementCount satisfies B.SafeInteger;
 document.body.childElementCount satisfies B.SafeInteger;
 getSelection()?.rangeCount satisfies B.SafeInteger | undefined;
 navigator.getGamepads()[0]?.index satisfies B.SafeInteger | undefined;
+navigator.getGamepads()[0]?.timestamp satisfies B.PerformanceTimestamp | undefined;
+declare const gpuBuffer: GPUBuffer;
+gpuBuffer.size satisfies B.Bytes;
+declare const querySet: GPUQuerySet;
+querySet.count satisfies B.SafeInteger;
+declare const texture: GPUTexture;
+texture.mipLevelCount satisfies B.SafeInteger;
+texture.sampleCount satisfies B.SafeInteger;
+// @ts-expect-error pixels, which have no brand
+texture.width satisfies B.SafeInteger;
+declare const gl: WebGL2RenderingContext;
+declare const program: WebGLProgram;
+gl.getUniformBlockIndex(program, raw) satisfies B.SafeInteger;
+// @ts-expect-error a location is an object
+gl.getUniformLocation(program, raw) satisfies B.SafeInteger;
+declare const activeInfo: WebGLActiveInfo;
+// @ts-expect-error a count of elements of the variable's type
+activeInfo.size satisfies B.Bytes;
 declare const option: HTMLOptionElement;
 option.index satisfies B.SafeInteger;
 declare const cell: HTMLTableCellElement;

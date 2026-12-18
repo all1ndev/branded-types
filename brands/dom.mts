@@ -124,6 +124,10 @@ export default {
 	"ImportMeta#resolve": { signatures: ["(specifier: string): AbsoluteUrl"] },
 
 	"CSS.escape": { signatures: ["(ident: string): CssIdentifier"] },
+	"WebGL2RenderingContextBase#getUniformBlockIndex": {
+		comment: "INVALID_INDEX, which is 2 ** 32 - 1, for a name that is no active uniform block.",
+		signatures: ["(program: WebGLProgram, uniformBlockName: string): SafeInteger"],
+	},
 
 	// Properties of objects only the browser creates. Undici's Request, WebSocket and EventSource back
 	// Node's globals, and the @types/node copy can't brand them, so their URLs stay plain.
@@ -184,9 +188,32 @@ export default {
 		},
 	},
 	"LargestContentfulPaint": {
-		comment: "The image's request URL, and empty when the largest paint is text.",
-		properties: { url: 'AbsoluteUrl | ""' },
+		comment: [
+			"The image's request URL, and empty when the largest paint is text.",
+			"A time that doesn't apply, or that the browser withholds (text has no load time), reads 0.",
+		].join("\n"),
+		properties: { url: 'AbsoluteUrl | ""', loadTime: "PerformanceTimestamp", renderTime: "PerformanceTimestamp" },
 	},
+	"PaintTimingMixin": {
+		comment:
+			"What a paint entry and a largest-contentful-paint entry share. null where the browser doesn't expose the time.",
+		properties: { paintTime: "PerformanceTimestamp", presentationTime: "PerformanceTimestamp | null" },
+	},
+	"PerformanceNavigationTiming": {
+		comment: "The navigation's milestones on performance.now()'s clock, each 0 until it happens.",
+		properties: {
+			domComplete: "PerformanceTimestamp",
+			domContentLoadedEventEnd: "PerformanceTimestamp",
+			domContentLoadedEventStart: "PerformanceTimestamp",
+			domInteractive: "PerformanceTimestamp",
+			loadEventEnd: "PerformanceTimestamp",
+			loadEventStart: "PerformanceTimestamp",
+			unloadEventEnd: "PerformanceTimestamp",
+			unloadEventStart: "PerformanceTimestamp",
+			redirectCount: "SafeInteger",
+		},
+	},
+	"GeolocationPosition": { properties: { timestamp: "EpochMilliseconds" } },
 	"PerformanceEventTiming": {
 		comment: "interactionId is 0 for an event that is no part of an interaction.",
 		properties: {
@@ -216,6 +243,7 @@ export default {
 		properties: { bufferedAmount: "Bytes", maxPacketLifeTime: "Milliseconds | null" },
 	},
 	"WebTransportDatagramDuplexStream": { properties: { maxDatagramSize: "Bytes" } },
+	"GPUBuffer": { properties: { size: "Bytes" } },
 	"GPUSupportedLimits": {
 		comment: "The limits WebGPU counts in bytes: buffer and binding sizes, strides and offset alignments.",
 		properties: {
@@ -311,9 +339,13 @@ export default {
 	"ImageTrackList": { properties: { selectedIndex: "SafeInteger" } },
 	"ParentNode": { properties: { childElementCount: "SafeInteger" } },
 	"PerformanceNavigation": { properties: { redirectCount: "SafeInteger" } },
-	"PerformanceNavigationTiming": { properties: { redirectCount: "SafeInteger" } },
 	"Selection": { properties: { rangeCount: "SafeInteger" } },
-	"Gamepad": { properties: { index: "SafeInteger" } },
+	"Gamepad": {
+		comment: "timestamp is when the gamepad's data last changed.",
+		properties: { index: "SafeInteger", timestamp: "PerformanceTimestamp" },
+	},
+	"GPUQuerySet": { properties: { count: "SafeInteger" } },
+	"GPUTexture": { properties: { mipLevelCount: "SafeInteger", sampleCount: "SafeInteger" } },
 	"HTMLOptionElement": { properties: { index: "SafeInteger" } },
 	"HTMLTableCellElement": { properties: { cellIndex: "SafeInteger" } },
 	"HTMLTableRowElement": { properties: { rowIndex: "SafeInteger", sectionRowIndex: "SafeInteger" } },

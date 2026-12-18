@@ -1,6 +1,8 @@
 // Lists APIs that are still plain in the copies but whose names suggest a brand: `mtimeNs` returning
-// a bigint, `pid` a number, `href` a string. A starting point for new table entries, not a list to
-// brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
+// a bigint, `pid` a number, `href` a string. A type that is an alias of one counts as it
+// (`GPUSize64Out` is a number), and an alias that says what the number is suggests a brand whatever
+// the name: `domComplete: DOMHighResTimeStamp`. A starting point for new table entries, not a list
+// to brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
 //
 // It loads the lib copies and the @types/node copy the way a user's program does (libReplacement on,
 // @types/node from the workspace), so an API a table already brands doesn't show up. Build the copies
@@ -83,6 +85,12 @@ const rules = [
 	{ type: "string", last: ["json"], brand: "Json" },
 	{ type: "string", last: ["pem"], brand: "Pem" },
 ];
+// A type alias that says what a number is, whatever the member is called: the DOM lib types
+// `domComplete` and `renderTime` as DOMHighResTimeStamp.
+const aliasRules: Record<string, string> = {
+	DOMHighResTimeStamp: "PerformanceTimestamp, or Milliseconds for a duration",
+	EpochTimeStamp: "EpochMilliseconds",
+};
 
 // Types whose properties the caller fills in, so their values aren't the runtime's to promise.
 // The inspector protocol's `…ParameterType` types are what a caller sends.
@@ -97,24 +105,34 @@ const words = (name: string) =>
 		.filter(Boolean)
 		.map((w: string) => w.toLowerCase());
 
-const match = (name: string, type: string) => {
+const match = (name: string, type: string, alias: string | undefined) => {
 	const w = words(name);
-	const found = [];
+	const found = alias !== undefined && aliasRules[alias] !== undefined ? [aliasRules[alias]] : [];
 	for (const rule of rules) {
 		if (rule.type !== type) continue;
 		if (rule.last && !rule.last.includes(w.at(-1) ?? "")) continue;
 		if (rule.words && !rule.words.every((x) => w.includes(x))) continue;
-		found.push(rule.brand);
+		if (!found.includes(rule.brand)) found.push(rule.brand);
 	}
 	return found;
 };
 
+// The aliases of a primitive, by name: `type DOMHighResTimeStamp = number`. A name that two files
+// give different types is left out.
+const aliases = new Map<string, string | undefined>();
 // The primitive a type annotation is made of, when it's only that primitive: `number`,
-// `string | undefined`, `Promise<bigint>`, `readonly number[]`.
+// `string | undefined`, `Promise<bigint>`, `readonly number[]`, or an alias of one, with the first
+// alias it goes through.
 const primitiveOf = (text: string) => {
 	let t = text.replace(/\s+/g, " ").trim();
+	let alias: string | undefined;
 	for (let previous; previous !== t;) {
 		previous = t;
+		const aliased = aliases.get(t);
+		if (aliased !== undefined) {
+			alias ??= t;
+			t = aliased.replace(/\s+/g, " ").trim();
+		}
 		t = t
 			.replace(/^\((.*)\)$/, "$1")
 			.replace(/^(?:Promise|PromiseLike|ReadonlyArray|Array)<(.*)>$/, "$1")
@@ -124,7 +142,7 @@ const primitiveOf = (text: string) => {
 			.replace(/^(?:undefined|null) \| /, "")
 			.trim();
 	}
-	return ["number", "string", "bigint"].includes(t) ? t : undefined;
+	return ["number", "string", "bigint"].includes(t) ? { primitive: t, alias } : undefined;
 };
 
 const branded = (text: string) => /@branded-types\/builtins|branded\.js"/.test(text);
@@ -158,7 +176,7 @@ type Member = {
 	owner: string;
 	name: string;
 	kind: string;
-	declarations: { where: string; type: string; branded: boolean; primitive: string | undefined; readonly: boolean }[];
+	declarations: { where: string; type: string; branded: boolean; readonly: boolean }[];
 };
 const members = new Map<string, Member>();
 
@@ -189,7 +207,6 @@ for (const fileName of program.getSourceFileNames()) {
 			where: `${where}:${lineOf(node)}`,
 			type: typeText,
 			branded: branded(typeText),
-			primitive: primitiveOf(typeText),
 			readonly: kind === "getter" || hasModifier(node, SyntaxKind.ReadonlyKeyword),
 		});
 	};
@@ -205,6 +222,12 @@ for (const fileName of program.getSourceFileNames()) {
 		}
 		if (is.isModuleBlock(node) || is.isSourceFile(node)) {
 			for (const statement of node.statements) visit(statement, scope);
+			return;
+		}
+		if (is.isTypeAliasDeclaration(node) && !node.typeParameters?.length) {
+			const name = node.name.text;
+			const type = textOf(node.type);
+			aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
 			return;
 		}
 		if (is.isFunctionDeclaration(node) && node.name) {
@@ -245,10 +268,11 @@ for (const entry of members.values())
 const candidates = [];
 for (const entry of members.values()) {
 	if (entry.declarations.some((d) => d.branded)) continue;
-	const plain = entry.declarations.filter((d) => d.primitive);
+	const plain = entry.declarations.filter((d) => primitiveOf(d.type));
 	const [first] = plain;
-	if (!first?.primitive) continue;
-	const brands = match(entry.name, first.primitive);
+	const made = first && primitiveOf(first.type);
+	if (!first || !made) continue;
+	const brands = match(entry.name, made.primitive, made.alias);
 	if (!brands.length) continue;
 	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(first.where);
 	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
