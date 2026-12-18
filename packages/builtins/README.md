@@ -108,6 +108,8 @@ Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_mod
 
 ## Brands
 
+<!-- generated: brand-groups -->
+
 |                    | Brands                                                                                                                                          | From, for example                                                             |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | 📁 Paths and files | `AbsolutePath`, `FileDescriptor`, `FileMode`                                                                                                    | `path.resolve()`, `process.cwd()`, `fs.openSync()`                            |
@@ -122,6 +124,8 @@ Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_mod
 | 🪪 Identity        | `UUID`, `Uid`, `Gid`, `Pid`, `AsyncId`, `TimerId`, `AnimationFrameId`, `IdleCallbackId`, `Pointer`                                              | `crypto.randomUUID()`, `process.pid`, `requestAnimationFrame()`               |
 | 🌍 Locales         | `LanguageTag`, `TimeZoneId`, `CurrencyCode`                                                                                                     | `Intl.getCanonicalLocales()`, `Temporal.Now.timeZoneId()`                     |
 | 🌐 Network         | `IPv4`, `IPv6`, `Port`, `Cidr`, `MacAddress`, `HeaderName`, `LowercaseHeaderName`                                                               | `net.isIPv4()`, `dns.promises.resolve4()`, `server.address().port`            |
+
+<!-- /generated -->
 
 See **[API.md](API.md)** for every branded API.
 

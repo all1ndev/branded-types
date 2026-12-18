@@ -90,11 +90,13 @@ export default {
 	"String#codePointAt": { signatures: ["(pos: number): SafeInteger | undefined"] },
 
 	"Array#includes": {
-		comment:
-			"Arrays are shorter than 2 ** 32, so their indexes and lengths are safe. An array of branded values\ncan be searched for a plain one.",
+		comment: "An array of branded values can be searched for a plain one, as with indexOf() and lastIndexOf().",
 		...arraySearch("boolean"),
 	},
-	"Array#indexOf": arraySearch("SafeInteger"),
+	"Array#indexOf": {
+		comment: "Arrays are shorter than 2 ** 32, so their indexes and lengths are safe.",
+		...arraySearch("SafeInteger"),
+	},
 	"Array#lastIndexOf": arraySearch("SafeInteger"),
 	"Array#findIndex": safeInteger("predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any"),
 	"Array#findLastIndex": safeInteger("predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any"),
@@ -122,11 +124,9 @@ export default {
 	"Number.isSafeInteger": { signatures: ["(number: unknown): number is SafeInteger"] },
 
 	"Math.floor": {
-		comment: [
-			"Only for Finite input: Math.floor(Infinity) is Infinity and Math.floor(NaN) is NaN.",
-			"Each original signature is restated last, because TypeScript reads the last overload when a",
-			"function is passed as a value or reflected with ReturnType or Parameters.",
-		].join("\n"),
+		comment: "Only for Finite input: Math.floor(Infinity) is Infinity and Math.floor(NaN) is NaN.",
+		// Each original signature is restated last, because TypeScript reads the last overload when a
+		// function is passed as a value or reflected with ReturnType or Parameters.
 		...integerIfFinite,
 	},
 	"Math.ceil": integerIfFinite,
@@ -166,11 +166,10 @@ export default {
 	"Intl.ListFormat#resolvedOptions": { signatures: ["(): ResolvedListFormatOptions & { locale: LanguageTag }"] },
 	"Intl.Segmenter#resolvedOptions": { signatures: ["(): ResolvedSegmenterOptions & { locale: LanguageTag }"] },
 	"Intl.DateTimeFormat.supportedLocalesOf": {
-		comment: [
-			"The other formatters' constructors are anonymous types, which a key can't name. es5 (es2018 for",
-			"PluralRules) declares the string overload and es2020 the LocalesArgument one, which a lower lib",
-			"doesn't declare: inPlace keeps each in its lib.",
-		].join("\n"),
+		comment:
+			"The other formatters' constructors are anonymous types, which a key can't name, so theirs stay plain.",
+		// es5 (es2018 for PluralRules) declares the string overload and es2020 the LocalesArgument one,
+		// which a lower lib doesn't declare: inPlace keeps each in its lib.
 		inPlace: true,
 		signatures: [
 			"(locales: string | string[], options?: DateTimeFormatOptions): LanguageTag[]",

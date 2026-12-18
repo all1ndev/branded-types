@@ -179,7 +179,7 @@ export default {
 	},
 	"Document": {
 		comment: "referrer is empty when there is none, or the referrer policy hides it.",
-		properties: { URL: "AbsoluteUrl", documentURI: "AbsoluteUrl", referrer: 'AbsoluteUrl | ""' },
+		properties: { referrer: 'AbsoluteUrl | ""', URL: "AbsoluteUrl", documentURI: "AbsoluteUrl" },
 	},
 	"Node": { properties: { baseURI: "AbsoluteUrl" } },
 	"ServiceWorker": { properties: { scriptURL: "AbsoluteUrl" } },

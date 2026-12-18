@@ -37,7 +37,9 @@ type Fields = { [K in keyof Kinds]: keyof Kinds[K] }[keyof Kinds];
 type Only<K extends keyof Kinds> = Kinds[K] & { [F in Exclude<Fields, keyof Kinds[K]>]?: never };
 
 export type Entry = (Only<"signatures"> | Only<"returns"> | Only<"properties"> | Only<"constant">) & {
-	// Why the entry brands what it does, for whoever edits the table. The copies leave it out.
+	// What a user of the API should know about the brand: when it holds, what the other case is.
+	// API.md shows it as the note of the entry's row, so it goes on the first entry of a family, and
+	// the copies leave it out. What only an editor of the table needs is a comment in the code.
 	comment?: string;
 	// The targets that have the API, when not all of them do. On any other target the generator
 	// fails when the API is missing.
