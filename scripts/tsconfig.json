@@ -1,16 +1,15 @@
 {
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
-		// The scripts and the tests Node runs are JavaScript: this checks what it can of them without
-		// asking for a type on every parameter. They load the copies, as a user's project does.
+		// The scripts, and the tests Node runs, which are JavaScript with their types in comments.
+		// They load the copies, as a user's project does.
 		"allowJs": true,
 		"checkJs": true,
-		"noImplicitAny": false,
 		"lib": ["esnext"],
 		"libReplacement": true
 	},
-	"include": ["*.mjs", "../test/*.mjs"],
-	// It calls APIs in ways their types don't allow, and ones a Node version may not have, to see
-	// what they do: test/brands/index.mts is the typed side of it.
+	"include": ["*.mts", "../test/*.mjs"],
+	// It calls APIs in ways their types don't allow, to see what they do: test/brands/index.mts is
+	// the typed side of it.
 	"exclude": ["../test/runtime.mjs"]
 }

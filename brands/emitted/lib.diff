@@ -1,4 +1,4 @@
-# What scripts/generate.mjs writes into packages/lib-* for each entry of its tables: under the entry's key
+# What scripts/generate.mts writes into packages/lib-* for each entry of its tables: under the entry's key
 # and upstream's file, the text it takes out (-) and the text it puts in (+).
 # Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
 
@@ -217,16 +217,16 @@
 +isSafeInteger(number: unknown): number is import("@branded-types/builtins").SafeInteger;
 
 @@ Math.floor @@ lib.es5.d.ts
-+floor(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
++floor<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
 
 @@ Math.ceil @@ lib.es5.d.ts
-+ceil(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
++ceil<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
 
 @@ Math.round @@ lib.es5.d.ts
-+round(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
++round<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
 
 @@ Math.trunc @@ lib.es2015.core.d.ts
-+trunc(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
++trunc<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
 
 @@ Math.clz32 @@ lib.es2015.core.d.ts
 -clz32(x: number): number;
@@ -351,7 +351,7 @@
 +declare function encodeURI(uri: string): import("@branded-types/builtins").EncodedUri;
 
 @@ Math.sign @@ lib.es2015.core.d.ts
-+sign(x: import("@branded-types/builtins").Finite): import("@branded-types/builtins").Integer;
++sign<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
 
 @@ Array#keys @@ lib.es2015.iterable.d.ts
 -keys(): ArrayIterator<number>;

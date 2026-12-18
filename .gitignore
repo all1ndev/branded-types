@@ -4,7 +4,7 @@ dist
 # each removes its folder.
 /.expect-errors
 /.readmes
-# The generated packages: scripts/generate.mjs builds the @types/node copy and the lib copies, and
+# The generated packages: scripts/generate.mts builds the @types/node copy and the lib copies, and
 # only each package's README and package.json are committed. Their hand-written files are in
 # templates/.
 /packages/node/*

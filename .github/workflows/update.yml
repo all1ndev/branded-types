@@ -43,7 +43,7 @@ jobs:
             # APIs the new releases added whose names suggest a brand, beyond scripts/candidates-baseline.json.
             - id: candidates
               if: steps.generate.outcome == 'success'
-              run: echo "count=$(node scripts/candidates.mjs --json | jq length)" >> "$GITHUB_OUTPUT"
+              run: echo "count=$(node scripts/candidates.mts --json | jq length)" >> "$GITHUB_OUTPUT"
               continue-on-error: true
             # Pushes the changes to the update-upstream branch, and opens a PR for it or updates the one
             # that is open. Each run rewrites the branch. With nothing to update, or nothing new since

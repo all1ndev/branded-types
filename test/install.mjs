@@ -9,8 +9,10 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "install-"));
+/** @param {string} command @param {string[]} args @param {string} cwd */
 const run = (command, args, cwd) =>
 	execFileSync(command, args, { cwd, encoding: "utf8", shell: process.platform === "win32" });
+/** @param {string} dir */
 const pack = (dir) => {
 	// --ignore-scripts: builtins' prepack builds its dist, which the test's build already did.
 	const [{ filename }] = JSON.parse(

@@ -9,4 +9,4 @@ tsc -p packages/builtins/src
 # The @types/node copy in packages/node and the lib copies in packages/lib-*,
 # published as their own packages. --check also type-checks them, and that each property brand
 # narrows the type it replaces.
-node scripts/generate.mjs --check "$@" types-node lib
+node scripts/generate.mts --check "$@" types-node lib

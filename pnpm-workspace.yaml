@@ -29,6 +29,11 @@ blockExoticSubdeps: true
 trustPolicy: no-downgrade
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
+# TypeScript 7.1.2, taken hours after its release on 2026-12-17, to move off the release candidate.
+# The rule above covers it without this from 2026-12-18T21:07Z: remove the list then.
+minimumReleaseAgeExclude:
+    - typescript@7.1.2
+    - "@typescript/typescript-*@7.1.2"
 
 # No dependency runs install scripts.
 allowBuilds: {}

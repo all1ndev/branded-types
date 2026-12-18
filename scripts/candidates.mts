@@ -11,7 +11,7 @@
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
 //
-// Usage: node scripts/candidates.mjs [--json] [--all | --update]
+// Usage: node scripts/candidates.mts [--json] [--all | --update]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -19,6 +19,7 @@ import { parseArgs } from "node:util";
 import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
+import type { Declaration } from "./ast.mts";
 
 const root = path.resolve(import.meta.dirname, "..");
 // Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
@@ -88,20 +89,20 @@ const rules = [
 const callerFilled =
 	/(Options|Init|Config|Configuration|Settings|Args|Arguments|Params|Parameters|ParameterType|Dictionary|Descriptor|Opts)$/;
 
-const words = (name) =>
+const words = (name: string) =>
 	name
 		.replace(/([a-z\d])([A-Z])/g, "$1 $2")
 		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
 		.split(/[\s_$]+/)
 		.filter(Boolean)
-		.map((w) => w.toLowerCase());
+		.map((w: string) => w.toLowerCase());
 
-const match = (name, type) => {
+const match = (name: string, type: string) => {
 	const w = words(name);
 	const found = [];
 	for (const rule of rules) {
 		if (rule.type !== type) continue;
-		if (rule.last && !rule.last.includes(w.at(-1))) continue;
+		if (rule.last && !rule.last.includes(w.at(-1) ?? "")) continue;
 		if (rule.words && !rule.words.every((x) => w.includes(x))) continue;
 		found.push(rule.brand);
 	}
@@ -110,7 +111,7 @@ const match = (name, type) => {
 
 // The primitive a type annotation is made of, when it's only that primitive: `number`,
 // `string | undefined`, `Promise<bigint>`, `readonly number[]`.
-const primitiveOf = (text) => {
+const primitiveOf = (text: string) => {
 	let t = text.replace(/\s+/g, " ").trim();
 	for (let previous; previous !== t;) {
 		previous = t;
@@ -126,11 +127,10 @@ const primitiveOf = (text) => {
 	return ["number", "string", "bigint"].includes(t) ? t : undefined;
 };
 
-const branded = (text) => /@branded-types\/builtins|branded\.js"/.test(text);
+const branded = (text: string) => /@branded-types\/builtins|branded\.js"/.test(text);
 
 const api = new API({ cwd: root });
-/** @type {string} */
-const empty = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
+const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
 fs.writeFileSync(empty, "");
 // However the script ends: a thrown error and --update's process.exit() included.
 process.on("exit", () => fs.rmSync(path.dirname(empty), { recursive: true, force: true }));
@@ -153,9 +153,17 @@ if (!project) throw new Error("TypeScript made no program of the root file");
 const { program } = project;
 
 // Every declaration of a member, by key, so an API counts as branded when any overload is.
-const members = new Map();
+type Member = {
+	key: string;
+	owner: string;
+	name: string;
+	kind: string;
+	declarations: { where: string; type: string; branded: boolean; primitive: string | undefined; readonly: boolean }[];
+};
+const members = new Map<string, Member>();
 
-const hasModifier = (node, kind) => node.modifiers?.some((m) => m.kind === kind);
+const hasModifier = (node: Declaration, kind: SyntaxKind): boolean =>
+	node.modifiers?.some((m: Declaration) => m.kind === kind) ?? false;
 
 for (const fileName of program.getSourceFileNames()) {
 	if (fileName === empty) continue;
@@ -169,14 +177,14 @@ for (const fileName of program.getSourceFileNames()) {
 	if (!source) continue;
 	const text = source.text;
 	const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
-	const lineOf = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-	const textOf = (node) => text.slice(node.getStart(source), node.end);
+	const lineOf = (node: Declaration) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+	const textOf = (node: Declaration) => text.slice(node.getStart(source), node.end);
 
-	const add = (key, owner, node, typeNode, kind) => {
+	const add = (key: string, owner: string, node: Declaration, typeNode: Declaration, kind: string) => {
 		if (!typeNode) return;
 		const typeText = textOf(typeNode);
-		let entry = members.get(key);
-		if (!entry) members.set(key, (entry = { key, owner, name: node.name.text, kind, declarations: [] }));
+		const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
+		members.set(key, entry);
 		entry.declarations.push({
 			where: `${where}:${lineOf(node)}`,
 			type: typeText,
@@ -188,7 +196,7 @@ for (const fileName of program.getSourceFileNames()) {
 
 	// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
 	// namespaces. A global script has none.
-	const visit = (node, scope) => {
+	const visit = (node: Declaration, scope: string[]) => {
 		if (is.isModuleDeclaration(node)) {
 			const name = is.isStringLiteral(node.name) ? node.name.text.replace(/^node:/, "") : node.name.text;
 			const inner = name === "global" ? [] : [...scope, name];
@@ -208,7 +216,7 @@ for (const fileName of program.getSourceFileNames()) {
 			if (callerFilled.test(node.name.text)) return;
 			for (const member of node.members) {
 				// Every kind of member this reads has a name, which the type of a member in general doesn't.
-				const { name } = /** @type {{ name?: import("typescript/ast").Node }} */ (member);
+				const { name } = member as { name?: Declaration };
 				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name))) continue;
 				const key = `${owner}#${name.text}`;
 				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
@@ -229,7 +237,7 @@ api.close();
 
 // A member name branded on any type, so one inherited from a plain base (`StatsBase#size`, branded
 // on `Stats`) can be told apart.
-const brandedNames = new Map();
+const brandedNames = new Map<string, string[]>();
 for (const entry of members.values())
 	if (entry.declarations.some((d) => d.branded))
 		brandedNames.set(entry.name, [...(brandedNames.get(entry.name) ?? []), entry.key]);
@@ -238,11 +246,11 @@ const candidates = [];
 for (const entry of members.values()) {
 	if (entry.declarations.some((d) => d.branded)) continue;
 	const plain = entry.declarations.filter((d) => d.primitive);
-	if (!plain.length) continue;
-	const { primitive } = plain[0];
-	const brands = match(entry.name, primitive);
+	const [first] = plain;
+	if (!first?.primitive) continue;
+	const brands = match(entry.name, first.primitive);
 	if (!brands.length) continue;
-	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(plain[0].where);
+	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(first.where);
 	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
 	const writable = entry.kind === "property" && !plain.some((d) => d.readonly);
 	if (writable && lib) continue;
@@ -253,9 +261,9 @@ for (const entry of members.values()) {
 	candidates.push({
 		key: entry.key,
 		kind: entry.kind,
-		type: plain[0].type.replace(/\s+/g, " "),
+		type: first.type.replace(/\s+/g, " "),
 		brand: brands.join("; "),
-		where: plain[0].where,
+		where: first.where,
 		notes,
 	});
 }
@@ -268,7 +276,7 @@ if (update) {
 	process.exit();
 }
 
-const baseline = new Set(JSON.parse(fs.readFileSync(baselineFile, "utf8")));
+const baseline = new Set<string>(JSON.parse(fs.readFileSync(baselineFile, "utf8")));
 const current = new Set(candidates.map((c) => c.key));
 // Baseline keys that are no longer candidates: branded since, or gone upstream.
 const gone = [...baseline].filter((key) => !current.has(key));

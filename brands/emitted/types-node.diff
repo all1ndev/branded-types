@@ -1,4 +1,4 @@
-# What scripts/generate.mjs writes into packages/node for each entry of its tables: under the entry's key
+# What scripts/generate.mts writes into packages/node for each entry of its tables: under the entry's key
 # and upstream's file, the text it takes out (-) and the text it puts in (+).
 # Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
 
@@ -189,19 +189,19 @@
 +function resolve(...paths: string[]): import("@branded-types/builtins").AbsolutePath;
 
 @@ path.join @@ path.d.ts
-+function join(path: import("@branded-types/builtins").AbsolutePath, ...paths: string[]): import("@branded-types/builtins").AbsolutePath;
++function join<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown), ...paths: string[]): import("@branded-types/builtins").AbsolutePath;
 
 @@ path.normalize @@ path.d.ts
-+function normalize(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
++function normalize<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").AbsolutePath;
 
 @@ path.dirname @@ path.d.ts
-+function dirname(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
++function dirname<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").AbsolutePath;
 
 @@ path.toNamespacedPath @@ path.d.ts
-+function toNamespacedPath(path: import("@branded-types/builtins").AbsolutePath): import("@branded-types/builtins").AbsolutePath;
++function toNamespacedPath<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").AbsolutePath;
 
 @@ path.parse @@ path.d.ts
-+function parse(path: import("@branded-types/builtins").AbsolutePath): ParsedPath & { root: import("@branded-types/builtins").AbsolutePath; dir: import("@branded-types/builtins").AbsolutePath };
++function parse<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown)): ParsedPath & { root: import("@branded-types/builtins").AbsolutePath; dir: import("@branded-types/builtins").AbsolutePath };
 
 @@ path.isAbsolute @@ path.d.ts
 -function isAbsolute(path: string): boolean;
@@ -271,13 +271,13 @@
 +function native(path: PathLike, options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
 
 @@ fs.mkdtempSync @@ fs.d.ts
-+function mkdtempSync(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
++function mkdtempSync<B0 extends import("@branded-types/builtins").AbsolutePath>(prefix: B0 & (0 extends 1 & B0 ? never : unknown), options?: import("./branded.js").PathEncodingOption): import("@branded-types/builtins").AbsolutePath;
 
 @@ fs.mkdtempDisposableSync @@ fs.d.ts
-+function mkdtempDisposableSync(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("./branded.js").PathEncodingOption): DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath };
++function mkdtempDisposableSync<B0 extends import("@branded-types/builtins").AbsolutePath>(prefix: B0 & (0 extends 1 & B0 ? never : unknown), options?: import("./branded.js").PathEncodingOption): DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath };
 
 @@ fs.mkdirSync @@ fs.d.ts
-+function mkdirSync(path: import("@branded-types/builtins").AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): import("@branded-types/builtins").AbsolutePath | undefined;
++function mkdirSync<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown), options: MakeDirectoryOptions & { recursive: true }): import("@branded-types/builtins").AbsolutePath | undefined;
 
 @@ fs.openSync @@ fs.d.ts
 -function openSync(path: PathLike, flags: OpenMode, mode?: Mode | null): number;
@@ -322,13 +322,13 @@
 +function realpath(path: PathLike, options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;
 
 @@ fs/promises.mkdtemp @@ fs/promises.d.ts
-+function mkdtemp(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;
++function mkdtemp<B0 extends import("@branded-types/builtins").AbsolutePath>(prefix: B0 & (0 extends 1 & B0 ? never : unknown), options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;
 
 @@ fs/promises.mkdtempDisposable @@ fs/promises.d.ts
-+function mkdtempDisposable(prefix: import("@branded-types/builtins").AbsolutePath, options?: import("../branded.js").PathEncodingOption): Promise<DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath }>;
++function mkdtempDisposable<B0 extends import("@branded-types/builtins").AbsolutePath>(prefix: B0 & (0 extends 1 & B0 ? never : unknown), options?: import("../branded.js").PathEncodingOption): Promise<DisposableTempDir & { path: import("@branded-types/builtins").AbsolutePath }>;
 
 @@ fs/promises.mkdir @@ fs/promises.d.ts
-+function mkdir(path: import("@branded-types/builtins").AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): Promise<import("@branded-types/builtins").AbsolutePath | undefined>;
++function mkdir<B0 extends import("@branded-types/builtins").AbsolutePath>(path: B0 & (0 extends 1 & B0 ? never : unknown), options: MakeDirectoryOptions & { recursive: true }): Promise<import("@branded-types/builtins").AbsolutePath | undefined>;
 
 @@ fs/promises.open @@ fs/promises.d.ts
 -function open(path: PathLike, flags?: string | number, mode?: Mode): Promise<FileHandle>;
