@@ -477,6 +477,13 @@ encoded.read satisfies B.Bytes;
 // URLs
 import url from "node:url";
 import.meta.resolve(raw) satisfies B.AbsoluteUrl;
+new url.URL(raw).href satisfies B.AbsoluteUrl;
+new URL(raw).href satisfies B.AbsoluteUrl;
+new url.URL(raw).href = raw;
+// @ts-expect-error the legacy parser keeps what it was given
+url.parse(raw).href satisfies B.AbsoluteUrl;
+// @ts-expect-error
+new URL(raw).pathname satisfies B.AbsoluteUrl;
 url.format(new URL(raw)) satisfies B.AbsoluteUrl;
 // @ts-expect-error options can change the output
 url.format(new URL(raw), { unicode: true }) satisfies B.AbsoluteUrl;

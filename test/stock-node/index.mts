@@ -17,3 +17,4 @@ buffer.indexOf("b") satisfies B.SafeInteger;
 fs.statSync("a").size satisfies B.Bytes;
 new Blob([buffer]).size satisfies B.Bytes;
 new URL("https://a").origin satisfies B.Origin | "null";
+new URL("https://a").href satisfies B.AbsoluteUrl;

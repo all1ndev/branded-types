@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib",
-	"version": "7.1.13",
+	"version": "7.1.14",
 	"description": "Every @branded-types/lib-* package of TypeScript 7.1.2, installed as @typescript/lib-*. Needs a package manager that hoists them, such as npm, or pnpm with publicHoistPattern.",
 	"keywords": [
 		"typescript",
@@ -19,20 +19,20 @@
 	},
 	"license": "MIT",
 	"dependencies": {
-		"@typescript/lib-dom": "npm:@branded-types/lib-dom@7.1.13",
-		"@typescript/lib-es2015": "npm:@branded-types/lib-es2015@7.1.13",
-		"@typescript/lib-es2016": "npm:@branded-types/lib-es2016@7.1.13",
-		"@typescript/lib-es2017": "npm:@branded-types/lib-es2017@7.1.13",
-		"@typescript/lib-es2018": "npm:@branded-types/lib-es2018@7.1.13",
-		"@typescript/lib-es2020": "npm:@branded-types/lib-es2020@7.1.13",
-		"@typescript/lib-es2021": "npm:@branded-types/lib-es2021@7.1.13",
-		"@typescript/lib-es2022": "npm:@branded-types/lib-es2022@7.1.13",
-		"@typescript/lib-es2023": "npm:@branded-types/lib-es2023@7.1.13",
-		"@typescript/lib-es2024": "npm:@branded-types/lib-es2024@7.1.13",
-		"@typescript/lib-es2025": "npm:@branded-types/lib-es2025@7.1.13",
-		"@typescript/lib-es2026": "npm:@branded-types/lib-es2026@7.1.13",
-		"@typescript/lib-es5": "npm:@branded-types/lib-es5@7.1.13",
-		"@typescript/lib-esnext": "npm:@branded-types/lib-esnext@7.1.13"
+		"@typescript/lib-dom": "npm:@branded-types/lib-dom@7.1.14",
+		"@typescript/lib-es2015": "npm:@branded-types/lib-es2015@7.1.14",
+		"@typescript/lib-es2016": "npm:@branded-types/lib-es2016@7.1.14",
+		"@typescript/lib-es2017": "npm:@branded-types/lib-es2017@7.1.14",
+		"@typescript/lib-es2018": "npm:@branded-types/lib-es2018@7.1.14",
+		"@typescript/lib-es2020": "npm:@branded-types/lib-es2020@7.1.14",
+		"@typescript/lib-es2021": "npm:@branded-types/lib-es2021@7.1.14",
+		"@typescript/lib-es2022": "npm:@branded-types/lib-es2022@7.1.14",
+		"@typescript/lib-es2023": "npm:@branded-types/lib-es2023@7.1.14",
+		"@typescript/lib-es2024": "npm:@branded-types/lib-es2024@7.1.14",
+		"@typescript/lib-es2025": "npm:@branded-types/lib-es2025@7.1.14",
+		"@typescript/lib-es2026": "npm:@branded-types/lib-es2026@7.1.14",
+		"@typescript/lib-es5": "npm:@branded-types/lib-es5@7.1.14",
+		"@typescript/lib-esnext": "npm:@branded-types/lib-esnext@7.1.14"
 	},
 	"peerDependencies": {
 		"@branded-types/builtins": ">=0.9.4 <1.0.0",
@@ -41,5 +41,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "28954d085f842937a2663e4cadeda263cae543e616c7a25aa4dfcf1d87d63843"
+	"contentHash": "83abe63e5b349872cb953cd4605b6797b4e10e7aaa133bec5b011b29be3ccf57"
 }

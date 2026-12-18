@@ -264,7 +264,6 @@
 	"tls.Server#listenerCount",
 	"tls.TLSSocket#listenerCount",
 	"tty.WriteStream#listenerCount",
-	"url.URL#href",
 	"url.Url#href",
 	"url.Url#path",
 	"url.UrlObject#href",

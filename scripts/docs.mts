@@ -174,7 +174,7 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 					else items.push({ type, apis: [item] });
 				};
 				if (entry.properties)
-					for (const [property, type] of Object.entries(entry.properties))
+					for (const [property, type] of Object.entries({ ...entry.properties, ...entry.getters }))
 						add({ ...owned(key.replace(/^globalThis\./, ""), "#"), name: property }, type);
 				else if (entry.constant !== undefined) add({ owner, separator, name: member }, entry.constant);
 				else if (entry.returns)

@@ -860,7 +860,7 @@ export default {
 	"perf_hooks.Histogram": { properties: { count: "Integer" } },
 	// The DOM lib brands its Blob, URL and Event the same way, so Node's stay assignable to them.
 	"buffer.Blob": { properties: { size: "Bytes" } },
-	"url.URL": { properties: { origin: 'Origin | "null"' } },
+	"url.URL": { properties: { origin: 'Origin | "null"' }, getters: { href: "AbsoluteUrl" } },
 	"Event": {
 		comment: "Set when the event is created, on performance.now()'s clock.",
 		properties: { timeStamp: "PerformanceTimestamp" },

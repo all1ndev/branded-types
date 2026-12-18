@@ -252,6 +252,7 @@ for (const certificate of tls.getCACertificates().slice(0, 3)) {
 const url = new URL("https://example.com:8080/a b?c=d#e");
 check("AbsoluteUrl", url.toString());
 check("AbsoluteUrl", url.toJSON());
+check("AbsoluteUrl", url.href);
 const { sourceUrl } = process.release;
 if (sourceUrl !== undefined) check("AbsoluteUrl", sourceUrl);
 if (url.origin !== "null") check("Origin", url.origin);

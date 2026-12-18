@@ -1199,10 +1199,16 @@
 @@ URL @@ lib.dom.d.ts
 -origin: string
 +origin: import("@branded-types/builtins").Origin | "null"
+-href: string;
++get href(): import("@branded-types/builtins").AbsoluteUrl;
++set href(value: string);
 
 @@ Location @@ lib.dom.d.ts
 -origin: string
 +origin: import("@branded-types/builtins").Origin | "null"
+-href: string;
++get href(): import("@branded-types/builtins").AbsoluteUrl;
++set href(value: string);
 
 @@ BaseAudioContext @@ lib.dom.d.ts
 -currentTime: number
