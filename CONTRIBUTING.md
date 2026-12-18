@@ -8,7 +8,7 @@ pnpm generate   # regenerates the @types/node copy and the lib copies from brand
 pnpm candidates # lists APIs still plain in the copies whose names suggest a brand, beyond the baseline
 ```
 
-The repo uses pnpm, at the version in `package.json`'s `packageManager` field. On Node.js 25 and later, which no longer ship Corepack, install it with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
+The repo needs Node.js 26 or later, and uses pnpm at the version in `package.json`'s `packageManager` field. Node.js no longer ships Corepack, so install pnpm with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
 
 ## Layout
 
@@ -32,7 +32,7 @@ The root is a private pnpm workspace with the tables, the generator and the test
 | `brands/`                        | Brand tables: where each brand lands. `scripts/generate.mjs` writes them into the copies                 |
 | `test/`                          | Type-level tests (`satisfies`, `@ts-expect-error`) against the copies, and the checks `pnpm test` runs   |
 
-`brands/` and each test folder have their own `tsconfig.json`, so editors check them against the right `lib` and `@types/node`, and `pnpm test` type-checks every one it finds under them. It also compiles the `ts` examples of the READMEs ([`test/readmes.mjs`](test/readmes.mjs)): a line ending in `// ❌` has to be a type error, every other line has to compile, and `expression; // Brand` has to have that brand's type.
+`brands/` and each test folder have their own `tsconfig.json`, so editors check them against the right `lib` and `@types/node`, and `pnpm test` type-checks every one it finds under them. It also compiles the `ts` examples of the READMEs ([`test/readmes.mjs`](test/readmes.mjs)): a line ending in `// ❌` has to be a type error, every other line has to compile, and `expression; // Brand` has to have that brand's type. [`scripts/tsconfig.json`](scripts/tsconfig.json) type-checks the scripts and the tests Node runs, as far as JavaScript without a type on every parameter allows.
 
 ## Brand tables
 
@@ -61,6 +61,7 @@ For every entry, the generator finds the original declarations in the copy's ups
 - `signatures`: the branded overloads go before the first original and replace originals with the same parameters. With `inPlace`, one that replaces an original in a later lib's file goes there instead, for an overload that names a type only that lib declares (`Intl.Collator.supportedLocalesOf` takes es2020's `LocalesArgument`); a lower `lib` doesn't load it. When that drops upstream's last signature, the matching branded one is repeated last, since TypeScript reads the last overload when a function is passed as a value or reflected with `ReturnType`. A kept first original gets a copy of upstream's doc comment.
 - A method the key's type inherits (the global `URL#toString` from `Object`, the global `TextDecoder#decode` from util's) is added to that type's own interface. The DOM lib declares some of these types too, and its plain members must still match their base.
 - Brands are written as `import("@branded-types/builtins")`, the `@types/node` copy's helper types as `import("./branded.js")` relative to each file, and a prelude alias as its type, with its type arguments in place. Any other name means what it means where upstream declares the API, or the generator fails with the entry's name. `--check` type-checks each copy as an install loads it, and fails when a property brand doesn't narrow the original type. It also checks each signature against upstream: upstream has to accept every call the signature accepts (its arguments whole, or one member of each union at a time), and its result has to include the type the signature returns, with each type parameter at its constraint. So a signature written from memory can't take a parameter upstream doesn't have, nor return a brand of the wrong type. An entry whose signatures differ on purpose, as `Date#toJSON` returns `null` for an invalid date, says why in `corrects`, and the check fails on a `corrects` with nothing to correct.
+- The generator reports every entry it refuses, not only the first. [`test/generator.mjs`](test/generator.mjs) breaks a copy of the tables in each way it has to refuse, and fails unless it says why: a new rule gets a case there.
 
 ### The `@types/node` copy
 
@@ -93,7 +94,7 @@ To find what to brand next, `pnpm candidates` (after `pnpm build`) lists the API
 1. Add the brand type to `packages/builtins/src/index.ts`, under its group's `// ## ` line and with a one-line doc comment: the docs list it from there, in that order.
 2. Add an entry to every table whose upstream has the API (`brands/es2024.mts` and up, `dom.mts`, `web.mts` or `node.mts`) and run `pnpm generate`.
 3. Add a `satisfies` line to the tests, and a `@ts-expect-error` line for the plain case that must stay unbranded. `pnpm test` fails when no type test of a project that loads the copy names the entry ([`test/coverage.mjs`](test/coverage.mjs)), and when a `@ts-expect-error` hides anything but one error of the code it names, as in `// @ts-expect-error TS2550: why`, or TS1360, a `satisfies` that doesn't hold, when it names none ([`test/expect-errors.mjs`](test/expect-errors.mjs)).
-4. If the brand claims a runtime fact (a path is absolute, a value is in kilobytes), check it in `test/runtime.mjs`.
+4. Give a new brand type a validator in [`test/brands/index.mts`](test/brands/index.mts), and `check()` it there on a value an API returns: `pnpm test` fails for a brand without a validator, and for a validator that ran on no value. A fact about one API (what it gives for an invalid date, that a path stays absolute through it) goes in `test/runtime.mjs`.
 5. Read what `pnpm generate` wrote into the tables of `packages/builtins/API.md` (see [The docs' tables](#the-docs-tables)), and add what a table can't say to the prose around them: what stays plain, and why.
 
 ## Adding a Node version

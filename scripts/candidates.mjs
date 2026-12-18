@@ -129,11 +129,12 @@ const primitiveOf = (text) => {
 const branded = (text) => /@branded-types\/builtins|branded\.js"/.test(text);
 
 const api = new API({ cwd: root });
+/** @type {string} */
 const empty = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
 fs.writeFileSync(empty, "");
 // However the script ends: a thrown error and --update's process.exit() included.
 process.on("exit", () => fs.rmSync(path.dirname(empty), { recursive: true, force: true }));
-const program = api
+const [project] = api
 	.createSnapshot({
 		createPrograms: [
 			{
@@ -147,7 +148,9 @@ const program = api
 			},
 		],
 	})
-	.getProjects()[0].program;
+	.getProjects();
+if (!project) throw new Error("TypeScript made no program of the root file");
+const { program } = project;
 
 // Every declaration of a member, by key, so an API counts as branded when any overload is.
 const members = new Map();
@@ -163,6 +166,7 @@ for (const fileName of program.getSourceFileNames()) {
 	// undici-types: the copy can't brand it.
 	if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
 	const source = program.getSourceFile(fileName);
+	if (!source) continue;
 	const text = source.text;
 	const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
 	const lineOf = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
@@ -203,8 +207,10 @@ for (const fileName of program.getSourceFileNames()) {
 			const owner = [...scope, node.name.text].join(".");
 			if (callerFilled.test(node.name.text)) return;
 			for (const member of node.members) {
-				if (!member.name || !(is.isIdentifier(member.name) || is.isStringLiteral(member.name))) continue;
-				const key = `${owner}#${member.name.text}`;
+				// Every kind of member this reads has a name, which the type of a member in general doesn't.
+				const { name } = /** @type {{ name?: import("typescript/ast").Node }} */ (member);
+				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name))) continue;
+				const key = `${owner}#${name.text}`;
 				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
 					add(key, owner, member, member.type, "method");
 				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");

@@ -20,7 +20,7 @@ const unnamed = "TS1360";
 // Every tsconfig.json under a folder, and every type test.
 const find = (dir, test) =>
 	fs
-		.readdirSync(dir, { recursive: true })
+		.readdirSync(dir, { recursive: true, encoding: "utf8" })
 		.filter((file) => test(path.basename(file)))
 		.map((file) => path.join(dir, file));
 
