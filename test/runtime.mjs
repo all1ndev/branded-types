@@ -388,6 +388,39 @@ for (let i = 0; i < 2_000; i++) {
 	);
 	assert.deepEqual(Intl.getCanonicalLocales(navigator.language), [navigator.language]);
 
+	// A V8 call site counts lines and columns from 1, in a WebAssembly frame too (a module whose one
+	// function traps), and has neither in a built-in function such as forEach().
+	const trap = new Uint8Array([
+		0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 7, 5, 1, 1, 102, 0, 0, 10, 5, 1, 3, 0, 0, 11,
+	]);
+	const { f: trapping } = new WebAssembly.Instance(new WebAssembly.Module(trap)).exports;
+	const prepare = Error.prepareStackTrace;
+	Error.prepareStackTrace = (_, sites) =>
+		sites.flatMap((site) => [
+			site.getLineNumber(),
+			site.getColumnNumber(),
+			site.getEnclosingLineNumber(),
+			site.getEnclosingColumnNumber(),
+		]);
+	let positions = [];
+	try {
+		[0].forEach(() => trapping());
+	} catch (error) {
+		positions = error.stack;
+	}
+	Error.prepareStackTrace = prepare;
+	assert.ok(
+		positions.includes(null) && positions.some((position) => position !== null),
+		"frames with and without a position",
+	);
+	for (const position of positions)
+		assert.ok(
+			position === null || (Number.isSafeInteger(position) && position >= 1),
+			`call site position ${position}`,
+		);
+	assert.equal(Buffer.from("abc").lastIndexOf("zz"), -1);
+	assert.equal(Buffer.from("abcabc").lastIndexOf("c", -2, "latin1"), 2);
+
 	// A thread has its id while it runs.
 	assert.equal(threadId, 0, "the main thread's id is 0");
 	const thread = new Worker("", { eval: true });

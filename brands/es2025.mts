@@ -8,6 +8,8 @@ export default {
 	"Float16Array#findIndex": {
 		signatures: ["(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): SafeInteger"],
 	},
+	"Float16Array#indexOf": { signatures: ["(searchElement: number, fromIndex?: number): SafeInteger"] },
+	"Float16Array#lastIndexOf": { signatures: ["(searchElement: number, fromIndex?: number): SafeInteger"] },
 	"Float16Array#findLastIndex": {
 		signatures: ["(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): SafeInteger"],
 	},
