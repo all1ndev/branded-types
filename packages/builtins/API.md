@@ -1,6 +1,6 @@
 # API reference
 
-Every API and property that returns a brand, grouped by the TypeScript lib or package that declares it. The [lib copies](../lib-es5/README.md) brand the `es2024`, `es2025`, `esnext` and `dom` sections, and the [`@types/node` copy](../node/README.md) the Node.js one. Other signatures are kept, so plain arguments work as before. Callback APIs are not branded; use the promise versions.
+Every API and property that returns a brand, grouped by the TypeScript lib or package that declares it. The [lib copies](../lib-es5/README.md) brand the `es2024`, `es2025`, `esnext`, `dom` and `webworker` sections, and the [`@types/node` copy](../node/README.md) the Node.js one. Other signatures are kept, so plain arguments work as before. Callback APIs are not branded; use the promise versions.
 
 The tables are written from the repository's brand tables, the same ones the copies are, so they list every branded API. A method's parameters are shown when they decide its type: `Math.floor(x: Finite)` is an `Integer` only when given a `Finite`. A type that isn't a brand itself is followed by the brands inside it, and a note is about the APIs of its row.
 
@@ -342,6 +342,25 @@ The global `setTimeout()` and `setInterval()` stay plain: in a project that also
 Only read-only properties of objects the browser creates are branded. Writable ones such as `HTMLMediaElement#currentTime`, and values the caller passes in such as `File#lastModified` or a mark's `name`, stay plain. `URL#href` and `Location#href` are the exception among the writable ones: they read back the URL as the browser serialized it, whatever was assigned, so reading one gives an `AbsoluteUrl` and assigning to it still takes any string. The other parts of a URL have no brand, and an `<a>`'s `href` stays plain because it is `""` without the attribute and the attribute as written when that doesn't parse. Node backs the global `Request`, `WebSocket` and `EventSource` with undici, which the `@types/node` copy can't rewrite, so their `url` stays plain too. `HTMLMediaElement#duration` is `NaN` before the metadata loads, which its type says, and `Infinity` for a live stream, which no type can rule out.
 
 A unit holds whoever passed the number, so a WebCodecs `timestamp`, `AnimationEvent#elapsedTime` and `RTCDataChannel#maxPacketLifeTime` are branded though a caller can supply them. A format doesn't: an event a script can construct keeps its URLs and origin plain (`HashChangeEvent#newURL`, `StorageEvent#url`, `MessageEvent#origin`). Nor does an id or a reading of a clock: `PointerEvent#pointerId`, `RTCDataChannel#id` and `IntersectionObserverEntry#time` can be whatever a script chose. `BlobEvent#timecode` stays plain for that, and because browsers differ on what it counts from. So does `HTMLImageElement#currentSrc`, which keeps a source that doesn't parse as written, and `self.origin`, which a script can replace. Among the sizes, `RTCSctpTransport#maxMessageSize` can be `Infinity`, and a stream's `desiredSize` and `highWaterMark` can be negative or a fraction, so they stay plain numbers, as do `Map#size` and the other counts of entries. `SpeechSynthesisEvent#elapsedTime` stays plain because browsers that predate the specification's seconds report milliseconds.
+
+## `webworker`
+
+With `lib: ["webworker"]`, which the copy `@branded-types/lib-webworker` replaces. The worker lib declares most of the DOM lib's types again, and its copy brands every API of the [`dom`](#dom) section that it has: `performance.now()`, `crypto.randomUUID()`, `URL#href`, `Blob#size`, `self.setTimeout()` and the rest. What a page has and a worker doesn't (`document`, the elements, `location`) isn't in it. These are the worker's own:
+
+<!-- generated: apis webworker -->
+
+| API                                                           | Type               | Notes                                                                                                                                         |
+| ------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WorkerLocation#toString()`                                   | `AbsoluteUrl`      |                                                                                                                                               |
+| `WorkerLocation#href`                                         | `AbsoluteUrl`      | A worker's location is read-only, so href is branded as it is. An opaque origin, as a worker made from a data: URL has, is the string "null". |
+| `WorkerLocation#origin`                                       | `Origin \| "null"` |                                                                                                                                               |
+| `Client#url`                                                  | `AbsoluteUrl`      | The URL a service worker's client was created with.                                                                                           |
+| `FileReaderSync#readAsDataURL()`                              | `DataUrl`          |                                                                                                                                               |
+| `FileReaderSync#readAsText()`                                 | `WellFormedString` | Decoded as Blob#text() is, with any encoding: invalid sequences become U+FFFD.                                                                |
+| `FileReaderSync#readAsBinaryString()`                         | `WellFormedString` | One code unit per byte, each at most 0xFF, so there are no lone surrogates.                                                                   |
+| `FileSystemSyncAccessHandle#getSize()`, `#read()`, `#write()` | `Bytes`            | The file's size, and how many bytes a read or a write moved.                                                                                  |
+
+<!-- /generated -->
 
 ## Node.js (`@branded-types/node`)
 

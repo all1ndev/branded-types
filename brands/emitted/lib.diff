@@ -1358,3 +1358,340 @@
 
 @@ PublicKeyCredential @@ lib.dom.d.ts
 +PublicKeyCredential { readonly id: import("@branded-types/builtins").Base64Url;
+
+@@ Crypto#randomUUID @@ lib.webworker.d.ts
+-randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
++randomUUID(): import("@branded-types/builtins").UUID;
+
+@@ Performance#now @@ lib.webworker.d.ts
+-now(): DOMHighResTimeStamp;
++now(): import("@branded-types/builtins").PerformanceTimestamp;
+
+@@ Performance#mark @@ lib.webworker.d.ts
++mark(markName: string, markOptions?: PerformanceMarkOptions & { startTime?: import("@branded-types/builtins").PerformanceTimestamp | undefined }): PerformanceMark & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp };
+
+@@ Performance#measure @@ lib.webworker.d.ts
+-measure(measureName: string, startOrMeasureOptions?: string | PerformanceMeasureOptions, endMark?: string): PerformanceMeasure;
++measure(measureName: string): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, measureOptions: PerformanceMeasureOptions & { start: import("@branded-types/builtins").PerformanceTimestamp }): PerformanceMeasure & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly duration: import("@branded-types/builtins").Milliseconds };
++measure(measureName: string, startOrMeasureOptions?: string | PerformanceMeasureOptions, endMark?: string): PerformanceMeasure & { readonly duration: import("@branded-types/builtins").Milliseconds };
+
+@@ Performance#getEntries @@ lib.webworker.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ Performance#getEntriesByName @@ lib.webworker.d.ts
+-getEntriesByName(name: string, type?: string): PerformanceEntryList;
++getEntriesByName(name: string, type?: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ Performance#getEntriesByType @@ lib.webworker.d.ts
+-getEntriesByType(type: string): PerformanceEntryList;
++getEntriesByType(type: "resource"): (PerformanceResourceTiming & (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds }) & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly transferSize: import("@branded-types/builtins").Bytes; readonly encodedBodySize: import("@branded-types/builtins").Bytes; readonly decodedBodySize: import("@branded-types/builtins").Bytes; })[];
++getEntriesByType(type: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntries @@ lib.webworker.d.ts
+-getEntries(): PerformanceEntryList;
++getEntries(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntriesByName @@ lib.webworker.d.ts
+-getEntriesByName(name: string, type?: string): PerformanceEntryList;
++getEntriesByName(name: string, type?: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserverEntryList#getEntriesByType @@ lib.webworker.d.ts
+-getEntriesByType(type: string): PerformanceEntryList;
++getEntriesByType(type: "resource"): (PerformanceResourceTiming & (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds }) & { readonly startTime: import("@branded-types/builtins").PerformanceTimestamp; readonly transferSize: import("@branded-types/builtins").Bytes; readonly encodedBodySize: import("@branded-types/builtins").Bytes; readonly decodedBodySize: import("@branded-types/builtins").Bytes; })[];
++getEntriesByType(type: string): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ PerformanceObserver#takeRecords @@ lib.webworker.d.ts
+-takeRecords(): PerformanceEntryList;
++takeRecords(): (PerformanceEntry & { readonly duration: import("@branded-types/builtins").Milliseconds })[];
+
+@@ WindowOrWorkerGlobalScope#setTimeout @@ lib.webworker.d.ts
+-setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ WindowOrWorkerGlobalScope#setInterval @@ lib.webworker.d.ts
+-setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ AnimationFrameProvider#requestAnimationFrame @@ lib.webworker.d.ts
+-requestAnimationFrame(callback: FrameRequestCallback): number;
++requestAnimationFrame(callback: FrameRequestCallback): import("@branded-types/builtins").AnimationFrameId;
+
+@@ requestAnimationFrame @@ lib.webworker.d.ts
+-declare function requestAnimationFrame(callback: FrameRequestCallback): number;
++declare function requestAnimationFrame(callback: FrameRequestCallback): import("@branded-types/builtins").AnimationFrameId;
+
+@@ AudioData#allocationSize @@ lib.webworker.d.ts
+-allocationSize(options: AudioDataCopyToOptions): number;
++allocationSize(options: AudioDataCopyToOptions): import("@branded-types/builtins").Bytes;
+
+@@ VideoFrame#allocationSize @@ lib.webworker.d.ts
+-allocationSize(options?: VideoFrameCopyToOptions): number;
++allocationSize(options?: VideoFrameCopyToOptions): import("@branded-types/builtins").Bytes;
+
+@@ StorageManager#estimate @@ lib.webworker.d.ts
+-estimate(): Promise<StorageEstimate>;
++estimate(): Promise<StorageEstimate & { quota?: import("@branded-types/builtins").Bytes; usage?: import("@branded-types/builtins").Bytes }>;
+
+@@ TextEncoder#encodeInto @@ lib.webworker.d.ts
+-encodeInto(source: string, destination: Uint8Array<ArrayBufferLike>): TextEncoderEncodeIntoResult;
++encodeInto(source: string, destination: Uint8Array<ArrayBufferLike>): TextEncoderEncodeIntoResult & { written: import("@branded-types/builtins").Bytes };
+
+@@ TextDecoder#decode @@ lib.webworker.d.ts
+-decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): string;
++decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): import("@branded-types/builtins").WellFormedString;
+
+@@ Blob#text @@ lib.webworker.d.ts
+-text(): Promise<string>;
++text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Body#text @@ lib.webworker.d.ts
+-text(): Promise<string>;
++text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Headers#[Symbol.iterator] @@ lib.webworker.d.ts
+-[Symbol.iterator](): HeadersIterator<[string, string]>;
++[Symbol.iterator](): HeadersIterator<[import("@branded-types/builtins").LowercaseHeaderName, string]>;
+
+@@ Headers#entries @@ lib.webworker.d.ts
+-entries(): HeadersIterator<[string, string]>;
++entries(): HeadersIterator<[import("@branded-types/builtins").LowercaseHeaderName, string]>;
+
+@@ Headers#keys @@ lib.webworker.d.ts
+-keys(): HeadersIterator<string>;
++keys(): HeadersIterator<import("@branded-types/builtins").LowercaseHeaderName>;
+
+@@ ImportMeta#resolve @@ lib.webworker.d.ts
+-resolve(specifier: string): string;
++resolve(specifier: string): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ WebGL2RenderingContextBase#getUniformBlockIndex @@ lib.webworker.d.ts
+-getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): GLuint;
++getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
+
+@@ Performance @@ lib.webworker.d.ts
+-timeOrigin: DOMHighResTimeStamp
++timeOrigin: import("@branded-types/builtins").EpochMilliseconds
+
+@@ PerformanceEntry @@ lib.webworker.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds
+
+@@ PerformanceResourceTiming @@ lib.webworker.d.ts
+-connectEnd: DOMHighResTimeStamp
++connectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-connectStart: DOMHighResTimeStamp
++connectStart: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupEnd: DOMHighResTimeStamp
++domainLookupEnd: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupStart: DOMHighResTimeStamp
++domainLookupStart: import("@branded-types/builtins").PerformanceTimestamp
+-fetchStart: DOMHighResTimeStamp
++fetchStart: import("@branded-types/builtins").PerformanceTimestamp
+-finalResponseHeadersStart: DOMHighResTimeStamp
++finalResponseHeadersStart: import("@branded-types/builtins").PerformanceTimestamp
+-firstInterimResponseStart: DOMHighResTimeStamp
++firstInterimResponseStart: import("@branded-types/builtins").PerformanceTimestamp
+-redirectEnd: DOMHighResTimeStamp
++redirectEnd: import("@branded-types/builtins").PerformanceTimestamp
+-redirectStart: DOMHighResTimeStamp
++redirectStart: import("@branded-types/builtins").PerformanceTimestamp
+-requestStart: DOMHighResTimeStamp
++requestStart: import("@branded-types/builtins").PerformanceTimestamp
+-responseEnd: DOMHighResTimeStamp
++responseEnd: import("@branded-types/builtins").PerformanceTimestamp
+-responseStart: DOMHighResTimeStamp
++responseStart: import("@branded-types/builtins").PerformanceTimestamp
+-secureConnectionStart: DOMHighResTimeStamp
++secureConnectionStart: import("@branded-types/builtins").PerformanceTimestamp
+-workerStart: DOMHighResTimeStamp
++workerStart: import("@branded-types/builtins").PerformanceTimestamp
+-transferSize: number
++transferSize: import("@branded-types/builtins").Bytes
+-encodedBodySize: number
++encodedBodySize: import("@branded-types/builtins").Bytes
+-decodedBodySize: number
++decodedBodySize: import("@branded-types/builtins").Bytes
+
+@@ PerformanceServerTiming @@ lib.webworker.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds
+
+@@ Event @@ lib.webworker.d.ts
+-timeStamp: DOMHighResTimeStamp
++timeStamp: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ Blob @@ lib.webworker.d.ts
+-size: number
++size: import("@branded-types/builtins").Bytes
+
+@@ EncodedAudioChunk @@ lib.webworker.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ EncodedVideoChunk @@ lib.webworker.d.ts
+-byteLength: number
++byteLength: import("@branded-types/builtins").Bytes
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ RTCDataChannel @@ lib.webworker.d.ts
+-bufferedAmount: number
++bufferedAmount: import("@branded-types/builtins").Bytes
+-maxPacketLifeTime: number | null
++maxPacketLifeTime: import("@branded-types/builtins").Milliseconds | null
+
+@@ WebTransportDatagramDuplexStream @@ lib.webworker.d.ts
+-maxDatagramSize: number
++maxDatagramSize: import("@branded-types/builtins").Bytes
+
+@@ GPUBuffer @@ lib.webworker.d.ts
+-size: GPUSize64Out
++size: import("@branded-types/builtins").Bytes
+
+@@ GPUSupportedLimits @@ lib.webworker.d.ts
+-maxBufferSize: number
++maxBufferSize: import("@branded-types/builtins").Bytes
+-maxUniformBufferBindingSize: number
++maxUniformBufferBindingSize: import("@branded-types/builtins").Bytes
+-maxStorageBufferBindingSize: number
++maxStorageBufferBindingSize: import("@branded-types/builtins").Bytes
+-maxComputeWorkgroupStorageSize: number
++maxComputeWorkgroupStorageSize: import("@branded-types/builtins").Bytes
+-maxColorAttachmentBytesPerSample: number
++maxColorAttachmentBytesPerSample: import("@branded-types/builtins").Bytes
+-maxVertexBufferArrayStride: number
++maxVertexBufferArrayStride: import("@branded-types/builtins").Bytes
+-minUniformBufferOffsetAlignment: number
++minUniformBufferOffsetAlignment: import("@branded-types/builtins").Bytes
+-minStorageBufferOffsetAlignment: number
++minStorageBufferOffsetAlignment: import("@branded-types/builtins").Bytes
+
+@@ PushSubscription @@ lib.webworker.d.ts
+-endpoint: string
++endpoint: import("@branded-types/builtins").AbsoluteUrl
+-expirationTime: EpochTimeStamp | null
++expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ ServiceWorker @@ lib.webworker.d.ts
+-scriptURL: string
++scriptURL: import("@branded-types/builtins").AbsoluteUrl
+
+@@ ServiceWorkerRegistration @@ lib.webworker.d.ts
+-scope: string
++scope: import("@branded-types/builtins").AbsoluteUrl
+
+@@ XMLHttpRequest @@ lib.webworker.d.ts
+-responseURL: string
++responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
+
+@@ URL @@ lib.webworker.d.ts
+-origin: string
++origin: import("@branded-types/builtins").Origin | "null"
+-href: string;
++get href(): import("@branded-types/builtins").AbsoluteUrl;
++set href(value: string);
+
+@@ AudioData @@ lib.webworker.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrame @@ lib.webworker.d.ts
+-duration: number | null
++duration: import("@branded-types/builtins").Microseconds | null
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ NavigatorLanguage @@ lib.webworker.d.ts
+-language: string
++language: import("@branded-types/builtins").LanguageTag
+-languages: ReadonlyArray<string>
++languages: ReadonlyArray<import("@branded-types/builtins").LanguageTag>
+
+@@ ImageTrack @@ lib.webworker.d.ts
+-frameCount: number
++frameCount: import("@branded-types/builtins").SafeInteger
+
+@@ ImageTrackList @@ lib.webworker.d.ts
+-selectedIndex: number
++selectedIndex: import("@branded-types/builtins").SafeInteger
+
+@@ GPUQuerySet @@ lib.webworker.d.ts
+-count: GPUSize32Out
++count: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTexture @@ lib.webworker.d.ts
+-mipLevelCount: GPUIntegerCoordinateOut
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-sampleCount: GPUSize32Out
++sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ URL#toString @@ lib.webworker.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URL#toJSON @@ lib.webworker.d.ts
+-toJSON(): string;
++toJSON(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ URLSearchParams#toString @@ lib.webworker.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").FormUrlEncoded;
+
+@@ btoa @@ lib.webworker.d.ts
+-declare function btoa(data: string): string;
++declare function btoa(data: string): import("@branded-types/builtins").Base64;
+
+@@ atob @@ lib.webworker.d.ts
+-declare function atob(data: string): string;
++declare function atob(data: string): import("@branded-types/builtins").WellFormedString;
+
+@@ WorkerLocation#toString @@ lib.webworker.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ WorkerLocation @@ lib.webworker.d.ts
+-href: string
++href: import("@branded-types/builtins").AbsoluteUrl
+-origin: string
++origin: import("@branded-types/builtins").Origin | "null"
+
+@@ Client @@ lib.webworker.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl
+
+@@ FileReaderSync#readAsDataURL @@ lib.webworker.d.ts
+-readAsDataURL(blob: Blob): string;
++readAsDataURL(blob: Blob): import("@branded-types/builtins").DataUrl;
+
+@@ FileReaderSync#readAsText @@ lib.webworker.d.ts
+-readAsText(blob: Blob, encoding?: string): string;
++readAsText(blob: Blob, encoding?: string): import("@branded-types/builtins").WellFormedString;
+
+@@ FileReaderSync#readAsBinaryString @@ lib.webworker.d.ts
+-readAsBinaryString(blob: Blob): string;
++readAsBinaryString(blob: Blob): import("@branded-types/builtins").WellFormedString;
+
+@@ FileSystemSyncAccessHandle#getSize @@ lib.webworker.d.ts
+-getSize(): number;
++getSize(): import("@branded-types/builtins").Bytes;
+
+@@ FileSystemSyncAccessHandle#read @@ lib.webworker.d.ts
+-read(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): number;
++read(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): import("@branded-types/builtins").Bytes;
+
+@@ FileSystemSyncAccessHandle#write @@ lib.webworker.d.ts
+-write(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): number;
++write(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): import("@branded-types/builtins").Bytes;
+
+@@ PerformanceResourceTiming @@ lib.webworker.d.ts
++PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;

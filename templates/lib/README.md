@@ -44,6 +44,8 @@ Then turn on `libReplacement`:
 }
 ```
 
+A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
+
 Requires TypeScript 7.1. With Node.js, add [`@branded-types/node`](https://github.com/all1ndev/branded-types/tree/main/packages/node#readme) as usual.
 
 ## Caveats

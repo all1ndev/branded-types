@@ -111,6 +111,8 @@ Not using Node.js? Leave `@types/node` out, skip step 2, and drop `"types": ["no
 }
 ```
 
+A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
+
 That's all: `Date.now()` is now an `EpochMilliseconds`.
 
 <details>

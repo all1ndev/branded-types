@@ -9,14 +9,14 @@ Each package replaces one of TypeScript's `@typescript/lib-*` packages: it holds
 ```ts
 Date.now(); // EpochMilliseconds
 JSON.stringify({ ok: true }); // Json
-new URL("https://example.com").toString(); // AbsoluteUrl, with the DOM lib
+new URL("https://example.com").toString(); // AbsoluteUrl, with the DOM lib or the worker lib
 ```
 
 Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release, for a new TypeScript release or a brand change. Every lib package and `@branded-types/lib` share one version, so a release of any of them is a release of all of them. A package's description names the TypeScript release it copies.
 
 ## Packages
 
-There's a package for each lib with a brand: `@branded-types/lib-es5`, `@branded-types/lib-es2015`, `@branded-types/lib-es2016`, `@branded-types/lib-es2017`, `@branded-types/lib-es2018`, `@branded-types/lib-es2020`, `@branded-types/lib-es2021`, `@branded-types/lib-es2022`, `@branded-types/lib-es2023`, `@branded-types/lib-es2024`, `@branded-types/lib-es2025`, `@branded-types/lib-es2026`, `@branded-types/lib-esnext` and `@branded-types/lib-dom`.
+There's a package for each lib with a brand: `@branded-types/lib-es5`, `@branded-types/lib-es2015`, `@branded-types/lib-es2016`, `@branded-types/lib-es2017`, `@branded-types/lib-es2018`, `@branded-types/lib-es2020`, `@branded-types/lib-es2021`, `@branded-types/lib-es2022`, `@branded-types/lib-es2023`, `@branded-types/lib-es2024`, `@branded-types/lib-es2025`, `@branded-types/lib-es2026`, `@branded-types/lib-esnext`, `@branded-types/lib-dom` and `@branded-types/lib-webworker`.
 
 Install all of them, whatever your `lib` setting. A `lib` loads every earlier one (`es2022` loads `es2021`, …, `es5`), and each brand is in the lib that declares its API: `Date`'s in es5, `Number.isSafeInteger`'s in es2015. TypeScript loads only the packages of the libs it uses, so the others cost nothing, and a lib whose package you leave out silently keeps its plain types.
 
@@ -58,7 +58,8 @@ npm i -D @branded-types/builtins \
   @typescript/lib-es2025@npm:@branded-types/lib-es2025@7.1 \
   @typescript/lib-es2026@npm:@branded-types/lib-es2026@7.1 \
   @typescript/lib-esnext@npm:@branded-types/lib-esnext@7.1 \
-  @typescript/lib-dom@npm:@branded-types/lib-dom@7.1
+  @typescript/lib-dom@npm:@branded-types/lib-dom@7.1 \
+  @typescript/lib-webworker@npm:@branded-types/lib-webworker@7.1
 ```
 
 Turn on `libReplacement`:
@@ -71,6 +72,8 @@ Turn on `libReplacement`:
 	}
 }
 ```
+
+A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
 
 With Node.js, add [`@branded-types/node`](https://github.com/all1ndev/branded-types/tree/main/packages/node#readme) as usual. Requires TypeScript 7.1.
 

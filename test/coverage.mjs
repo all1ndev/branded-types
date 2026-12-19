@@ -23,6 +23,8 @@ const copies = [
 		text: tests("test/es5", "test/es2024", "test/esnext", "test/dom"),
 	},
 	{ tables: ["node", "web"], text: tests("test", "test/node-dom") },
+	// The worker lib's copy: its own table. The dom and web entries it shares are tested above.
+	{ tables: ["webworker"], text: tests("test/webworker") },
 ];
 // Entries a test reaches without naming them, each with the test's text that does.
 /** @type {Record<string, string>} */

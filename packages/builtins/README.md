@@ -70,7 +70,8 @@ npm i -D @branded-types/builtins \
   @typescript/lib-es2025@npm:@branded-types/lib-es2025@7.1 \
   @typescript/lib-es2026@npm:@branded-types/lib-es2026@7.1 \
   @typescript/lib-esnext@npm:@branded-types/lib-esnext@7.1 \
-  @typescript/lib-dom@npm:@branded-types/lib-dom@7.1
+  @typescript/lib-dom@npm:@branded-types/lib-dom@7.1 \
+  @typescript/lib-webworker@npm:@branded-types/lib-webworker@7.1
 ```
 
 Then point `@types/node` in your dependencies at the same copy, in `package.json`:
@@ -105,6 +106,8 @@ Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_mod
 	}
 }
 ```
+
+A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
 
 ## Brands
 

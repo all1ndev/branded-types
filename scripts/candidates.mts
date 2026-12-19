@@ -152,23 +152,29 @@ const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidate
 fs.writeFileSync(empty, "");
 // However the script ends: a thrown error and --update's process.exit() included.
 process.on("exit", () => fs.rmSync(path.dirname(empty), { recursive: true, force: true }));
-const [project] = api
-	.createSnapshot({
-		createPrograms: [
-			{
-				rootFiles: [empty],
-				compilerOptions: {
-					lib: ["lib.esnext.d.ts", "lib.dom.d.ts"],
-					types: ["node"],
-					typeRoots: [path.join(root, "node_modules/@types")],
-					libReplacement: true,
+// The programs a user's project can be: the DOM lib with @types/node, and the worker lib, which
+// declares many of the DOM lib's types again and can't load with it.
+const programs = [
+	{ lib: ["lib.esnext.d.ts", "lib.dom.d.ts"], types: ["node"] },
+	{ lib: ["lib.esnext.d.ts", "lib.webworker.d.ts"], types: [] },
+].map((options) => {
+	const [project] = api
+		.createSnapshot({
+			createPrograms: [
+				{
+					rootFiles: [empty],
+					compilerOptions: {
+						...options,
+						typeRoots: [path.join(root, "node_modules/@types")],
+						libReplacement: true,
+					},
 				},
-			},
-		],
-	})
-	.getProjects();
-if (!project) throw new Error("TypeScript made no program of the root file");
-const { program } = project;
+			],
+		})
+		.getProjects();
+	if (!project) throw new Error("TypeScript made no program of the root file");
+	return project.program;
+});
 
 // Every declaration of a member, by key, so an API counts as branded when any overload is.
 type Member = {
@@ -183,78 +189,86 @@ const members = new Map<string, Member>();
 const hasModifier = (node: Declaration, kind: SyntaxKind): boolean =>
 	node.modifiers?.some((m: Declaration) => m.kind === kind) ?? false;
 
-for (const fileName of program.getSourceFileNames()) {
-	if (fileName === empty) continue;
-	const real = fs.realpathSync(fileName);
-	// A lib file TypeScript loads from its own folder, since no copy has a brand in it.
-	const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !real.startsWith(path.join(root, "packages"));
-	// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
-	// undici-types: the copy can't brand it.
-	if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
-	const source = program.getSourceFile(fileName);
-	if (!source) continue;
-	const text = source.text;
-	const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
-	const lineOf = (node: Declaration) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-	const textOf = (node: Declaration) => text.slice(node.getStart(source), node.end);
+// A file both programs load, as the ES libs are, is read once.
+const read = new Set<string>();
+for (const program of programs)
+	for (const fileName of program.getSourceFileNames()) {
+		if (fileName === empty) continue;
+		const real = fs.realpathSync(fileName);
+		if (read.has(real)) continue;
+		read.add(real);
+		// A lib file TypeScript loads from its own folder, since no copy has a brand in it.
+		const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !real.startsWith(path.join(root, "packages"));
+		// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
+		// undici-types: the copy can't brand it.
+		if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
+		const source = program.getSourceFile(fileName);
+		if (!source) continue;
+		const text = source.text;
+		const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
+		const lineOf = (node: Declaration) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+		const textOf = (node: Declaration) => text.slice(node.getStart(source), node.end);
 
-	const add = (key: string, owner: string, node: Declaration, typeNode: Declaration, kind: string) => {
-		if (!typeNode) return;
-		const typeText = textOf(typeNode);
-		const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
-		members.set(key, entry);
-		entry.declarations.push({
-			where: `${where}:${lineOf(node)}`,
-			type: typeText,
-			branded: branded(typeText),
-			readonly: kind === "getter" || hasModifier(node, SyntaxKind.ReadonlyKeyword),
-		});
-	};
+		const add = (key: string, owner: string, node: Declaration, typeNode: Declaration, kind: string) => {
+			if (!typeNode) return;
+			const typeText = textOf(typeNode);
+			const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
+			members.set(key, entry);
+			entry.declarations.push({
+				where: `${where}:${lineOf(node)}`,
+				type: typeText,
+				branded: branded(typeText),
+				readonly: kind === "getter" || hasModifier(node, SyntaxKind.ReadonlyKeyword),
+			});
+		};
 
-	// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
-	// namespaces. A global script has none.
-	const visit = (node: Declaration, scope: string[]) => {
-		if (is.isModuleDeclaration(node)) {
-			const name = is.isStringLiteral(node.name) ? node.name.text.replace(/^node:/, "") : node.name.text;
-			const inner = name === "global" ? [] : [...scope, name];
-			if (node.body) visit(node.body, inner);
-			return;
-		}
-		if (is.isModuleBlock(node) || is.isSourceFile(node)) {
-			for (const statement of node.statements) visit(statement, scope);
-			return;
-		}
-		if (is.isTypeAliasDeclaration(node) && !node.typeParameters?.length) {
-			const name = node.name.text;
-			const type = textOf(node.type);
-			aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
-			return;
-		}
-		if (is.isFunctionDeclaration(node) && node.name) {
-			add([...scope, node.name.text].join("."), scope.join("."), node, node.type, "function");
-			return;
-		}
-		if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
-			const owner = [...scope, node.name.text].join(".");
-			if (callerFilled.test(node.name.text)) return;
-			for (const member of node.members) {
-				// Every kind of member this reads has a name, which the type of a member in general doesn't.
-				const { name } = member as { name?: Declaration };
-				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name))) continue;
-				const key = `${owner}#${name.text}`;
-				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
-					add(key, owner, member, member.type, "method");
-				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
-				else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
-					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type)))
-						add(key, owner, member, member.type.type, "method");
-					else add(key, owner, member, member.type, "property");
+		// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
+		// namespaces. A global script has none.
+		const visit = (node: Declaration, scope: string[]) => {
+			if (is.isModuleDeclaration(node)) {
+				const name = is.isStringLiteral(node.name) ? node.name.text.replace(/^node:/, "") : node.name.text;
+				const inner = name === "global" ? [] : [...scope, name];
+				if (node.body) visit(node.body, inner);
+				return;
+			}
+			if (is.isModuleBlock(node) || is.isSourceFile(node)) {
+				for (const statement of node.statements) visit(statement, scope);
+				return;
+			}
+			if (is.isTypeAliasDeclaration(node) && !node.typeParameters?.length) {
+				const name = node.name.text;
+				const type = textOf(node.type);
+				aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
+				return;
+			}
+			if (is.isFunctionDeclaration(node) && node.name) {
+				add([...scope, node.name.text].join("."), scope.join("."), node, node.type, "function");
+				return;
+			}
+			if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
+				const owner = [...scope, node.name.text].join(".");
+				if (callerFilled.test(node.name.text)) return;
+				for (const member of node.members) {
+					// Every kind of member this reads has a name, which the type of a member in general doesn't.
+					const { name } = member as { name?: Declaration };
+					if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name))) continue;
+					const key = `${owner}#${name.text}`;
+					if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
+						add(key, owner, member, member.type, "method");
+					else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
+					else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
+						if (
+							member.type &&
+							(is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type))
+						)
+							add(key, owner, member, member.type.type, "method");
+						else add(key, owner, member, member.type, "property");
+					}
 				}
 			}
-		}
-	};
-	visit(source, []);
-}
+		};
+		visit(source, []);
+	}
 // Everything below works from what the loop collected.
 api.close();
 
