@@ -1,7 +1,9 @@
 // Lists APIs that are still plain in the copies but whose names suggest a brand: `mtimeNs` returning
 // a bigint, `pid` a number, `href` a string. A type that is an alias of one counts as it
 // (`GPUSize64Out` is a number), and an alias that says what the number is suggests a brand whatever
-// the name: `domComplete: DOMHighResTimeStamp`. A starting point for new table entries, not a list
+// the name: `domComplete: DOMHighResTimeStamp`. It reads the members of interfaces and classes, of
+// object types at any depth (`TestCoverage#summary.files.path`, through arrays and unions), and the
+// variables of modules and of the global scope (`http.maxHeaderSize`). A starting point for new table entries, not a list
 // to brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
 //
 // It loads the lib copies and the @types/node copy the way a user's program does (libReplacement on,
@@ -18,7 +20,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { SyntaxKind } from "typescript/ast";
+import { NodeFlags, SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
 import type { Declaration } from "./ast.mts";
@@ -54,6 +56,7 @@ const rules = [
 	// Sizes
 	{ type: "number", last: ["bytes", "size", "rss", "mark"], brand: "Bytes" },
 	{ type: "number", words: ["byte"], brand: "Bytes" },
+	{ type: "number", words: ["bytes"], brand: "Bytes" },
 	{ type: "number", last: ["kb", "kilobytes"], brand: "Kilobytes" },
 	// Identity
 	{ type: "number", last: ["pid", "ppid"], brand: "Pid" },
@@ -68,7 +71,11 @@ const rules = [
 	{ type: "number", last: ["index"], brand: "ZeroBased" },
 	{ type: "number", last: ["count"], brand: "SafeInteger" },
 	// Strings
-	{ type: "string", last: ["path", "dir", "dirname", "filename", "cwd", "homedir", "tmpdir"], brand: "AbsolutePath" },
+	{
+		type: "string",
+		last: ["path", "dir", "dirname", "file", "filename", "cwd", "homedir", "tmpdir", "directory"],
+		brand: "AbsolutePath",
+	},
 	{ type: "string", last: ["url", "href", "uri", "src", "referrer"], brand: "AbsoluteUrl" },
 	{ type: "string", last: ["origin"], brand: "Origin" },
 	{ type: "string", last: ["uuid"], brand: "UUID" },
@@ -96,6 +103,9 @@ const aliasRules: Record<string, string> = {
 // The inspector protocol's `…ParameterType` types are what a caller sends.
 const callerFilled =
 	/(Options|Init|Config|Configuration|Settings|Args|Arguments|Params|Parameters|ParameterType|Dictionary|Descriptor|Opts)$/;
+
+// A constant's name: `BYTES_PER_ELEMENT`, `HTTP_STATUS_REQUEST_TIMEOUT`.
+const constant = (name: string) => /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)+$/.test(name);
 
 const words = (name: string) =>
 	name
@@ -202,6 +212,9 @@ for (const program of programs)
 		// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
 		// undici-types: the copy can't brand it.
 		if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
+		// The @types/node copy's helper types restate upstream's types with brands: what they leave plain
+		// is upstream's, and shows up there.
+		if (real === path.join(root, "packages/node/branded.d.ts")) continue;
 		const source = program.getSourceFile(fileName);
 		if (!source) continue;
 		const text = source.text;
@@ -209,7 +222,14 @@ for (const program of programs)
 		const lineOf = (node: Declaration) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 		const textOf = (node: Declaration) => text.slice(node.getStart(source), node.end);
 
-		const add = (key: string, owner: string, node: Declaration, typeNode: Declaration, kind: string) => {
+		const add = (
+			key: string,
+			owner: string,
+			node: Declaration,
+			typeNode: Declaration,
+			kind: string,
+			isConst = false,
+		) => {
 			if (!typeNode) return;
 			const typeText = textOf(typeNode);
 			const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
@@ -218,10 +238,41 @@ for (const program of programs)
 				where: `${where}:${lineOf(node)}`,
 				type: typeText,
 				branded: branded(typeText),
-				readonly: kind === "getter" || hasModifier(node, SyntaxKind.ReadonlyKeyword),
+				readonly: kind === "getter" || isConst || hasModifier(node, SyntaxKind.ReadonlyKeyword),
 			});
 		};
 
+		// The members of an interface, a class or an object type, keyed after `prefix`: `fs.Stats#size`,
+		// and for a nested object type its path, `TestCoverage#summary.files.path`.
+		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[]): void => {
+			for (const member of list) {
+				// Every kind of member this reads has a name, which the type of a member in general doesn't.
+				const { name } = member as { name?: Declaration };
+				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name)) || constant(name.text)) continue;
+				const key = `${prefix}${name.text}`;
+				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
+					add(key, owner, member, member.type, "method");
+				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
+				else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
+					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type)))
+						add(key, owner, member, member.type.type, "method");
+					else {
+						add(key, owner, member, member.type, "property");
+						literals(key, member.type, true);
+					}
+				}
+			}
+		};
+		// The object types a type is made of, through unions, intersections, parentheses, arrays and
+		// type arguments (`Array<{ path: string }>`), visited as members of `key`.
+		const literals = (key: string, type: Declaration, nested = false): void => {
+			if (!type) return;
+			if (is.isTypeLiteralNode(type)) visitMembers(key, nested ? `${key}.` : `${key}#`, type.members);
+			else if (is.isUnionOrIntersectionTypeNode(type)) for (const t of type.types) literals(key, t, nested);
+			else if (is.isParenthesizedTypeNode(type) || is.isTypeOperatorNode(type)) literals(key, type.type, nested);
+			else if (is.isArrayTypeNode(type)) literals(key, type.elementType, nested);
+			else if (is.isTypeReferenceNode(type)) for (const t of type.typeArguments ?? []) literals(key, t, nested);
+		};
 		// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
 		// namespaces. A global script has none.
 		const visit = (node: Declaration, scope: string[]) => {
@@ -235,10 +286,34 @@ for (const program of programs)
 				for (const statement of node.statements) visit(statement, scope);
 				return;
 			}
-			if (is.isTypeAliasDeclaration(node) && !node.typeParameters?.length) {
+			if (is.isTypeAliasDeclaration(node)) {
 				const name = node.name.text;
-				const type = textOf(node.type);
-				aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
+				if (!node.typeParameters?.length) {
+					const type = textOf(node.type);
+					aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
+				}
+				if (!callerFilled.test(name)) literals([...scope, name].join("."), node.type);
+				return;
+			}
+			// `declare var origin: string`, `const maxHeaderSize: number`. Not the `constants` a module
+			// exports: they are a protocol's or a library's (`ZSTD_c_jobSize`), which no brand describes.
+			if (is.isVariableStatement(node)) {
+				const isConst = (node.declarationList.flags & NodeFlags.Const) !== 0;
+				for (const d of node.declarationList.declarations) {
+					if (
+						!is.isIdentifier(d.name) ||
+						!d.type ||
+						constant(d.name.text) ||
+						[...scope, d.name.text].includes("constants")
+					)
+						continue;
+					const key = [...scope, d.name.text].join(".");
+					if (is.isFunctionTypeNode(d.type)) add(key, scope.join("."), d, d.type.type, "function");
+					else {
+						add(key, scope.join("."), d, d.type, "variable", isConst);
+						literals(key, d.type);
+					}
+				}
 				return;
 			}
 			if (is.isFunctionDeclaration(node) && node.name) {
@@ -248,23 +323,7 @@ for (const program of programs)
 			if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
 				const owner = [...scope, node.name.text].join(".");
 				if (callerFilled.test(node.name.text)) return;
-				for (const member of node.members) {
-					// Every kind of member this reads has a name, which the type of a member in general doesn't.
-					const { name } = member as { name?: Declaration };
-					if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name))) continue;
-					const key = `${owner}#${name.text}`;
-					if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
-						add(key, owner, member, member.type, "method");
-					else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
-					else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
-						if (
-							member.type &&
-							(is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type))
-						)
-							add(key, owner, member, member.type.type, "method");
-						else add(key, owner, member, member.type, "property");
-					}
-				}
+				visitMembers(owner, `${owner}#`, node.members);
 			}
 		};
 		visit(source, []);
@@ -290,7 +349,7 @@ for (const entry of members.values()) {
 	if (!brands.length) continue;
 	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(first.where);
 	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
-	const writable = entry.kind === "property" && !plain.some((d) => d.readonly);
+	const writable = (entry.kind === "property" || entry.kind === "variable") && !plain.some((d) => d.readonly);
 	if (writable && lib) continue;
 	const notes = [];
 	if (writable) notes.push("writable");

@@ -1711,6 +1711,28 @@ const checkPass = (
 			`export const original${i}: ${original} = branded${i};`,
 		]),
 	];
+	// And that it keeps every property of upstream's type, at any depth: a type written out
+	// (`details: { duration_ms: Milliseconds; … }`) that leaves out an optional property of upstream's
+	// still narrows it, but code that reads the property would no longer compile. `Missing` is the
+	// properties it lacks, as a path, up to a few levels deep.
+	lines.push(
+		'type Missing<O, B, Depth extends unknown[] = []> = Depth["length"] extends 6 ? never',
+		"\t: O extends (...args: never[]) => unknown ? never",
+		"\t: O extends object",
+		"\t\t? | Exclude<keyof O, keyof NonNullable<B>>",
+		"\t\t\t| { [K in keyof O & keyof NonNullable<B>]-?: Missing<O[K], NonNullable<B>[K], [...Depth, K]> extends infer M",
+		"\t\t\t\t\t? [M] extends [never] ? never : `${K & (string | number)}.${M & (string | number)}`",
+		"\t\t\t\t\t: never; }[keyof O & keyof NonNullable<B>]",
+		"\t\t: never;",
+	);
+	const wholeLine = new Map(
+		checks.map(({ key, name, original }, i) => [
+			lines.push(
+				`export const whole${i}: [Missing<${original}, typeof branded${i}>] extends [never] ? true : Missing<${original}, typeof branded${i}> = true;`,
+			),
+			`${label}: ${key}${key === name ? "" : `#${name}`}: the brand leaves out properties upstream's type has`,
+		]),
+	);
 	// Each on a line of its own, so an error's line says which property it is about.
 	const parityLine = new Map(
 		parity.map(({ type, property, text, message }, i) => {
@@ -1829,6 +1851,7 @@ const checkPass = (
 		ok = rest.length === 0;
 		if (rest.length) console.error(rest.join("\n"));
 		for (const [line, message] of parityLine) if (report.includes(`check.mts(${line},`)) console.error(message);
+		for (const [line, message] of wholeLine) if (report.includes(`check.mts(${line},`)) console.error(message);
 		for (const { key, corrects, set, parts } of sets.values()) {
 			// A call upstream doesn't take is none it could type better.
 			if (parts.has("expected")) continue;

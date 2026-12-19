@@ -6,10 +6,12 @@ import type { Settings } from "node:http2";
 import type { AddressInfo } from "node:net";
 import type { EventLoopUtilization, PerformanceEntry, PerformanceResourceTiming } from "node:perf_hooks";
 import type { StatementResultingChanges } from "node:sqlite";
+import type { EventData } from "node:test";
 import type { PeerCertificate } from "node:tls";
 import type { CallSiteObject } from "node:util";
 import type { HeapSpaceStatistics, HeapStatistics } from "node:v8";
 import type {
+	AbsolutePath,
 	Base64,
 	Base64Url,
 	BigIntNanoseconds,
@@ -27,6 +29,7 @@ import type {
 	OneBased,
 	PerformanceTimestamp,
 	Port,
+	SafeInteger,
 	Seconds,
 	Uid,
 	WellFormedString,
@@ -151,3 +154,123 @@ export type ZeroBasedSourceMapping<T> = T & {
 // Stack trace positions count from 1.
 export type OneBasedPosition<T> = T & { lineNumber: OneBased; columnNumber: OneBased };
 export type BrandedCallSite = OneBasedPosition<CallSiteObject>;
+
+// The details and the summaries a test reporter's events carry. Written out, rather than as upstream's
+// type with brands on top, since the copy brands the very properties upstream types them with: a
+// property can't name its own type. --check fails when one leaves out a property upstream's has.
+export type BrandedTestCompleteDetails = {
+	/** Whether the test passed or not. */
+	passed: boolean;
+	/** The duration of the test in milliseconds. */
+	duration_ms: Milliseconds;
+	/** An error wrapping the error thrown by the test if it did not pass. */
+	error?: EventData.Error;
+	/** The type of the test, used to denote whether this is a suite. */
+	type?: "suite" | "test";
+};
+export type BrandedTestFailDetails = {
+	/** The duration of the test in milliseconds. */
+	duration_ms: Milliseconds;
+	/** An error wrapping the error thrown by the test. */
+	error: EventData.Error;
+	/** The type of the test, used to denote whether this is a suite. */
+	type?: "suite" | "test";
+	/** The attempt number of the test run, present only when using the `--test-rerun-failures` flag. */
+	attempt?: number;
+};
+export type BrandedTestPassDetails = {
+	/** The duration of the test in milliseconds. */
+	duration_ms: Milliseconds;
+	/** The type of the test, used to denote whether this is a suite. */
+	type?: "suite" | "test";
+	/** The attempt number of the test run, present only when using the `--test-rerun-failures` flag. */
+	attempt?: number;
+	/** The attempt number the test passed on, present only when using the `--test-rerun-failures` flag. */
+	passed_on_attempt?: number;
+};
+export type BrandedTestCounts = {
+	/** The number of cancelled tests. */
+	cancelled: SafeInteger;
+	/** The number of failed tests. */
+	failed: SafeInteger;
+	/** The number of passed tests. */
+	passed: SafeInteger;
+	/** The number of skipped tests. */
+	skipped: SafeInteger;
+	/** The number of suites run. */
+	suites: SafeInteger;
+	/** The number of tests run, excluding suites. */
+	tests: SafeInteger;
+	/** The number of TODO tests. */
+	todo: SafeInteger;
+	/** The number of top level tests and suites. */
+	topLevel: SafeInteger;
+};
+type CoverageCounts = {
+	/** The total number of lines. */
+	totalLineCount: SafeInteger;
+	/** The total number of branches. */
+	totalBranchCount: SafeInteger;
+	/** The total number of functions. */
+	totalFunctionCount: SafeInteger;
+	/** The number of covered lines. */
+	coveredLineCount: SafeInteger;
+	/** The number of covered branches. */
+	coveredBranchCount: SafeInteger;
+	/** The number of covered functions. */
+	coveredFunctionCount: SafeInteger;
+	/** The percentage of lines covered. */
+	coveredLinePercent: number;
+	/** The percentage of branches covered. */
+	coveredBranchPercent: number;
+	/** The percentage of functions covered. */
+	coveredFunctionPercent: number;
+};
+export type BrandedCoverageSummary = {
+	/** An array of coverage reports for individual files. */
+	files: Array<
+		CoverageCounts & {
+			/** The absolute path of the file. */
+			path: AbsolutePath;
+			/** An array of functions representing function coverage. */
+			functions: Array<{
+				/** The name of the function. */
+				name: string;
+				/** The line number where the function is defined. */
+				line: OneBased;
+				/** The number of times the function was called. */
+				count: SafeInteger;
+			}>;
+			/** An array of branches representing branch coverage. */
+			branches: Array<{
+				/** The line number where the branch is defined. */
+				line: OneBased;
+				/** The number of times the branch was taken. */
+				count: SafeInteger;
+			}>;
+			/** An array of lines representing line numbers and the number of times they were covered. */
+			lines: Array<{
+				/** The line number. */
+				line: OneBased;
+				/** The number of times the line was covered. */
+				count: SafeInteger;
+			}>;
+		}
+	>;
+	/** An object containing whether or not the coverage for each coverage type. */
+	thresholds: {
+		/** The function coverage threshold. */
+		function: number;
+		/** The branch coverage threshold. */
+		branch: number;
+		/** The line coverage threshold. */
+		line: number;
+	};
+	/** An object containing a summary of coverage for all files. */
+	totals: CoverageCounts;
+	/**
+	 * The working directory when code coverage began. This is useful for displaying relative path names
+	 * in case the tests changed the working directory of the Node.js process.
+	 */
+	workingDirectory: AbsolutePath;
+};

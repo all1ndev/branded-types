@@ -3,6 +3,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import crypto from "node:crypto";
 import dgram from "node:dgram";
+import http, { maxHeaderSize } from "node:http";
 import http2 from "node:http2";
 import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
@@ -257,6 +258,41 @@ testPlan.count satisfies B.Integer;
 testPlan.line satisfies B.OneBased | undefined;
 declare const testSummary: EventData.TestSummary;
 testSummary.duration_ms satisfies B.Milliseconds;
+testSummary.file satisfies B.AbsolutePath | undefined;
+// @ts-expect-error undefined for a whole run's summary
+testSummary.file satisfies B.AbsolutePath;
+testSummary.counts.tests satisfies B.SafeInteger;
+testSummary.counts.topLevel satisfies B.SafeInteger;
+testStart.file satisfies B.AbsolutePath | undefined;
+testStart.entryFile satisfies B.AbsolutePath | undefined;
+declare const testOutput: EventData.TestStdout | EventData.TestStderr;
+// @ts-expect-error the file as the runner was given it, which can be relative
+testOutput.file satisfies B.AbsolutePath;
+declare const testDone: EventData.TestComplete | EventData.TestFail | EventData.TestPass;
+testDone.details.duration_ms satisfies B.Milliseconds;
+declare const testPass: EventData.TestPass;
+testPass.details.passed_on_attempt satisfies number | undefined;
+// @ts-expect-error a count of attempts
+testPass.details.passed_on_attempt satisfies B.SafeInteger | undefined;
+declare const testFail: EventData.TestFail;
+testFail.details.error satisfies EventData.Error;
+declare const testCoverage: EventData.TestCoverage;
+const { files: coveredFiles, totals: coverageTotals } = testCoverage.summary;
+testCoverage.summary.workingDirectory satisfies B.AbsolutePath;
+coverageTotals.totalLineCount satisfies B.SafeInteger;
+coverageTotals.coveredFunctionCount satisfies B.SafeInteger;
+// @ts-expect-error a percentage
+coverageTotals.coveredLinePercent satisfies B.SafeInteger;
+coveredFiles[0]?.path satisfies B.AbsolutePath | undefined;
+coveredFiles[0]?.coveredBranchCount satisfies B.SafeInteger | undefined;
+coveredFiles[0]?.lines[0]?.line satisfies B.OneBased | undefined;
+coveredFiles[0]?.branches[0]?.count satisfies B.SafeInteger | undefined;
+coveredFiles[0]?.functions[0]?.line satisfies B.OneBased | undefined;
+// @ts-expect-error the caller's threshold, a percentage
+testCoverage.summary.thresholds.line satisfies B.OneBased;
+
+maxHeaderSize satisfies B.Bytes;
+http.maxHeaderSize satisfies B.Bytes;
 
 navigator.language satisfies B.LanguageTag;
 navigator.languages satisfies readonly B.LanguageTag[];

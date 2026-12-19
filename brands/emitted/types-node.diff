@@ -827,6 +827,10 @@
 -getRawHeaderNames(): string[];
 +getRawHeaderNames(): import("@branded-types/builtins").HeaderName[];
 
+@@ http.maxHeaderSize @@ http.d.ts
+-http.maxHeaderSize: number
++http.maxHeaderSize: import("@branded-types/builtins").Bytes
+
 @@ http2.getDefaultSettings @@ http2.d.ts
 -function getDefaultSettings(): Settings;
 +function getDefaultSettings(): import("./branded.js").BrandedSettings;
@@ -1176,6 +1180,10 @@
 +line: import("@branded-types/builtins").OneBased
 -column: number
 +column: import("@branded-types/builtins").OneBased
+-file: string
++file: import("@branded-types/builtins").AbsolutePath
+-entryFile: string
++entryFile: import("@branded-types/builtins").AbsolutePath
 
 @@ test.test.EventData.TestPlan @@ test.d.ts
 -count: number
@@ -1186,6 +1194,8 @@
 +testId: import("@branded-types/builtins").TestId
 -parentId: number | undefined
 +parentId: import("@branded-types/builtins").TestId | undefined
+-details: { passed: boolean; duration_ms: number; error?: Error; type?: "suite" | "test"; }
++details: import("./branded.js").BrandedTestCompleteDetails
 
 @@ test.test.EventData.TestDequeue @@ test.d.ts
 -testId: number
@@ -1204,6 +1214,8 @@
 +testId: import("@branded-types/builtins").TestId
 -parentId: number | undefined
 +parentId: import("@branded-types/builtins").TestId | undefined
+-details: { duration_ms: number; error: Error; type?: "suite" | "test"; attempt?: number; }
++details: import("./branded.js").BrandedTestFailDetails
 
 @@ test.test.EventData.TestLog @@ test.d.ts
 -testId: number
@@ -1216,6 +1228,8 @@
 +testId: import("@branded-types/builtins").TestId
 -parentId: number | undefined
 +parentId: import("@branded-types/builtins").TestId | undefined
+-details: { duration_ms: number; type?: "suite" | "test"; attempt?: number; passed_on_attempt?: number; }
++details: import("./branded.js").BrandedTestPassDetails
 
 @@ test.test.EventData.TestStart @@ test.d.ts
 -testId: number
@@ -1226,6 +1240,14 @@
 @@ test.test.EventData.TestSummary @@ test.d.ts
 -duration_ms: number
 +duration_ms: import("@branded-types/builtins").Milliseconds
+-file: string | undefined
++file: import("@branded-types/builtins").AbsolutePath | undefined
+-counts: { cancelled: number; failed: number; passed: number; skipped: number; suites: number; tests: number; todo: number; topLevel: number; }
++counts: import("./branded.js").BrandedTestCounts
+
+@@ test.test.EventData.TestCoverage @@ test.d.ts
+-summary: { files: Array<{ path: string; totalLineCount: number; totalBranchCount: number; totalFunctionCount: number; coveredLineCount: number; coveredBranchCount: number; coveredFunctionCount: number; coveredLinePercent: number; coveredBranchPercent: number; coveredFunctionPercent: number; functions: Array<{ name: string; line: number; count: number; }>; branches: Array<{ line: number; count: number; }>; lines: Array<{ line: number; count: number; }>; }>; thresholds: { function: number; branch: number; line: number; }; totals: { totalLineCount: number; totalBranchCount: number; totalFunctionCount: number; coveredLineCount: number; coveredBranchCount: number; coveredFunctionCount: number; coveredLinePercent: number; coveredBranchPercent: number; coveredFunctionPercent: number; }; workingDirectory: string; }
++summary: import("./branded.js").BrandedCoverageSummary
 
 @@ fs.ReadStream @@ fs.d.ts
 -bytesRead: number
