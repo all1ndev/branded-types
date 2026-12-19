@@ -361,6 +361,8 @@ type Probe = { key: string; signature: string; corrects: string | undefined } & 
 			parameters: string[];
 			split: string[][];
 			returns: string;
+			// The signature as an interface can declare it, with what `this` means written out.
+			member: string;
 	  }
 );
 type CheckedProbe = Exclude<Probe, { skipped: string }>;
@@ -373,6 +375,9 @@ type Copy = {
 	checks: Check[];
 	parity: Parity[];
 	probes: Probe[];
+	// Upstream's own overloads of the APIs the tables brand, for what --check asks of the copy: that
+	// it takes each call upstream takes, and types its result no less.
+	originals: Probe[];
 	snapshot: { file: string; text: string };
 	config: { options: CompilerOptions };
 };
@@ -660,9 +665,17 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// signature written from memory can't take an argument upstream doesn't, nor return a brand for
 	// what upstream types as something else.
 	const probes: Probe[] = [];
+	const upstreamOverloads: Probe[] = [];
 	const typeText = (type: Parameters<Checker["typeToString"]>[0]) =>
 		checker.typeToString(type, undefined, TypeFormatFlags.UseFullyQualifiedType | TypeFormatFlags.NoTruncation);
-	const addProbe = (key: string, entry: SignaturesEntry, signature: string, site: Site, origin: Declaration) => {
+	const addProbe = (
+		key: string,
+		entry: SignaturesEntry,
+		signature: string,
+		site: Site,
+		origin: Declaration,
+		probes: Probe[],
+	) => {
 		// The type parameters of the API's type, which upstream's type and the signature both name.
 		const owner =
 			site.interface && declarationsOf(site.interface).find((d: Declaration) => d.typeParameters?.length);
@@ -723,7 +736,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		};
 		// A type predicate is checked as what a call gives: a boolean, or nothing for an assertion.
 		if (!declaration.type) return fail(key, target.name, `${signature} returns no type`);
-		const predicate = text(declaration.type).match(/^(asserts\s+)?[\w$]+(\s+is\s|$)/);
+		const predicate = is.isTypePredicateNode(declaration.type) ? declaration.type : undefined;
 		const returned = spelled(declaration.type);
 		// Each parameter as a tuple element, and the members of a parameter that is a union: upstream
 		// may take each in an overload of its own, as Temporal.Duration#total takes a unit or options.
@@ -752,7 +765,14 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			parameters: parameters.map((p) => p.whole),
 			// Tried when upstream doesn't take the unions whole.
 			split: combinations.length > 1 && combinations.length <= 32 ? combinations : [],
-			returns: predicate ? (predicate[1] ? "void" : "boolean") : returned,
+			returns: predicate ? (predicate.assertsModifier ? "void" : "boolean") : returned,
+			member: `${own.length ? `<${own.map((p) => p.text).join(", ")}>` : ""}(${declaration.parameters
+				.map(
+					(p, j) =>
+						// By position, but for `this`: upstream names a parameter `arguments`, which a module can't.
+						`${p.dotDotDotToken ? "..." : ""}${p.name.getText() === "this" ? "this" : `p${j}`}${p.questionToken ? "?" : ""}: ${p.type ? spelled(p.type) : "any"}`,
+				)
+				.join(", ")}): ${predicate ? text(declaration.type) : returned}`,
 		});
 	};
 
@@ -954,7 +974,13 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			return;
 		}
 
-		for (const signature of entry.signatures) addProbe(key, entry, signature, site, originals[0]);
+		for (const signature of entry.signatures) addProbe(key, entry, signature, site, originals[0], probes);
+		// Upstream's overloads in the order TypeScript tries them: a later declaration of an interface
+		// puts its overloads before an earlier one's.
+		const blocks = [...new Set(originals.map((d: Declaration) => d.parent))].reverse();
+		for (const block of blocks)
+			for (const original of originals.filter((d: Declaration) => d.parent === block))
+				addProbe(key, entry, signatureText(original), site, original, upstreamOverloads);
 		const wrap = (t: string) => `declare function f${t};`;
 		if (inherited) {
 			if (!entry.signatures) return fail(key, target.name, "inherits the method; list its signatures");
@@ -1185,6 +1211,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			checks,
 			parity,
 			probes,
+			originals: upstreamOverloads,
 			snapshot,
 			config,
 		};
@@ -1227,7 +1254,16 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	files.set(target.helpers, fs.readFileSync(path.join(root, target.templates, target.helpers), "utf8"));
 	files.set("package.json", versioned(target.out, manifest, upstream.version, files));
 	files.set("README.md", generatedReadme(path.join(target.templates, "README.md")));
-	return { outFile: path.join(root, target.out), files, checks, parity, probes, snapshot, config };
+	return {
+		outFile: path.join(root, target.out),
+		files,
+		checks,
+		parity,
+		probes,
+		originals: upstreamOverloads,
+		snapshot,
+		config,
+	};
 };
 
 // The folder TypeScript loads its lib files from.
@@ -1569,7 +1605,7 @@ const writeCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => {
 };
 
 // Type-checks the copy on its own, and that every branded type narrows the one it replaces.
-const checkCopy = (target: Target, { outFile: out, files, checks, parity, config }: Copy) => {
+const checkCopy = (target: Target, { outFile: out, files, checks, parity, probes, originals, config }: Copy) => {
 	const file = path.join(path.dirname(empty), "check.mts");
 	const lines = [
 		"export {};",
@@ -1586,8 +1622,73 @@ const checkCopy = (target: Target, { outFile: out, files, checks, parity, config
 			return [lines.length, message];
 		}),
 	);
-	fs.writeFileSync(file, lines.join("\n"));
-	const options = { ...config.options, noEmit: true, declaration: false, emitDeclarationOnly: false };
+	// The copy types no call less than upstream does. For each branded API, `like` has upstream's
+	// overloads, written out again from upstream's own text in the order TypeScript tries them, and
+	// `copy` is the API as the copy declares it. Each is called with every list of arguments either
+	// side declares: upstream's overloads' parameters and the branded signatures', whole and with one
+	// member of each union at a time. Where upstream takes the call, the copy has to take it too, and
+	// give a type that upstream's result includes. A branded overload goes before upstream's, so one
+	// that took a call from a later, more exact overload of upstream's would give that call a wider
+	// type. (TypeScript itself tries an overload with a literal parameter first, in `like` as in the
+	// copy, which is what keeps `getContext("2d")` exact under a branded `getContext(id: string)`.)
+	type OverloadPart = "expected" | "call" | "fits";
+	const overloadLine = new Map<
+		number,
+		{ key: string; corrects: string | undefined; set: string; part: OverloadPart }
+	>();
+	const isChecked = (probe: Probe): probe is CheckedProbe => probe.skipped === undefined;
+	const list = (items: string[]) => (items.length ? `<${items.join(", ")}>` : "");
+	lines.push(...Array.from({ length: 8 }, (_, j) => `interface Some${j} { readonly some${j}: true }`));
+	const branded = Map.groupBy(probes.filter(isChecked), (probe) => probe.key);
+	[...Map.groupBy(originals.filter(isChecked), (probe) => probe.key)].forEach(([key, overloads], i) => {
+		const [first] = overloads;
+		if (!first) return;
+		const ownerDeclared = first.ownerParameters.map(
+			(p) => p.name + (p.constraint ? ` extends ${p.constraint}` : ""),
+		);
+		const ownerGiven = first.ownerParameters.map((p, j) => p.constraint ?? `Some${j}`);
+		lines.push(`// ${key}`);
+		lines.push(`interface Copy${i}${list(ownerDeclared)} { f: ${first.upstream}; }`);
+		lines.push(`declare const copy${i}: Copy${i}${list(ownerGiven)}["f"];`);
+		lines.push(`interface Like${i}${list(ownerDeclared)} {`);
+		for (const overload of overloads) lines.push(`\tf${overload.member};`);
+		lines.push(`}`, `declare const like${i}: Like${i}${list(ownerGiven)};`);
+		let n = 0;
+		for (const probe of [...overloads, ...(branded.get(key) ?? [])]) {
+			const declared = [...ownerDeclared, ...probe.own.map((p) => p.text)];
+			const given = [...first.ownerParameters, ...probe.own].map((p, j) => p.constraint ?? `Some${j}`);
+			for (const set of [probe.parameters, ...probe.split]) {
+				const id = `${i}_${n++}`;
+				const said = { key, corrects: probe.corrects, set: `(${set.join(", ")})` };
+				lines.push(`type Set${id}${list(declared)} = [${set.join(", ")}];`);
+				lines.push(`declare const set${id}: Set${id}${list(given)};`);
+				overloadLine.set(lines.push(`const expected${id} = like${i}.f(...set${id});`), {
+					...said,
+					part: "expected",
+				});
+				overloadLine.set(lines.push(`const got${id} = copy${i}(...set${id});`), { ...said, part: "call" });
+				overloadLine.set(lines.push(`export const fits${id}: typeof expected${id} = got${id};`), {
+					...said,
+					part: "fits",
+				});
+			}
+		}
+	});
+	// The branded signatures name the copy's helper types, which the copy's own files import.
+	const helpers =
+		target.name === "types-node" &&
+		`import(${JSON.stringify(path.join(out, target.helpers).replace(/\.d\.ts$/, ".js"))})`;
+	const text = lines.join("\n");
+	fs.writeFileSync(file, helpers ? text.replaceAll(`import("${helpersPlaceholder}")`, helpers) : text);
+	const options = {
+		...config.options,
+		noEmit: true,
+		declaration: false,
+		emitDeclarationOnly: false,
+		// The check declares a type parameter for each one an overload's type could name.
+		noUnusedLocals: false,
+		noUnusedParameters: false,
+	};
 	delete options.isolatedDeclarations;
 	delete options.rootDir;
 	delete options.outDir;
@@ -1619,12 +1720,51 @@ const checkCopy = (target: Target, { outFile: out, files, checks, parity, config
 		...program.getSyntacticDiagnostics(),
 		...program.getSemanticDiagnostics(),
 	];
+	let ok = diagnostics.length === 0;
 	if (diagnostics.length) {
 		const report = formatDiagnostics(diagnostics, api).trim();
-		console.error(report);
+		// An argument list's lines are the check's own: what they say is said below, by the entry.
+		const sets = new Map<
+			string,
+			{ key: string; corrects: string | undefined; set: string; parts: Map<OverloadPart, string> }
+		>();
+		const rest = [];
+		for (const block of report.split(/\n(?=\S)/)) {
+			const [, line, message = ""] = block.match(/check\.mts\((\d+),\d+\): error (TS\d+: [^]*)/) ?? [];
+			const found = overloadLine.get(Number(line));
+			if (!found) {
+				rest.push(block);
+				continue;
+			}
+			const id = `${found.key} ${found.set}`;
+			const entry = sets.get(id) ?? { ...found, parts: new Map<OverloadPart, string>() };
+			sets.set(id, entry);
+			if (!entry.parts.has(found.part)) entry.parts.set(found.part, message.replace(/\s*\n\s*/g, " "));
+		}
+		ok = rest.length === 0;
+		if (rest.length) console.error(rest.join("\n"));
 		for (const [line, message] of parityLine) if (report.includes(`check.mts(${line},`)) console.error(message);
+		for (const { key, corrects, set, parts } of sets.values()) {
+			// A call upstream doesn't take is none it could type better.
+			if (parts.has("expected")) continue;
+			const call = parts.get("call");
+			const fits = parts.get("fits");
+			// An entry's `corrects` says why its signatures give what upstream's types don't.
+			if (call === undefined && (fits === undefined || corrects)) continue;
+			console.error(
+				call === undefined
+					? `${target.name}: ${key}: called with ${set}, the copy gives a type that upstream's doesn't include: ${fits}`
+					: `${target.name}: ${key}: upstream takes a call with ${set}, and the copy doesn't: ${call}`,
+			);
+			ok = false;
+		}
 	}
-	return diagnostics.length === 0;
+	for (const probe of originals) {
+		if (probe.skipped === undefined) continue;
+		console.error(`${probe.skipped}, so the copy can't be checked against upstream's ${probe.signature}`);
+		ok = false;
+	}
+	return ok;
 };
 
 // Type-checks each branded signature against upstream, which the copy's own check can't: there, the

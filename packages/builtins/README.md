@@ -131,7 +131,7 @@ See **[API.md](API.md)** for every branded API.
 
 ## How it works
 
-The brands are written into copies of the declarations TypeScript already loads: its lib files for the ES and DOM brands, and `@types/node` for the Node ones. A branded overload goes before the originals, so calls try it first (see [Caveats](#caveats) for one exception), and replaces the original with the same parameters. Every other original signature stays, so plain arguments still type-check. In the `@types/node` copy, properties such as `fs.Stats#size` and `import.meta.dirname` are branded too.
+The brands are written into copies of the declarations TypeScript already loads: its lib files for the ES and DOM brands, and `@types/node` for the Node ones. A branded overload goes before the originals, so calls try it first (see [Caveats](#caveats) for one exception), and replaces the original with the same parameters. Every other original signature stays, so plain arguments still type-check. The copies never type a call less than the originals do: whatever the originals accept, the copies accept, with a result at least as exact, and the build checks that for every branded API. In the `@types/node` copy, properties such as `fs.Stats#size` and `import.meta.dirname` are branded too.
 
 Brands are erased at compile time.
 
