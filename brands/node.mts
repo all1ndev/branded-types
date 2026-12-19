@@ -576,6 +576,10 @@ export default {
 		signatures: ["(): LowercaseHeaderName[]"],
 	},
 	"http.ClientRequest#getRawHeaderNames": { signatures: ["(): HeaderName[]"] },
+	"http.maxHeaderSize": {
+		comment: "A getter with no setter: --max-http-header-size sets it, 16 KiB by default.",
+		constant: "Bytes",
+	},
 	"http2.getDefaultSettings": { signatures: ["(): BrandedSettings"] },
 	"http2.getUnpackedSettings": { signatures: ["(buf: Uint8Array): BrandedSettings"] },
 	"dns/promises.lookup": {
@@ -802,22 +806,55 @@ export default {
 		properties: { filePath: "AbsolutePath | undefined" },
 	},
 	"test.test.SuiteContext": { properties: { filePath: "AbsolutePath | undefined" } },
+	// test:stdout and test:stderr give the file as the runner was given it, so TestStdout#file and
+	// TestStderr#file stay plain.
 	"test.test.EventData.LocationInfo": {
-		comment: "Where a reporter's event says the test is defined, counted from 1 as in a stack trace.",
-		properties: { line: "OneBased", column: "OneBased" },
+		comment:
+			"Where a reporter's event says the test is defined: its file, and the entry file of the process that ran it, and a line and column counted from 1 as in a stack trace.",
+		properties: { line: "OneBased", column: "OneBased", file: "AbsolutePath", entryFile: "AbsolutePath" },
 	},
 	"test.test.EventData.TestPlan": { properties: { count: "Integer" } },
 	"test.test.EventData.TestComplete": {
 		comment: "parentId is the enclosing test's id.",
-		properties: { testId: "TestId", parentId: "TestId | undefined" },
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestCompleteDetails",
+		},
 	},
 	"test.test.EventData.TestDequeue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
 	"test.test.EventData.TestEnqueue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
-	"test.test.EventData.TestFail": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestFail": {
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestFailDetails",
+		},
+	},
 	"test.test.EventData.TestLog": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
-	"test.test.EventData.TestPass": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestPass": {
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestPassDetails",
+		},
+	},
 	"test.test.EventData.TestStart": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
-	"test.test.EventData.TestSummary": { properties: { duration_ms: "Milliseconds" } },
+	"test.test.EventData.TestSummary": {
+		comment: "file is undefined for the summary of a whole run.",
+		properties: {
+			duration_ms: "Milliseconds",
+			file: "AbsolutePath | undefined",
+			counts: "BrandedTestCounts",
+		},
+	},
+	"test.test.EventData.TestCoverage": {
+		comment:
+			"Absolute paths, counts of lines, branches and functions, and lines counted from 1. The percentages stay plain.",
+		properties: {
+			summary: "BrandedCoverageSummary",
+		},
+	},
 	"fs.ReadStream": { properties: { bytesRead: "Bytes" } },
 	"fs.WriteStream": { properties: { bytesWritten: "Bytes" } },
 	"fs/promises.FileHandle": { properties: { fd: "FileDescriptor" } },

@@ -21,6 +21,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHistogram, monitorEventLoopDelay } from "node:perf_hooks";
 import { run } from "node:test";
+import type { TestEvent } from "node:test/reporters";
 import tls from "node:tls";
 import util from "node:util";
 import { threadId, Worker } from "node:worker_threads";
@@ -197,6 +198,7 @@ check("Nanoseconds", delays.max);
 check("BigIntNanoseconds", delays.minBigInt);
 
 // Sizes
+check("Bytes", http.maxHeaderSize);
 check("Bytes", stats.size);
 check("Bytes", Buffer.byteLength("é"));
 check("Bytes", os.totalmem());
@@ -311,9 +313,36 @@ check("ClusterWorkerId", clusterWorker.id);
 clusterWorker.kill();
 await once(clusterWorker, "exit");
 const testFile = path.join(scratch, "a.test.mjs");
-fs.writeFileSync(testFile, 'import { test } from "node:test";\ntest("a", () => {});\n');
-for await (const event of run({ files: [testFile], isolation: "none" }))
-	if (event.type === "test:start") check("TestId", event.data.testId);
+fs.writeFileSync(path.join(scratch, "a.mjs"), "export const a = (x) => {\n\tif (x) return 1;\n\treturn 2;\n};\n");
+fs.writeFileSync(testFile, 'import { test } from "node:test";\nimport { a } from "./a.mjs";\ntest("a", () => a(1));\n');
+// The stream's own type yields any, so the events are given the type reporters take.
+const testEvents: AsyncIterable<TestEvent> = run({ files: [testFile], isolation: "none", coverage: true });
+for await (const event of testEvents) {
+	if (event.type === "test:start") {
+		check("TestId", event.data.testId);
+		if (event.data.file !== undefined) check("AbsolutePath", event.data.file);
+	}
+	if (event.type === "test:pass" || event.type === "test:complete")
+		check("Milliseconds", event.data.details.duration_ms);
+	if (event.type === "test:summary") {
+		if (event.data.file !== undefined) check("AbsolutePath", event.data.file);
+		for (const n of Object.values(event.data.counts)) check("SafeInteger", n);
+	}
+	if (event.type === "test:coverage") {
+		const { files, totals, workingDirectory } = event.data.summary;
+		check("AbsolutePath", workingDirectory);
+		check("SafeInteger", totals.totalLineCount);
+		check("SafeInteger", totals.coveredBranchCount);
+		for (const file of files.filter((f) => f.path.startsWith(scratch))) {
+			check("AbsolutePath", file.path);
+			check("SafeInteger", file.coveredFunctionCount);
+			for (const { line, count } of [...file.functions, ...file.branches, ...file.lines]) {
+				check("OneBased", line);
+				check("SafeInteger", count);
+			}
+		}
+	}
+}
 fs.rmSync(scratch, { recursive: true });
 const h2Server = http2.createServer().listen(0, "127.0.0.1");
 h2Server.on("stream", (stream: http2.ServerHttp2Stream) => {
