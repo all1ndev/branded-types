@@ -1,0 +1,34 @@
+import type { Table } from "./types.mts";
+
+// APIs only TypeScript's "webworker" lib declares, written into its copy. The worker lib also gets
+// every entry of dom.mts and web.mts whose API it has: it declares most of the DOM lib's types again.
+
+const bytes = (parameters: string) => ({ signatures: [`(${parameters}): Bytes`] });
+
+export default {
+	"WorkerLocation#toString": { signatures: ["(): AbsoluteUrl"] },
+	"WorkerLocation": {
+		comment:
+			'A worker\'s location is read-only, so href is branded as it is. An opaque origin, as a worker made from a data: URL has, is the string "null".',
+		properties: { href: "AbsoluteUrl", origin: 'Origin | "null"' },
+	},
+	"Client": {
+		comment: "The URL a service worker's client was created with.",
+		properties: { url: "AbsoluteUrl" },
+	},
+	"FileReaderSync#readAsDataURL": { signatures: ["(blob: Blob): DataUrl"] },
+	"FileReaderSync#readAsText": {
+		comment: "Decoded as Blob#text() is, with any encoding: invalid sequences become U+FFFD.",
+		signatures: ["(blob: Blob, encoding?: string): WellFormedString"],
+	},
+	"FileReaderSync#readAsBinaryString": {
+		comment: "One code unit per byte, each at most 0xFF, so there are no lone surrogates.",
+		signatures: ["(blob: Blob): WellFormedString"],
+	},
+	"FileSystemSyncAccessHandle#getSize": {
+		comment: "The file's size, and how many bytes a read or a write moved.",
+		...bytes(""),
+	},
+	"FileSystemSyncAccessHandle#read": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
+	"FileSystemSyncAccessHandle#write": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
+} satisfies Table;

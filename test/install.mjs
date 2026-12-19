@@ -50,19 +50,23 @@ try {
 		const project = path.join(tmp, manager);
 		fs.mkdirSync(project);
 		fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ name: "project", private: true }));
-		fs.writeFileSync(
-			path.join(project, "tsconfig.json"),
-			JSON.stringify({
-				compilerOptions: {
-					lib: ["esnext", "dom"],
-					types: [],
-					libReplacement: true,
-					strict: true,
-					noEmit: true,
-				},
-				files: ["index.ts"],
-			}),
-		);
+		// A page's project and a worker's: the DOM lib and the worker lib can't load together, and
+		// between them they load every copy.
+		const configs = { "tsconfig.json": "dom", "tsconfig.worker.json": "webworker" };
+		for (const [file, lib] of Object.entries(configs))
+			fs.writeFileSync(
+				path.join(project, file),
+				JSON.stringify({
+					compilerOptions: {
+						lib: ["esnext", lib],
+						types: [],
+						libReplacement: true,
+						strict: true,
+						noEmit: true,
+					},
+					files: ["index.ts"],
+				}),
+			);
 		fs.writeFileSync(
 			path.join(project, "index.ts"),
 			[
@@ -82,16 +86,17 @@ try {
 			);
 			run("pnpm", ["add", "-D", builtins, bundleTarball], project);
 		}
-		const listed = run(
-			process.execPath,
-			[path.join(root, "node_modules/typescript/bin/tsc"), "-p", project, "--listFiles"],
-			project,
-		);
 		const loaded = new Set(
-			listed
-				.split("\n")
-				.filter(Boolean)
-				.map((f) => fs.realpathSync(path.resolve(project, f))),
+			Object.keys(configs).flatMap((file) =>
+				run(
+					process.execPath,
+					[path.join(root, "node_modules/typescript/bin/tsc"), "-p", file, "--listFiles"],
+					project,
+				)
+					.split("\n")
+					.filter(Boolean)
+					.map((f) => fs.realpathSync(path.resolve(project, f))),
+			),
 		);
 		for (const { name, folder } of copies) {
 			const installed = path.join(project, "node_modules", name);

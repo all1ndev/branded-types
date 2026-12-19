@@ -2,7 +2,9 @@
 // "fs.readFileSync"); scripts/generate.mts finds where each supported version declares it.
 
 // The copies a table can be written into, as scripts/generate.mts names them in each target's `only`.
-export type Target = "lib" | "node";
+// "webworker" is the worker lib's copy, which the DOM and web tables are written into as well: an
+// entry that doesn't fit it lists the others in `only`.
+export type Target = "lib" | "node" | "webworker";
 
 // An entry is one of these kinds, and never two: the generator reads only the first it finds.
 type Kinds = {

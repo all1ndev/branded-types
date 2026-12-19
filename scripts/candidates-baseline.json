@@ -21,6 +21,7 @@
 	"ErrorEvent#filename",
 	"ErrorEvent#lineno",
 	"EventSource#url",
+	"ExtendableMessageEvent#origin",
 	"File#webkitRelativePath",
 	"FileSystemEntry#fullPath",
 	"GPUAdapterInfo#subgroupMaxSize",

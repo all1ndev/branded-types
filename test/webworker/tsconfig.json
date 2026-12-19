@@ -1,0 +1,9 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"types": [],
+		"lib": ["es2024", "webworker"],
+		"libReplacement": true
+	},
+	"include": ["index.mts"]
+}

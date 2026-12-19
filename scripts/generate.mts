@@ -50,9 +50,14 @@ type NodeTarget = CopyOf & {
 	helpers: string;
 	packageName: string;
 };
+// A lib that declares another lib's types again and can't load with it, as "webworker" does the
+// DOM's: the lib target's `shared` tables are written into it too, each entry where it has the API,
+// and `tables` are its own.
+type LibVariant = { name: string; lib: string[]; shared: string[]; tables: string[]; only: TargetName };
 type LibTarget = CopyOf & {
 	name: "lib";
 	lib: string[];
+	also: LibVariant[];
 	folderPrefix: string;
 	packagePrefix: string;
 	readme: string;
@@ -95,6 +100,17 @@ const targets: Target[] = [
 		// Every lib a table brands, and no @types/node; the copy comes from the lib folder of the
 		// installed TypeScript.
 		lib: ["esnext", "dom"],
+		// The worker lib declares most of the DOM lib's types again, so the DOM and web tables apply
+		// to it wherever it has the API. It can't load with the DOM lib, so it is a pass of its own.
+		also: [
+			{
+				name: "webworker",
+				lib: ["esnext", "webworker"],
+				shared: ["brands/dom.mts", "brands/web.mts"],
+				tables: ["brands/webworker.mts"],
+				only: "webworker",
+			},
+		],
 		types: [],
 		// Each package goes in packages/lib-<lib>, with a copy of this README.
 		out: "packages",
@@ -134,6 +150,11 @@ if (unknown.length) {
 const verifying = flags.verify || flags.frozen;
 
 class EntryError extends Error {}
+// An entry whose API the copy's upstream doesn't have. A lib that shares another's tables skips it.
+class MissingError extends EntryError {}
+function missing(key: string, target: string, message: string): never {
+	throw new MissingError(`${target}: ${key}: ${message}`);
+}
 // A declared function, with the type it returns written: what follows a call then knows what the
 // call ruled out.
 function fail(key: string, target: string, message: string): never {
@@ -372,14 +393,29 @@ type Emitted = { key: string; file: string; label: string; removed: string; inse
 type Copy = {
 	outFile: string;
 	files: Map<string, string>;
+	snapshot: { file: string; text: string };
+	passes: Pass[];
+};
+// What --check asks of a copy, for one set of libs it is written for: the lib copies are written
+// once for the DOM lib and once for the worker lib, which can't load in one program.
+type Pass = {
+	// The name a message gives the copy.
+	label: string;
 	checks: Check[];
 	parity: Parity[];
 	probes: Probe[];
 	// Upstream's own overloads of the APIs the tables brand, for what --check asks of the copy: that
 	// it takes each call upstream takes, and types its result no less.
 	originals: Probe[];
-	snapshot: { file: string; text: string };
 	config: { options: CompilerOptions };
+};
+// A pass, and what it writes: the edits of the lib files, for the lib target to make packages of
+// once every pass has run, or the files of the @types/node copy.
+type Generated = {
+	pass: Pass;
+	snapshotLines: string[];
+	lib?: { edits: Map<string, Edit[]>; edited: (file: string, text: string) => string };
+	files?: Map<string, string>;
 };
 // A package released with others at one version: its folder, its package.json without a version,
 // and the files it publishes.
@@ -430,7 +466,7 @@ function locate(
 					.getPropertiesOfType(declared)
 					.find((p) => declarationsOf(p).some((d: Declaration) => d.name?.getText() === name))
 			: checker.getPropertyOfType(declared, name);
-		return member ?? fail(key, target, `${type.name} has no member named ${name}`);
+		return member ?? missing(key, target, `${type.name} has no member named ${name}`);
 	};
 	// `symbol` is what code calls: the method or function, or for a constant its interface.
 	const method = (type: TsSymbol, name: string): Site => {
@@ -463,11 +499,11 @@ function locate(
 	let current =
 		module ??
 		global(first, asType ? SymbolFlags.Type | SymbolFlags.Namespace : SymbolFlags.Value) ??
-		fail(key, target, `no module or global named ${first}`);
+		missing(key, target, `no module or global named ${first}`);
 
 	if (asType) {
 		for (const segment of segments)
-			current = exportOf(current, segment) ?? fail(key, target, `no type named ${path}`);
+			current = exportOf(current, segment) ?? missing(key, target, `no type named ${path}`);
 		if (!isType(current)) fail(key, target, `${path} is not an interface or class`);
 		return instanceMember === undefined ? { interface: current } : method(current, instanceMember);
 	}
@@ -475,7 +511,7 @@ function locate(
 	for (const segment of segments) {
 		if (isNamespace(current)) {
 			owner = undefined;
-			current = exportOf(current, segment) ?? fail(key, target, `no export named ${segment}`);
+			current = exportOf(current, segment) ?? missing(key, target, `no export named ${segment}`);
 		} else {
 			owner = typeOf(current);
 			current = memberOf(owner, segment);
@@ -509,13 +545,17 @@ function locate(
 // Brands are written as `import("@branded-types/builtins").X` and helpers as
 // `import("./branded.js").X` (or "../branded.js"), so a global script stays a script; every other name must resolve where upstream declares the API. The tables'
 // comments stay out: the copy differs from upstream only in its types.
-const generateCopy = async (target: Target): Promise<Copy> => {
+const generatePass = async (target: Target, variant?: LibVariant): Promise<Generated> => {
 	const loaded = loadConfig(target.config);
+	// The name messages give the copy, the tables written into it, and the `only` name its entries go by.
+	const label = variant?.name ?? target.name;
+	const tables = variant ? [...variant.shared, ...variant.tables] : target.tables;
+	const only = variant?.only ?? target.only;
 	const config = {
 		...loaded,
 		options: {
 			...loaded.options,
-			...(target.name === "lib" && { lib: target.lib.map((l) => `lib.${l}.d.ts`) }),
+			...(target.name === "lib" && { lib: (variant ?? target).lib.map((l) => `lib.${l}.d.ts`) }),
 			...(target.types && { types: target.types }),
 		},
 	};
@@ -582,7 +622,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			if (reference.getStart(source) < covered) continue;
 			const args = (reference.typeArguments ?? []).map((a) => a.getText(source));
 			if (args.length !== alias.parameters.length)
-				fail(key, target.name, `${id.text} takes ${alias.parameters.length} type arguments`);
+				fail(key, label, `${id.text} takes ${alias.parameters.length} type arguments`);
 			const start = reference.getStart(source) - before.length;
 			edits.push([start, reference.end - before.length, `(${instantiate(alias, args)})`]);
 			covered = reference.end;
@@ -615,7 +655,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 					resolveSymbol(checker.resolveName(name, SymbolFlags.Type | SymbolFlags.Namespace, node, false));
 				const meant = resolveAt(origin);
 				if (!meant) {
-					if (!globalTypes.has(name)) fail(key, target.name, `unknown name ${name}`);
+					if (!globalTypes.has(name)) fail(key, label, `unknown name ${name}`);
 					continue;
 				}
 				const here = origin === at ? meant : resolveAt(at);
@@ -628,7 +668,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				const exported =
 					module && checker.getExportsOfModule(module).some((e) => e.name === (namespaces[0] ?? name));
 				if (block === "global" ? !namespaces.length : !exported)
-					fail(key, target.name, `${name} is private to "${block}"`);
+					fail(key, label, `${name} is private to "${block}"`);
 				edits.push([start, start, [...(module ? [`import("${block}")`] : []), ...namespaces, ""].join(".")]);
 			}
 		}
@@ -637,6 +677,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 
 	// Edits per upstream file, and members to add per interface declaration.
 	const edits = new Map<string, Edit[]>();
+	let lenient = false;
 	// What each entry writes, for the snapshot: the text an edit takes out of upstream's file and the
 	// text it puts in, after a `label` when the text alone wouldn't say what it is of.
 	const emitted: Emitted[] = [];
@@ -735,7 +776,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			return (spelling + source.text.slice(from, node.end)).replace(/\s*\n\s*/g, " ");
 		};
 		// A type predicate is checked as what a call gives: a boolean, or nothing for an assertion.
-		if (!declaration.type) return fail(key, target.name, `${signature} returns no type`);
+		if (!declaration.type) return fail(key, label, `${signature} returns no type`);
 		const predicate = is.isTypePredicateNode(declaration.type) ? declaration.type : undefined;
 		const returned = spelled(declaration.type);
 		// Each parameter as a tuple element, and the members of a parameter that is a union: upstream
@@ -743,7 +784,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const parameters = declaration.parameters
 			.filter((p) => p.name.getText() !== "this")
 			.map((p) => {
-				if (!p.type) return fail(key, target.name, `${signature} has a parameter without a type`);
+				if (!p.type) return fail(key, label, `${signature} has a parameter without a type`);
 				let type = p.type;
 				while (is.isParenthesizedTypeNode(type)) type = type.type;
 				const members =
@@ -781,11 +822,11 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	const written = new Map<string, { key: string; brands: object }>();
 
 	const brandProperties = (key: string, entry: PropertiesEntry) => {
-		const site = locate(project, key, target.name, { type: true });
+		const site = locate(project, key, label, { type: true });
 		const own = declarationsOf(site.interface).filter(
 			(d: Declaration) => (is.isInterfaceDeclaration(d) || is.isClassDeclaration(d)) && ours(d),
 		);
-		if (!own.length) fail(key, target.name, `${upstreamName} doesn't declare ${site.interface.name}`);
+		if (!own.length) fail(key, label, `${upstreamName} doesn't declare ${site.interface.name}`);
 		const declared = checker.getDeclaredTypeOfSymbol(site.interface);
 		const settled = settledProperties.get(site.interface.name) ?? new Set();
 		settledProperties.set(site.interface.name, settled);
@@ -793,7 +834,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const getters = entry.getters ?? {};
 		const brands = { ...entry.properties, ...getters };
 		for (const name of Object.keys(getters))
-			if (name in entry.properties) fail(key, target.name, `${name} is in both \`properties\` and \`getters\``);
+			if (name in entry.properties) fail(key, label, `${name} is in both \`properties\` and \`getters\``);
 		for (const name of [...Object.keys(brands), ...Object.keys(entry.plain ?? {})]) settled.add(name);
 		// A type another copy declares too (the DOM lib's Blob and node:buffer's) carries the same
 		// brands in both, or one's objects stop fitting the other's type. A property left plain here
@@ -807,33 +848,35 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				if (here === branded || (here === undefined && entry.plain?.[name])) continue;
 				fail(
 					key,
-					target.name,
+					label,
 					here === undefined
 						? `${twin.table} brands ${twin.key}#${name} as ${branded}: brand it here too, or say why not in \`plain\``
 						: `brands ${name} as ${here}, but ${twin.table} brands ${twin.key}#${name} as ${branded}`,
 				);
 			}
 		for (const name of Object.keys(entry.plain ?? {})) {
-			if (name in brands) fail(key, target.name, `${name} is both branded and in \`plain\``);
-			if (!elsewhere.has(name)) fail(key, target.name, `\`plain\` lists ${name}, which no other table brands`);
+			if (name in brands) fail(key, label, `${name} is both branded and in \`plain\``);
+			if (!elsewhere.has(name)) fail(key, label, `\`plain\` lists ${name}, which no other table brands`);
 		}
 		for (const [name, branded] of Object.entries(brands)) {
-			const property =
-				checker.getPropertyOfType(declared, name) ??
-				fail(key, target.name, `${site.interface.name} has no property named ${name}`);
+			const property = checker.getPropertyOfType(declared, name);
+			if (!property) {
+				if (lenient) continue;
+				fail(key, label, `${site.interface.name} has no property named ${name}`);
+			}
 			const declarations = declarationsOf(property);
 			if (Object.hasOwn(getters, name)) {
 				// A writable property becomes a getter of the brand and a setter of the declared type.
 				const [d, ...others] = declarations;
 				if (!d || others.length || !(is.isPropertySignatureDeclaration(d) || is.isPropertyDeclaration(d)))
-					fail(key, target.name, `${name} is not a property declared once, which \`getters\` is for`);
+					fail(key, label, `${name} is not a property declared once, which \`getters\` is for`);
 				if (d.modifiers?.some((m: Declaration) => m.kind === SyntaxKind.ReadonlyKeyword))
-					fail(key, target.name, `${name} is read-only: brand it in \`properties\``);
+					fail(key, label, `${name} is read-only: brand it in \`properties\``);
 				if (d.modifiers?.length || d.postfixToken || !d.type)
-					fail(key, target.name, `${name} can't be declared as a getter and a setter`);
-				if (!ours(d)) fail(key, target.name, `${name} is declared outside ${upstreamName}`);
+					fail(key, label, `${name} can't be declared as a getter and a setter`);
+				if (!ours(d)) fail(key, label, `${name} is declared outside ${upstreamName}`);
 				if (!own.some((o) => sameNode(o, d.parent)))
-					fail(key, target.name, `${name} is inherited: \`getters\` takes a property the type declares`);
+					fail(key, label, `${name} is inherited: \`getters\` takes a property the type declares`);
 				const text = qualify(key, branded);
 				checks.push({ key, name, text, original: typeText(checker.getTypeOfSymbol(property)) });
 				const source = d.getSourceFile();
@@ -856,13 +899,13 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				(declarations.some(is.isGetAccessorDeclaration) &&
 					declarations.some((d: Declaration) => !is.isGetAccessorDeclaration(d)))
 			)
-				fail(key, target.name, `${name} is not a property or a getter without a setter`);
-			if (!declarations.every(ours)) fail(key, target.name, `${name} is declared outside ${upstreamName}`);
+				fail(key, label, `${name} is not a property or a getter without a setter`);
+			if (!declarations.every(ours)) fail(key, label, `${name} is declared outside ${upstreamName}`);
 			const isReadonly = (d: Declaration) =>
 				is.isGetAccessorDeclaration(d) ||
 				d.modifiers?.some((m: Declaration) => m.kind === SyntaxKind.ReadonlyKeyword);
 			if (target.name === "lib" && target.readonlyProperties && !declarations.every(isReadonly))
-				fail(key, target.name, `${name} is writable: brand only read-only properties`);
+				fail(key, label, `${name} is writable: brand only read-only properties`);
 			const text = qualify(key, branded);
 			// Fully qualified, so a type the module keeps to itself (http2's Settings) still resolves.
 			const original = checker.typeToString(
@@ -873,7 +916,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			checks.push({ key, name, text, original });
 			const declaredHere = declarations.filter((d: Declaration) => own.some((o) => sameNode(o, d.parent)));
 			for (const d of declaredHere) {
-				if (!d.type) fail(key, target.name, `${name} has no declared type`);
+				if (!d.type) fail(key, label, `${name} has no declared type`);
 				addEdit(d, { start: d.type.getStart(d.getSourceFile()), end: d.type.end, text, label: `${name}: ` });
 			}
 			if (declaredHere.length) continue;
@@ -905,11 +948,10 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const symbol = module
 			? checker.getExportsOfModule(module).find((s) => s.name === exported)
 			: checker.getSymbolsInScope(scope, SymbolFlags.Variable).find((s) => s.name === key);
-		if (!symbol)
-			fail(key, target.name, module ? `is not a constant that ${first} exports` : "is not a global constant");
+		if (!symbol) fail(key, label, module ? `is not a constant that ${first} exports` : "is not a global constant");
 		const declarations = declarationsOf(symbol).filter(is.isVariableDeclaration);
 		if (!declarations.length || !declarations.every(ours))
-			fail(key, target.name, `is not a variable declared in ${upstreamName}`);
+			fail(key, label, `is not a variable declared in ${upstreamName}`);
 		const text = qualify(key, entry.constant);
 		const original = checker.typeToString(
 			checker.getTypeOfSymbol(symbol),
@@ -918,22 +960,22 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		);
 		checks.push({ key, name: key, text, original });
 		for (const d of declarations) {
-			if (!d.type) fail(key, target.name, "has no declared type");
+			if (!d.type) fail(key, label, "has no declared type");
 			addEdit(d, { start: d.type.getStart(d.getSourceFile()), end: d.type.end, text, label: `${key}: ` });
 		}
 	};
 
 	const brandSignatures = (key: string, entry: SignaturesEntry | ReturnsEntry) => {
-		const site = locate(project, key, target.name);
+		const site = locate(project, key, label);
 		const originals = site.declarations;
-		if (!originals.length) fail(key, target.name, "has no original declaration");
+		if (!originals.length) fail(key, label, "has no original declaration");
 		// A method the key's type inherits, like the global URL's toString from Object or the global
 		// TextDecoder's decode from util's, is added to that type's own interface. The DOM
 		// lib declares some of these types too, and its plain members must still match their base.
 		const inherited =
 			site.kind === "method" &&
 			!originals.some((d: Declaration) => declarationsOf(site.interface).some((o) => sameNode(o, d.parent)));
-		if (!inherited && !originals.every(ours)) fail(key, target.name, `is declared outside ${upstreamName}`);
+		if (!inherited && !originals.every(ours)) fail(key, label, `is declared outside ${upstreamName}`);
 		// Two keys typed by one interface, like statSync and lstatSync with StatSyncFn.
 		const where = (d: Declaration) => `${d.getSourceFile().fileName}:${d.pos}`;
 		const id = [...(inherited ? [where(declarationsOf(site.interface)[0])] : []), ...originals.map(where)].join();
@@ -941,7 +983,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const sameSite = written.get(id);
 		if (sameSite) {
 			if (JSON.stringify(sameSite.brands) !== JSON.stringify(brands))
-				fail(key, target.name, `brands ${site.name} differently than ${sameSite.key}`);
+				fail(key, label, `brands ${site.name} differently than ${sameSite.key}`);
 			return;
 		}
 		written.set(id, { key, brands });
@@ -950,7 +992,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		const { returns } = entry;
 		if (returns) {
 			const kept = originals.filter((d: Declaration) => d.type && returnsOnly(d.type, returns));
-			if (!kept.length) fail(key, target.name, `no overload returns only ${Object.keys(returns).join(", ")}`);
+			if (!kept.length) fail(key, label, `no overload returns only ${Object.keys(returns).join(", ")}`);
 			const swap = Object.fromEntries(
 				Object.entries(returns).map(([name, branded]) => [name, qualify(key, branded, { at })]),
 			);
@@ -983,11 +1025,11 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 				addProbe(key, entry, signatureText(original), site, original, upstreamOverloads);
 		const wrap = (t: string) => `declare function f${t};`;
 		if (inherited) {
-			if (!entry.signatures) return fail(key, target.name, "inherits the method; list its signatures");
+			if (!entry.signatures) return fail(key, label, "inherits the method; list its signatures");
 			const own = declarationsOf(site.interface).filter(
 				(d: Declaration) => is.isInterfaceDeclaration(d) && ours(d),
 			);
-			if (!own.length) fail(key, target.name, `${upstreamName} doesn't declare ${site.interface.name}`);
+			if (!own.length) fail(key, label, `${upstreamName} doesn't declare ${site.interface.name}`);
 			const last = originals.at(-1);
 			const listed = [...entry.signatures];
 			if (parametersKey(listed.at(-1) ?? "") !== parametersKey(signatureText(last)))
@@ -1063,7 +1105,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// The property entries of the tables this copy doesn't read, by the name of the type each brands.
 	const twins = new Map<string, { key: string; table: string; properties: Record<string, string> }[]>();
 	for (const other of targets)
-		for (const tableFile of other.tables.filter((t) => !target.tables.includes(t))) {
+		for (const tableFile of other.tables.filter((t) => !tables.includes(t))) {
 			const { default: table } = await loadTable(tableFile);
 			for (const [key, value] of Object.entries(table))
 				for (const entry of [value].flat()) {
@@ -1089,11 +1131,13 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			failures.push(error.message);
 		}
 	};
-	for (const tableFile of target.tables) {
+	for (const tableFile of tables) {
+		// A table this lib shares with another takes effect where the lib has the entry's API.
+		lenient = variant?.shared.includes(tableFile) ?? false;
 		const { default: table, prelude = "" } = await loadTable(tableFile);
 		for (const key of Object.keys(table))
 			attempt(() => {
-				if (tableOf.has(key)) fail(key, target.name, `is in both ${tableOf.get(key)} and ${tableFile}`);
+				if (tableOf.has(key)) fail(key, label, `is in both ${tableOf.get(key)} and ${tableFile}`);
 				tableOf.set(key, tableFile);
 			});
 		// Prelude aliases, like `type BrandedUUID = UUID` for text inside "node:crypto", are written
@@ -1109,14 +1153,18 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 			}
 		for (const [key, value] of Object.entries(table))
 			attempt(() => {
-				const variants = [value].flat().filter((e) => !e.only || e.only.includes(target.only));
-				if (variants.length > 1) fail(key, target.name, "has more than one entry for this target");
+				const variants = [value].flat().filter((e) => !e.only || e.only.includes(only));
+				if (variants.length > 1) fail(key, label, "has more than one entry for this target");
 				const [entry] = variants;
 				if (!entry) return;
 				entryKey = key;
-				if (entry.properties) brandProperties(key, entry);
-				else if (entry.constant !== undefined) brandConstant(key, entry);
-				else brandSignatures(key, entry);
+				try {
+					if (entry.properties) brandProperties(key, entry);
+					else if (entry.constant !== undefined) brandConstant(key, entry);
+					else brandSignatures(key, entry);
+				} catch (error) {
+					if (!(lenient && error instanceof MissingError)) throw error;
+				}
 			});
 	}
 	entryKey = undefined;
@@ -1148,7 +1196,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 					type: name,
 					property,
 					text,
-					message: `${target.name}: ${name}: ${twin.table} brands ${twin.key}#${property} as ${branded}: brand it here too, or say why not in \`plain\``,
+					message: `${label}: ${name}: ${twin.table} brands ${twin.key}#${property} as ${branded}: brand it here too, or say why not in \`plain\``,
 				});
 			}
 	}
@@ -1174,11 +1222,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// The snapshot: under each entry's key and upstream's file, what the entry takes out (-) and puts
 	// in (+), a declaration a line, without the comments. Committed, so that a change to a table or to
 	// the generator shows in review as what it changes in the copy, which itself isn't committed.
-	const snapshotLines = [
-		`# What scripts/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
-		"# and upstream's file, the text it takes out (-) and the text it puts in (+).",
-		"# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.",
-	];
+	const snapshotLines: string[] = [];
 	const oneLine = (text: string) => withoutComments(text).replace(/\s+/g, " ").trim();
 	let heading;
 	for (const { key, file, label, removed, inserted } of emitted) {
@@ -1190,7 +1234,6 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		for (const line of withoutComments(local(inserted)).split("\n"))
 			if (oneLine(line)) snapshotLines.push(`+${label}${oneLine(line)}`);
 	}
-	const snapshot = { file: `brands/emitted/${target.name}.diff`, text: `${snapshotLines.join("\n")}\n` };
 
 	const edited = (file: string, text: string) => {
 		const relative = path.relative(from, fs.realpathSync(file));
@@ -1202,19 +1245,10 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 		});
 		return target.name === "lib" ? text : withHelpers(text, path.dirname(relative), target.helpers);
 	};
+	const pass = { label, checks, parity, probes, originals: upstreamOverloads, config };
+	if (target.name === "lib") return { pass, snapshotLines, lib: { edits, edited } };
 	// The brands package, which the copy peers on.
 	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages/builtins/package.json"), "utf8"));
-	if (target.name === "lib")
-		return {
-			outFile: path.join(root, target.out),
-			files: libPackages(target, edits, edited, pkg),
-			checks,
-			parity,
-			probes,
-			originals: upstreamOverloads,
-			snapshot,
-			config,
-		};
 
 	// Every upstream file but its package.json and README, and the folders for TypeScript 5.6 and 5.7,
 	// which this package doesn't support.
@@ -1254,16 +1288,55 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	files.set(target.helpers, fs.readFileSync(path.join(root, target.templates, target.helpers), "utf8"));
 	files.set("package.json", versioned(target.out, manifest, upstream.version, files));
 	files.set("README.md", generatedReadme(path.join(target.templates, "README.md")));
-	return {
-		outFile: path.join(root, target.out),
-		files,
-		checks,
-		parity,
-		probes,
-		originals: upstreamOverloads,
-		snapshot,
-		config,
+	return { pass, snapshotLines, files };
+};
+
+// A copy: the @types/node copy from one pass, or the lib packages from a pass for each set of libs.
+const generateCopy = async (target: Target): Promise<Copy> => {
+	// Every pass runs, so each one's refused entries are reported.
+	const generated: Generated[] = [];
+	const refused: string[] = [];
+	for (const variant of [undefined, ...(target.name === "lib" ? target.also : [])])
+		try {
+			generated.push(await generatePass(target, variant));
+		} catch (error) {
+			if (!(error instanceof EntryError)) throw error;
+			refused.push(error.message);
+		}
+	if (refused.length) throw new EntryError(refused.join("\n"));
+	// The snapshot of what each entry writes: a change to a table or to the generator shows in
+	// review as what it changes in the copy, which itself isn't committed.
+	const snapshot = {
+		file: `brands/emitted/${target.name}.diff`,
+		text: `${[
+			`# What scripts/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
+			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",
+			"# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.",
+			...generated.flatMap((g) => g.snapshotLines),
+		].join("\n")}\n`,
 	};
+	const passes = generated.map((g) => g.pass);
+	const outFile = path.join(root, target.out);
+	const [first] = generated;
+	if (target.name !== "lib") {
+		if (!first?.files) throw new Error(`${target.name} wrote no files`);
+		return { outFile, files: first.files, snapshot, passes };
+	}
+	// Each lib file is edited by one pass: the ES and DOM files by the first, the worker's by its own.
+	const edits = new Map<string, Edit[]>();
+	const editedBy = new Map<string, (file: string, text: string) => string>();
+	for (const { lib, pass } of generated) {
+		if (!lib) continue;
+		for (const [file, list] of lib.edits) {
+			if (edits.has(file)) throw new Error(`${file} is edited again for ${pass.label}`);
+			edits.set(file, list);
+			editedBy.set(file, lib.edited);
+		}
+	}
+	const edited = (file: string, text: string) => (editedBy.get(file) ?? ((_: string, t: string) => t))(file, text);
+	// The brands package, which the copies peer on.
+	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages/builtins/package.json"), "utf8"));
+	return { outFile, files: libPackages(target, edits, edited, pkg), snapshot, passes };
 };
 
 // The folder TypeScript loads its lib files from.
@@ -1605,7 +1678,30 @@ const writeCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => {
 };
 
 // Type-checks the copy on its own, and that every branded type narrows the one it replaces.
-const checkCopy = (target: Target, { outFile: out, files, checks, parity, probes, originals, config }: Copy) => {
+const checkCopy = (target: Target, copy: Copy) => {
+	// The copy's files that a pass's program loaded: each lib file has to load in one of them.
+	const loaded = new Set<string>();
+	let ok = true;
+	for (const pass of copy.passes) if (!checkPass(target, copy, pass, loaded)) ok = false;
+	if (target.name === "lib") {
+		const unloaded = [...copy.files.keys()]
+			.filter((f) => f.endsWith(".d.ts"))
+			.filter((f) => !loaded.has(fs.realpathSync(path.join(copy.outFile, f))));
+		if (unloaded.length) {
+			console.error(
+				`TypeScript didn't load ${unloaded.join(", ")}: list each package in the root package.json and run pnpm install`,
+			);
+			ok = false;
+		}
+	}
+	return ok;
+};
+const checkPass = (
+	target: Target,
+	{ outFile: out }: Copy,
+	{ label, checks, parity, probes, originals, config }: Pass,
+	loaded: Set<string>,
+) => {
 	const file = path.join(path.dirname(empty), "check.mts");
 	const lines = [
 		"export {};",
@@ -1702,18 +1798,7 @@ const checkCopy = (target: Target, { outFile: out, files, checks, parity, probes
 	}
 	options.paths = { [brandsModule]: [path.join(root, brandsFile)] };
 	const { program } = createProject([file], options);
-	if (target.name === "lib") {
-		const loaded = new Set(program.getSourceFileNames().map((f) => fs.realpathSync(f)));
-		const missing = [...files.keys()]
-			.filter((f) => f.endsWith(".d.ts"))
-			.filter((f) => !loaded.has(fs.realpathSync(path.join(out, f))));
-		if (missing.length) {
-			console.error(
-				`TypeScript didn't load ${missing.join(", ")}: list each package in the root package.json and run pnpm install`,
-			);
-			return false;
-		}
-	}
+	for (const file of program.getSourceFileNames()) loaded.add(fs.realpathSync(file));
 	const diagnostics = [
 		...program.getProgramDiagnostics(),
 		...program.getGlobalDiagnostics(),
@@ -1753,8 +1838,8 @@ const checkCopy = (target: Target, { outFile: out, files, checks, parity, probes
 			if (call === undefined && (fits === undefined || corrects)) continue;
 			console.error(
 				call === undefined
-					? `${target.name}: ${key}: called with ${set}, the copy gives a type that upstream's doesn't include: ${fits}`
-					: `${target.name}: ${key}: upstream takes a call with ${set}, and the copy doesn't: ${call}`,
+					? `${label}: ${key}: called with ${set}, the copy gives a type that upstream's doesn't include: ${fits}`
+					: `${label}: ${key}: upstream takes a call with ${set}, and the copy doesn't: ${call}`,
 			);
 			ok = false;
 		}
@@ -1772,7 +1857,10 @@ const checkCopy = (target: Target, { outFile: out, files, checks, parity, probes
 // types as U, it compiles a call of a U with arguments of type [a: A, b?: B], and assigns an R to
 // what the call returns, with each type parameter at its constraint.
 type ProbePart = "types" | "call" | "returns" | "split call" | "split returns";
-const checkSignatures = (target: Target, { probes, config }: Copy) => {
+const checkSignatures = (target: Target, copy: Copy) =>
+	// Every pass, so each one's differences are reported.
+	copy.passes.map((pass) => checkPassSignatures(target, pass)).every(Boolean);
+const checkPassSignatures = (target: Target, { label, probes, config }: Pass) => {
 	const file = path.join(path.dirname(empty), "signatures.mts");
 	const lines = [
 		"export {};",
@@ -1874,7 +1962,7 @@ const checkSignatures = (target: Target, { probes, config }: Copy) => {
 		if (probe.corrects && found.part !== "types") continue;
 		// The check's own names for the signature's types say nothing to a reader.
 		const message = found.message.replace(/Type '(Returns|Arguments)\w+'/, "It");
-		console.error(`${target.name}: ${probe.key}: ${probe.signature} ${said[found.part]}: ${message}`);
+		console.error(`${label}: ${probe.key}: ${probe.signature} ${said[found.part]}: ${message}`);
 		ok = false;
 	}
 	for (const probe of probes) {
@@ -1884,9 +1972,7 @@ const checkSignatures = (target: Target, { probes, config }: Copy) => {
 	}
 	for (const key of new Set(checked.filter((p) => p.corrects).map((p) => p.key)))
 		if (!differing.has(key)) {
-			console.error(
-				`${target.name}: ${key}: \`corrects\` says its signatures differ from upstream, but they don't`,
-			);
+			console.error(`${label}: ${key}: \`corrects\` says its signatures differ from upstream, but they don't`);
 			ok = false;
 		}
 	return ok;

@@ -85,6 +85,13 @@ const cases = [
 		says: "types-node: os.nope: is not a constant that os exports",
 	},
 	{
+		name: "an API of the worker's own table that the worker lib doesn't have",
+		run: "lib",
+		table: "webworker",
+		add: `"Document#nope": ${signature("(): AbsoluteUrl")}`,
+		says: "webworker: Document#nope: no module or global named Document",
+	},
+	{
 		name: "a method its type doesn't have",
 		run: "lib",
 		table: "es2024",

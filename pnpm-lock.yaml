@@ -242,6 +242,9 @@ importers:
       '@typescript/lib-esnext':
         specifier: workspace:@branded-types/lib-esnext@*
         version: link:packages/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:packages/lib-webworker
       prettier:
         specifier: ^3.9.10
         version: 3.10.2
@@ -278,6 +281,8 @@ importers:
   packages/lib-es5: {}
 
   packages/lib-esnext: {}
+
+  packages/lib-webworker: {}
 
   packages/node:
     dependencies:

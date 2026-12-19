@@ -1,0 +1,30 @@
+{
+	"name": "@branded-types/lib-webworker",
+	"version": "7.1.15",
+	"description": "TypeScript 7.1.2's \"webworker\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-webworker.",
+	"keywords": [
+		"typescript",
+		"types",
+		"branded-types",
+		"lib"
+	],
+	"homepage": "https://github.com/all1ndev/branded-types/tree/main/packages/lib-webworker#readme",
+	"bugs": {
+		"url": "https://github.com/all1ndev/branded-types/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/all1ndev/branded-types.git",
+		"directory": "packages/lib-webworker"
+	},
+	"license": "Apache-2.0",
+	"types": "index.d.ts",
+	"peerDependencies": {
+		"@branded-types/builtins": ">=0.9.4 <1.0.0",
+		"typescript": ">=7.1.2 <7.2.0-0"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"contentHash": "ac800d2fc168ba3b5b3262455b86137dcf882839b907c1db67b32dee80fe36f7"
+}

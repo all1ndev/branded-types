@@ -34,6 +34,7 @@
 		"@typescript/lib-es2026": "workspace:@branded-types/lib-es2026@*",
 		"@typescript/lib-es5": "workspace:@branded-types/lib-es5@*",
 		"@typescript/lib-esnext": "workspace:@branded-types/lib-esnext@*",
+		"@typescript/lib-webworker": "workspace:@branded-types/lib-webworker@*",
 		"prettier": "^3.9.10",
 		"typescript": "^7.1.2"
 	}
