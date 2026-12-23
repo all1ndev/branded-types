@@ -396,6 +396,9 @@ importers:
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
@@ -411,6 +414,9 @@ importers:
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
@@ -423,6 +429,9 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages/shim
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
@@ -438,6 +447,9 @@ importers:
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
@@ -450,6 +462,9 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages/shim
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library

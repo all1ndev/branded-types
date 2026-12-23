@@ -59,7 +59,7 @@ const brands = [...read("packages/builtins/src/index.ts").matchAll(/^export type
 for (const folder of fs.readdirSync(path.join(root, "packages-test")).filter((name) => name.startsWith("shim"))) {
 	const text = tests(`packages-test/${folder}`);
 	for (const brand of brands)
-		if (!text.includes(`shim.${brand},`))
+		if (!text.includes(`shim.${brand}>`))
 			problems.push(`packages-test/${folder}: no type test names shim.${brand}`);
 }
 
