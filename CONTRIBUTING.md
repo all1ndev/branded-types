@@ -21,7 +21,7 @@ The root is a private pnpm workspace with the tables, the generator and the test
 - `engineStrict`, and `verifyDepsBeforeRun: error`, so `pnpm test` refuses to run against a stale install.
 - Supply chain: no git or tarball subdependencies (`blockExoticSubdeps`), no version that lost the provenance an earlier one had (`trustPolicy: no-downgrade`), no version less than a day old (`minimumReleaseAge`, failing rather than falling back), and no install scripts (`allowBuilds: {}`).
 
-The packages written by hand are in `packages/`, and those `scripts/generate.mts` writes, the copies, in `packages-generated/`.
+The packages written by hand are in `packages/`, those `scripts/generate.mts` writes, the copies, in `packages-generated/`, and private packages for the tests, never published, in [`packages-development/`](packages-development/README.md).
 
 | Path                             | What                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -33,6 +33,7 @@ The packages written by hand are in `packages/`, and those `scripts/generate.mts
 | `packages-generated/lib/`        | `@branded-types/lib`: depends on every lib copy under its `@typescript/lib-*` name (generated)                      |
 | `brands/`                        | Brand tables: where each brand lands. `scripts/generate.mts` writes them into the copies                            |
 | `test/`                          | Type-level tests (`satisfies`, `@ts-expect-error`) against the copies, and the checks `pnpm test` runs              |
+| `packages-development/`          | Private workspace packages for the tests, never published                                                           |
 
 `brands/` and each test folder have their own `tsconfig.json`, so editors check them against the right `lib` and `@types/node`, and `pnpm test` type-checks every one it finds under them. It also compiles the `ts` examples of the READMEs ([`test/readmes.mjs`](test/readmes.mjs)): a line ending in `// ❌` has to be a type error, every other line has to compile, and `expression; // Brand` has to have that brand's type. [`scripts/tsconfig.json`](scripts/tsconfig.json) type-checks the scripts, which are TypeScript that Node runs with its types stripped, and the tests Node runs, which are JavaScript with their types in comments.
 

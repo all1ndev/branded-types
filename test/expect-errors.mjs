@@ -5,8 +5,8 @@
 // A directive hides exactly one error, of the code it names: `// @ts-expect-error TS2550: why`. One
 // that names none expects TS1360, a `satisfies` that doesn't hold, which is what most lines test.
 //
-// It compiles a copy of test/ with the directives taken out, next to test/ so that every relative
-// path in it still resolves, and reads the errors. Runs after the build, like the type tests.
+// It compiles a copy of test/ and of each package of packages-development/ with the directives taken
+// out, next to test/ so that every relative path in it still resolves, and reads the errors. Runs after the build, like the type tests.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -25,9 +25,28 @@ const find = (dir, test) =>
 		.filter((file) => test(path.basename(file)))
 		.map((file) => path.join(dir, file));
 
+// Where each copied folder came from: test/, unless listed here.
+const origins = new Map();
+// A path in the copy, as the path of the file it copies.
+/** @param {string} where */
+const original = (where) => `${origins.get(where.split(/[\\/]/)[0]) ?? "test"}/${where}`;
+
 fs.rmSync(copy, { recursive: true, force: true });
 try {
 	fs.cpSync(path.join(root, "test"), copy, { recursive: true });
+	// And each package of packages-development, next to the test projects, so its paths to the root
+	// resolve as they do there. Not its node_modules: the copy resolves its packages from the root's.
+	const development = path.join(root, "packages-development");
+	for (const entry of fs.readdirSync(development, { withFileTypes: true })) {
+		if (!entry.isDirectory()) continue;
+		if (fs.existsSync(path.join(copy, entry.name)))
+			throw new Error(`test/${entry.name} and packages-development/${entry.name} clash`);
+		fs.cpSync(path.join(development, entry.name), path.join(copy, entry.name), {
+			recursive: true,
+			filter: (source) => path.basename(source) !== "node_modules",
+		});
+		origins.set(entry.name, "packages-development");
+	}
 	// The code each directive expects, by the line it covers: the one after it.
 	const expected = new Map();
 	for (const file of find(copy, (name) => name.endsWith(".mts"))) {
@@ -75,15 +94,15 @@ try {
 			/:(\d+)$/,
 			(/** @type {string} */ _, /** @type {string} */ row) => `:${Number(row) - 1}`,
 		);
-		if (!errors.length) problems.push(`test/${at}: the directive hides no error`);
-		else if (errors.length > 1) problems.push(`test/${at}: the directive hides ${errors.join(" and ")}`);
+		if (!errors.length) problems.push(`${original(at)}: the directive hides no error`);
+		else if (errors.length > 1) problems.push(`${original(at)}: the directive hides ${errors.join(" and ")}`);
 		else if (!errors[0].startsWith(`${code} `))
 			problems.push(
-				`test/${at}: the directive hides ${errors[0]}, not ${code}${code === unnamed ? `: name the code it expects, as in "@ts-expect-error ${errors[0].split(" ")[0]}: why"` : ""}`,
+				`${original(at)}: the directive hides ${errors[0]}, not ${code}${code === unnamed ? `: name the code it expects, as in "@ts-expect-error ${errors[0].split(" ")[0]}: why"` : ""}`,
 			);
 	}
 	for (const [where, errors] of found)
-		if (!expected.has(where)) problems.push(`test/${where}: ${[...errors].join(", ")} outside a directive`);
+		if (!expected.has(where)) problems.push(`${original(where)}: ${[...errors].join(", ")} outside a directive`);
 	if (problems.length) {
 		for (const problem of problems) console.error(problem);
 		process.exitCode = 1;
