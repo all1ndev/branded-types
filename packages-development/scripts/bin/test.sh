@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../../.."
 echo "typescript $(node node_modules/typescript/bin/tsc -v)"
 # Every project there is, so a new one runs without being listed here: the tables, the scripts and
 # the tests Node runs, then the type tests.
-for project in $(find brands packages-development packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
+for project in $(find brands packages/shim packages-development packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
 	node node_modules/typescript/bin/tsc -p "$project"
 done
 # The library's declarations import the shim, never the brand types its users may not have.
