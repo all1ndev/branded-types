@@ -9,11 +9,9 @@ packages:
     # published.
     - packages-private-test/*
     # The bundle depends on the lib copies' published versions, which a release publishes after
-    # merging, so the workspace can't install it. The packages that load the copies link each one
-    # instead (`link:` in their package.json): the build writes them, so they aren't there to install
-    # before it.
+    # merging, so the workspace can't install it. The packages that load the copies install each one
+    # instead, as `workspace:@branded-types/lib-<lib>@*`.
     - "!packages-public-generated/lib"
-    - "!packages-public-generated/lib-*"
 
 # One version of each, for every package that needs it: `pnpm update` moves it here. Upstream's
 # @types/node goes under an alias that names no major, so the @types/node copies can take its name.

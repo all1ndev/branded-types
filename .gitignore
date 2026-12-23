@@ -5,10 +5,10 @@ dist
 /.expect-errors
 /packages-private/scripts/.readmes
 # The generated packages: packages-private/scripts/lib/generate.mts builds the @types/node copy and the lib copies. Only
-# the @types/node copy's README and package.json are committed, and none of the lib copies: the lib
-# bundle's package.json (packages-public-generated/lib) records their version. Their hand-written files are in
-# templates/.
+# each copy's package.json, so the workspace can install it before the build, and the @types/node
+# copy's README are committed. Their hand-written files are in templates/.
 /packages-public-generated/node/*
 !/packages-public-generated/node/README.md
 !/packages-public-generated/node/package.json
-/packages-public-generated/lib-*/
+/packages-public-generated/lib-*/*
+!/packages-public-generated/lib-*/package.json
