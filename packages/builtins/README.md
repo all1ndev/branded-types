@@ -97,7 +97,7 @@ The [lib copies' README](../../templates/lib-copies/README.md#packages) explains
 
 ## Setup
 
-Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_modules`. Nothing from this package goes in `tsconfig.json`:
+Turn on `libReplacement`, so that TypeScript loads the lib copies from `node_modules`. Nothing from this package goes in `tsconfig.json`, unless you opt in to the brands of libraries that use [`@branded-types/shim`](../shim/README.md#for-users), which adds `@branded-types/builtins/augment` to `types`:
 
 ```json
 {
@@ -220,6 +220,8 @@ Stricter types are the point of these packages, so code that relied on a plain t
 npm's default range, `^0.9.4`, takes only `0.9.x`, so it keeps out a release that can rename a brand. From 1.0, renaming or removing a brand type will take a major release.
 
 **The copies**, `@branded-types/node`, `@branded-types/lib` and `@branded-types/lib-*`, follow DefinitelyTyped's scheme: their major and minor are upstream's (`@types/node`'s and TypeScript's), and the patch counts the copy's releases in that minor. A patch comes with a new upstream release or a brand change, and any release can brand more APIs, which can make code that compiled fail to type-check. npm's `^` and `~` ranges both take a patch. Each copy peers on the `@branded-types/builtins` minor it was built against (`^0.9.4`), so it doesn't install with a minor that renamed a brand it names.
+
+**`@branded-types/shim`** takes its major and minor from `@branded-types/builtins`, whose brands it lists, and its patch counts its releases in that minor. A patch adds the types of new brands; a minor follows a builtins minor, and can rename or remove them, as that minor did. Its types stay plain for every user who hasn't opted in, whatever the release.
 
 So:
 

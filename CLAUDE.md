@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Types-only packages that brand JavaScript, DOM and Node.js built-ins: `packages/builtins` holds the brand types, `packages-generated/node` is a copy of `@types/node` and `packages-generated/lib-*` are copies of TypeScript's lib files, all with the brands written in place. `packages-generated/node`, `packages-generated/lib` and `packages-generated/lib-*` are generated; their hand-written files are in `templates/`. The root is a private pnpm workspace with strict settings (`pnpm-workspace.yaml`).
+Types-only packages that brand JavaScript, DOM and Node.js built-ins: `packages/builtins` holds the brand types, `packages/shim` a type per brand for published libraries' APIs (the brand where `@branded-types/builtins/augment` registers it, plain elsewhere), `packages-generated/node` is a copy of `@types/node` and `packages-generated/lib-*` are copies of TypeScript's lib files, all with the brands written in place. `packages-generated/node`, `packages-generated/lib` and `packages-generated/lib-*` are generated; their hand-written files are in `templates/`. `packages/shim/index.d.ts` and `packages/builtins/src/augment.ts` are generated too, from `packages/builtins/src/index.ts`. The root is a private pnpm workspace with strict settings (`pnpm-workspace.yaml`).
 
 ## Where to look
 
