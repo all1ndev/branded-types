@@ -20,433 +20,404 @@ declare const raw: string;
 declare const abs: B.AbsolutePath;
 
 // AbsolutePath producers
-abs satisfies string;
-path.resolve(raw) satisfies B.AbsolutePath;
-path.posix.resolve(raw) satisfies B.AbsolutePath;
-path.win32.resolve(raw) satisfies B.AbsolutePath;
-os.homedir() satisfies B.AbsolutePath;
-os.tmpdir() satisfies B.AbsolutePath;
-fileURLToPath(import.meta.url) satisfies B.AbsolutePath;
-fileURLToPath(import.meta.url, { windows: false }) satisfies B.AbsolutePath;
-// @ts-expect-error a Windows path isn't absolute on POSIX
-fileURLToPath(import.meta.url, { windows: true }) satisfies B.AbsolutePath;
-process.cwd() satisfies B.AbsolutePath;
-findPackageJSON(raw) satisfies B.AbsolutePath | undefined;
-getCompileCacheDir() satisfies B.AbsolutePath | undefined;
-fs.realpathSync(raw) satisfies B.AbsolutePath;
-fs.realpathSync.native(raw) satisfies B.AbsolutePath;
-fs.realpathSync(raw, "buffer") satisfies Buffer;
+expectTypeOf(abs).toExtend<string>();
+expectTypeOf(path.resolve(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.posix.resolve(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.win32.resolve(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(os.homedir()).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(os.tmpdir()).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fileURLToPath(import.meta.url)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fileURLToPath(import.meta.url, { windows: false })).toEqualTypeOf<B.AbsolutePath>();
+// a Windows path isn't absolute on POSIX
+expectTypeOf(fileURLToPath(import.meta.url, { windows: true })).not.toExtend<B.AbsolutePath>();
+expectTypeOf(process.cwd()).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(findPackageJSON(raw)).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(getCompileCacheDir()).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(fs.realpathSync(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.realpathSync.native(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.realpathSync(raw, "buffer")).toExtend<Buffer>();
 (async () => {
-	(await fsp.realpath(raw)) satisfies B.AbsolutePath;
-	(await fs.promises.realpath(raw)) satisfies B.AbsolutePath;
-	(await fsp.realpath(raw, "buffer")) satisfies Buffer;
-	(await fsp.mkdtemp(abs)) satisfies B.AbsolutePath;
-	(await fsp.mkdir(abs, { recursive: true })) satisfies B.AbsolutePath | undefined;
-	// @ts-expect-error relative prefix gives a relative result
-	(await fsp.mkdtemp(raw)) satisfies B.AbsolutePath;
-	// @ts-expect-error
-	(await fsp.mkdir(raw, { recursive: true })) satisfies B.AbsolutePath | undefined;
+	expectTypeOf(await fsp.realpath(raw)).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf(await fs.promises.realpath(raw)).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf(await fsp.realpath(raw, "buffer")).toExtend<Buffer>();
+	expectTypeOf(await fsp.mkdtemp(abs)).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf(await fsp.mkdir(abs, { recursive: true })).toEqualTypeOf<B.AbsolutePath | undefined>();
+	// relative prefix gives a relative result
+	expectTypeOf(await fsp.mkdtemp(raw)).not.toExtend<B.AbsolutePath>();
+	expectTypeOf(await fsp.mkdir(raw, { recursive: true })).not.toExtend<B.AbsolutePath | undefined>();
 })();
 
 // AbsolutePath kept through overloads on branded input
-join(abs, raw) satisfies B.AbsolutePath;
-path.join(abs, raw) satisfies B.AbsolutePath;
-path.normalize(abs) satisfies B.AbsolutePath;
-path.dirname(abs) satisfies B.AbsolutePath;
-path.toNamespacedPath(abs) satisfies B.AbsolutePath;
-fs.mkdtempSync(abs) satisfies B.AbsolutePath;
-fs.mkdirSync(abs, { recursive: true }) satisfies B.AbsolutePath | undefined;
-fs.mkdirSync(abs) satisfies void;
+expectTypeOf(join(abs, raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.join(abs, raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.normalize(abs)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.dirname(abs)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.toNamespacedPath(abs)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.mkdtempSync(abs)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.mkdirSync(abs, { recursive: true })).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(fs.mkdirSync(abs)).toEqualTypeOf<void>();
 
 // Plain input still works and stays plain
-path.join(raw, raw) satisfies string;
-// @ts-expect-error
-path.join(raw, raw) satisfies B.AbsolutePath;
-// @ts-expect-error
-path.normalize(raw) satisfies B.AbsolutePath;
-// @ts-expect-error
-path.dirname(raw) satisfies B.AbsolutePath;
-// @ts-expect-error
-path.relative(abs, abs) satisfies B.AbsolutePath;
+expectTypeOf(path.join(raw, raw)).toEqualTypeOf<string>();
+expectTypeOf(path.join(raw, raw)).not.toExtend<B.AbsolutePath>();
+expectTypeOf(path.normalize(raw)).not.toExtend<B.AbsolutePath>();
+expectTypeOf(path.dirname(raw)).not.toExtend<B.AbsolutePath>();
+expectTypeOf(path.relative(abs, abs)).not.toExtend<B.AbsolutePath>();
 
 // Passed as a value or reflected, the original signature applies.
-[raw].map(path.dirname) satisfies string[];
-[raw].map(path.parse) satisfies path.ParsedPath[];
-[raw] satisfies Parameters<typeof path.join>;
-Buffer.from(raw) satisfies ReturnType<typeof fs.readFileSync>;
-undefined satisfies ReturnType<typeof fs.statSync>;
-Buffer.from(raw) satisfies ReturnType<typeof crypto.hash>;
-Buffer.from(raw) satisfies ReturnType<typeof execSync>;
+expectTypeOf([raw].map(path.dirname)).toEqualTypeOf<string[]>();
+expectTypeOf([raw].map(path.parse)).toEqualTypeOf<path.ParsedPath[]>();
+expectTypeOf([raw]).toEqualTypeOf<Parameters<typeof path.join>>();
+expectTypeOf(Buffer.from(raw)).toExtend<ReturnType<typeof fs.readFileSync>>();
+expectTypeOf(undefined).toExtend<ReturnType<typeof fs.statSync>>();
+expectTypeOf(Buffer.from(raw)).toExtend<ReturnType<typeof crypto.hash>>();
+expectTypeOf(Buffer.from(raw)).toExtend<ReturnType<typeof execSync>>();
 // Calls still resolve to the original overloads.
-fs.readFileSync(raw) satisfies Buffer;
-fs.statSync(raw) satisfies fs.Stats;
-execSync(raw) satisfies Buffer;
-// @ts-expect-error
-fs.mkdtempSync(raw) satisfies B.AbsolutePath;
+expectTypeOf(fs.readFileSync(raw)).toExtend<Buffer>();
+expectTypeOf(fs.statSync(raw)).toExtend<fs.Stats>();
+expectTypeOf(execSync(raw)).toExtend<Buffer>();
+expectTypeOf(fs.mkdtempSync(raw)).not.toExtend<B.AbsolutePath>();
 
 // Type guards
 if (path.isAbsolute(raw)) {
-	raw satisfies B.AbsolutePath;
+	expectTypeOf(raw).toEqualTypeOf<B.AbsolutePath>();
 } else {
-	// @ts-expect-error
-	raw satisfies B.AbsolutePath;
+	expectTypeOf(raw).not.toExtend<B.AbsolutePath>();
 }
-if (net.isIPv4(raw)) raw satisfies B.IPv4;
-if (net.isIPv6(raw)) raw satisfies B.IPv6;
+if (net.isIPv4(raw)) expectTypeOf(raw).toEqualTypeOf<B.IPv4>();
+if (net.isIPv6(raw)) expectTypeOf(raw).toEqualTypeOf<B.IPv6>();
 
 // FileDescriptor
 const fd = fs.openSync(raw, "r");
-fd satisfies B.FileDescriptor;
+expectTypeOf(fd).toEqualTypeOf<B.FileDescriptor>();
 fs.closeSync(fd);
-// @ts-expect-error a plain number isn't a FileDescriptor
-1 as number satisfies B.FileDescriptor;
+// a plain number isn't a FileDescriptor
+expectTypeOf(1 as number).not.toExtend<B.FileDescriptor>();
 
 // Encodings
 const buf = Buffer.from(raw);
-buf.write(raw) satisfies B.Bytes;
-buf.write(raw, 0, "utf8") satisfies B.Bytes;
-buf.write(raw, 0, 1, "utf8") satisfies B.Bytes;
-buf.copy(new Uint8Array(4)) satisfies B.Bytes;
-buf.toString("hex") satisfies B.Hex;
-buf.toString("base64") satisfies B.Base64;
-buf.toString("base64url") satisfies B.Base64Url;
-crypto.randomBytes(16).toString("hex") satisfies B.Hex;
-// @ts-expect-error
-buf.toString("utf8") satisfies B.Hex;
-// @ts-expect-error
-buf.toString("hex") satisfies B.Base64;
-crypto.createHash("sha256").update(raw).digest("hex") satisfies B.Hex;
-crypto.createHash("sha256").digest("base64") satisfies B.Base64;
-crypto.createHmac("sha256", "k").digest("base64url") satisfies B.Base64Url;
-crypto.createHash("sha256").digest() satisfies Buffer;
-crypto.hash("sha256", raw) satisfies B.Hex;
-crypto.hash("sha256", raw, "hex") satisfies B.Hex;
-crypto.hash("sha256", raw, "base64") satisfies B.Base64;
-crypto.hash("sha256", raw, "buffer") satisfies Buffer;
-btoa(raw) satisfies B.Base64;
-atob(raw) satisfies B.WellFormedString;
-// @ts-expect-error
-atob(raw) satisfies B.Base64;
+expectTypeOf(buf.write(raw)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(buf.write(raw, 0, "utf8")).toEqualTypeOf<B.Bytes>();
+expectTypeOf(buf.write(raw, 0, 1, "utf8")).toEqualTypeOf<B.Bytes>();
+expectTypeOf(buf.copy(new Uint8Array(4))).toEqualTypeOf<B.Bytes>();
+expectTypeOf(buf.toString("hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(buf.toString("base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(buf.toString("base64url")).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(crypto.randomBytes(16).toString("hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(buf.toString("utf8")).not.toExtend<B.Hex>();
+expectTypeOf(buf.toString("hex")).not.toExtend<B.Base64>();
+expectTypeOf(crypto.createHash("sha256").update(raw).digest("hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(crypto.createHash("sha256").digest("base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(crypto.createHmac("sha256", "k").digest("base64url")).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(crypto.createHash("sha256").digest()).toExtend<Buffer>();
+expectTypeOf(crypto.hash("sha256", raw)).toEqualTypeOf<B.Hex>();
+expectTypeOf(crypto.hash("sha256", raw, "hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(crypto.hash("sha256", raw, "base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(crypto.hash("sha256", raw, "buffer")).toExtend<Buffer>();
+expectTypeOf(btoa(raw)).toEqualTypeOf<B.Base64>();
+expectTypeOf(atob(raw)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(atob(raw)).not.toExtend<B.Base64>();
 
 // UUID
-crypto.randomUUID() satisfies B.UUID;
-crypto.webcrypto.randomUUID() satisfies B.UUID;
-globalThis.crypto.randomUUID() satisfies B.UUID;
-crypto.randomUUID() satisfies crypto.UUID;
-// @ts-expect-error a matching template literal is not enough
-"a-b-c-d-e" as crypto.UUID satisfies B.UUID;
+expectTypeOf(crypto.randomUUID()).toEqualTypeOf<B.UUID>();
+expectTypeOf(crypto.webcrypto.randomUUID()).toEqualTypeOf<B.UUID>();
+expectTypeOf(globalThis.crypto.randomUUID()).toEqualTypeOf<B.UUID>();
+expectTypeOf(crypto.randomUUID()).toExtend<crypto.UUID>();
+// a matching template literal is not enough
+expectTypeOf("a-b-c-d-e" as crypto.UUID).not.toExtend<B.UUID>();
 
 // Time
-performance.now() satisfies B.PerformanceTimestamp;
-perf.now() satisfies B.PerformanceTimestamp;
-process.uptime() satisfies B.Seconds;
-os.uptime() satisfies B.Seconds;
+expectTypeOf(performance.now()).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(perf.now()).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(process.uptime()).toEqualTypeOf<B.Seconds>();
+expectTypeOf(os.uptime()).toEqualTypeOf<B.Seconds>();
 const hrStart = process.hrtime();
-process.hrtime(hrStart) satisfies [B.Seconds, B.Nanoseconds];
-// @ts-expect-error a reading from an arbitrary point, not a duration
-process.hrtime()[0] satisfies B.Seconds;
-// @ts-expect-error
-process.hrtime.bigint() satisfies B.BigIntNanoseconds;
-// @ts-expect-error
-os.uptime() satisfies B.Milliseconds;
+expectTypeOf(process.hrtime(hrStart)).toEqualTypeOf<[B.Seconds, B.Nanoseconds]>();
+// a reading from an arbitrary point, not a duration
+expectTypeOf(process.hrtime()[0]).not.toExtend<B.Seconds>();
+expectTypeOf(process.hrtime.bigint()).not.toExtend<B.BigIntNanoseconds>();
+expectTypeOf(os.uptime()).not.toExtend<B.Milliseconds>();
 
 // Bytes
-os.totalmem() satisfies B.Bytes;
-os.cpus()[0]?.times.idle satisfies B.Milliseconds | undefined;
-crypto.randomInt(10) satisfies B.SafeInteger;
-crypto.randomInt(1, 10) satisfies B.SafeInteger;
-os.freemem() satisfies B.Bytes;
-process.memoryUsage().heapUsed satisfies B.Bytes;
-process.memoryUsage.rss() satisfies B.Bytes;
-process.availableMemory() satisfies B.Bytes;
-process.constrainedMemory() satisfies B.Bytes;
+expectTypeOf(os.totalmem()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(os.cpus()[0]?.times.idle).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(crypto.randomInt(10)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(crypto.randomInt(1, 10)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(os.freemem()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(process.memoryUsage().heapUsed).toEqualTypeOf<B.Bytes>();
+expectTypeOf(process.memoryUsage.rss()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(process.availableMemory()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(process.constrainedMemory()).toEqualTypeOf<B.Bytes>();
 
 // IP addresses
 (async () => {
-	(await dnsp.resolve4(raw)) satisfies B.IPv4[];
-	(await dnsp.resolve6(raw)) satisfies B.IPv6[];
-	(await dns.promises.resolve4(raw)) satisfies B.IPv4[];
-	(await new dnsp.Resolver().resolve4(raw)) satisfies B.IPv4[];
-	(await dnsp.resolve(raw)) satisfies B.IPv4[];
-	(await dnsp.resolve(raw, "A")) satisfies B.IPv4[];
-	(await dnsp.resolve(raw, "AAAA")) satisfies B.IPv6[];
-	(await dnsp.resolve(raw, "MX")) satisfies dns.MxRecord[];
-	(await dnsp.resolve4(raw, { ttl: true })) satisfies dns.RecordWithTtl[];
-	(await dnsp.lookup(raw)).address satisfies B.IPv4 | B.IPv6;
-	(await dnsp.lookup(raw, 4)).address satisfies B.IPv4 | B.IPv6;
-	(await dnsp.lookup(raw, { all: true }))[0]!.address satisfies B.IPv4 | B.IPv6;
+	expectTypeOf(await dnsp.resolve4(raw)).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await dnsp.resolve6(raw)).toEqualTypeOf<B.IPv6[]>();
+	expectTypeOf(await dns.promises.resolve4(raw)).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await new dnsp.Resolver().resolve4(raw)).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await dnsp.resolve(raw)).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await dnsp.resolve(raw, "A")).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await dnsp.resolve(raw, "AAAA")).toEqualTypeOf<B.IPv6[]>();
+	expectTypeOf(await dnsp.resolve(raw, "MX")).toEqualTypeOf<dns.MxRecord[]>();
+	expectTypeOf(await dnsp.resolve4(raw, { ttl: true })).toExtend<dns.RecordWithTtl[]>();
+	expectTypeOf((await dnsp.lookup(raw)).address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+	expectTypeOf((await dnsp.lookup(raw, 4)).address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+	expectTypeOf((await dnsp.lookup(raw, { all: true }))[0]!.address).toEqualTypeOf<B.IPv4 | B.IPv6>();
 })();
 
 // AsyncId
-executionAsyncId() satisfies B.AsyncId;
-triggerAsyncId() satisfies B.AsyncId;
-new AsyncResource("x").asyncId() satisfies B.AsyncId;
-inspector.url() satisfies B.AbsoluteUrl | undefined;
-// @ts-expect-error undefined while the inspector is inactive
-inspector.url() satisfies B.AbsoluteUrl;
+expectTypeOf(executionAsyncId()).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(triggerAsyncId()).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(new AsyncResource("x").asyncId()).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(inspector.url()).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+// undefined while the inspector is inactive
+expectTypeOf(inspector.url()).not.toExtend<B.AbsoluteUrl>();
 declare const boundSocket: net.BoundSocket;
-boundSocket.fd() satisfies B.FileDescriptor | -1;
-// @ts-expect-error -1 where a socket has no descriptor
-boundSocket.fd() satisfies B.FileDescriptor;
+expectTypeOf(boundSocket.fd()).toEqualTypeOf<B.FileDescriptor | -1>();
+// -1 where a socket has no descriptor
+expectTypeOf(boundSocket.fd()).not.toExtend<B.FileDescriptor>();
 declare const v8CallSite: NodeJS.CallSite;
-v8CallSite.getLineNumber() satisfies B.OneBased | null;
-v8CallSite.getColumnNumber() satisfies B.OneBased | null;
-v8CallSite.getEnclosingLineNumber() satisfies B.OneBased | null;
-v8CallSite.getEnclosingColumnNumber() satisfies B.OneBased | null;
-// @ts-expect-error null in a built-in function
-v8CallSite.getLineNumber() satisfies B.OneBased;
+expectTypeOf(v8CallSite.getLineNumber()).toEqualTypeOf<B.OneBased | null>();
+expectTypeOf(v8CallSite.getColumnNumber()).toEqualTypeOf<B.OneBased | null>();
+expectTypeOf(v8CallSite.getEnclosingLineNumber()).toEqualTypeOf<B.OneBased | null>();
+expectTypeOf(v8CallSite.getEnclosingColumnNumber()).toEqualTypeOf<B.OneBased | null>();
+// null in a built-in function
+expectTypeOf(v8CallSite.getLineNumber()).not.toExtend<B.OneBased>();
 declare const searched: Buffer;
-searched.indexOf(raw) satisfies B.SafeInteger;
-searched.indexOf(1, 2, 3) satisfies B.SafeInteger;
-searched.indexOf(raw, 1, "utf8") satisfies B.SafeInteger;
-searched.indexOf(raw, "latin1") satisfies B.SafeInteger;
-searched.lastIndexOf(searched) satisfies B.SafeInteger;
-searched.lastIndexOf(raw, 1, "utf8") satisfies B.SafeInteger;
-searched.lastIndexOf(raw, "hex") satisfies B.SafeInteger;
+expectTypeOf(searched.indexOf(raw)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.indexOf(1, 2, 3)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.indexOf(raw, 1, "utf8")).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.indexOf(raw, "latin1")).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.lastIndexOf(searched)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.lastIndexOf(raw, 1, "utf8")).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(searched.lastIndexOf(raw, "hex")).toEqualTypeOf<B.SafeInteger>();
 // A Buffer is still a Uint8Array, whose own indexOf() stays plain.
-searched satisfies Uint8Array;
-// @ts-expect-error
-new Uint8Array(searched).indexOf(1) satisfies B.SafeInteger;
-v8CallSite.getPromiseIndex() satisfies B.SafeInteger | null;
-// @ts-expect-error a position in the script, which stays plain
-v8CallSite.getPosition() satisfies B.SafeInteger;
-new AsyncResource("x").triggerAsyncId() satisfies B.AsyncId;
+expectTypeOf(searched).toExtend<Uint8Array>();
+expectTypeOf(new Uint8Array(searched).indexOf(1)).not.toExtend<B.SafeInteger>();
+expectTypeOf(v8CallSite.getPromiseIndex()).toEqualTypeOf<B.SafeInteger | null>();
+// a position in the script, which stays plain
+expectTypeOf(v8CallSite.getPosition()).not.toExtend<B.SafeInteger>();
+expectTypeOf(new AsyncResource("x").triggerAsyncId()).toEqualTypeOf<B.AsyncId>();
 
 // Brands don't mix
-// @ts-expect-error
-os.totalmem() satisfies B.Milliseconds;
-// @ts-expect-error
-executionAsyncId() satisfies B.FileDescriptor;
+expectTypeOf(os.totalmem()).not.toExtend<B.Milliseconds>();
+expectTypeOf(executionAsyncId()).not.toExtend<B.FileDescriptor>();
 
 // No forging
-// @ts-expect-error
-raw satisfies B.AbsolutePath;
+expectTypeOf(raw).not.toExtend<B.AbsolutePath>();
 // @ts-expect-error TS2339: the brand symbol is not exported
 pkg.brand;
 
 // os.userInfo
 const user = os.userInfo();
-user.uid satisfies B.Uid;
-user.gid satisfies B.Gid;
-user.homedir satisfies B.AbsolutePath;
-user.username satisfies string;
-// @ts-expect-error
-user.uid satisfies B.Gid;
-os.userInfo({ encoding: "buffer" }).homedir satisfies Buffer;
-os.userInfo({ encoding: "latin1" }).homedir satisfies B.AbsolutePath;
-// @ts-expect-error hex-encoded, not a path
-os.userInfo({ encoding: "hex" }).homedir satisfies B.AbsolutePath;
+expectTypeOf(user.uid).toEqualTypeOf<B.Uid>();
+expectTypeOf(user.gid).toEqualTypeOf<B.Gid>();
+expectTypeOf(user.homedir).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(user.username).toEqualTypeOf<string>();
+expectTypeOf(user.uid).not.toExtend<B.Gid>();
+expectTypeOf(os.userInfo({ encoding: "buffer" }).homedir).toExtend<Buffer>();
+expectTypeOf(os.userInfo({ encoding: "latin1" }).homedir).toEqualTypeOf<B.AbsolutePath>();
+// hex-encoded, not a path
+expectTypeOf(os.userInfo({ encoding: "hex" }).homedir).not.toExtend<B.AbsolutePath>();
 
 // Stats
 const st = fs.statSync(raw);
-st.size satisfies B.Bytes;
-st.mtimeMs satisfies B.EpochMilliseconds;
-st.isFile() satisfies boolean;
-fs.lstatSync(raw).ctimeMs satisfies B.EpochMilliseconds;
-fs.statSync(raw, { throwIfNoEntry: false })?.size satisfies B.Bytes | undefined;
-fs.statSync(raw, { bigint: true }).size satisfies bigint;
-// @ts-expect-error
-st.mtimeMs satisfies B.PerformanceTimestamp;
+expectTypeOf(st.size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(st.mtimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(st.isFile()).toEqualTypeOf<boolean>();
+expectTypeOf(fs.lstatSync(raw).ctimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(fs.statSync(raw, { throwIfNoEntry: false })?.size).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(fs.statSync(raw, { bigint: true }).size).toEqualTypeOf<bigint>();
+expectTypeOf(st.mtimeMs).not.toExtend<B.PerformanceTimestamp>();
 (async () => {
-	(await fsp.stat(raw)).size satisfies B.Bytes;
-	(await fsp.lstat(raw)).birthtimeMs satisfies B.EpochMilliseconds;
-	(await fsp.stat(raw, { bigint: true })).size satisfies bigint;
+	expectTypeOf((await fsp.stat(raw)).size).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fsp.lstat(raw)).birthtimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+	expectTypeOf((await fsp.stat(raw, { bigint: true })).size).toEqualTypeOf<bigint>();
 	const fh = await fsp.open(raw, "r");
-	fh.fd satisfies B.FileDescriptor;
-	(await fh.stat()).size satisfies B.Bytes;
-	(await fh.read(Buffer.alloc(8), 0, 8, 0)).bytesRead satisfies B.Bytes;
-	(await fh.read({ buffer: Buffer.alloc(8) })).bytesRead satisfies B.Bytes;
-	(await fh.read()).buffer satisfies Buffer;
-	(await fh.write(Buffer.from(raw))).bytesWritten satisfies B.Bytes;
-	(await fh.write(raw)).bytesWritten satisfies B.Bytes;
+	expectTypeOf(fh.fd).toEqualTypeOf<B.FileDescriptor>();
+	expectTypeOf((await fh.stat()).size).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.read(Buffer.alloc(8), 0, 8, 0)).bytesRead).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.read({ buffer: Buffer.alloc(8) })).bytesRead).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.read()).buffer).toExtend<Buffer>();
+	expectTypeOf((await fh.write(Buffer.from(raw))).bytesWritten).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.write(raw)).bytesWritten).toEqualTypeOf<B.Bytes>();
 })();
 
 // Byte counts
-fs.readSync(fd, Buffer.alloc(8), 0, 8, null) satisfies B.Bytes;
-fs.readSync(fd, Buffer.alloc(8)) satisfies B.Bytes;
-fs.writeSync(fd, Buffer.from(raw)) satisfies B.Bytes;
-fs.writeSync(fd, raw) satisfies B.Bytes;
-Buffer.byteLength(raw) satisfies B.Bytes;
-// @ts-expect-error
-raw.length satisfies B.Bytes;
+expectTypeOf(fs.readSync(fd, Buffer.alloc(8), 0, 8, null)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.readSync(fd, Buffer.alloc(8))).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.writeSync(fd, Buffer.from(raw))).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.writeSync(fd, raw)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(Buffer.byteLength(raw)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(raw.length).not.toExtend<B.Bytes>();
 
 // More paths
-path.parse(abs).dir satisfies B.AbsolutePath;
-path.parse(abs).root satisfies B.AbsolutePath;
-path.parse(abs).base satisfies string;
-// @ts-expect-error
-path.parse(raw).dir satisfies B.AbsolutePath;
+expectTypeOf(path.parse(abs).dir).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.parse(abs).root).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path.parse(abs).base).toEqualTypeOf<string>();
+expectTypeOf(path.parse(raw).dir).not.toExtend<B.AbsolutePath>();
 declare const req: NodeJS.Require;
-req.resolve.paths(raw) satisfies B.AbsolutePath[] | null;
+expectTypeOf(req.resolve.paths(raw)).toEqualTypeOf<B.AbsolutePath[] | null>();
 
 // Performance entries
-perf.mark("a").startTime satisfies B.PerformanceTimestamp;
-perf.measure("a", "b").duration satisfies B.Milliseconds;
-perf.measure("a").startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error mark "b" can carry a caller's start time
-perf.measure("a", { start: "b" }).startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error
-perf.measure("a", "b").startTime satisfies B.PerformanceTimestamp;
-perf.measure("a", { start: perf.now() }).startTime satisfies B.PerformanceTimestamp;
-perf.measure("a", { start: 0 }).duration satisfies B.Milliseconds;
-// @ts-expect-error a plain start time is the caller's number
-perf.measure("a", { start: 0 }).startTime satisfies B.PerformanceTimestamp;
-perf.mark("a", { startTime: perf.now() }).startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error
-perf.mark("a", { startTime: 0 }).startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error a mark can carry a caller's start time
-perf.getEntries()[0]?.startTime satisfies B.PerformanceTimestamp | undefined;
-perf.getEntriesByName(raw)[0]?.duration satisfies B.Milliseconds | undefined;
-perf.getEntriesByType("mark")[0]?.duration satisfies B.Milliseconds | undefined;
-perf.getEntriesByType("resource")[0]?.transferSize satisfies B.Bytes | undefined;
-perf.getEntriesByType("resource")[0]?.startTime satisfies B.PerformanceTimestamp | undefined;
+expectTypeOf(perf.mark("a").startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(perf.measure("a", "b").duration).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(perf.measure("a").startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+// mark "b" can carry a caller's start time
+expectTypeOf(perf.measure("a", { start: "b" }).startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(perf.measure("a", "b").startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(perf.measure("a", { start: perf.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(perf.measure("a", { start: 0 }).duration).toEqualTypeOf<B.Milliseconds>();
+// a plain start time is the caller's number
+expectTypeOf(perf.measure("a", { start: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(perf.mark("a", { startTime: perf.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(perf.mark("a", { startTime: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+// a mark can carry a caller's start time
+expectTypeOf(perf.getEntries()[0]?.startTime).not.toExtend<B.PerformanceTimestamp | undefined>();
+expectTypeOf(perf.getEntriesByName(raw)[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(perf.getEntriesByType("mark")[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(perf.getEntriesByType("resource")[0]?.transferSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(perf.getEntriesByType("resource")[0]?.startTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
 declare const entryList: PerformanceObserverEntryList;
-entryList.getEntries()[0]?.duration satisfies B.Milliseconds | undefined;
-entryList.getEntriesByType("resource")[0]?.decodedBodySize satisfies B.Bytes | undefined;
-new PerformanceObserver(() => {}).takeRecords()[0]?.duration satisfies B.Milliseconds | undefined;
-// @ts-expect-error
-perf.measure("a").duration satisfies B.PerformanceTimestamp;
+expectTypeOf(entryList.getEntries()[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(entryList.getEntriesByType("resource")[0]?.decodedBodySize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(new PerformanceObserver(() => {}).takeRecords()[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(perf.measure("a").duration).not.toExtend<B.PerformanceTimestamp>();
 
 // URL
-new URL(raw).toString() satisfies B.AbsoluteUrl;
-new URL(raw).toJSON() satisfies B.AbsoluteUrl;
-// @ts-expect-error
-new URL(raw).pathname satisfies B.AbsoluteUrl;
+expectTypeOf(new URL(raw).toString()).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).toJSON()).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).pathname).not.toExtend<B.AbsoluteUrl>();
 
 // es2024 (the lib copies each run loads next to the @types/node copy)
-Date.now() satisfies B.EpochMilliseconds;
-new Date().getTime() satisfies (B.EpochMilliseconds & B.SafeInteger) | B.NaN;
-// @ts-expect-error
-Date.now() satisfies B.PerformanceTimestamp;
-JSON.stringify({}) satisfies B.Json;
-encodeURIComponent(raw) satisfies B.EncodedUriComponent;
+expectTypeOf(Date.now()).toExtend<B.EpochMilliseconds>();
+expectTypeOf(new Date().getTime()).toExtend<(B.EpochMilliseconds & B.SafeInteger) | B.NaN>();
+expectTypeOf(Date.now()).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(JSON.stringify({})).toEqualTypeOf<B.Json>();
+expectTypeOf(encodeURIComponent(raw)).toEqualTypeOf<B.EncodedUriComponent>();
 
 // Network addresses
 import dgram from "node:dgram";
 import { monitorEventLoopDelay, PerformanceObserver, type PerformanceObserverEntryList } from "node:perf_hooks";
 for (const info of Object.values(os.networkInterfaces()).flat()) {
-	if (info?.family === "IPv4") info.address satisfies B.IPv4;
-	if (info?.family === "IPv6") info.address satisfies B.IPv6;
+	if (info?.family === "IPv4") expectTypeOf(info.address).toEqualTypeOf<B.IPv4>();
+	if (info?.family === "IPv6") expectTypeOf(info.address).toEqualTypeOf<B.IPv6>();
 }
 const server = net.createServer();
 const serverAddress = server.address();
-if (serverAddress && typeof serverAddress !== "string") serverAddress.address satisfies B.IPv4 | B.IPv6;
+if (serverAddress && typeof serverAddress !== "string")
+	expectTypeOf(serverAddress.address).toEqualTypeOf<B.IPv4 | B.IPv6>();
 const socketAddress = new net.Socket().address();
-if ("address" in socketAddress) socketAddress.address satisfies B.IPv4 | B.IPv6;
-dgram.createSocket("udp4").address().address satisfies B.IPv4 | B.IPv6;
+if ("address" in socketAddress) expectTypeOf(socketAddress.address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+expectTypeOf(dgram.createSocket("udp4").address().address).toEqualTypeOf<B.IPv4 | B.IPv6>();
 declare const cert: crypto.X509Certificate;
-cert.checkIP(raw) satisfies B.IPv4 | B.IPv6 | undefined;
+expectTypeOf(cert.checkIP(raw)).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
 (async () => {
-	(await dnsp.resolve4(raw, { ttl: true }))[0]!.address satisfies B.IPv4;
-	(await dnsp.resolve6(raw, { ttl: true }))[0]!.ttl satisfies number;
+	expectTypeOf((await dnsp.resolve4(raw, { ttl: true }))[0]!.address).toExtend<B.IPv4>();
+	expectTypeOf((await dnsp.resolve6(raw, { ttl: true }))[0]!.ttl).toExtend<number>();
 	const looked = await dnsp.lookup(raw, { all: Math.random() > 0.5 });
-	(Array.isArray(looked) ? looked[0]!.address : looked.address) satisfies B.IPv4 | B.IPv6;
+	expectTypeOf(Array.isArray(looked) ? looked[0]!.address : looked.address).toEqualTypeOf<B.IPv4 | B.IPv6>();
 })();
 
 // CPU, memory and event loop units
-process.cpuUsage().user satisfies B.Microseconds;
-process.cpuUsage(process.cpuUsage()).system satisfies B.Microseconds;
-process.resourceUsage().userCPUTime satisfies B.Microseconds;
-process.resourceUsage().maxRSS satisfies B.Kilobytes;
-// @ts-expect-error kilobytes are not bytes
-process.resourceUsage().maxRSS satisfies B.Bytes;
+expectTypeOf(process.cpuUsage().user).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(process.cpuUsage(process.cpuUsage()).system).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(process.resourceUsage().userCPUTime).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(process.resourceUsage().maxRSS).toEqualTypeOf<B.Kilobytes>();
+// kilobytes are not bytes
+expectTypeOf(process.resourceUsage().maxRSS).not.toExtend<B.Bytes>();
 const delays = monitorEventLoopDelay();
-delays.mean satisfies B.Nanoseconds;
-delays.percentile(99) satisfies B.Nanoseconds;
-delays.minBigInt satisfies B.BigIntNanoseconds;
-delays.enable() satisfies boolean;
-// @ts-expect-error a number of nanoseconds is not a bigint one
-delays.mean satisfies B.BigIntNanoseconds;
+expectTypeOf(delays.mean).toEqualTypeOf<B.Nanoseconds>();
+expectTypeOf(delays.percentile(99)).toEqualTypeOf<B.Nanoseconds>();
+expectTypeOf(delays.minBigInt).toEqualTypeOf<B.BigIntNanoseconds>();
+expectTypeOf(delays.enable()).toEqualTypeOf<boolean>();
+// a number of nanoseconds is not a bigint one
+expectTypeOf(delays.mean).not.toExtend<B.BigIntNanoseconds>();
 
 // Path encodings: only text encodings keep a path a path
-fs.realpathSync(raw, "latin1") satisfies B.AbsolutePath;
-fs.realpathSync(raw, { encoding: "utf8" }) satisfies B.AbsolutePath;
-fs.realpathSync(raw, null) satisfies B.AbsolutePath;
-// @ts-expect-error a hex-encoded path is not a path
-fs.realpathSync(raw, "hex") satisfies B.AbsolutePath;
-// @ts-expect-error
-fs.realpathSync.native(raw, { encoding: "base64" }) satisfies B.AbsolutePath;
-// @ts-expect-error
-fs.mkdtempSync(abs, "utf16le") satisfies B.AbsolutePath;
+expectTypeOf(fs.realpathSync(raw, "latin1")).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.realpathSync(raw, { encoding: "utf8" })).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs.realpathSync(raw, null)).toEqualTypeOf<B.AbsolutePath>();
+// a hex-encoded path is not a path
+expectTypeOf(fs.realpathSync(raw, "hex")).not.toExtend<B.AbsolutePath>();
+expectTypeOf(fs.realpathSync.native(raw, { encoding: "base64" })).not.toExtend<B.AbsolutePath>();
+expectTypeOf(fs.mkdtempSync(abs, "utf16le")).not.toExtend<B.AbsolutePath>();
 (async () => {
-	(await fsp.realpath(raw, "utf8")) satisfies B.AbsolutePath;
-	// @ts-expect-error
-	(await fsp.realpath(raw, { encoding: "hex" })) satisfies B.AbsolutePath;
-	// @ts-expect-error
-	(await fsp.mkdtemp(abs, "base64")) satisfies B.AbsolutePath;
+	expectTypeOf(await fsp.realpath(raw, "utf8")).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf(await fsp.realpath(raw, { encoding: "hex" })).not.toExtend<B.AbsolutePath>();
+	expectTypeOf(await fsp.mkdtemp(abs, "base64")).not.toExtend<B.AbsolutePath>();
 })();
 
 // File contents
-fs.readFileSync(raw, "hex") satisfies B.Hex;
-fs.readFileSync(raw, { encoding: "base64" }) satisfies B.Base64;
-fs.readFileSync(raw, { encoding: "base64url", flag: "r" }) satisfies B.Base64Url;
-fs.readFileSync(raw, "utf8") satisfies B.WellFormedString;
-fs.readFileSync(raw, "latin1") satisfies B.WellFormedString;
-fs.readFileSync(raw) satisfies Buffer;
-// @ts-expect-error utf16le can give lone surrogates
-fs.readFileSync(raw, "utf16le") satisfies B.WellFormedString;
+expectTypeOf(fs.readFileSync(raw, "hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(fs.readFileSync(raw, { encoding: "base64" })).toEqualTypeOf<B.Base64>();
+expectTypeOf(fs.readFileSync(raw, { encoding: "base64url", flag: "r" })).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(fs.readFileSync(raw, "utf8")).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(fs.readFileSync(raw, "latin1")).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(fs.readFileSync(raw)).toExtend<Buffer>();
+// utf16le can give lone surrogates
+expectTypeOf(fs.readFileSync(raw, "utf16le")).not.toExtend<B.WellFormedString>();
 (async () => {
-	(await fsp.readFile(raw, "hex")) satisfies B.Hex;
-	(await fsp.readFile(raw, { encoding: "utf8", signal: AbortSignal.timeout(1) })) satisfies B.WellFormedString;
-	(await fsp.readFile(raw)) satisfies Buffer;
+	expectTypeOf(await fsp.readFile(raw, "hex")).toEqualTypeOf<B.Hex>();
+	expectTypeOf(
+		await fsp.readFile(raw, { encoding: "utf8", signal: AbortSignal.timeout(1) }),
+	).toEqualTypeOf<B.WellFormedString>();
+	expectTypeOf(await fsp.readFile(raw)).toExtend<Buffer>();
 	const fh = await fsp.open(raw);
-	(await fh.readFile("base64")) satisfies B.Base64;
-	(await fh.readFile({ encoding: "utf-8" })) satisfies B.WellFormedString;
-	(await fh.readFile()) satisfies Buffer;
-	(await fh.readv([buf])).bytesRead satisfies B.Bytes;
-	(await fh.writev([buf])).bytesWritten satisfies B.Bytes;
-	// @ts-expect-error
-	(await fh.readFile("ucs2")) satisfies B.WellFormedString;
+	expectTypeOf(await fh.readFile("base64")).toEqualTypeOf<B.Base64>();
+	expectTypeOf(await fh.readFile({ encoding: "utf-8" })).toEqualTypeOf<B.WellFormedString>();
+	expectTypeOf(await fh.readFile()).toExtend<Buffer>();
+	expectTypeOf((await fh.readv([buf])).bytesRead).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.writev([buf])).bytesWritten).toEqualTypeOf<B.Bytes>();
+	expectTypeOf(await fh.readFile("ucs2")).not.toExtend<B.WellFormedString>();
 })();
 
 // Buffer
-buf.toString() satisfies B.WellFormedString;
-buf.toString("utf8", 0, 1) satisfies B.WellFormedString;
-buf.toString("latin1") satisfies B.WellFormedString;
-// @ts-expect-error
-buf.toString("utf16le") satisfies B.WellFormedString;
-buf.readUIntLE(0, 6) satisfies B.SafeInteger;
-buf.readUintLE(0, 6) satisfies B.SafeInteger;
-buf.readUIntBE(0, 6) satisfies B.SafeInteger;
-buf.readUintBE(0, 6) satisfies B.SafeInteger;
-buf.readIntLE(0, 6) satisfies B.SafeInteger;
-buf.readIntBE(0, 6) satisfies B.SafeInteger;
-buf.readUInt8() satisfies B.SafeInteger;
-buf.readUint8() satisfies B.SafeInteger;
-buf.readInt8() satisfies B.SafeInteger;
-buf.readUInt16LE() satisfies B.SafeInteger;
-buf.readUInt16BE() satisfies B.SafeInteger;
-buf.readUint16LE() satisfies B.SafeInteger;
-buf.readUint16BE() satisfies B.SafeInteger;
-buf.readInt16LE() satisfies B.SafeInteger;
-buf.readInt16BE() satisfies B.SafeInteger;
-buf.readUInt32LE() satisfies B.SafeInteger;
-buf.readUInt32BE() satisfies B.SafeInteger;
-buf.readUint32LE() satisfies B.SafeInteger;
-buf.readUint32BE() satisfies B.SafeInteger;
-buf.readInt32LE() satisfies B.SafeInteger;
-buf.readInt32BE() satisfies B.SafeInteger;
-// @ts-expect-error
-buf.readDoubleLE() satisfies B.Finite;
+expectTypeOf(buf.toString()).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(buf.toString("utf8", 0, 1)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(buf.toString("latin1")).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(buf.toString("utf16le")).not.toExtend<B.WellFormedString>();
+expectTypeOf(buf.readUIntLE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUintLE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUIntBE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUintBE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readIntLE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readIntBE(0, 6)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUInt8()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUint8()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readInt8()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUInt16LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUInt16BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUint16LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUint16BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readInt16LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readInt16BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUInt32LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUInt32BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUint32LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readUint32BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readInt32LE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readInt32BE()).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(buf.readDoubleLE()).not.toExtend<B.Finite>();
 
 // More Stats
-st.uid satisfies B.Uid;
-st.gid satisfies B.Gid;
-st.blksize satisfies B.Bytes;
-st.mode satisfies B.FileMode;
-// @ts-expect-error blocks counts 512-byte blocks
-st.blocks satisfies B.Bytes;
-fs.fstatSync(fd).size satisfies B.Bytes;
-fs.fstatSync(fd, { bigint: true }).size satisfies bigint;
-fs.statfsSync(raw).bsize satisfies B.Bytes;
-fs.statfsSync(raw, { bigint: true }).bsize satisfies bigint;
-// @ts-expect-error a block count
-fs.statfsSync(raw).blocks satisfies B.Bytes;
-fs.readvSync(fd, [buf]) satisfies B.Bytes;
-fs.writevSync(fd, [buf]) satisfies B.Bytes;
+expectTypeOf(st.uid).toEqualTypeOf<B.Uid>();
+expectTypeOf(st.gid).toEqualTypeOf<B.Gid>();
+expectTypeOf(st.blksize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(st.mode).toEqualTypeOf<B.FileMode>();
+// blocks counts 512-byte blocks
+expectTypeOf(st.blocks).not.toExtend<B.Bytes>();
+expectTypeOf(fs.fstatSync(fd).size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.fstatSync(fd, { bigint: true }).size).toEqualTypeOf<bigint>();
+expectTypeOf(fs.statfsSync(raw).bsize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.statfsSync(raw, { bigint: true }).bsize).toEqualTypeOf<bigint>();
+// a block count
+expectTypeOf(fs.statfsSync(raw).blocks).not.toExtend<B.Bytes>();
+expectTypeOf(fs.readvSync(fd, [buf])).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.writevSync(fd, [buf])).toEqualTypeOf<B.Bytes>();
 (async () => {
-	(await fsp.statfs(raw)).bsize satisfies B.Bytes;
-	(await fs.openAsBlob(raw)).size satisfies B.Bytes;
+	expectTypeOf((await fsp.statfs(raw)).bsize).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fs.openAsBlob(raw)).size).toEqualTypeOf<B.Bytes>();
 })();
 
 // Blobs and text decoding
@@ -454,165 +425,152 @@ import { Blob as NodeBlob, resolveObjectURL } from "node:buffer";
 import util from "node:util";
 declare const bytes: Uint8Array;
 declare const request: Request;
-resolveObjectURL(raw)?.size satisfies B.Bytes | undefined;
-util.toUSVString(raw) satisfies B.WellFormedString;
-new TextDecoder().decode(bytes) satisfies B.WellFormedString;
-new util.TextDecoder().decode() satisfies B.WellFormedString;
+expectTypeOf(resolveObjectURL(raw)?.size).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(util.toUSVString(raw)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(new TextDecoder().decode(bytes)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(new util.TextDecoder().decode()).toEqualTypeOf<B.WellFormedString>();
 const encoded = new TextEncoder().encodeInto(raw, bytes);
-encoded.written satisfies B.Bytes;
-// @ts-expect-error read counts UTF-16 code units
-encoded.read satisfies B.Bytes;
+expectTypeOf(encoded.written).toEqualTypeOf<B.Bytes>();
+// read counts UTF-16 code units
+expectTypeOf(encoded.read).not.toExtend<B.Bytes>();
 (async () => {
-	(await new NodeBlob([raw]).text()) satisfies B.WellFormedString;
-	(await new Blob([raw]).text()) satisfies B.WellFormedString;
-	(await (await fetch(raw)).text()) satisfies B.WellFormedString;
+	expectTypeOf(await new NodeBlob([raw]).text()).toEqualTypeOf<B.WellFormedString>();
+	expectTypeOf(await new Blob([raw]).text()).toEqualTypeOf<B.WellFormedString>();
+	expectTypeOf(await (await fetch(raw)).text()).toEqualTypeOf<B.WellFormedString>();
 	// undici's own instances still satisfy the global types.
-	(await fetch(request)).clone() satisfies Response;
-	new Response(raw) satisfies Response;
-	Response.json({}) satisfies Response;
-	new Request(raw) satisfies Request;
-	new Response(raw) satisfies Awaited<ReturnType<typeof fetch>>;
+	expectTypeOf((await fetch(request)).clone()).toEqualTypeOf<Response>();
+	expectTypeOf(new Response(raw)).toEqualTypeOf<Response>();
+	expectTypeOf(Response.json({})).toEqualTypeOf<Response>();
+	expectTypeOf(new Request(raw)).toEqualTypeOf<Request>();
+	expectTypeOf(new Response(raw)).toEqualTypeOf<Awaited<ReturnType<typeof fetch>>>();
 })();
 
 // URLs
 import url from "node:url";
-import.meta.resolve(raw) satisfies B.AbsoluteUrl;
-new url.URL(raw).href satisfies B.AbsoluteUrl;
-new URL(raw).href satisfies B.AbsoluteUrl;
+expectTypeOf(import.meta.resolve(raw)).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new url.URL(raw).href).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).href).toEqualTypeOf<B.AbsoluteUrl>();
 new url.URL(raw).href = raw;
-// @ts-expect-error the legacy parser keeps what it was given
-url.parse(raw).href satisfies B.AbsoluteUrl;
-// @ts-expect-error
-new URL(raw).pathname satisfies B.AbsoluteUrl;
-url.format(new URL(raw)) satisfies B.AbsoluteUrl;
-// @ts-expect-error options can change the output
-url.format(new URL(raw), { unicode: true }) satisfies B.AbsoluteUrl;
-new URLSearchParams({ a: raw }).toString() satisfies B.FormUrlEncoded;
-new url.URLSearchParams({ a: raw }).toString() satisfies B.FormUrlEncoded;
-// @ts-expect-error
-new URLSearchParams({ a: raw }).toString() satisfies B.EncodedUriComponent;
+// the legacy parser keeps what it was given
+expectTypeOf(url.parse(raw).href).not.toExtend<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).pathname).not.toExtend<B.AbsoluteUrl>();
+expectTypeOf(url.format(new URL(raw))).toEqualTypeOf<B.AbsoluteUrl>();
+// options can change the output
+expectTypeOf(url.format(new URL(raw), { unicode: true })).not.toExtend<B.AbsoluteUrl>();
+expectTypeOf(new URLSearchParams({ a: raw }).toString()).toEqualTypeOf<B.FormUrlEncoded>();
+expectTypeOf(new url.URLSearchParams({ a: raw }).toString()).toEqualTypeOf<B.FormUrlEncoded>();
+expectTypeOf(new URLSearchParams({ a: raw }).toString()).not.toExtend<B.EncodedUriComponent>();
 
 // os and process
-os.availableParallelism() satisfies B.SafeInteger;
+expectTypeOf(os.availableParallelism()).toEqualTypeOf<B.SafeInteger>();
 for (const info of Object.values(os.networkInterfaces()).flat()) {
-	if (info?.family === "IPv4") info.netmask satisfies B.IPv4;
-	if (info?.family === "IPv6") info.netmask satisfies B.IPv6;
-	info?.mac satisfies B.MacAddress | undefined;
-	info?.cidr satisfies B.Cidr | null | undefined;
+	if (info?.family === "IPv4") expectTypeOf(info.netmask).toEqualTypeOf<B.IPv4>();
+	if (info?.family === "IPv6") expectTypeOf(info.netmask).toEqualTypeOf<B.IPv6>();
+	expectTypeOf(info?.mac).toEqualTypeOf<B.MacAddress | undefined>();
+	expectTypeOf(info?.cidr).toEqualTypeOf<B.Cidr | null | undefined>();
 }
-process.threadCpuUsage().user satisfies B.Microseconds;
-process.umask() satisfies B.FileMode;
-process.umask(0o22) satisfies B.FileMode;
-process.hrtime(hrStart)[1] satisfies B.Nanoseconds;
-setTimeout(() => {}, 1)[Symbol.toPrimitive]() satisfies B.AsyncId;
+expectTypeOf(process.threadCpuUsage().user).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(process.umask()).toEqualTypeOf<B.FileMode>();
+expectTypeOf(process.umask(0o22)).toEqualTypeOf<B.FileMode>();
+expectTypeOf(process.hrtime(hrStart)[1]).toEqualTypeOf<B.Nanoseconds>();
+expectTypeOf(setTimeout(() => {}, 1)[Symbol.toPrimitive]()).toEqualTypeOf<B.AsyncId>();
 
 // An `any` encoding says nothing about the result, so it stays unbranded.
 declare const anyEncoding: any;
-buf.toString(anyEncoding) satisfies string;
-// @ts-expect-error
-buf.toString(anyEncoding) satisfies B.Hex;
+expectTypeOf(buf.toString(anyEncoding)).toEqualTypeOf<string>();
+expectTypeOf(buf.toString(anyEncoding)).not.toExtend<B.Hex>();
 // Nor is an `any` path an absolute one: it would fit a branded parameter, as it fits any other.
 declare const anyPath: any;
-path.dirname(anyPath) satisfies string;
-// @ts-expect-error
-path.dirname(anyPath) satisfies B.AbsolutePath;
-// @ts-expect-error
-path.join(anyPath, raw) satisfies B.AbsolutePath;
-// @ts-expect-error
-path.parse(anyPath).dir satisfies B.AbsolutePath;
-// @ts-expect-error
-fs.mkdtempSync(anyPath) satisfies B.AbsolutePath;
+expectTypeOf(path.dirname(anyPath)).toEqualTypeOf<string>();
+expectTypeOf(path.dirname(anyPath)).not.toExtend<B.AbsolutePath>();
+expectTypeOf(path.join(anyPath, raw)).not.toExtend<B.AbsolutePath>();
+expectTypeOf(path.parse(anyPath).dir).not.toExtend<B.AbsolutePath>();
+expectTypeOf(fs.mkdtempSync(anyPath)).not.toExtend<B.AbsolutePath>();
 (async () => {
-	// @ts-expect-error
-	(await fsp.mkdtemp(anyPath)) satisfies B.AbsolutePath;
+	expectTypeOf(await fsp.mkdtemp(anyPath)).not.toExtend<B.AbsolutePath>();
 })();
-// @ts-expect-error
-fs.readFileSync(raw, anyEncoding) satisfies B.WellFormedString;
-// @ts-expect-error
-crypto.createHash("sha256").digest(anyEncoding) satisfies B.Hex;
-// @ts-expect-error
-crypto.hash("sha256", raw, anyEncoding) satisfies B.Hex;
-// @ts-expect-error
-execSync(raw, anyEncoding) satisfies B.WellFormedString;
+expectTypeOf(fs.readFileSync(raw, anyEncoding)).not.toExtend<B.WellFormedString>();
+expectTypeOf(crypto.createHash("sha256").digest(anyEncoding)).not.toExtend<B.Hex>();
+expectTypeOf(crypto.hash("sha256", raw, anyEncoding)).not.toExtend<B.Hex>();
+expectTypeOf(execSync(raw, anyEncoding)).not.toExtend<B.WellFormedString>();
 
 // crypto encodings
 declare const key: crypto.KeyObject;
-crypto.createSign("sha256").sign(key, "hex") satisfies B.Hex;
-crypto.createSign("sha256").sign(key) satisfies Buffer;
+expectTypeOf(crypto.createSign("sha256").sign(key, "hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(crypto.createSign("sha256").sign(key)).toExtend<Buffer>();
 const ecdh = crypto.createECDH("prime256v1");
-ecdh.generateKeys("base64") satisfies B.Base64;
-ecdh.getPublicKey("hex", "compressed") satisfies B.Hex;
-ecdh.getPrivateKey("base64url") satisfies B.Base64Url;
-ecdh.computeSecret(raw, "hex", "base64") satisfies B.Base64;
-// @ts-expect-error "hex" is the input encoding here, which Node ignores for a buffer
-ecdh.computeSecret(buf, "hex") satisfies B.Hex;
-ecdh.getPublicKey() satisfies Buffer;
+expectTypeOf(ecdh.generateKeys("base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(ecdh.getPublicKey("hex", "compressed")).toEqualTypeOf<B.Hex>();
+expectTypeOf(ecdh.getPrivateKey("base64url")).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(ecdh.computeSecret(raw, "hex", "base64")).toEqualTypeOf<B.Base64>();
+// "hex" is the input encoding here, which Node ignores for a buffer
+expectTypeOf(ecdh.computeSecret(buf, "hex")).not.toExtend<B.Hex>();
+expectTypeOf(ecdh.getPublicKey()).toExtend<Buffer>();
 const dh = crypto.createDiffieHellman(512);
-dh.getPrime("hex") satisfies B.Hex;
-dh.getGenerator("base64") satisfies B.Base64;
-dh.generateKeys("hex") satisfies B.Hex;
-dh.computeSecret(raw, "hex", "hex") satisfies B.Hex;
-// @ts-expect-error
-dh.getPrime("binary") satisfies B.Hex;
+expectTypeOf(dh.getPrime("hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(dh.getGenerator("base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(dh.generateKeys("hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(dh.computeSecret(raw, "hex", "hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(dh.getPrime("binary")).not.toExtend<B.Hex>();
 const cipher = crypto.createCipheriv("aes-128-cbc", buf, buf);
-cipher.update(raw, "utf8", "hex") satisfies B.Hex;
-cipher.update(buf, undefined, "base64") satisfies B.Base64;
-cipher.final("base64url") satisfies B.Base64Url;
-cipher.update(raw) satisfies Buffer;
-// @ts-expect-error
-cipher.final("latin1") satisfies B.Hex;
-crypto.createDecipheriv("aes-128-cbc", buf, buf).update(raw, "hex", "base64") satisfies B.Base64;
-key.export({ type: "spki", format: "pem" }) satisfies B.Pem;
-key.export({ format: "jwk" }).x satisfies B.Base64Url | undefined;
-key.export({ format: "jwk" }).kty satisfies string | undefined;
-key.export({ type: "spki", format: "der" }) satisfies Buffer;
-cert.toString() satisfies B.Pem;
-cert.toJSON() satisfies B.Pem;
-cert.toLegacyObject().fingerprint256 satisfies B.ColonHexFingerprint;
-// @ts-expect-error
-cert.toJSON() satisfies B.Json;
-crypto.getCipherInfo("aes-128-cbc")?.keyLength satisfies B.Bytes | undefined;
-crypto.getCipherInfo("aes-128-cbc")?.ivLength satisfies B.Bytes | undefined;
-crypto.secureHeapUsed().total satisfies B.Bytes;
-// @ts-expect-error a ratio
-crypto.secureHeapUsed().utilization satisfies B.Bytes;
+expectTypeOf(cipher.update(raw, "utf8", "hex")).toEqualTypeOf<B.Hex>();
+expectTypeOf(cipher.update(buf, undefined, "base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(cipher.final("base64url")).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(cipher.update(raw)).toExtend<Buffer>();
+expectTypeOf(cipher.final("latin1")).not.toExtend<B.Hex>();
+expectTypeOf(crypto.createDecipheriv("aes-128-cbc", buf, buf).update(raw, "hex", "base64")).toEqualTypeOf<B.Base64>();
+expectTypeOf(key.export({ type: "spki", format: "pem" })).toEqualTypeOf<B.Pem>();
+expectTypeOf(key.export({ format: "jwk" }).x).toEqualTypeOf<B.Base64Url | undefined>();
+expectTypeOf(key.export({ format: "jwk" }).kty).toEqualTypeOf<string | undefined>();
+expectTypeOf(key.export({ type: "spki", format: "der" })).toExtend<Buffer>();
+expectTypeOf(cert.toString()).toEqualTypeOf<B.Pem>();
+expectTypeOf(cert.toJSON()).toEqualTypeOf<B.Pem>();
+expectTypeOf(cert.toLegacyObject().fingerprint256).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(cert.toJSON()).not.toExtend<B.Json>();
+expectTypeOf(crypto.getCipherInfo("aes-128-cbc")?.keyLength).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(crypto.getCipherInfo("aes-128-cbc")?.ivLength).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(crypto.secureHeapUsed().total).toEqualTypeOf<B.Bytes>();
+// a ratio
+expectTypeOf(crypto.secureHeapUsed().utilization).not.toExtend<B.Bytes>();
 
 // tls
 import tls from "node:tls";
 declare const tlsSocket: tls.TLSSocket;
-tls.getCACertificates() satisfies B.Pem[];
+expectTypeOf(tls.getCACertificates()).toEqualTypeOf<B.Pem[]>();
 const ownCert = tlsSocket.getCertificate();
-if (ownCert && "fingerprint" in ownCert) ownCert.fingerprint256 satisfies B.ColonHexFingerprint;
+if (ownCert && "fingerprint" in ownCert) expectTypeOf(ownCert.fingerprint256).toEqualTypeOf<B.ColonHexFingerprint>();
 
 // v8, workers and vm
 import v8 from "node:v8";
 import vm from "node:vm";
 import { Worker } from "node:worker_threads";
-v8.getHeapStatistics().used_heap_size satisfies B.Bytes;
-v8.getHeapStatistics().number_of_native_contexts satisfies B.Integer;
-v8.getHeapStatistics().does_zap_garbage satisfies 0 | 1;
-// @ts-expect-error a count
-v8.getHeapStatistics().number_of_native_contexts satisfies B.Bytes;
-v8.getHeapSpaceStatistics()[0]?.space_size satisfies B.Bytes | undefined;
-v8.getHeapSpaceStatistics()[0]?.space_name satisfies string | undefined;
-v8.getHeapCodeStatistics().code_and_metadata_size satisfies B.Bytes;
-v8.cachedDataVersionTag() satisfies B.Uint32;
-v8.cachedDataVersionTag() satisfies B.SafeInteger;
+expectTypeOf(v8.getHeapStatistics().used_heap_size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(v8.getHeapStatistics().number_of_native_contexts).toEqualTypeOf<B.Integer>();
+expectTypeOf(v8.getHeapStatistics().does_zap_garbage).toEqualTypeOf<0 | 1>();
+// a count
+expectTypeOf(v8.getHeapStatistics().number_of_native_contexts).not.toExtend<B.Bytes>();
+expectTypeOf(v8.getHeapSpaceStatistics()[0]?.space_size).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(v8.getHeapSpaceStatistics()[0]?.space_name).toEqualTypeOf<string | undefined>();
+expectTypeOf(v8.getHeapCodeStatistics().code_and_metadata_size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(v8.cachedDataVersionTag()).toEqualTypeOf<B.Uint32>();
+expectTypeOf(v8.cachedDataVersionTag()).toExtend<B.SafeInteger>();
 const gc = new v8.GCProfiler().stop();
-gc.startTime satisfies B.EpochMilliseconds;
-gc.statistics[0]?.beforeGC.heapStatistics.usedHeapSize satisfies B.Bytes | undefined;
-gc.statistics[0]?.afterGC.heapSpaceStatistics[0]?.spaceSize satisfies B.Bytes | undefined;
-gc.statistics[0]?.gcType satisfies string | undefined;
+expectTypeOf(gc.startTime).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(gc.statistics[0]?.beforeGC.heapStatistics.usedHeapSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(gc.statistics[0]?.afterGC.heapSpaceStatistics[0]?.spaceSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(gc.statistics[0]?.gcType).toEqualTypeOf<string | undefined>();
 // Array methods keep the brands too.
-gc.statistics.map((s) => s.afterGC.heapSpaceStatistics.at(0)?.spaceSize) satisfies (B.Bytes | undefined)[];
-gc.statistics.find(() => true)?.beforeGC.heapStatistics.usedHeapSize satisfies B.Bytes | undefined;
+expectTypeOf(gc.statistics.map((s) => s.afterGC.heapSpaceStatistics.at(0)?.spaceSize)).toEqualTypeOf<
+	(B.Bytes | undefined)[]
+>();
+expectTypeOf(gc.statistics.find(() => true)?.beforeGC.heapStatistics.usedHeapSize).toEqualTypeOf<B.Bytes | undefined>();
 declare const worker: Worker;
 (async () => {
-	(await worker.cpuUsage()).user satisfies B.Microseconds;
-	(await worker.getHeapStatistics()).total_heap_size satisfies B.Bytes;
-	(await vm.measureMemory()).total.jsMemoryEstimate satisfies B.Bytes;
-	(await vm.measureMemory()).total.jsMemoryRange[1] satisfies B.Bytes;
-	(await vm.measureMemory()).total.jsMemoryRange.at(0) satisfies B.Bytes | undefined;
+	expectTypeOf((await worker.cpuUsage()).user).toEqualTypeOf<B.Microseconds>();
+	expectTypeOf((await worker.getHeapStatistics()).total_heap_size).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await vm.measureMemory()).total.jsMemoryEstimate).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await vm.measureMemory()).total.jsMemoryRange[1]).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await vm.measureMemory()).total.jsMemoryRange.at(0)).toEqualTypeOf<B.Bytes | undefined>();
 })();
 
 // Integers
@@ -621,37 +579,37 @@ import { DatabaseSync } from "node:sqlite";
 import tty from "node:tty";
 import readline from "node:readline";
 import { mock } from "node:test";
-zlib.crc32(raw) satisfies B.Uint32;
-zlib.getMaxZipContentSize() satisfies B.Bytes;
+expectTypeOf(zlib.crc32(raw)).toEqualTypeOf<B.Uint32>();
+expectTypeOf(zlib.getMaxZipContentSize()).toEqualTypeOf<B.Bytes>();
 const db = new DatabaseSync(":memory:");
-db.location() satisfies B.AbsolutePath | null;
-db.prepare(raw).run().changes satisfies B.Integer | bigint;
-db.prepare(raw).run({ a: 1 }).lastInsertRowid satisfies B.Integer | bigint;
-// @ts-expect-error may exceed 2 ** 53
-db.prepare(raw).run().changes satisfies B.SafeInteger | bigint;
+expectTypeOf(db.location()).toEqualTypeOf<B.AbsolutePath | null>();
+expectTypeOf(db.prepare(raw).run().changes).toEqualTypeOf<B.Integer | bigint>();
+expectTypeOf(db.prepare(raw).run({ a: 1 }).lastInsertRowid).toEqualTypeOf<B.Integer | bigint>();
+// may exceed 2 ** 53
+expectTypeOf(db.prepare(raw).run().changes).not.toExtend<B.SafeInteger | bigint>();
 declare const ttyStream: tty.WriteStream;
-ttyStream.getWindowSize() satisfies [B.Integer, B.Integer];
+expectTypeOf(ttyStream.getWindowSize()).toEqualTypeOf<[B.Integer, B.Integer]>();
 declare const rl: readline.Interface;
-rl.getCursorPos().rows satisfies B.ZeroBased;
-rl.getCursorPos().cols satisfies B.Integer;
-// @ts-expect-error cursor positions count from 0
-rl.getCursorPos().rows satisfies B.OneBased;
-mock.fn().mock.callCount() satisfies B.Integer;
-mock.property({ a: 1 }, "a").mock.accessCount() satisfies B.Integer;
+expectTypeOf(rl.getCursorPos().rows).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(rl.getCursorPos().cols).toExtend<B.Integer>();
+// cursor positions count from 0
+expectTypeOf(rl.getCursorPos().rows).not.toExtend<B.OneBased>();
+expectTypeOf(mock.fn().mock.callCount()).toEqualTypeOf<B.Integer>();
+expectTypeOf(mock.property({ a: 1 }, "a").mock.accessCount()).toEqualTypeOf<B.Integer>();
 
 // net, dgram and ports
-net.getDefaultAutoSelectFamilyAttemptTimeout() satisfies B.Milliseconds;
-if (serverAddress && typeof serverAddress !== "string") serverAddress.port satisfies B.Port;
+expectTypeOf(net.getDefaultAutoSelectFamilyAttemptTimeout()).toEqualTypeOf<B.Milliseconds>();
+if (serverAddress && typeof serverAddress !== "string") expectTypeOf(serverAddress.port).toEqualTypeOf<B.Port>();
 const udp = dgram.createSocket("udp4");
-udp.address().port satisfies B.Port;
-udp.address().port satisfies B.SafeInteger;
-udp.remoteAddress().address satisfies B.IPv4 | B.IPv6;
-udp.getRecvBufferSize() satisfies B.Bytes;
-udp.getSendBufferSize() satisfies B.Bytes;
-udp.getSendQueueSize() satisfies B.Bytes;
-udp.getSendQueueCount() satisfies B.Integer;
-// @ts-expect-error a count
-udp.getSendQueueCount() satisfies B.Bytes;
+expectTypeOf(udp.address().port).toEqualTypeOf<B.Port>();
+expectTypeOf(udp.address().port).toExtend<B.SafeInteger>();
+expectTypeOf(udp.remoteAddress().address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+expectTypeOf(udp.getRecvBufferSize()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(udp.getSendBufferSize()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(udp.getSendQueueSize()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(udp.getSendQueueCount()).toEqualTypeOf<B.Integer>();
+// a count
+expectTypeOf(udp.getSendQueueCount()).not.toExtend<B.Bytes>();
 
 // HTTP header names
 import http from "node:http";
@@ -659,34 +617,34 @@ import http2 from "node:http2";
 declare const res: http.ServerResponse;
 declare const clientRequest: http.ClientRequest;
 declare const h2res: http2.Http2ServerResponse;
-res.getHeaderNames() satisfies B.LowercaseHeaderName[];
-res.getHeaderNames() satisfies B.HeaderName[];
-res.getHeaderNames().includes("content-type") satisfies boolean;
-clientRequest.getRawHeaderNames() satisfies B.HeaderName[];
-// @ts-expect-error raw names keep their case
-clientRequest.getRawHeaderNames() satisfies B.LowercaseHeaderName[];
-// @ts-expect-error http2 doesn't check that names are tokens
-h2res.getHeaderNames() satisfies B.LowercaseHeaderName[];
+expectTypeOf(res.getHeaderNames()).toEqualTypeOf<B.LowercaseHeaderName[]>();
+expectTypeOf(res.getHeaderNames()).toExtend<B.HeaderName[]>();
+expectTypeOf(res.getHeaderNames().includes("content-type")).toEqualTypeOf<boolean>();
+expectTypeOf(clientRequest.getRawHeaderNames()).toEqualTypeOf<B.HeaderName[]>();
+// raw names keep their case
+expectTypeOf(clientRequest.getRawHeaderNames()).not.toExtend<B.LowercaseHeaderName[]>();
+// http2 doesn't check that names are tokens
+expectTypeOf(h2res.getHeaderNames()).not.toExtend<B.LowercaseHeaderName[]>();
 {
 	const name: string = raw;
 	http.validateHeaderName(name);
-	name satisfies B.HeaderName;
+	expectTypeOf(name).toEqualTypeOf<B.HeaderName>();
 }
-http2.getDefaultSettings().maxFrameSize satisfies B.Bytes | undefined;
-http2.getUnpackedSettings(bytes).headerTableSize satisfies B.Bytes | undefined;
-// @ts-expect-error a count
-http2.getDefaultSettings().maxConcurrentStreams satisfies B.Bytes | undefined;
+expectTypeOf(http2.getDefaultSettings().maxFrameSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(http2.getUnpackedSettings(bytes).headerTableSize).toEqualTypeOf<B.Bytes | undefined>();
+// a count
+expectTypeOf(http2.getDefaultSettings().maxConcurrentStreams).not.toExtend<B.Bytes | undefined>();
 
 // DNS records
 (async () => {
-	(await dnsp.resolve4(raw, { ttl: true }))[0]!.ttl satisfies B.Seconds;
-	(await dnsp.resolve6(raw, { ttl: true }))[0]!.ttl satisfies B.Seconds;
-	(await dnsp.resolveSoa(raw)).refresh satisfies B.Seconds;
-	(await dnsp.resolveSoa(raw)).serial satisfies number;
-	// @ts-expect-error a serial number, not a duration
-	(await dnsp.resolveSoa(raw)).serial satisfies B.Seconds;
-	(await dnsp.resolveSrv(raw))[0]!.port satisfies B.Port;
-	(await new dnsp.Resolver().resolveSoa(raw)).expire satisfies B.Seconds;
+	expectTypeOf((await dnsp.resolve4(raw, { ttl: true }))[0]!.ttl).toEqualTypeOf<B.Seconds>();
+	expectTypeOf((await dnsp.resolve6(raw, { ttl: true }))[0]!.ttl).toEqualTypeOf<B.Seconds>();
+	expectTypeOf((await dnsp.resolveSoa(raw)).refresh).toEqualTypeOf<B.Seconds>();
+	expectTypeOf((await dnsp.resolveSoa(raw)).serial).toEqualTypeOf<number>();
+	// a serial number, not a duration
+	expectTypeOf((await dnsp.resolveSoa(raw)).serial).not.toExtend<B.Seconds>();
+	expectTypeOf((await dnsp.resolveSrv(raw))[0]!.port).toEqualTypeOf<B.Port>();
+	expectTypeOf((await new dnsp.Resolver().resolveSoa(raw)).expire).toEqualTypeOf<B.Seconds>();
 })();
 
 // Child process output, key pairs, positions and more
@@ -694,39 +652,38 @@ import childProcess from "node:child_process";
 import { enableCompileCache, SourceMap } from "node:module";
 import querystring from "node:querystring";
 import stream from "node:stream";
-childProcess.execSync(raw, { encoding: "utf8" }) satisfies B.WellFormedString;
-childProcess.execSync(raw, { encoding: "base64" }) satisfies B.Base64;
-childProcess.execFileSync(raw, { encoding: "hex" }) satisfies B.Hex;
-childProcess.execFileSync(raw, [raw], { encoding: "latin1" }) satisfies B.WellFormedString;
-childProcess.spawnSync(raw, { encoding: "utf8" }).stdout satisfies B.WellFormedString;
-childProcess.spawnSync(raw, [raw], { encoding: "base64url" }).stderr satisfies B.Base64Url;
-childProcess.execSync(raw) satisfies Buffer;
-// @ts-expect-error utf16le can give lone surrogates
-childProcess.execSync(raw, { encoding: "utf16le" }) satisfies B.WellFormedString;
-stream.getDefaultHighWaterMark(false) satisfies B.Bytes;
-stream.getDefaultHighWaterMark(true) satisfies B.Integer;
-// @ts-expect-error object mode counts objects
-stream.getDefaultHighWaterMark(true) satisfies B.Bytes;
-enableCompileCache().directory satisfies B.AbsolutePath | undefined;
+import { expectTypeOf } from "expect-type";
+expectTypeOf(childProcess.execSync(raw, { encoding: "utf8" })).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(childProcess.execSync(raw, { encoding: "base64" })).toEqualTypeOf<B.Base64>();
+expectTypeOf(childProcess.execFileSync(raw, { encoding: "hex" })).toEqualTypeOf<B.Hex>();
+expectTypeOf(childProcess.execFileSync(raw, [raw], { encoding: "latin1" })).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(childProcess.spawnSync(raw, { encoding: "utf8" }).stdout).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(childProcess.spawnSync(raw, [raw], { encoding: "base64url" }).stderr).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(childProcess.execSync(raw)).toExtend<Buffer>();
+// utf16le can give lone surrogates
+expectTypeOf(childProcess.execSync(raw, { encoding: "utf16le" })).not.toExtend<B.WellFormedString>();
+expectTypeOf(stream.getDefaultHighWaterMark(false)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(stream.getDefaultHighWaterMark(true)).toEqualTypeOf<B.Integer>();
+// object mode counts objects
+expectTypeOf(stream.getDefaultHighWaterMark(true)).not.toExtend<B.Bytes>();
+expectTypeOf(enableCompileCache().directory).toEqualTypeOf<B.AbsolutePath | undefined>();
 declare const sourceMap: SourceMap;
 {
 	const entry = sourceMap.findEntry(0, 0);
 	if ("generatedLine" in entry) {
-		entry.generatedLine satisfies B.ZeroBased;
-		entry.originalColumn satisfies B.ZeroBased;
-		// @ts-expect-error source map offsets count from 0
-		entry.originalLine satisfies B.OneBased;
+		expectTypeOf(entry.generatedLine).toEqualTypeOf<B.ZeroBased>();
+		expectTypeOf(entry.originalColumn).toEqualTypeOf<B.ZeroBased>();
+		// source map offsets count from 0
+		expectTypeOf(entry.originalLine).not.toExtend<B.OneBased>();
 	}
 	const origin = sourceMap.findOrigin(1, 1);
 	if ("lineNumber" in origin) {
-		origin.lineNumber satisfies B.OneBased;
-		origin.columnNumber satisfies B.OneBased;
+		expectTypeOf(origin.lineNumber).toEqualTypeOf<B.OneBased>();
+		expectTypeOf(origin.columnNumber).toEqualTypeOf<B.OneBased>();
 	}
 }
-util.getCallSites()[0]?.lineNumber satisfies B.OneBased | undefined;
-util.getCallSites({ sourceMap: true })[0]?.columnNumber satisfies B.OneBased | undefined;
-// @ts-expect-error
-util.getCallSites()[0]?.lineNumber satisfies B.ZeroBased | undefined;
-querystring.escape(raw) satisfies B.EncodedUriComponent;
-// @ts-expect-error
-querystring.stringify({ a: raw }) satisfies B.EncodedUriComponent;
+expectTypeOf(util.getCallSites()[0]?.lineNumber).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(util.getCallSites({ sourceMap: true })[0]?.columnNumber).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(util.getCallSites()[0]?.lineNumber).not.toExtend<B.ZeroBased | undefined>();
+expectTypeOf(querystring.escape(raw)).toEqualTypeOf<B.EncodedUriComponent>();
+expectTypeOf(querystring.stringify({ a: raw })).not.toExtend<B.EncodedUriComponent>();

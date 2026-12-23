@@ -4,6 +4,7 @@
 	"description": "The @types/node copy with the DOM lib's copy: the Node.js tests again, where the two declare the same globals.",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
-		"@types/node": "workspace:@branded-types/node@*"
+		"@types/node": "workspace:@branded-types/node@*",
+		"expect-type": "^1.4.0"
 	}
 }

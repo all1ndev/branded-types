@@ -13,22 +13,22 @@ import type * as B from "@branded-types/builtins";
 
 declare const raw: string;
 
-fs1.realpathSync(raw) satisfies B.AbsolutePath;
-fs2.realpathSync(raw) satisfies B.AbsolutePath;
-fs1.realpathSync(raw, "buffer") satisfies Buffer;
-fs2.realpathSync(raw, "buffer") satisfies Buffer;
-fs1.statSync(raw).size satisfies B.Bytes;
-fs2.statSync(raw).size satisfies B.Bytes;
+expectTypeOf(fs1.realpathSync(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs2.realpathSync(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(fs1.realpathSync(raw, "buffer")).toExtend<Buffer>();
+expectTypeOf(fs2.realpathSync(raw, "buffer")).toExtend<Buffer>();
+expectTypeOf(fs1.statSync(raw).size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs2.statSync(raw).size).toEqualTypeOf<B.Bytes>();
 (async () => {
-	(await fsp1.realpath(raw)) satisfies B.AbsolutePath;
-	(await fsp2.realpath(raw)) satisfies B.AbsolutePath;
+	expectTypeOf(await fsp1.realpath(raw)).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf(await fsp2.realpath(raw)).toEqualTypeOf<B.AbsolutePath>();
 })();
-os1.homedir() satisfies B.AbsolutePath;
-os2.homedir() satisfies B.AbsolutePath;
-path1.resolve(raw) satisfies B.AbsolutePath;
-path2.resolve(raw) satisfies B.AbsolutePath;
-uuid1() satisfies B.UUID;
-uuid2() satisfies B.UUID;
+expectTypeOf(os1.homedir()).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(os2.homedir()).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path1.resolve(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(path2.resolve(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(uuid1()).toEqualTypeOf<B.UUID>();
+expectTypeOf(uuid2()).toEqualTypeOf<B.UUID>();
 
 import { fileURLToPath as f1 } from "url";
 import { fileURLToPath as f2 } from "node:url";
@@ -44,21 +44,22 @@ import { executionAsyncId as a1 } from "async_hooks";
 import { executionAsyncId as a2 } from "node:async_hooks";
 import dgram1 from "dgram";
 import dgram2 from "node:dgram";
+import { expectTypeOf } from "expect-type";
 
-f1(raw) satisfies B.AbsolutePath;
-f2(raw) satisfies B.AbsolutePath;
-m1(raw) satisfies B.AbsolutePath | undefined;
-m2(raw) satisfies B.AbsolutePath | undefined;
-p1.now() satisfies B.PerformanceTimestamp;
-p2.now() satisfies B.PerformanceTimestamp;
-if (n1(raw)) raw satisfies B.IPv4;
-if (n2(raw)) raw satisfies B.IPv4;
+expectTypeOf(f1(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(f2(raw)).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(m1(raw)).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(m2(raw)).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(p1.now()).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(p2.now()).toEqualTypeOf<B.PerformanceTimestamp>();
+if (n1(raw)) expectTypeOf(raw).toEqualTypeOf<B.IPv4>();
+if (n2(raw)) expectTypeOf(raw).toEqualTypeOf<B.IPv4>();
 (async () => {
-	(await d1(raw)) satisfies B.IPv4[];
-	(await d2(raw)) satisfies B.IPv4[];
+	expectTypeOf(await d1(raw)).toEqualTypeOf<B.IPv4[]>();
+	expectTypeOf(await d2(raw)).toEqualTypeOf<B.IPv4[]>();
 })();
-a1() satisfies B.AsyncId;
-a2() satisfies B.AsyncId;
+expectTypeOf(a1()).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(a2()).toEqualTypeOf<B.AsyncId>();
 
-dgram1.createSocket("udp4").address().address satisfies B.IPv4 | B.IPv6;
-dgram2.createSocket("udp4").address().address satisfies B.IPv4 | B.IPv6;
+expectTypeOf(dgram1.createSocket("udp4").address().address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+expectTypeOf(dgram2.createSocket("udp4").address().address).toEqualTypeOf<B.IPv4 | B.IPv6>();

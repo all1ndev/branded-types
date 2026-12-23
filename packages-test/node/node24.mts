@@ -11,31 +11,31 @@ import type { ReadableStream } from "node:stream/web";
 import v8 from "node:v8";
 import type { Worker } from "node:worker_threads";
 import type * as B from "@branded-types/builtins";
+import { expectTypeOf } from "expect-type";
 
 declare const raw: string;
 declare const abs: B.AbsolutePath;
 
-crypto.randomUUIDv7() satisfies B.UUID;
-fs.mkdtempDisposableSync(abs).path satisfies B.AbsolutePath;
+expectTypeOf(crypto.randomUUIDv7()).toEqualTypeOf<B.UUID>();
+expectTypeOf(fs.mkdtempDisposableSync(abs).path).toEqualTypeOf<B.AbsolutePath>();
 (async () => {
-	(await fsp.mkdtempDisposable(abs)).path satisfies B.AbsolutePath;
-	// @ts-expect-error
-	(await fsp.mkdtempDisposable(raw)).path satisfies B.AbsolutePath;
+	expectTypeOf((await fsp.mkdtempDisposable(abs)).path).toEqualTypeOf<B.AbsolutePath>();
+	expectTypeOf((await fsp.mkdtempDisposable(raw)).path).not.toExtend<B.AbsolutePath>();
 })();
 
-new NodeBlob([raw]).textStream() satisfies ReadableStream<B.WellFormedString>;
+expectTypeOf(new NodeBlob([raw]).textStream()).toEqualTypeOf<ReadableStream<B.WellFormedString>>();
 declare const bound: net.BoundSocket;
-bound.address().port satisfies B.Port;
-dgram.createSocket("udp4").bindSync().address satisfies B.IPv4 | B.IPv6;
-eventLoopUtilization().idle satisfies B.Milliseconds;
-performance.eventLoopUtilization().active satisfies B.Milliseconds;
-// @ts-expect-error a ratio
-performance.eventLoopUtilization().utilization satisfies B.Milliseconds;
-v8.startCpuProfile().stop() satisfies B.Json;
+expectTypeOf(bound.address().port).toEqualTypeOf<B.Port>();
+expectTypeOf(dgram.createSocket("udp4").bindSync().address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+expectTypeOf(eventLoopUtilization().idle).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(performance.eventLoopUtilization().active).toEqualTypeOf<B.Milliseconds>();
+// a ratio
+expectTypeOf(performance.eventLoopUtilization().utilization).not.toExtend<B.Milliseconds>();
+expectTypeOf(v8.startCpuProfile().stop()).toEqualTypeOf<B.Json>();
 declare const store: SQLTagStore;
-store.run`SELECT 1`.changes satisfies B.Integer | bigint;
+expectTypeOf(store.run`SELECT 1`.changes).toEqualTypeOf<B.Integer | bigint>();
 declare const worker: Worker;
 (async () => {
-	(await (await worker.startCpuProfile()).stop()) satisfies B.Json;
-	(await (await worker.startHeapProfile()).stop()) satisfies B.Json;
+	expectTypeOf(await (await worker.startCpuProfile()).stop()).toEqualTypeOf<B.Json>();
+	expectTypeOf(await (await worker.startHeapProfile()).stop()).toEqualTypeOf<B.Json>();
 })();

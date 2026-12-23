@@ -5,6 +5,7 @@
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@total-typescript/ts-reset": "^0.6.1",
-		"@types/node": "workspace:@branded-types/node@*"
+		"@types/node": "workspace:@branded-types/node@*",
+		"expect-type": "^1.4.0"
 	}
 }

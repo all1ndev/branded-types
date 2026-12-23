@@ -1,414 +1,411 @@
 // The DOM lib copy, no @types/node.
 import type * as B from "@branded-types/builtins";
+import { expectTypeOf } from "expect-type";
 
 declare const raw: string;
 
-crypto.randomUUID() satisfies B.UUID;
-performance.now() satisfies B.PerformanceTimestamp;
-performance.mark("a").startTime satisfies B.PerformanceTimestamp;
-performance.measure("a", "b").duration satisfies B.Milliseconds;
-performance.measure("a").startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error mark "b" can carry a caller's start time
-performance.measure("a", { start: "b" }).startTime satisfies B.PerformanceTimestamp;
-performance.measure("a", { start: performance.now() }).startTime satisfies B.PerformanceTimestamp;
-performance.measure("a", { start: 0 }).duration satisfies B.Milliseconds;
-// @ts-expect-error a plain start time is the caller's number
-performance.measure("a", { start: 0 }).startTime satisfies B.PerformanceTimestamp;
-performance.mark("a", { startTime: performance.now() }).startTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error
-performance.mark("a", { startTime: 0 }).startTime satisfies B.PerformanceTimestamp;
-new URLSearchParams({ a: raw }).toString() satisfies B.FormUrlEncoded;
-// @ts-expect-error
-new URLSearchParams({ a: raw }).toString() satisfies B.EncodedUriComponent;
-btoa(raw) satisfies B.Base64;
-atob(raw) satisfies B.WellFormedString;
-new URL(raw).toString() satisfies B.AbsoluteUrl;
-new URL(raw).toJSON() satisfies B.AbsoluteUrl;
-Date.now() satisfies B.EpochMilliseconds;
-JSON.stringify({}) satisfies B.Json;
-// @ts-expect-error
-performance.now() satisfies B.EpochMilliseconds;
+expectTypeOf(crypto.randomUUID()).toEqualTypeOf<B.UUID>();
+expectTypeOf(performance.now()).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.mark("a").startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.measure("a", "b").duration).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(performance.measure("a").startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+// mark "b" can carry a caller's start time
+expectTypeOf(performance.measure("a", { start: "b" }).startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(performance.measure("a", { start: performance.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.measure("a", { start: 0 }).duration).toEqualTypeOf<B.Milliseconds>();
+// a plain start time is the caller's number
+expectTypeOf(performance.measure("a", { start: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(performance.mark("a", { startTime: performance.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.mark("a", { startTime: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(new URLSearchParams({ a: raw }).toString()).toEqualTypeOf<B.FormUrlEncoded>();
+expectTypeOf(new URLSearchParams({ a: raw }).toString()).not.toExtend<B.EncodedUriComponent>();
+expectTypeOf(btoa(raw)).toEqualTypeOf<B.Base64>();
+expectTypeOf(atob(raw)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(new URL(raw).toString()).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).toJSON()).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(Date.now()).toExtend<B.EpochMilliseconds>();
+expectTypeOf(JSON.stringify({})).toEqualTypeOf<B.Json>();
+expectTypeOf(performance.now()).not.toExtend<B.EpochMilliseconds>();
 
 declare const bytes: Uint8Array;
 declare const blob: Blob;
-// @ts-expect-error a mark can carry a caller's start time
-performance.getEntries()[0]?.startTime satisfies B.PerformanceTimestamp | undefined;
-performance.getEntriesByName(raw)[0]?.duration satisfies B.Milliseconds | undefined;
-performance.getEntriesByType("resource")[0]?.startTime satisfies B.PerformanceTimestamp | undefined;
+// a mark can carry a caller's start time
+expectTypeOf(performance.getEntries()[0]?.startTime).not.toExtend<B.PerformanceTimestamp | undefined>();
+expectTypeOf(performance.getEntriesByName(raw)[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(performance.getEntriesByType("resource")[0]?.startTime).toEqualTypeOf<
+	B.PerformanceTimestamp | undefined
+>();
 declare const entryList: PerformanceObserverEntryList;
-entryList.getEntries()[0]?.duration satisfies B.Milliseconds | undefined;
+expectTypeOf(entryList.getEntries()[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
 declare const observer: PerformanceObserver;
-observer.takeRecords()[0]?.duration satisfies B.Milliseconds | undefined;
+expectTypeOf(observer.takeRecords()[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
 declare const deadline: IdleDeadline;
-deadline.timeRemaining() satisfies B.Milliseconds;
+expectTypeOf(deadline.timeRemaining()).toEqualTypeOf<B.Milliseconds>();
 declare const video: HTMLVideoElement;
-video.buffered.start(0) satisfies B.Seconds;
-video.buffered.end(0) satisfies B.Seconds;
-// @ts-expect-error
-video.buffered.end(0) satisfies B.Milliseconds;
+expectTypeOf(video.buffered.start(0)).toEqualTypeOf<B.Seconds>();
+expectTypeOf(video.buffered.end(0)).toEqualTypeOf<B.Seconds>();
+expectTypeOf(video.buffered.end(0)).not.toExtend<B.Milliseconds>();
 declare const svg: SVGSVGElement;
 declare const animation: SVGAnimationElement;
-svg.getCurrentTime() satisfies B.Seconds;
-animation.getCurrentTime() satisfies B.Seconds;
-animation.getStartTime() satisfies B.Seconds;
-animation.getSimpleDuration() satisfies B.Seconds;
+expectTypeOf(svg.getCurrentTime()).toEqualTypeOf<B.Seconds>();
+expectTypeOf(animation.getCurrentTime()).toEqualTypeOf<B.Seconds>();
+expectTypeOf(animation.getStartTime()).toEqualTypeOf<B.Seconds>();
+expectTypeOf(animation.getSimpleDuration()).toEqualTypeOf<B.Seconds>();
 declare const frame: VideoFrame;
 declare const audio: AudioData;
-frame.allocationSize() satisfies B.Bytes;
-audio.allocationSize({ planeIndex: 0 }) satisfies B.Bytes;
+expectTypeOf(frame.allocationSize()).toEqualTypeOf<B.Bytes>();
+expectTypeOf(audio.allocationSize({ planeIndex: 0 })).toEqualTypeOf<B.Bytes>();
 const estimate = await navigator.storage.estimate();
-estimate.usage satisfies B.Bytes | undefined;
-estimate.quota satisfies B.Bytes | undefined;
+expectTypeOf(estimate.usage).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(estimate.quota).toEqualTypeOf<B.Bytes | undefined>();
 const encoded = new TextEncoder().encodeInto(raw, bytes);
-encoded.written satisfies B.Bytes;
-// @ts-expect-error read counts UTF-16 code units
-encoded.read satisfies B.Bytes;
-new TextDecoder().decode(bytes) satisfies B.WellFormedString;
-new TextDecoder().decode() satisfies B.WellFormedString;
-(await blob.text()) satisfies B.WellFormedString;
-(await new Response(blob).text()) satisfies B.WellFormedString;
-(await new Request(raw).text()) satisfies B.WellFormedString;
-location.toString() satisfies B.AbsoluteUrl;
-import.meta.resolve(raw) satisfies B.AbsoluteUrl;
+expectTypeOf(encoded.written).toEqualTypeOf<B.Bytes>();
+// read counts UTF-16 code units
+expectTypeOf(encoded.read).not.toExtend<B.Bytes>();
+expectTypeOf(new TextDecoder().decode(bytes)).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(new TextDecoder().decode()).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(await blob.text()).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(await new Response(blob).text()).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(await new Request(raw).text()).toEqualTypeOf<B.WellFormedString>();
+expectTypeOf(location.toString()).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(import.meta.resolve(raw)).toEqualTypeOf<B.AbsoluteUrl>();
 // href is writable: reading it gives the brand, and assigning to it takes any string.
-location.href satisfies B.AbsoluteUrl;
-new URL(raw).href satisfies B.AbsoluteUrl;
+expectTypeOf(location.href).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).href).toEqualTypeOf<B.AbsoluteUrl>();
 location.href = raw;
 new URL(raw).href = raw;
 location.href += "#a";
 // @ts-expect-error TS2322: a number is no more assignable than before
 location.href = 1;
-// @ts-expect-error writable, and not what the browser serialized: the rest of a URL stays plain
-new URL(raw).pathname satisfies B.AbsoluteUrl;
-// @ts-expect-error "" for an <a> without an href, and the attribute as written when it doesn't parse
-document.createElement("a").href satisfies B.AbsoluteUrl;
+// writable, and not what the browser serialized: the rest of a URL stays plain
+expectTypeOf(new URL(raw).pathname).not.toExtend<B.AbsoluteUrl>();
+// "" for an <a> without an href, and the attribute as written when it doesn't parse
+expectTypeOf(document.createElement("a").href).not.toExtend<B.AbsoluteUrl>();
 // A URL built by hand needs a branded href, as it needs a branded origin.
-// @ts-expect-error TS2322: a plain string is not an AbsoluteUrl
-({ ...new URL(raw), href: raw }) satisfies URL;
-CSS.escape(raw) satisfies B.CssIdentifier;
+// a plain string is not an AbsoluteUrl
+expectTypeOf({ ...new URL(raw), href: raw }).not.toExtend<URL>();
+expectTypeOf(CSS.escape(raw)).toEqualTypeOf<B.CssIdentifier>();
 
 declare const canvas: HTMLCanvasElement;
-canvas.toDataURL() satisfies B.DataUrl;
-canvas.toDataURL("image/webp", 0.8) satisfies B.AbsoluteUrl;
-// @ts-expect-error
-new URL(raw).toString() satisfies B.DataUrl;
-performance.getEntriesByType("resource")[0]?.transferSize satisfies B.Bytes | undefined;
-entryList.getEntriesByType("resource")[0]?.decodedBodySize satisfies B.Bytes | undefined;
-performance.getEntriesByType("resource")[0]?.startTime satisfies B.PerformanceTimestamp | undefined;
-// @ts-expect-error a status code
-performance.getEntriesByType("resource")[0]?.responseStatus satisfies B.Bytes | undefined;
+expectTypeOf(canvas.toDataURL()).toEqualTypeOf<B.DataUrl>();
+expectTypeOf(canvas.toDataURL("image/webp", 0.8)).toExtend<B.AbsoluteUrl>();
+expectTypeOf(new URL(raw).toString()).not.toExtend<B.DataUrl>();
+expectTypeOf(performance.getEntriesByType("resource")[0]?.transferSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(entryList.getEntriesByType("resource")[0]?.decodedBodySize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(performance.getEntriesByType("resource")[0]?.startTime).toEqualTypeOf<
+	B.PerformanceTimestamp | undefined
+>();
+// a status code
+expectTypeOf(performance.getEntriesByType("resource")[0]?.responseStatus).not.toExtend<B.Bytes | undefined>();
 declare const audioContext: AudioContext;
-audioContext.getOutputTimestamp().contextTime satisfies B.Seconds | undefined;
-audioContext.getOutputTimestamp().performanceTime satisfies B.PerformanceTimestamp | undefined;
-window.setTimeout(() => {}, 1) satisfies B.TimerId;
-self.setInterval(() => {}, 1) satisfies B.TimerId;
-requestAnimationFrame(() => {}) satisfies B.AnimationFrameId;
-window.requestAnimationFrame(() => {}) satisfies B.AnimationFrameId;
-requestIdleCallback(() => {}) satisfies B.IdleCallbackId;
-window.requestIdleCallback(() => {}) satisfies B.IdleCallbackId;
-// @ts-expect-error
-requestAnimationFrame(() => {}) satisfies B.TimerId;
+expectTypeOf(audioContext.getOutputTimestamp().contextTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(audioContext.getOutputTimestamp().performanceTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+expectTypeOf(window.setTimeout(() => {}, 1)).toEqualTypeOf<B.TimerId>();
+expectTypeOf(self.setInterval(() => {}, 1)).toEqualTypeOf<B.TimerId>();
+expectTypeOf(requestAnimationFrame(() => {})).toEqualTypeOf<B.AnimationFrameId>();
+expectTypeOf(window.requestAnimationFrame(() => {})).toEqualTypeOf<B.AnimationFrameId>();
+expectTypeOf(requestIdleCallback(() => {})).toEqualTypeOf<B.IdleCallbackId>();
+expectTypeOf(window.requestIdleCallback(() => {})).toEqualTypeOf<B.IdleCallbackId>();
+expectTypeOf(requestAnimationFrame(() => {})).not.toExtend<B.TimerId>();
 declare const headers: Headers;
-for (const [name] of headers) name satisfies B.LowercaseHeaderName;
-[...headers.keys()] satisfies B.HeaderName[];
-[...headers.entries()][0]?.[0] satisfies B.LowercaseHeaderName | undefined;
-// @ts-expect-error
-[...headers.values()] satisfies B.HeaderName[];
-// @ts-expect-error
-CSS.escape(raw) satisfies B.RegExpSource;
+for (const [name] of headers) expectTypeOf(name).toEqualTypeOf<B.LowercaseHeaderName>();
+expectTypeOf([...headers.keys()]).toExtend<B.HeaderName[]>();
+expectTypeOf([...headers.entries()][0]?.[0]).toEqualTypeOf<B.LowercaseHeaderName | undefined>();
+expectTypeOf([...headers.values()]).not.toExtend<B.HeaderName[]>();
+expectTypeOf(CSS.escape(raw)).not.toExtend<B.RegExpSource>();
 
-performance.timeOrigin satisfies B.EpochMilliseconds;
+expectTypeOf(performance.timeOrigin).toEqualTypeOf<B.EpochMilliseconds>();
 declare const anyEntry: PerformanceEntry;
-anyEntry.duration satisfies B.Milliseconds;
-// @ts-expect-error a mark's name is the caller's string
-anyEntry.name satisfies B.AbsoluteUrl;
+expectTypeOf(anyEntry.duration).toEqualTypeOf<B.Milliseconds>();
+// a mark's name is the caller's string
+expectTypeOf(anyEntry.name).not.toExtend<B.AbsoluteUrl>();
 declare const resource: PerformanceResourceTiming;
-resource.name satisfies B.AbsoluteUrl;
-resource.connectEnd satisfies B.PerformanceTimestamp;
-resource.connectStart satisfies B.PerformanceTimestamp;
-resource.domainLookupEnd satisfies B.PerformanceTimestamp;
-resource.domainLookupStart satisfies B.PerformanceTimestamp;
-resource.fetchStart satisfies B.PerformanceTimestamp;
-resource.redirectEnd satisfies B.PerformanceTimestamp;
-resource.redirectStart satisfies B.PerformanceTimestamp;
-resource.requestStart satisfies B.PerformanceTimestamp;
-resource.responseStart satisfies B.PerformanceTimestamp;
-resource.secureConnectionStart satisfies B.PerformanceTimestamp;
-resource.finalResponseHeadersStart satisfies B.PerformanceTimestamp;
-resource.firstInterimResponseStart satisfies B.PerformanceTimestamp;
-resource.responseEnd satisfies B.PerformanceTimestamp;
-resource.workerStart satisfies B.PerformanceTimestamp;
-resource.transferSize satisfies B.Bytes;
-resource.encodedBodySize satisfies B.Bytes;
-resource.decodedBodySize satisfies B.Bytes;
-// @ts-expect-error a status code isn't a timestamp
-resource.responseStatus satisfies B.PerformanceTimestamp;
+expectTypeOf(resource.name).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(resource.connectEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.connectStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.domainLookupEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.domainLookupStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.fetchStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.redirectEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.redirectStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.requestStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.responseStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.secureConnectionStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.finalResponseHeadersStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.firstInterimResponseStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.responseEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.workerStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(resource.transferSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(resource.encodedBodySize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(resource.decodedBodySize).toEqualTypeOf<B.Bytes>();
+// a status code isn't a timestamp
+expectTypeOf(resource.responseStatus).not.toExtend<B.PerformanceTimestamp>();
 declare const eventTiming: PerformanceEventTiming;
-eventTiming.processingStart satisfies B.PerformanceTimestamp;
-eventTiming.processingEnd satisfies B.PerformanceTimestamp;
-eventTiming.interactionId satisfies B.InteractionId | 0;
-// @ts-expect-error 0 for an event that is no part of an interaction
-eventTiming.interactionId satisfies B.InteractionId;
+expectTypeOf(eventTiming.processingStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(eventTiming.processingEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(eventTiming.interactionId).toEqualTypeOf<B.InteractionId | 0>();
+// 0 for an event that is no part of an interaction
+expectTypeOf(eventTiming.interactionId).not.toExtend<B.InteractionId>();
 declare const pointerEvent: PointerEvent;
-// @ts-expect-error a script can construct the event with any id
-pointerEvent.pointerId satisfies B.InteractionId;
+// a script can construct the event with any id
+expectTypeOf(pointerEvent.pointerId).not.toExtend<B.InteractionId>();
 declare const playbackQuality: VideoPlaybackQuality;
-playbackQuality.creationTime satisfies B.PerformanceTimestamp;
+expectTypeOf(playbackQuality.creationTime).toEqualTypeOf<B.PerformanceTimestamp>();
 declare const serverTiming: PerformanceServerTiming;
-serverTiming.duration satisfies B.Milliseconds;
+expectTypeOf(serverTiming.duration).toEqualTypeOf<B.Milliseconds>();
 declare const event: Event;
-event.timeStamp satisfies B.PerformanceTimestamp;
-new Blob([raw]).size satisfies B.Bytes;
-new File([raw], "a.txt").size satisfies B.Bytes;
-// @ts-expect-error the caller passes lastModified
-new File([raw], "a.txt").lastModified satisfies B.EpochMilliseconds;
+expectTypeOf(event.timeStamp).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(new Blob([raw]).size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new File([raw], "a.txt").size).toEqualTypeOf<B.Bytes>();
+// the caller passes lastModified
+expectTypeOf(new File([raw], "a.txt").lastModified).not.toExtend<B.EpochMilliseconds>();
 declare const channel: RTCDataChannel;
-channel.bufferedAmount satisfies B.Bytes;
-channel.maxPacketLifeTime satisfies B.Milliseconds | null;
-// @ts-expect-error a count of retransmissions
-channel.maxRetransmits satisfies B.Milliseconds | null;
+expectTypeOf(channel.bufferedAmount).toEqualTypeOf<B.Bytes>();
+expectTypeOf(channel.maxPacketLifeTime).toEqualTypeOf<B.Milliseconds | null>();
+// a count of retransmissions
+expectTypeOf(channel.maxRetransmits).not.toExtend<B.Milliseconds | null>();
 declare const candidate: RTCIceCandidate;
-candidate.port satisfies B.Port | null;
-candidate.relatedPort satisfies B.Port | null;
-candidate.sdpMLineIndex satisfies B.SafeInteger | null;
-// @ts-expect-error a port can be missing
-candidate.port satisfies B.Port;
+expectTypeOf(candidate.port).toEqualTypeOf<B.Port | null>();
+expectTypeOf(candidate.relatedPort).toEqualTypeOf<B.Port | null>();
+expectTypeOf(candidate.sdpMLineIndex).toEqualTypeOf<B.SafeInteger | null>();
+// a port can be missing
+expectTypeOf(candidate.port).not.toExtend<B.Port>();
 declare const iceError: RTCPeerConnectionIceErrorEvent;
-iceError.port satisfies B.Port | null;
+expectTypeOf(iceError.port).toEqualTypeOf<B.Port | null>();
 declare const rtcCertificate: RTCCertificate;
-rtcCertificate.expires satisfies B.EpochMilliseconds;
+expectTypeOf(rtcCertificate.expires).toEqualTypeOf<B.EpochMilliseconds>();
 declare const subscription: PushSubscription;
-subscription.endpoint satisfies B.AbsoluteUrl;
-subscription.expirationTime satisfies B.EpochMilliseconds | null;
+expectTypeOf(subscription.endpoint).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(subscription.expirationTime).toEqualTypeOf<B.EpochMilliseconds | null>();
 declare const credential: PublicKeyCredential;
-credential.id satisfies B.Base64Url;
+expectTypeOf(credential.id).toEqualTypeOf<B.Base64Url>();
 declare const otherCredential: Credential;
-// @ts-expect-error only a PublicKeyCredential's id is base64url
-otherCredential.id satisfies B.Base64Url;
-document.URL satisfies B.AbsoluteUrl;
-document.documentURI satisfies B.AbsoluteUrl;
+// only a PublicKeyCredential's id is base64url
+expectTypeOf(otherCredential.id).not.toExtend<B.Base64Url>();
+expectTypeOf(document.URL).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(document.documentURI).toEqualTypeOf<B.AbsoluteUrl>();
 declare const serviceWorker: ServiceWorker;
-serviceWorker.scriptURL satisfies B.AbsoluteUrl;
+expectTypeOf(serviceWorker.scriptURL).toEqualTypeOf<B.AbsoluteUrl>();
 declare const registration: ServiceWorkerRegistration;
-registration.scope satisfies B.AbsoluteUrl;
-document.body.baseURI satisfies B.AbsoluteUrl;
-document.referrer satisfies B.AbsoluteUrl | "";
-// @ts-expect-error empty without a referrer
-document.referrer satisfies B.AbsoluteUrl;
+expectTypeOf(registration.scope).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(document.body.baseURI).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(document.referrer).toEqualTypeOf<B.AbsoluteUrl | "">();
+// empty without a referrer
+expectTypeOf(document.referrer).not.toExtend<B.AbsoluteUrl>();
 const origin = new URL(raw).origin;
-origin satisfies B.Origin | "null";
-// @ts-expect-error an opaque origin is the string "null"
-origin satisfies B.Origin;
-if (origin !== "null") origin satisfies B.Origin;
-location.origin satisfies B.Origin | "null";
-// @ts-expect-error an origin isn't a URL
-location.origin satisfies B.AbsoluteUrl | "null";
+expectTypeOf(origin).toEqualTypeOf<B.Origin | "null">();
+// an opaque origin is the string "null"
+expectTypeOf(origin).not.toExtend<B.Origin>();
+if (origin !== "null") expectTypeOf(origin).toEqualTypeOf<B.Origin>();
+expectTypeOf(location.origin).toEqualTypeOf<B.Origin | "null">();
+// an origin isn't a URL
+expectTypeOf(location.origin).not.toExtend<B.AbsoluteUrl | "null">();
 declare const anchor: HTMLAnchorElement;
-// @ts-expect-error "" when the href is missing or invalid
-anchor.origin satisfies B.Origin | "null";
-audioContext.currentTime satisfies B.Seconds;
-audioContext.baseLatency satisfies B.Seconds;
-audioContext.outputLatency satisfies B.Seconds;
+// "" when the href is missing or invalid
+expectTypeOf(anchor.origin).not.toExtend<B.Origin | "null">();
+expectTypeOf(audioContext.currentTime).toEqualTypeOf<B.Seconds>();
+expectTypeOf(audioContext.baseLatency).toEqualTypeOf<B.Seconds>();
+expectTypeOf(audioContext.outputLatency).toEqualTypeOf<B.Seconds>();
 declare const media: HTMLVideoElement;
-media.duration satisfies B.Seconds | B.NaN;
-// @ts-expect-error NaN before the metadata loads
-media.duration satisfies B.Seconds;
+expectTypeOf(media.duration).toEqualTypeOf<B.Seconds | B.NaN>();
+// NaN before the metadata loads
+expectTypeOf(media.duration).not.toExtend<B.Seconds>();
 const duration = media.duration;
-if (!Number.isNaN(duration)) duration satisfies B.Seconds;
-// @ts-expect-error writable, so it stays plain
-media.currentTime satisfies B.Seconds;
+if (!Number.isNaN(duration)) expectTypeOf(duration).toEqualTypeOf<B.Seconds>();
+// writable, so it stays plain
+expectTypeOf(media.currentTime).not.toExtend<B.Seconds>();
 declare const audioData: AudioData;
-audioData.duration satisfies B.Microseconds;
-frame.duration satisfies B.Microseconds | null;
+expectTypeOf(audioData.duration).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(frame.duration).toEqualTypeOf<B.Microseconds | null>();
 declare const audioChunk: EncodedAudioChunk;
 declare const videoChunk: EncodedVideoChunk;
-audioChunk.duration satisfies B.Microseconds | null;
-videoChunk.duration satisfies B.Microseconds | null;
-// @ts-expect-error microseconds, not seconds
-videoChunk.duration satisfies B.Seconds | null;
+expectTypeOf(audioChunk.duration).toEqualTypeOf<B.Microseconds | null>();
+expectTypeOf(videoChunk.duration).toEqualTypeOf<B.Microseconds | null>();
+// microseconds, not seconds
+expectTypeOf(videoChunk.duration).not.toExtend<B.Seconds | null>();
 // A presentation timestamp can be the caller's number too, and is microseconds either way.
-frame.timestamp satisfies B.Microseconds;
-audioData.timestamp satisfies B.Microseconds;
-audioChunk.timestamp satisfies B.Microseconds;
-videoChunk.timestamp satisfies B.Microseconds;
-// @ts-expect-error microseconds, not seconds
-frame.timestamp satisfies B.Seconds;
-media.currentSrc satisfies B.AbsoluteUrl | "";
-// @ts-expect-error empty before a source is chosen
-media.currentSrc satisfies B.AbsoluteUrl;
-// @ts-expect-error writable, so it stays plain
-media.src satisfies B.AbsoluteUrl;
+expectTypeOf(frame.timestamp).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(audioData.timestamp).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(audioChunk.timestamp).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(videoChunk.timestamp).toEqualTypeOf<B.Microseconds>();
+// microseconds, not seconds
+expectTypeOf(frame.timestamp).not.toExtend<B.Seconds>();
+expectTypeOf(media.currentSrc).toEqualTypeOf<B.AbsoluteUrl | "">();
+// empty before a source is chosen
+expectTypeOf(media.currentSrc).not.toExtend<B.AbsoluteUrl>();
+// writable, so it stays plain
+expectTypeOf(media.src).not.toExtend<B.AbsoluteUrl>();
 declare const motion: DeviceMotionEvent;
-motion.interval satisfies B.Milliseconds;
+expectTypeOf(motion.interval).toEqualTypeOf<B.Milliseconds>();
 declare const destination: NavigationDestination;
-destination.url satisfies B.AbsoluteUrl;
-destination.index satisfies B.SafeInteger;
+expectTypeOf(destination.url).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(destination.index).toEqualTypeOf<B.SafeInteger>();
 declare const historyEntry: NavigationHistoryEntry;
-historyEntry.url satisfies B.AbsoluteUrl | null;
-historyEntry.index satisfies B.SafeInteger;
-// @ts-expect-error -1 for an entry that has left the history
-historyEntry.index satisfies B.ZeroBased;
-// @ts-expect-error null when a referrer policy hides another document's URL
-historyEntry.url satisfies B.AbsoluteUrl;
+expectTypeOf(historyEntry.url).toEqualTypeOf<B.AbsoluteUrl | null>();
+expectTypeOf(historyEntry.index).toEqualTypeOf<B.SafeInteger>();
+// -1 for an entry that has left the history
+expectTypeOf(historyEntry.index).not.toExtend<B.ZeroBased>();
+// null when a referrer policy hides another document's URL
+expectTypeOf(historyEntry.url).not.toExtend<B.AbsoluteUrl>();
 
 // The deprecated navigation timings, which count from the Unix epoch.
 const timing = performance.timing;
-timing.connectEnd satisfies B.EpochMilliseconds;
-timing.connectStart satisfies B.EpochMilliseconds;
-timing.domComplete satisfies B.EpochMilliseconds;
-timing.domContentLoadedEventEnd satisfies B.EpochMilliseconds;
-timing.domContentLoadedEventStart satisfies B.EpochMilliseconds;
-timing.domInteractive satisfies B.EpochMilliseconds;
-timing.domLoading satisfies B.EpochMilliseconds;
-timing.domainLookupEnd satisfies B.EpochMilliseconds;
-timing.domainLookupStart satisfies B.EpochMilliseconds;
-timing.fetchStart satisfies B.EpochMilliseconds;
-timing.loadEventEnd satisfies B.EpochMilliseconds;
-timing.loadEventStart satisfies B.EpochMilliseconds;
-timing.navigationStart satisfies B.EpochMilliseconds;
-timing.redirectEnd satisfies B.EpochMilliseconds;
-timing.redirectStart satisfies B.EpochMilliseconds;
-timing.requestStart satisfies B.EpochMilliseconds;
-timing.responseEnd satisfies B.EpochMilliseconds;
-timing.responseStart satisfies B.EpochMilliseconds;
-timing.secureConnectionStart satisfies B.EpochMilliseconds;
-timing.unloadEventEnd satisfies B.EpochMilliseconds;
-timing.unloadEventStart satisfies B.EpochMilliseconds;
-// @ts-expect-error since the Unix epoch, not the time origin
-timing.fetchStart satisfies B.PerformanceTimestamp;
-performance.navigation.redirectCount satisfies B.SafeInteger;
+expectTypeOf(timing.connectEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.connectStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domComplete).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domContentLoadedEventEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domContentLoadedEventStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domInteractive).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domLoading).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domainLookupEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.domainLookupStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.fetchStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.loadEventEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.loadEventStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.navigationStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.redirectEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.redirectStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.requestStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.responseEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.responseStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.secureConnectionStart).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.unloadEventEnd).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(timing.unloadEventStart).toEqualTypeOf<B.EpochMilliseconds>();
+// since the Unix epoch, not the time origin
+expectTypeOf(timing.fetchStart).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(performance.navigation.redirectCount).toEqualTypeOf<B.SafeInteger>();
 declare const navigationTiming: PerformanceNavigationTiming;
-navigationTiming.redirectCount satisfies B.SafeInteger;
+expectTypeOf(navigationTiming.redirectCount).toEqualTypeOf<B.SafeInteger>();
 // The navigation's milestones, typed through the DOMHighResTimeStamp alias upstream.
-navigationTiming.domComplete satisfies B.PerformanceTimestamp;
-navigationTiming.domContentLoadedEventEnd satisfies B.PerformanceTimestamp;
-navigationTiming.domContentLoadedEventStart satisfies B.PerformanceTimestamp;
-navigationTiming.domInteractive satisfies B.PerformanceTimestamp;
-navigationTiming.loadEventEnd satisfies B.PerformanceTimestamp;
-navigationTiming.loadEventStart satisfies B.PerformanceTimestamp;
-navigationTiming.unloadEventEnd satisfies B.PerformanceTimestamp;
-navigationTiming.unloadEventStart satisfies B.PerformanceTimestamp;
-// @ts-expect-error since the time origin, not the Unix epoch
-navigationTiming.domComplete satisfies B.EpochMilliseconds;
-performance.interactionCount satisfies B.SafeInteger;
+expectTypeOf(navigationTiming.domComplete).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.domContentLoadedEventEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.domContentLoadedEventStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.domInteractive).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.loadEventEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.loadEventStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.unloadEventEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(navigationTiming.unloadEventStart).toEqualTypeOf<B.PerformanceTimestamp>();
+// since the time origin, not the Unix epoch
+expectTypeOf(navigationTiming.domComplete).not.toExtend<B.EpochMilliseconds>();
+expectTypeOf(performance.interactionCount).toEqualTypeOf<B.SafeInteger>();
 declare const largestPaint: LargestContentfulPaint;
-largestPaint.url satisfies B.AbsoluteUrl | "";
-largestPaint.loadTime satisfies B.PerformanceTimestamp;
-largestPaint.renderTime satisfies B.PerformanceTimestamp;
-largestPaint.paintTime satisfies B.PerformanceTimestamp;
-largestPaint.presentationTime satisfies B.PerformanceTimestamp | null;
+expectTypeOf(largestPaint.url).toEqualTypeOf<B.AbsoluteUrl | "">();
+expectTypeOf(largestPaint.loadTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(largestPaint.renderTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(largestPaint.paintTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(largestPaint.presentationTime).toEqualTypeOf<B.PerformanceTimestamp | null>();
 declare const paint: PerformancePaintTiming;
-paint.paintTime satisfies B.PerformanceTimestamp;
-// @ts-expect-error null where the browser doesn't expose the time
-paint.presentationTime satisfies B.PerformanceTimestamp;
+expectTypeOf(paint.paintTime).toEqualTypeOf<B.PerformanceTimestamp>();
+// null where the browser doesn't expose the time
+expectTypeOf(paint.presentationTime).not.toExtend<B.PerformanceTimestamp>();
 declare const position: GeolocationPosition;
-position.timestamp satisfies B.EpochMilliseconds;
-// @ts-expect-error since the Unix epoch
-position.timestamp satisfies B.PerformanceTimestamp;
+expectTypeOf(position.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
+// since the Unix epoch
+expectTypeOf(position.timestamp).not.toExtend<B.PerformanceTimestamp>();
 declare const intersection: IntersectionObserverEntry;
-// @ts-expect-error a script can construct the entry with any time
-intersection.time satisfies B.PerformanceTimestamp;
+// a script can construct the entry with any time
+expectTypeOf(intersection.time).not.toExtend<B.PerformanceTimestamp>();
 declare const recorded: BlobEvent;
-// @ts-expect-error a script can construct the event, and browsers differ on what the time counts from
-recorded.timecode satisfies B.PerformanceTimestamp;
-// @ts-expect-error empty when the largest paint is text
-largestPaint.url satisfies B.AbsoluteUrl;
-// @ts-expect-error an area in pixels
-largestPaint.size satisfies B.Bytes;
+// a script can construct the event, and browsers differ on what the time counts from
+expectTypeOf(recorded.timecode).not.toExtend<B.PerformanceTimestamp>();
+// empty when the largest paint is text
+expectTypeOf(largestPaint.url).not.toExtend<B.AbsoluteUrl>();
+// an area in pixels
+expectTypeOf(largestPaint.size).not.toExtend<B.Bytes>();
 
 declare const xhr: XMLHttpRequest;
-xhr.responseURL satisfies B.AbsoluteUrl | "";
-// @ts-expect-error empty until a response arrives
-xhr.responseURL satisfies B.AbsoluteUrl;
+expectTypeOf(xhr.responseURL).toEqualTypeOf<B.AbsoluteUrl | "">();
+// empty until a response arrives
+expectTypeOf(xhr.responseURL).not.toExtend<B.AbsoluteUrl>();
 declare const sheet: CSSStyleSheet;
-sheet.href satisfies B.AbsoluteUrl | null;
+expectTypeOf(sheet.href).toEqualTypeOf<B.AbsoluteUrl | null>();
 declare const importRule: CSSImportRule;
-// @ts-expect-error as the rule spells it, which can be relative
-importRule.href satisfies B.AbsoluteUrl;
+// as the rule spells it, which can be relative
+expectTypeOf(importRule.href).not.toExtend<B.AbsoluteUrl>();
 declare const image: HTMLImageElement;
-// @ts-expect-error a source that doesn't parse is kept as written
-image.currentSrc satisfies B.AbsoluteUrl | "";
-navigator.language satisfies B.LanguageTag;
-navigator.languages satisfies readonly B.LanguageTag[];
-// @ts-expect-error the caller's string
-new Notification(raw).lang satisfies B.LanguageTag;
+// a source that doesn't parse is kept as written
+expectTypeOf(image.currentSrc).not.toExtend<B.AbsoluteUrl | "">();
+expectTypeOf(navigator.language).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.LanguageTag[]>();
+// the caller's string
+expectTypeOf(new Notification(raw).lang).not.toExtend<B.LanguageTag>();
 
 declare const datagrams: WebTransportDatagramDuplexStream;
-datagrams.maxDatagramSize satisfies B.Bytes;
-// @ts-expect-error writable, and a count of datagrams
-datagrams.incomingHighWaterMark satisfies B.Bytes;
+expectTypeOf(datagrams.maxDatagramSize).toEqualTypeOf<B.Bytes>();
+// writable, and a count of datagrams
+expectTypeOf(datagrams.incomingHighWaterMark).not.toExtend<B.Bytes>();
 declare const sctp: RTCSctpTransport;
-// @ts-expect-error Infinity when the peer takes a message of any size
-sctp.maxMessageSize satisfies B.Bytes;
+// Infinity when the peer takes a message of any size
+expectTypeOf(sctp.maxMessageSize).not.toExtend<B.Bytes>();
 declare const byteController: ReadableByteStreamController;
-// @ts-expect-error negative past the high water mark, which can be a fraction
-byteController.desiredSize satisfies B.Bytes | null;
+// negative past the high water mark, which can be a fraction
+expectTypeOf(byteController.desiredSize).not.toExtend<B.Bytes | null>();
 declare const limits: GPUSupportedLimits;
-limits.maxBufferSize satisfies B.Bytes;
-limits.maxUniformBufferBindingSize satisfies B.Bytes;
-limits.maxStorageBufferBindingSize satisfies B.Bytes;
-limits.maxComputeWorkgroupStorageSize satisfies B.Bytes;
-limits.maxColorAttachmentBytesPerSample satisfies B.Bytes;
-limits.maxVertexBufferArrayStride satisfies B.Bytes;
-limits.minUniformBufferOffsetAlignment satisfies B.Bytes;
-limits.minStorageBufferOffsetAlignment satisfies B.Bytes;
-// @ts-expect-error a count of bind groups
-limits.maxBindGroups satisfies B.Bytes;
+expectTypeOf(limits.maxBufferSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.maxUniformBufferBindingSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.maxStorageBufferBindingSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.maxComputeWorkgroupStorageSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.maxColorAttachmentBytesPerSample).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.maxVertexBufferArrayStride).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.minUniformBufferOffsetAlignment).toEqualTypeOf<B.Bytes>();
+expectTypeOf(limits.minStorageBufferOffsetAlignment).toEqualTypeOf<B.Bytes>();
+// a count of bind groups
+expectTypeOf(limits.maxBindGroups).not.toExtend<B.Bytes>();
 
 declare const animationEvent: AnimationEvent;
-animationEvent.elapsedTime satisfies B.Seconds;
+expectTypeOf(animationEvent.elapsedTime).toEqualTypeOf<B.Seconds>();
 declare const transitionEvent: TransitionEvent;
-transitionEvent.elapsedTime satisfies B.Seconds;
+expectTypeOf(transitionEvent.elapsedTime).toEqualTypeOf<B.Seconds>();
 declare const audioProcessing: AudioProcessingEvent;
-audioProcessing.playbackTime satisfies B.Seconds;
+expectTypeOf(audioProcessing.playbackTime).toEqualTypeOf<B.Seconds>();
 declare const utterance: SpeechSynthesisEvent;
-utterance.charIndex satisfies B.SafeInteger;
-// @ts-expect-error seconds by the specification, and milliseconds in browsers that predate it
-utterance.elapsedTime satisfies B.Seconds;
+expectTypeOf(utterance.charIndex).toEqualTypeOf<B.SafeInteger>();
+// seconds by the specification, and milliseconds in browsers that predate it
+expectTypeOf(utterance.elapsedTime).not.toExtend<B.Seconds>();
 
 // Counts and indexes that Web IDL makes integers.
 declare const analyser: AnalyserNode;
-analyser.frequencyBinCount satisfies B.SafeInteger;
-// @ts-expect-error writable, so it stays plain
-analyser.fftSize satisfies B.SafeInteger;
-audioContext.destination.maxChannelCount satisfies B.SafeInteger;
+expectTypeOf(analyser.frequencyBinCount).toEqualTypeOf<B.SafeInteger>();
+// writable, so it stays plain
+expectTypeOf(analyser.fftSize).not.toExtend<B.SafeInteger>();
+expectTypeOf(audioContext.destination.maxChannelCount).toEqualTypeOf<B.SafeInteger>();
 declare const imageTrack: ImageTrack;
-imageTrack.frameCount satisfies B.SafeInteger;
-// @ts-expect-error Infinity for an image that loops forever
-imageTrack.repetitionCount satisfies B.SafeInteger;
+expectTypeOf(imageTrack.frameCount).toEqualTypeOf<B.SafeInteger>();
+// Infinity for an image that loops forever
+expectTypeOf(imageTrack.repetitionCount).not.toExtend<B.SafeInteger>();
 declare const imageTracks: ImageTrackList;
-imageTracks.selectedIndex satisfies B.SafeInteger;
-document.childElementCount satisfies B.SafeInteger;
-document.body.childElementCount satisfies B.SafeInteger;
-getSelection()?.rangeCount satisfies B.SafeInteger | undefined;
-navigator.getGamepads()[0]?.index satisfies B.SafeInteger | undefined;
-navigator.getGamepads()[0]?.timestamp satisfies B.PerformanceTimestamp | undefined;
+expectTypeOf(imageTracks.selectedIndex).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(document.childElementCount).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(document.body.childElementCount).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(getSelection()?.rangeCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(navigator.getGamepads()[0]?.index).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(navigator.getGamepads()[0]?.timestamp).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
 declare const gpuBuffer: GPUBuffer;
-gpuBuffer.size satisfies B.Bytes;
+expectTypeOf(gpuBuffer.size).toEqualTypeOf<B.Bytes>();
 declare const querySet: GPUQuerySet;
-querySet.count satisfies B.SafeInteger;
+expectTypeOf(querySet.count).toEqualTypeOf<B.SafeInteger>();
 declare const texture: GPUTexture;
-texture.mipLevelCount satisfies B.SafeInteger;
-texture.sampleCount satisfies B.SafeInteger;
-// @ts-expect-error pixels, which have no brand
-texture.width satisfies B.SafeInteger;
+expectTypeOf(texture.mipLevelCount).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(texture.sampleCount).toEqualTypeOf<B.SafeInteger>();
+// pixels, which have no brand
+expectTypeOf(texture.width).not.toExtend<B.SafeInteger>();
 declare const gl: WebGL2RenderingContext;
 declare const program: WebGLProgram;
-gl.getUniformBlockIndex(program, raw) satisfies B.SafeInteger;
-// @ts-expect-error a location is an object
-gl.getUniformLocation(program, raw) satisfies B.SafeInteger;
+expectTypeOf(gl.getUniformBlockIndex(program, raw)).toEqualTypeOf<B.SafeInteger>();
+// a location is an object
+expectTypeOf(gl.getUniformLocation(program, raw)).not.toExtend<B.SafeInteger>();
 declare const activeInfo: WebGLActiveInfo;
-// @ts-expect-error a count of elements of the variable's type
-activeInfo.size satisfies B.Bytes;
+// a count of elements of the variable's type
+expectTypeOf(activeInfo.size).not.toExtend<B.Bytes>();
 declare const option: HTMLOptionElement;
-option.index satisfies B.SafeInteger;
+expectTypeOf(option.index).toEqualTypeOf<B.SafeInteger>();
 declare const cell: HTMLTableCellElement;
-cell.cellIndex satisfies B.SafeInteger;
+expectTypeOf(cell.cellIndex).toEqualTypeOf<B.SafeInteger>();
 declare const row: HTMLTableRowElement;
-row.rowIndex satisfies B.SafeInteger;
-row.sectionRowIndex satisfies B.SafeInteger;
+expectTypeOf(row.rowIndex).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(row.sectionRowIndex).toEqualTypeOf<B.SafeInteger>();
 declare const recognition: SpeechRecognitionEvent;
-recognition.resultIndex satisfies B.SafeInteger;
+expectTypeOf(recognition.resultIndex).toEqualTypeOf<B.SafeInteger>();
 declare const select: HTMLSelectElement;
-// @ts-expect-error writable, so it stays plain
-select.selectedIndex satisfies B.SafeInteger;
+// writable, so it stays plain
+expectTypeOf(select.selectedIndex).not.toExtend<B.SafeInteger>();
