@@ -1,6 +1,6 @@
 // A validator for every brand, run on values the branded APIs return.
 //
-// The type tests show that an API returns a brand, and scripts/checks/runtime.mjs checks facts about single
+// The type tests show that an API returns a brand, and packages-development/scripts/lib/checks/runtime.mjs checks facts about single
 // APIs. This file is what ties the two for every brand: `check("Hex", value)` compiles only if
 // `value` has the brand's type, and passes only if the value is what the brand says. It fails for a
 // brand without a validator, and for a validator that ran on no value, so a new brand needs both.

@@ -6,10 +6,10 @@
 		"node": ">=26"
 	},
 	"scripts": {
-		"build": "sh scripts/build.sh",
-		"generate": "node scripts/generate.mts --check",
-		"candidates": "node scripts/candidates.mts",
-		"test": "sh scripts/build.sh --frozen && sh scripts/test.sh",
+		"build": "branded-types-build",
+		"generate": "branded-types-generate --check",
+		"candidates": "branded-types-candidates",
+		"test": "branded-types-build --frozen && branded-types-test",
 		"check": "pnpm test && pnpm format:check",
 		"format": "prettier --write --ignore-unknown .",
 		"format:check": "prettier --check --ignore-unknown ."
@@ -17,6 +17,7 @@
 	"devDependencies": {
 		"@all1ndev/prettier-config": "^2.0.0",
 		"@branded-types/builtins": "workspace:*",
+		"@branded-types/scripts": "workspace:*",
 		"@types/node": "workspace:@branded-types/node@*",
 		"@types-upstream/node": "npm:@types/node@^26.6.12",
 		"@typescript/lib-dom": "link:packages-generated/lib-dom",
@@ -34,7 +35,7 @@
 		"@typescript/lib-es5": "link:packages-generated/lib-es5",
 		"@typescript/lib-esnext": "link:packages-generated/lib-esnext",
 		"@typescript/lib-webworker": "link:packages-generated/lib-webworker",
-		"prettier": "^3.9.10",
-		"typescript": "^7.1.2"
+		"prettier": "catalog:",
+		"typescript": "catalog:"
 	}
 }

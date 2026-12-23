@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "../..");
+const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} file */
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const problems = [];

@@ -4,17 +4,19 @@
 # installs @branded-types/lib with npm and pnpm. Runs after the build (`pnpm test` builds with
 # --frozen, which also fails on a stale committed file).
 set -e
+# From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
+cd "$(dirname "$0")/../../.."
 echo "typescript $(node node_modules/typescript/bin/tsc -v)"
 # Every project there is, so a new one runs without being listed here: the tables, the scripts and
 # the tests Node runs, then the type tests.
-for project in $(find brands scripts packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
+for project in $(find brands packages-development packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
 	node node_modules/typescript/bin/tsc -p "$project"
 done
-node scripts/checks/expect-errors.mjs
-node scripts/checks/coverage.mjs
-node scripts/checks/readmes.mjs
-node scripts/checks/runtime.mjs
+node packages-development/scripts/lib/checks/expect-errors.mjs
+node packages-development/scripts/lib/checks/coverage.mjs
+node packages-development/scripts/lib/checks/readmes.mjs
+node packages-development/scripts/lib/checks/runtime.mjs
 node packages-test/brands/index.mts
-node scripts/checks/versions.mjs
-node scripts/checks/generator.mjs
-node scripts/checks/install.mjs
+node packages-development/scripts/lib/checks/versions.mjs
+node packages-development/scripts/lib/checks/generator.mjs
+node packages-development/scripts/lib/checks/install.mjs

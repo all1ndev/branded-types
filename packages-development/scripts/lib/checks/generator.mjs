@@ -1,4 +1,4 @@
-// Checks that scripts/generate.mts refuses what it should, and says why. Each case breaks the tables
+// Checks that packages-development/scripts/lib/generate.mts refuses what it should, and says why. Each case breaks the tables
 // in one way, in a copy of brands/, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "../..");
+const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} text */
 const signature = (text) => `{ signatures: [${JSON.stringify(text)}] }`;
 // A case: the table to break, the text to replace in it (or an entry to add when there is none),
@@ -202,7 +202,13 @@ const run = async (name, list) => {
 	const stderr = await new Promise((resolve) =>
 		execFile(
 			process.execPath,
-			["scripts/generate.mts", "--verify", "--tables", tables, ...name.split(" ").reverse()],
+			[
+				path.join(root, "packages-development/scripts/bin/generate.mts"),
+				"--verify",
+				"--tables",
+				tables,
+				...name.split(" ").reverse(),
+			],
 			{ cwd: root },
 			(error, _, output) => resolve(error ? output : "the generator accepted the tables"),
 		),

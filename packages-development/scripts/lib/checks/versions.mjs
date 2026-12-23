@@ -1,4 +1,4 @@
-// The copies' version rule (scripts/versions.mts), case by case.
+// The copies' version rule (packages-development/scripts/lib/versions.mts), case by case.
 import assert from "node:assert/strict";
 import { copyVersion } from "../versions.mts";
 

@@ -1,4 +1,4 @@
-# Sorts the pull requests in the notes that scripts/release-notes.sh has GitHub write.
+# Sorts the pull requests in the notes that packages-development/scripts/bin/release-notes.sh has GitHub write.
 changelog:
     categories:
         - title: Breaking changes

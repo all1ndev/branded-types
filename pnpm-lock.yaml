@@ -181,6 +181,15 @@ settings:
   autoInstallPeers: false
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    prettier:
+      specifier: ^3.9.10
+      version: 3.10.2
+    typescript:
+      specifier: ^7.1.2
+      version: 7.1.2
+
 importers:
 
   .:
@@ -191,6 +200,9 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:packages/builtins
+      '@branded-types/scripts':
+        specifier: workspace:*
+        version: link:packages-development/scripts
       '@types-upstream/node':
         specifier: npm:@types/node@^26.6.12
         version: '@types/node@26.6.12'
@@ -243,10 +255,25 @@ importers:
         specifier: link:packages-generated/lib-webworker
         version: link:packages-generated/lib-webworker
       prettier:
-        specifier: ^3.9.10
+        specifier: 'catalog:'
         version: 3.10.2
       typescript:
-        specifier: ^7.1.2
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  packages-development/scripts:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+      prettier:
+        specifier: 'catalog:'
+        version: 3.10.2
+      typescript:
+        specifier: 'catalog:'
         version: 7.1.2
 
   packages-generated/node:

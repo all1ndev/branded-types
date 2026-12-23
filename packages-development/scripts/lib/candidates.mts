@@ -11,11 +11,11 @@
 // first (`pnpm build`).
 //
 // Most of what it lists stays plain for good (a writable property, a value the caller passes in), so
-// scripts/candidates-baseline.json keeps the keys already looked at, and only the others print:
+// packages-development/scripts/lib/candidates-baseline.json keeps the keys already looked at, and only the others print:
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
 //
-// Usage: node scripts/candidates.mts [--json] [--all | --update]
+// Usage: node packages-development/scripts/lib/candidates.mts [--json] [--all | --update]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -25,12 +25,12 @@ import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
 import type { Declaration } from "./ast.mts";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "../../..");
 // Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
 const {
 	values: { json, all, update },
 } = parseArgs({ options: { json: { type: "boolean" }, all: { type: "boolean" }, update: { type: "boolean" } } });
-const baselineFile = path.join(root, "scripts/candidates-baseline.json");
+const baselineFile = path.join(import.meta.dirname, "candidates-baseline.json");
 
 // Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
 // returns, and suggests a brand.

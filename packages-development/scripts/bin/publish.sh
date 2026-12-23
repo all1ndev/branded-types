@@ -1,8 +1,10 @@
 #!/bin/sh
 # Publishes each package whose version isn't on npm yet, and skips the rest, so a rerun is safe.
 # Runs in .github/workflows/release.yml after `pnpm test`, which builds the copies. Arguments go to
-# `npm publish` (`sh scripts/publish.sh --dry-run` shows what a run would publish).
+# `npm publish` (`pnpm exec branded-types-publish --dry-run` shows what a run would publish).
 set -e
+# From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
+cd "$(dirname "$0")/../../.."
 err=$(mktemp)
 # @branded-types/builtins first: the copies peer on its current version. The bundle last, after the
 # lib copies it depends on.

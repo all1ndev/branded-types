@@ -1,10 +1,12 @@
 #!/bin/sh
 # Creates a GitHub release for each package family whose current version has none yet, and skips the
-# rest, so a rerun is safe. Runs in .github/workflows/release.yml after scripts/publish.sh. One release
+# rest, so a rerun is safe. Runs in .github/workflows/release.yml after packages-development/scripts/bin/publish.sh. One release
 # each for @branded-types/builtins, @branded-types/node, and the lib copies with @branded-types/lib,
 # which share one version. GitHub writes the notes from the pull requests merged since the family's
 # previous release, sorted by label as .github/release.yml says.
 set -e
+# From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
+cd "$(dirname "$0")/../../.."
 latest=--latest
 for dir in packages/builtins packages-generated/node packages-generated/lib; do
 	name=$(node -p "require('./$dir/package.json').name")

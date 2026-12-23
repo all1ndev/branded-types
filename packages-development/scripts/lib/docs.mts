@@ -9,14 +9,14 @@
 //   <!-- generated: modules node web -->  the same, in a table per Node.js module
 //   <!-- /generated -->
 //
-// scripts/generate.mts runs it: `pnpm generate` rewrites the tables, and --verify and --frozen fail
+// packages-development/scripts/lib/generate.mts runs it: `pnpm generate` rewrites the tables, and --verify and --frozen fail
 // on a stale one.
 import fs from "node:fs";
 import path from "node:path";
 import * as prettier from "prettier";
 import type { SourceFile } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Entry } from "../brands/types.mts";
+import type { Entry } from "../../../brands/types.mts";
 
 // A group of brands, as index.ts has it.
 type Group = { title: string; examples: string; brands: { name: string; doc: string }[] };
@@ -277,7 +277,9 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 	}
 	for (const type of Object.keys(instances))
 		if (!seenInstances.has(type))
-			throw new DocsError(`scripts/docs.mts: no table has a key of ${type}, which \`instances\` names`);
+			throw new DocsError(
+				`packages-development/scripts/lib/docs.mts: no table has a key of ${type}, which \`instances\` names`,
+			);
 	// A table no document shows would be a set of brands no one can look up.
 	for (const name of fs.readdirSync(path.join(root, "brands")).map((f) => f.match(/^(.+)\.mts$/)?.[1]))
 		if (name && name !== "types" && !used.has(name))

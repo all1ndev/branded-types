@@ -12,7 +12,7 @@ export interface BrandTags<B extends string> {
 }
 type Brand<T, B extends string> = T & BrandTags<B>;
 
-// The brands, in the groups and the order that API.md and the README list them: scripts/docs.mts
+// The brands, in the groups and the order that API.md and the README list them: packages-development/scripts/lib/docs.mts
 // writes both tables from here. A group starts at its "// ## Title" line, and the line under it
 // has its examples for the README.
 
