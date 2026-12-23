@@ -155,6 +155,50 @@ Brands are erased at compile time.
 - **One TypeScript minor per lib copy.** Lib files change between TypeScript minors, so update the `@branded-types/lib-*` aliases with TypeScript.
 - **One `@types/node` per program.** A dependency that pins another `@types/node` gets its own copy unless the override above replaces it, and two copies in one program clash.
 
+## When to use it
+
+The copies replace `@types/node` and TypeScript's lib files for a whole compilation, so they belong to whoever owns the final `tsconfig.json`.
+
+**Best for:**
+
+- **Apps.** Brands follow runtime values (`os.tmpdir()`, `stats.size`, `performance.now()`) through the app's own code, and nobody downstream has to opt in.
+- **Private packages in a monorepo.** Every consumer is one of your own projects, so brands can cross package boundaries, as parameters too (`load(file: AbsolutePath)`), as long as:
+    - every package compiles against the copies: override `@types/node` for the whole workspace (pnpm's `overrides`) and set `libReplacement` in the shared base `tsconfig.json`. A package that lists `@types/node` itself otherwise gets upstream's, and its values are plain;
+    - the workspace has exactly one version of `@branded-types/builtins` (a pnpm catalog, and `pnpm why @branded-types/builtins` to check). Brands are keyed on a `unique symbol`, so two versions' `AbsolutePath`s don't fit each other;
+    - a package whose emitted `.d.ts` files infer brands lists `@branded-types/builtins` in its own `dependencies`;
+    - tools that type-check with their own config (`ts-jest`, `vue-tsc`) extend the shared `tsconfig.json`.
+- **A published library's own development.** Use the copies in its build to catch bugs in its code.
+
+**Use with care:** a published library's public API. Returning a brand is fine, since it still fits wherever a plain `string` or `number` does, but declaration files that infer brands import `@branded-types/builtins`, so it goes in `dependencies` (see [Install](#install)).
+
+**Never:**
+
+- **Branded parameters in a published library's API.** Users without the copies can't make a brand except with `as`. Take the plain type and check it at runtime, or export a guard or constructor (below).
+- **Requiring your users to install the copies.** A library can't choose its users' `@types/node` or lib files, and shouldn't try.
+- **A workspace where only some packages load the copies.** Calls between packages break unpredictably. Brand the whole workspace or none of it.
+- **A workspace with more than one installed version of `@branded-types/builtins`.** The brands silently stop matching each other.
+
+A library can still use brands inside: its exported functions take the plain type and check it, and it can export the check too, for users who want the brand:
+
+```ts
+import path from "node:path";
+import type { AbsolutePath } from "@branded-types/builtins";
+
+export function absolute(file: string): AbsolutePath {
+	if (!path.isAbsolute(file)) throw new TypeError(`Not an absolute path: ${file}`);
+	return file;
+}
+
+export function load(file: string) {
+	readPost(absolute(file)); // ✅
+	readPost(file); // ❌ string is not an AbsolutePath
+}
+
+function readPost(file: AbsolutePath) {}
+```
+
+A package that starts private and is later published goes back to the library rules, so decide at its boundary up front.
+
 ## Compatibility
 
 - TypeScript 7.1.2 or later.
