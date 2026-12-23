@@ -204,6 +204,8 @@ A branded overload goes before the originals and replaces the one with the same 
 - **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
 - **Update the lib copies with TypeScript.** Lib files change between TypeScript minors, so `@branded-types/lib` follows your TypeScript's minor.
 
+[When to use it](packages/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API.
+
 The [full list of caveats](packages/builtins/README.md#caveats) has the rest, and [Versioning](packages/builtins/README.md#versioning) says what a release can change and how to depend on the packages.
 
 ## Learn more
