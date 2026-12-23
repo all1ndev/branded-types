@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/builtins",
-	"version": "0.9.4",
+	"version": "0.9.5",
 	"description": "Branded types for JavaScript, DOM and Node.js built-in APIs",
 	"keywords": [
 		"typescript",
@@ -25,6 +25,9 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts"
+		},
+		"./augment": {
+			"types": "./dist/augment.d.ts"
 		}
 	},
 	"files": [

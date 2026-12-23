@@ -18,6 +18,7 @@
 		"@all1ndev/prettier-config": "^2.0.0",
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/scripts": "workspace:*",
+		"@branded-types/shim": "workspace:*",
 		"@types/node": "workspace:@branded-types/node@*",
 		"@types-upstream/node": "npm:@types/node@^26.6.12",
 		"@typescript/lib-dom": "link:packages-generated/lib-dom",

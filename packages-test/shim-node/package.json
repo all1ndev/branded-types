@@ -1,0 +1,12 @@
+{
+	"name": "test-shim-node",
+	"private": true,
+	"description": "The registration with the @types/node copy alone: only the brands it returns are registered.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@branded-types/shim": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*",
+		"expect-type": "^1.4.0",
+		"test-library": "workspace:*"
+	}
+}

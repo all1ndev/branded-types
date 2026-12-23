@@ -203,6 +203,9 @@ importers:
       '@branded-types/scripts':
         specifier: workspace:*
         version: link:packages-development/scripts
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:packages/shim
       '@types-upstream/node':
         specifier: npm:@types/node@^26.6.12
         version: '@types/node@26.6.12'
@@ -336,6 +339,19 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
 
+  packages-test/library:
+    dependencies:
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
   packages-test/node:
     devDependencies:
       '@branded-types/builtins':
@@ -368,6 +384,90 @@ importers:
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+
+  packages-test/shim:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      test-library:
+        specifier: workspace:*
+        version: link:../library
+
+  packages-test/shim-node:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      test-library:
+        specifier: workspace:*
+        version: link:../library
+
+  packages-test/shim-none:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      test-library:
+        specifier: workspace:*
+        version: link:../library
+
+  packages-test/shim-plain:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      test-library:
+        specifier: workspace:*
+        version: link:../library
+
+  packages-test/shim-worker:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages/shim
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      test-library:
+        specifier: workspace:*
+        version: link:../library
 
   packages-test/stock-node:
     devDependencies:
@@ -403,6 +503,8 @@ importers:
         version: 1.4.0
 
   packages/builtins: {}
+
+  packages/shim: {}
 
 packages:
 

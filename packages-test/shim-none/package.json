@@ -1,0 +1,11 @@
+{
+	"name": "test-shim-none",
+	"private": true,
+	"description": "The registration without the copies: nothing is registered.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@branded-types/shim": "workspace:*",
+		"expect-type": "^1.4.0",
+		"test-library": "workspace:*"
+	}
+}

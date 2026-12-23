@@ -1,0 +1,10 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// Upstream's @types/node and lib files: no copy says it returns a brand.
+		"typeRoots": ["../../node_modules/@types-upstream"],
+		"types": ["node"],
+		"libReplacement": false
+	},
+	"include": ["index.mts"]
+}

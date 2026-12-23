@@ -1,0 +1,11 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// The declarations on their own, as a project without the copies or the registration loads
+		// them: the lowest lib, no @types, and skipLibCheck off (from the base) so the file is checked.
+		"lib": ["es5"],
+		"types": [],
+		"libReplacement": false
+	},
+	"include": ["index.d.ts"]
+}

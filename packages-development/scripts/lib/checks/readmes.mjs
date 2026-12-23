@@ -13,6 +13,7 @@ const project = path.join(root, ".readmes");
 const readmes = [
 	"README.md",
 	"packages/builtins/README.md",
+	"packages/shim/README.md",
 	"templates/node/README.md",
 	"templates/lib/README.md",
 	"templates/lib-copies/README.md",

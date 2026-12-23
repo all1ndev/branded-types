@@ -149,7 +149,7 @@ pnpm add -D @branded-types/builtins @branded-types/lib@7.1 @types/node@npm:@bran
 
 </details>
 
-Yarn Plug'n'Play, a `@typescript/lib-*` package of your own, or a library that publishes branded types? See the [full install guide](packages/builtins/README.md#install).
+Yarn Plug'n'Play, or a `@typescript/lib-*` package of your own? See the [full install guide](packages/builtins/README.md#install). Writing a published library? Spell its API with [`@branded-types/shim`](packages/shim/README.md).
 
 ## What gets branded
 
@@ -187,12 +187,13 @@ Brands stack: a `ValidEpochMilliseconds` is also an `EpochMilliseconds` and a `S
 
 TypeScript already loads declarations for the built-ins: its own lib files for JavaScript and the DOM, and `@types/node` for Node.js. These packages are copies of those declarations with the brands written in place, installed under the names TypeScript looks for, so nothing in your code changes.
 
-| Package                                                    | What                                                                                         |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [`@branded-types/builtins`](packages/builtins/README.md)   | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                               |
-| [`@branded-types/lib`](packages-generated/lib/README.md)   | Installs every lib copy in one go                                                            |
-| [`@branded-types/lib-*`](templates/lib-copies/README.md)   | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*` |
-| [`@branded-types/node`](packages-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                   |
+| Package                                                    | What                                                                                                        |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`@branded-types/builtins`](packages/builtins/README.md)   | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                                              |
+| [`@branded-types/lib`](packages-generated/lib/README.md)   | Installs every lib copy in one go                                                                           |
+| [`@branded-types/lib-*`](templates/lib-copies/README.md)   | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*`                |
+| [`@branded-types/node`](packages-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                                  |
+| [`@branded-types/shim`](packages/shim/README.md)           | For a published library's API: a type per brand, the brand for users who opt in and plain for everyone else |
 
 A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.
 
@@ -204,7 +205,7 @@ A branded overload goes before the originals and replaces the one with the same 
 - **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
 - **Update the lib copies with TypeScript.** Lib files change between TypeScript minors, so `@branded-types/lib` follows your TypeScript's minor.
 
-[When to use it](packages/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API.
+[When to use it](packages/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.
 
 The [full list of caveats](packages/builtins/README.md#caveats) has the rest, and [Versioning](packages/builtins/README.md#versioning) says what a release can change and how to depend on the packages.
 

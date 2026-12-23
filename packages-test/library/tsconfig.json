@@ -1,0 +1,15 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// Both copies and the registration, as the library's author builds it. The lib copies come
+		// from the root's node_modules, since this folder's has none.
+		"types": ["node", "@branded-types/builtins/augment"],
+		"libReplacement": true,
+		"rootDir": "src",
+		"outDir": "dist",
+		"noEmit": false,
+		"declaration": true,
+		"emitDeclarationOnly": true
+	},
+	"include": ["src"]
+}
