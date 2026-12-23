@@ -3,6 +3,7 @@
 // It is a floor, not proof: it finds an API no test mentions, not a test that proves little.
 import fs from "node:fs";
 import path from "node:path";
+import { loadTable, tablePath } from "../tables.mts";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} file */
@@ -33,8 +34,8 @@ const unnamed = {
 };
 for (const { tables, text } of copies)
 	for (const table of tables) {
-		const file = `tables/src/${table}.mts`;
-		const { default: entries } = await import(path.join(root, file));
+		const file = tablePath(table);
+		const { default: entries } = await loadTable(table);
 		for (const [key, value] of Object.entries(entries)) {
 			const reached = unnamed[key];
 			if (reached !== undefined) {

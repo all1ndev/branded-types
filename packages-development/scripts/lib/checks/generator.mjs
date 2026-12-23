@@ -1,5 +1,5 @@
 // Checks that packages-development/scripts/lib/generate.mts refuses what it should, and says why. Each case breaks the tables
-// in one way, in a copy of tables/, and runs the generator on the copy: it has to fail with the
+// in one way, in a copy of the tables, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
 // What the generator writes for the real tables is in tables-emitted/, which `pnpm test` verifies.
@@ -7,6 +7,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { tablePath, tablesFolder } from "../tables.mts";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} text */
@@ -188,7 +189,7 @@ const folder = fs.mkdtempSync(path.join(os.tmpdir(), "generator-"));
 /** @param {string} name @param {typeof cases} list */
 const run = async (name, list) => {
 	const tables = path.join(folder, name.replace(/\W+/g, "-"));
-	fs.cpSync(path.join(root, "tables", "src"), tables, { recursive: true });
+	fs.cpSync(tablesFolder, tables, { recursive: true });
 	const problems = [];
 	for (const { name: what, table, add, replace } of list) {
 		const file = path.join(tables, `${table}.mts`);
@@ -196,8 +197,7 @@ const run = async (name, list) => {
 		// An entry is added before the table's first one, and a replaced one has to be there.
 		const start = "export default {\n";
 		const at = replace ?? start;
-		if (text.split(at).length !== 2)
-			problems.push(`${what}: tables/src/${table}.mts doesn't have ${at.trim()} once`);
+		if (text.split(at).length !== 2) problems.push(`${what}: ${tablePath(table)} doesn't have ${at.trim()} once`);
 		fs.writeFileSync(file, text.replace(at, replace === undefined ? `${start}\t${add},\n` : add));
 	}
 	const stderr = await new Promise((resolve) =>
