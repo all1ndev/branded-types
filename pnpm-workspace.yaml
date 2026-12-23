@@ -1,8 +1,10 @@
 packages:
     - packages/*
     # The bundle depends on the lib copies' published versions, which a release publishes after
-    # merging, so the workspace can't install it. The root installs each copy instead.
+    # merging, so the workspace can't install it. The root links each copy instead (`link:` in
+    # package.json): the build writes them, so they aren't there to install before it.
     - "!packages/lib"
+    - "!packages/lib-*"
 
 # Strict on purpose: the copies are installed under other packages' names, so any dependency the
 # repo gets only by accident (hoisting, an auto-installed peer) has to fail here, not for users.

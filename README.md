@@ -191,7 +191,7 @@ TypeScript already loads declarations for the built-ins: its own lib files for J
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [`@branded-types/builtins`](packages/builtins/README.md) | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                               |
 | [`@branded-types/lib`](packages/lib/README.md)           | Installs every lib copy in one go                                                            |
-| [`@branded-types/lib-*`](packages/lib-es5/README.md)     | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*` |
+| [`@branded-types/lib-*`](templates/lib-copies/README.md) | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*` |
 | [`@branded-types/node`](packages/node/README.md)         | `@types/node` with the Node.js brands in place, installed as `@types/node`                   |
 
 A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.

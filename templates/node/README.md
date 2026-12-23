@@ -34,7 +34,7 @@ Add an override so that dependencies get the same copy, in `package.json`:
 }
 ```
 
-`"types": ["node"]` now loads this copy. For the ES and DOM brands, install the [lib copies](https://github.com/all1ndev/branded-types/tree/main/packages/lib-es5#readme) too and turn on `libReplacement`:
+`"types": ["node"]` now loads this copy. For the ES and DOM brands, install the [lib copies](https://github.com/all1ndev/branded-types/tree/main/templates/lib-copies#readme) too and turn on `libReplacement`:
 
 ```json
 {

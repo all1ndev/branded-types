@@ -8,8 +8,9 @@
 // Usage: node scripts/generate.mts [--check] [--verify | --frozen] [--tables <folder>] [target...]
 //   --check    type-check each copy as an install loads it, and each branded signature against
 //              upstream
-//   --verify   write nothing; fail when a committed file differs from the output (each copy's
-//              package.json, the lib packages' READMEs, and the generated tables of the docs)
+//   --verify   write nothing; fail when a committed file differs from the output (the @types/node
+//              copy's package.json and README, the lib bundle's, and the generated tables of the
+//              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
 //   --tables   a folder to read the tables from instead of brands/, as test/generator.mjs does
@@ -27,7 +28,7 @@ import type { Checker, Program, Symbol as TsSymbol } from "typescript/sync";
 import type { Entry, Target as TargetName } from "../brands/types.mts";
 import type { Declaration } from "./ast.mts";
 import { DocsError, generateDocs } from "./docs.mts";
-import { copyVersion, familyReference } from "./versions.mts";
+import { copyVersion } from "./versions.mts";
 
 // A package.json, as far as the generator reads one.
 type Manifest = Record<string, unknown>;
@@ -91,7 +92,8 @@ const targets: Target[] = [
 		packageName: "@branded-types/node",
 	},
 	// Copies of TypeScript's lib files with every ES, DOM and web brand written in place, one package
-	// per lib that has a brand, installed as npm aliases of @typescript/lib-*. Built, not committed.
+	// per lib that has a brand, installed as npm aliases of @typescript/lib-*. Built, not committed:
+	// the bundle's package.json records the version and contentHash they all share.
 	{
 		name: "lib",
 		tables: ["brands/es2024.mts", "brands/es2025.mts", "brands/esnext.mts", "brands/dom.mts", "brands/web.mts"],
@@ -112,7 +114,8 @@ const targets: Target[] = [
 			},
 		],
 		types: [],
-		// Each package goes in packages/lib-<lib>, with a copy of this README.
+		// Each package goes in packages/lib-<lib>, with a copy of this README, which GitHub shows in
+		// templates/ since the packages aren't committed.
 		out: "packages",
 		folderPrefix: "lib-",
 		packagePrefix: "@branded-types/lib-",
@@ -1391,9 +1394,11 @@ const libPackages = (
 			name: `${target.packagePrefix}${lib}`,
 			description: `TypeScript ${version}'s "${lib}" lib files with the brands of ${brandsModule} written in. Install it as an npm alias of @typescript/lib-${lib}.`,
 			keywords: ["typescript", "types", "branded-types", "lib"],
-			homepage: `${pkg.homepage.replace(/\/tree\/.*$/, "")}/tree/main/${target.out}/${folder}#readme`,
+			// The packages aren't committed, so the page is their README's source in templates/, and
+			// the repository names no folder.
+			homepage: `${pkg.homepage.replace(/\/tree\/.*$/, "")}/tree/main/${path.dirname(target.readme)}#readme`,
 			bugs: pkg.bugs,
-			repository: { ...pkg.repository, directory: `${target.out}/${folder}` },
+			repository: (({ directory, ...rest }) => rest)(pkg.repository),
 			license: "Apache-2.0",
 			...(names.includes("index.d.ts") ? { types: "index.d.ts" } : {}),
 			peerDependencies: {
@@ -1415,7 +1420,11 @@ const libPackages = (
 	const bundle = bundleManifest(target, libs, pkg);
 	// The bundle's dependencies name the family's version, which can't be in its own hash.
 	family.push({ folder: path.join(target.out, target.bundle.folder), manifest: bundle("\0"), published: new Map() });
-	const { version: release, contentHash } = familyVersion(family, version);
+	const { version: release, contentHash } = familyVersion(
+		family,
+		version,
+		path.join(target.out, target.bundle.folder),
+	);
 	for (const { folder, manifest } of family.slice(0, -1))
 		files.set(`${path.relative(target.out, folder)}/package.json`, withVersion(manifest, release, contentHash));
 	files.set(`${target.bundle.folder}/package.json`, withVersion(bundle(release), release, contentHash));
@@ -1456,10 +1465,10 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 	return manifest;
 };
 
-// Each package.json keeps the hash of what its version publishes (see scripts/versions.mts). The
-// README stays out of the hash, since its install snippet names every copy's version. Without main (a
-// shallow CI checkout), the committed package.json is the reference: CI only verifies it, or
-// regenerates on main.
+// Each package.json keeps the hash of what its version publishes (see scripts/versions.mts); for the
+// lib packages, the bundle's does. The README stays out of the hash, since its install snippet names
+// every copy's version. Without main (a shallow CI checkout), the committed package.json is the
+// reference: CI only verifies it, or regenerates on main.
 const onMain = (file: string) => {
 	try {
 		const text = execFileSync("git", ["show", `origin/main:${path.relative(root, file)}`], {
@@ -1495,16 +1504,17 @@ const versioned = (folder: string, manifest: Manifest, upstream: string, publish
 	return withVersion(manifest, version, contentHash);
 };
 // One version for packages that release together: a change to any of them moves them all, so each
-// version of the bundle installs lib packages of that same version.
-const familyVersion = (family: FamilyMember[], upstream: string) => {
+// version of the bundle installs lib packages of that same version. Only one of them is committed, in
+// the folder `reference`, with the version and contentHash of them all.
+const familyVersion = (family: FamilyMember[], upstream: string, reference: string) => {
 	const hash = crypto.createHash("sha256");
 	for (const { folder, manifest, published } of family) hash.update(`\0${folder}\0${hashOf(manifest, published)}`);
 	const contentHash = hash.digest("hex");
 	const version = copyVersion({
 		upstream,
 		contentHash,
-		committed: familyReference(family.map(({ folder }) => committedManifest(folder))) ?? {},
-		main: () => familyReference(family.map(({ folder }) => onMain(path.join(root, folder, "package.json")))),
+		committed: committedManifest(reference) ?? {},
+		main: () => onMain(path.join(root, reference, "package.json")),
 	});
 	return { version, contentHash };
 };
@@ -1579,13 +1589,15 @@ const syncDocs = async () => {
 
 // What an install records of every workspace package: its dependencies in pnpm-lock.yaml, and its
 // name and version in node_modules, where `verifyDepsBeforeRun` compares them before each script. Not
-// its peers. The bundle isn't in the workspace (see pnpm-workspace.yaml).
-const bundleFolders = new Set(targets.flatMap((t) => (t.name === "lib" ? [t.bundle.folder] : [])));
+// its peers. The lib packages and their bundle aren't in the workspace (see pnpm-workspace.yaml): the
+// root links each lib package, and pnpm records nothing of a linked folder's package.json.
+const isLibPackage = (dir: string) =>
+	targets.some((t) => t.name === "lib" && (dir === t.bundle.folder || dir.startsWith(t.folderPrefix)));
 const workspaceManifests = () =>
 	JSON.stringify(
 		fs
 			.readdirSync(path.join(root, "packages"))
-			.filter((dir) => !bundleFolders.has(dir))
+			.filter((dir) => !isLibPackage(dir))
 			.map((dir) => path.join(root, "packages", dir, "package.json"))
 			.filter((file) => fs.existsSync(file))
 			.map((file) => {
@@ -1606,12 +1618,11 @@ const syncInstall = (before: string) => {
 	});
 };
 
-// The files a copy commits, so the workspace can install it and GitHub shows each package's README:
-// every package.json and README.
+// The files a copy commits: the @types/node copy's package.json, so the workspace can install it, and
+// its README, which GitHub shows; for the lib packages, only the bundle's, which holds the version
+// they all share (the root links the lib packages, which needs no package.json before the build).
 const isCommitted = (target: Target, file: string) =>
-	target.name === "lib"
-		? /^(package\.json|README\.md)$/.test(path.basename(file))
-		: ["package.json", "README.md"].includes(file);
+	target.name === "lib" ? path.dirname(file) === target.bundle.folder : ["package.json", "README.md"].includes(file);
 // What a copy generates in its folder: all of packages/node but the node_modules pnpm links its
 // dependencies into, or every packages/lib-* folder. Their hand-written files are in templates/.
 const isGenerated = (target: Target, name: string) =>
@@ -1627,8 +1638,8 @@ const withHelpers = (text: string, folder: string, helpers: string) => {
 	);
 };
 
-// Fails when a committed file differs from the output, and, for the lib packages, when a folder has
-// no package or the root package.json doesn't install exactly the packages as @typescript/lib-*.
+// Fails when a committed file differs from the output, and, for the lib packages, when the root
+// package.json doesn't link exactly the packages as @typescript/lib-*.
 const verifyCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => {
 	const errors = [];
 	const committedSnapshot = path.join(root, snapshot.file);
@@ -1640,16 +1651,15 @@ const verifyCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => 
 		if (current !== files.get(file)) errors.push(`${target.out}/${file} is out of date: run pnpm generate`);
 	}
 	if (target.name === "lib") {
-		const folders = new Set<string>(committed.map((f) => path.dirname(f)).filter((f) => isGenerated(target, f)));
-		for (const name of fs.readdirSync(out))
-			if (isGenerated(target, name) && !folders.has(name))
-				errors.push(`${target.out}/${name} has no brands: remove it and its root devDependency`);
+		const folders = new Set<string>(
+			[...files.keys()].map((f) => path.dirname(f)).filter((f) => isGenerated(target, f)),
+		);
 		const { devDependencies } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 		const libOf = (folder: string) => folder.slice(target.folderPrefix.length);
 		for (const folder of folders)
-			if (devDependencies[`@typescript/lib-${libOf(folder)}`] !== `workspace:@branded-types/${folder}@*`)
+			if (devDependencies[`@typescript/lib-${libOf(folder)}`] !== `link:${target.out}/${folder}`)
 				errors.push(
-					`the root package.json must install ${target.out}/${folder} as @typescript/lib-${libOf(folder)}`,
+					`the root package.json must link ${target.out}/${folder} as @typescript/lib-${libOf(folder)}`,
 				);
 		for (const name of Object.keys(devDependencies))
 			if (
@@ -1686,7 +1696,7 @@ const checkCopy = (target: Target, copy: Copy) => {
 			.filter((f) => !loaded.has(fs.realpathSync(path.join(copy.outFile, f))));
 		if (unloaded.length) {
 			console.error(
-				`TypeScript didn't load ${unloaded.join(", ")}: list each package in the root package.json and run pnpm install`,
+				`TypeScript didn't load ${unloaded.join(", ")}: link each package in the root package.json and run pnpm install`,
 			);
 			ok = false;
 		}
@@ -2025,7 +2035,7 @@ async function main() {
 	for (const [target, result] of results) {
 		// Against upstream, so it needs no copy written, and --verify runs it too.
 		if (flags.check && !checkSignatures(target, result)) ok = false;
-		// Only the copies' package.json files and the lib READMEs are committed.
+		// Only the @types/node copy's package.json and README, and the lib bundle's, are committed.
 		if (verifying) {
 			// A copy that fails stays as it is, so the stale file is still there to compare.
 			if (!verifyCopy(target, result)) {

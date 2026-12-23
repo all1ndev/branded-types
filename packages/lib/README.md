@@ -2,7 +2,7 @@
 
 # @branded-types/lib
 
-**Every [`@branded-types/lib-*`](https://github.com/all1ndev/branded-types/tree/main/packages/lib-es5#readme) package in one install.**
+**Every [`@branded-types/lib-*`](https://github.com/all1ndev/branded-types/tree/main/templates/lib-copies#readme) package in one install.**
 
 TypeScript loads each lib's replacement from its own package (`@typescript/lib-es5`, `@typescript/lib-es2015`, …), so the ES and DOM brands take one package per lib. This package depends on all of them, each under the `@typescript/lib-*` name TypeScript looks for, so you install one package instead of an alias per lib.
 
@@ -33,7 +33,7 @@ pnpm add -D @branded-types/builtins @branded-types/lib@7.1
 
 pnpm ignores `publicHoistPattern` when the same file sets `shamefullyHoist: false`, without an error, so leave that line out.
 
-With another package manager, check that `node_modules/@typescript/lib-es5` exists after installing. If it doesn't (Yarn Plug'n'Play has no `node_modules`), install each [lib package as its own alias](https://github.com/all1ndev/branded-types/tree/main/packages/lib-es5#install) instead.
+With another package manager, check that `node_modules/@typescript/lib-es5` exists after installing. If it doesn't (Yarn Plug'n'Play has no `node_modules`), install each [lib package as its own alias](https://github.com/all1ndev/branded-types/tree/main/templates/lib-copies#install) instead.
 
 Then turn on `libReplacement`:
 
