@@ -1509,12 +1509,9 @@ const familyVersion = (family: FamilyMember[], upstream: string) => {
 	return { version, contentHash };
 };
 
-// The versions of the brands package a copy accepts. Minors only add brands (see the package's
-// README), so in 0.x a copy accepts every later minor, which a caret range wouldn't.
-const brandsRange = (version: string) => {
-	const [major] = version.split(".").map(Number);
-	return major === 0 ? `>=${version} <1.0.0` : `^${version}`;
-};
+// The versions of the brands package a copy accepts: a caret range. In 0.x a minor can rename or
+// remove a brand the copy names (see the package's README), and ^0.9.4 takes only 0.9.x.
+const brandsRange = (version: string) => `^${version}`;
 
 // The READMEs whose install snippets name the copies by a range: @types/node's major and TypeScript's
 // major and minor. Only a new one of those changes them, which each run rewrites, and --verify fails

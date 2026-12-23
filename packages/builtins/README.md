@@ -26,6 +26,8 @@ isExpired(performance.now()); // ❌ PerformanceTimestamp is a different clock
 
 In the spirit of [`@total-typescript/ts-reset`](https://github.com/total-typescript/ts-reset), and it works alongside it.
 
+> **Before 1.0.** This package is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](#versioning).
+
 ## Install
 
 This package holds the brand types. The brands themselves come with copies of the declarations you already load, each installed in place of the original:
@@ -162,7 +164,22 @@ Brands are erased at compile time.
 
 ## Versioning
 
-New brands ship in minor releases. Stricter types are the point of this package, so code that relied on a plain type may need an annotation after an upgrade (see [Caveats](#caveats)). Renaming or removing an exported brand type is a major release.
+Stricter types are the point of these packages, so code that relied on a plain type may need an annotation after an upgrade (see [Caveats](#caveats)). What each release can change:
+
+**`@branded-types/builtins`** is at `0.x`, which under [Semantic Versioning](https://semver.org/#spec-item-4) means its API isn't stable yet:
+
+- A minor release (`0.9.4` → `0.10.0`) can rename or remove brand types.
+- A patch release (`0.9.4` → `0.9.5`) adds brand types and fixes, and renames or removes none.
+
+npm's default range, `^0.9.4`, takes only `0.9.x`, so it keeps out a release that can rename a brand. From 1.0, renaming or removing a brand type will take a major release.
+
+**The copies**, `@branded-types/node`, `@branded-types/lib` and `@branded-types/lib-*`, follow DefinitelyTyped's scheme: their major and minor are upstream's (`@types/node`'s and TypeScript's), and the patch counts the copy's releases in that minor. A patch comes with a new upstream release or a brand change, and any release can brand more APIs, which can make code that compiled fail to type-check. npm's `^` and `~` ranges both take a patch. Each copy peers on the `@branded-types/builtins` minor it was built against (`^0.9.4`), so it doesn't install with a minor that renamed a brand it names.
+
+So:
+
+- **Commit your lockfile.** A copy's release then arrives only when you update, not on a fresh install.
+- **Pin exact versions** (`npm i -D -E`) if you want every upgrade to be one you make on purpose, or depend on `~0.9.4` for `@branded-types/builtins`, which takes only its patches.
+- **Read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading.** Each package has its own GitHub releases, listing the pull requests in it, with renamed or removed brands under "Breaking changes" and their migration in the pull request.
 
 ## Further reading
 

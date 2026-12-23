@@ -12,7 +12,7 @@ JSON.stringify({ ok: true }); // Json
 new URL("https://example.com").toString(); // AbsoluteUrl, with the DOM lib or the worker lib
 ```
 
-Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release, for a new TypeScript release or a brand change. Every lib package and `@branded-types/lib` share one version, so a release of any of them is a release of all of them. A package's description names the TypeScript release it copies.
+Versions follow DefinitelyTyped's scheme: the major and minor are TypeScript's, and the patch goes up with each release, for a new TypeScript release or a brand change. Every lib package and `@branded-types/lib` share one version, so a release of any of them is a release of all of them. Any release, a patch included, can brand more APIs, which can make code that compiled fail to type-check: commit your lockfile, and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. A package's description names the TypeScript release it copies.
 
 ## Packages
 

@@ -1,7 +1,7 @@
 name: release
 
-# Publishes every package whose version isn't on npm yet. A release changes a version in a
-# committed package.json: a bumped @branded-types/builtins, or regenerated copies.
+# Publishes every package whose version isn't on npm yet, then creates its GitHub release. A release
+# changes a version in a committed package.json: a bumped @branded-types/builtins, or regenerated copies.
 on:
     push:
         branches: [main]
@@ -20,7 +20,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         permissions:
-            contents: read
+            # To create the GitHub releases.
+            contents: write
             # npm trusted publishing: npm trades the job's OIDC token for a publish token, so no
             # NPM_TOKEN secret, and npm attaches provenance on its own.
             id-token: write
@@ -36,3 +37,6 @@ jobs:
             # Builds the copies, which publish needs, and checks them.
             - run: pnpm test
             - run: sh scripts/publish.sh
+            - run: sh scripts/release-notes.sh
+              env:
+                  GH_TOKEN: ${{ github.token }}

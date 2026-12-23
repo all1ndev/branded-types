@@ -54,6 +54,7 @@ Requires TypeScript 7.1. With Node.js, add [`@branded-types/node`](https://githu
 
 - **A lib that isn't hoisted keeps its plain types, without an error.** If your project already has a `@typescript/lib-*` package of its own at another version, the package manager can't put this package's copy at the top, and TypeScript loads yours. The same happens when pnpm ignores `publicHoistPattern` (see above). `tsc --explainFiles` shows where each lib file comes from.
 - **One TypeScript minor per version.** Update this package with TypeScript, like the lib packages.
+- **A patch can break your build.** Any release can brand more APIs, which can make code that compiled fail to type-check: commit your lockfile, and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading.
 
 ## License
 
