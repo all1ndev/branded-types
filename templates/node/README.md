@@ -50,11 +50,11 @@ Requires TypeScript 7.1 or later. The package's major is `@types/node`'s, so `@2
 
 ## Branded functions and methods
 
-Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-branded-typesnode) lists for Node.js. Written in place, a branded overload replaces the original with the same parameters instead of being added next to it.
+Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md#nodejs-branded-typesnode) lists for Node.js. Written in place, a branded overload replaces the original with the same parameters instead of being added next to it.
 
 ## Branded properties
 
-Read-only properties of objects Node.js creates are branded on the types themselves: `fs.Stats#size` is `Bytes`, `process.pid` a `Pid`, `import.meta.dirname` an `AbsolutePath`, `URL#origin` an `Origin | "null"`. [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md#nodejs-branded-typesnode) lists every one, by module. `BigIntStats` brands only its nanosecond timestamps, as `EpochNanoseconds`, and `BigIntStatsFs` stays unbranded.
+Read-only properties of objects Node.js creates are branded on the types themselves: `fs.Stats#size` is `Bytes`, `process.pid` a `Pid`, `import.meta.dirname` an `AbsolutePath`, `URL#origin` an `Origin | "null"`. [API.md](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md#nodejs-branded-typesnode) lists every one, by module. `BigIntStats` brands only its nanosecond timestamps, as `EpochNanoseconds`, and `BigIntStatsFs` stays unbranded.
 
 ## Caveats
 

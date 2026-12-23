@@ -1,0 +1,405 @@
+// Lists APIs that are still plain in the copies but whose names suggest a brand: `mtimeNs` returning
+// a bigint, `pid` a number, `href` a string. A type that is an alias of one counts as it
+// (`GPUSize64Out` is a number), and an alias that says what the number is suggests a brand whatever
+// the name: `domComplete: DOMHighResTimeStamp`. It reads the members of interfaces and classes, of
+// object types at any depth (`TestCoverage#summary.files.path`, through arrays and unions), and the
+// variables of modules and of the global scope (`http.maxHeaderSize`). A starting point for new table entries, not a list
+// to brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
+//
+// It loads the lib copies and the @types/node copy the way a user's program does (libReplacement on,
+// @types/node from the workspace), so an API a table already brands doesn't show up. Build the copies
+// first (`pnpm build`).
+//
+// Most of what it lists stays plain for good (a writable property, a value the caller passes in), so
+// packages-private/scripts/lib/candidates-baseline.json keeps the keys already looked at, and only the others print:
+// what a table change or an upstream release added since. --all prints every candidate, and --update
+// rewrites the baseline to the current list, after the new ones are branded or judged plain.
+//
+// Usage: node packages-private/scripts/lib/candidates.mts [--json] [--all | --update]
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { NodeFlags, SyntaxKind } from "typescript/ast";
+import * as is from "typescript/ast/is";
+import { API } from "typescript/sync";
+import type { Declaration } from "./ast.mts";
+
+const root = path.resolve(import.meta.dirname, "../../..");
+// Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
+const {
+	values: { json, all, update },
+} = parseArgs({ options: { json: { type: "boolean" }, all: { type: "boolean" }, update: { type: "boolean" } } });
+const baselineFile = path.join(import.meta.dirname, "candidates-baseline.json");
+
+// Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
+// returns, and suggests a brand.
+const rules = [
+	// Time
+	{ type: "number", last: ["ms", "millis", "milliseconds"], brand: "Milliseconds" },
+	{ type: "number", last: ["us", "micros", "microseconds"], brand: "Microseconds" },
+	{ type: "number", last: ["ns", "nanos", "nanoseconds"], brand: "Nanoseconds" },
+	{ type: "bigint", last: ["ns", "nanos", "nanoseconds", "bigint"], brand: "BigIntNanoseconds or EpochNanoseconds" },
+	{ type: "number", last: ["s", "sec", "secs", "seconds"], brand: "Seconds" },
+	{ type: "number", last: ["minutes"], brand: "Minutes" },
+	{ type: "number", last: ["hours"], brand: "Hours" },
+	{
+		type: "number",
+		last: ["timeout", "delay", "interval", "duration", "elapsed", "uptime", "ttl", "latency"],
+		brand: "a duration (check the unit)",
+	},
+	{
+		type: "number",
+		last: ["time", "timestamp", "now", "stamp", "start", "end", "origin"],
+		brand: "EpochMilliseconds or PerformanceTimestamp (check the clock)",
+	},
+	// Sizes
+	{ type: "number", last: ["bytes", "size", "rss", "mark"], brand: "Bytes" },
+	{ type: "number", words: ["byte"], brand: "Bytes" },
+	{ type: "number", words: ["bytes"], brand: "Bytes" },
+	{ type: "number", last: ["kb", "kilobytes"], brand: "Kilobytes" },
+	// Identity
+	{ type: "number", last: ["pid", "ppid"], brand: "Pid" },
+	{ type: "number", last: ["port"], brand: "Port" },
+	{ type: "number", last: ["uid"], brand: "Uid" },
+	{ type: "number", last: ["gid"], brand: "Gid" },
+	{ type: "number", last: ["fd"], brand: "FileDescriptor" },
+	{ type: "number", last: ["mode", "umask"], brand: "FileMode" },
+	{ type: "number", last: ["id"], brand: "an id brand (AsyncId, TimerId, …) or a new one" },
+	// Numbers
+	{ type: "number", last: ["line", "lineno", "column", "colno", "col"], brand: "ZeroBased or OneBased" },
+	{ type: "number", last: ["index"], brand: "ZeroBased" },
+	{ type: "number", last: ["count"], brand: "SafeInteger" },
+	// Strings
+	{
+		type: "string",
+		last: ["path", "dir", "dirname", "file", "filename", "cwd", "homedir", "tmpdir", "directory"],
+		brand: "AbsolutePath",
+	},
+	{ type: "string", last: ["url", "href", "uri", "src", "referrer"], brand: "AbsoluteUrl" },
+	{ type: "string", last: ["origin"], brand: "Origin" },
+	{ type: "string", last: ["uuid"], brand: "UUID" },
+	{ type: "string", last: ["address", "ip"], brand: "IPv4 or IPv6" },
+	{ type: "string", last: ["cidr"], brand: "Cidr" },
+	{ type: "string", last: ["mac"], brand: "MacAddress" },
+	{ type: "string", last: ["locale", "lang", "language", "locales"], brand: "LanguageTag" },
+	{ type: "string", last: ["zone"], words: ["time"], brand: "TimeZoneId" },
+	{ type: "string", last: ["currency"], brand: "CurrencyCode" },
+	{ type: "string", last: ["hex", "digest"], brand: "Hex" },
+	{ type: "string", words: ["fingerprint"], brand: "ColonHexFingerprint" },
+	{ type: "string", words: ["base64"], brand: "Base64" },
+	{ type: "string", last: ["base64url"], brand: "Base64Url" },
+	{ type: "string", last: ["json"], brand: "Json" },
+	{ type: "string", last: ["pem"], brand: "Pem" },
+];
+// A type alias that says what a number is, whatever the member is called: the DOM lib types
+// `domComplete` and `renderTime` as DOMHighResTimeStamp.
+const aliasRules: Record<string, string> = {
+	DOMHighResTimeStamp: "PerformanceTimestamp, or Milliseconds for a duration",
+	EpochTimeStamp: "EpochMilliseconds",
+};
+
+// Types whose properties the caller fills in, so their values aren't the runtime's to promise.
+// The inspector protocol's `…ParameterType` types are what a caller sends.
+const callerFilled =
+	/(Options|Init|Config|Configuration|Settings|Args|Arguments|Params|Parameters|ParameterType|Dictionary|Descriptor|Opts)$/;
+
+// A constant's name: `BYTES_PER_ELEMENT`, `HTTP_STATUS_REQUEST_TIMEOUT`.
+const constant = (name: string) => /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)+$/.test(name);
+
+const words = (name: string) =>
+	name
+		.replace(/([a-z\d])([A-Z])/g, "$1 $2")
+		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+		.split(/[\s_$]+/)
+		.filter(Boolean)
+		.map((w: string) => w.toLowerCase());
+
+const match = (name: string, type: string, alias: string | undefined) => {
+	const w = words(name);
+	const found = alias !== undefined && aliasRules[alias] !== undefined ? [aliasRules[alias]] : [];
+	for (const rule of rules) {
+		if (rule.type !== type) continue;
+		if (rule.last && !rule.last.includes(w.at(-1) ?? "")) continue;
+		if (rule.words && !rule.words.every((x) => w.includes(x))) continue;
+		if (!found.includes(rule.brand)) found.push(rule.brand);
+	}
+	return found;
+};
+
+// The aliases of a primitive, by name: `type DOMHighResTimeStamp = number`. A name that two files
+// give different types is left out.
+const aliases = new Map<string, string | undefined>();
+// The primitive a type annotation is made of, when it's only that primitive: `number`,
+// `string | undefined`, `Promise<bigint>`, `readonly number[]`, or an alias of one, with the first
+// alias it goes through.
+const primitiveOf = (text: string) => {
+	let t = text.replace(/\s+/g, " ").trim();
+	let alias: string | undefined;
+	for (let previous; previous !== t;) {
+		previous = t;
+		const aliased = aliases.get(t);
+		if (aliased !== undefined) {
+			alias ??= t;
+			t = aliased.replace(/\s+/g, " ").trim();
+		}
+		t = t
+			.replace(/^\((.*)\)$/, "$1")
+			.replace(/^(?:Promise|PromiseLike|ReadonlyArray|Array)<(.*)>$/, "$1")
+			.replace(/^readonly /, "")
+			.replace(/\[\]$/, "")
+			.replace(/ \| (?:undefined|null)\b/g, "")
+			.replace(/^(?:undefined|null) \| /, "")
+			.trim();
+	}
+	return ["number", "string", "bigint"].includes(t) ? { primitive: t, alias } : undefined;
+};
+
+const branded = (text: string) => /@branded-types\/builtins|branded\.js"/.test(text);
+
+const api = new API({ cwd: root });
+const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
+fs.writeFileSync(empty, "");
+// However the script ends: a thrown error and --update's process.exit() included.
+process.on("exit", () => fs.rmSync(path.dirname(empty), { recursive: true, force: true }));
+// The programs a user's project can be: the DOM lib with @types/node, and the worker lib, which
+// declares many of the DOM lib's types again and can't load with it.
+const programs = [
+	{ lib: ["lib.esnext.d.ts", "lib.dom.d.ts"], types: ["node"] },
+	{ lib: ["lib.esnext.d.ts", "lib.webworker.d.ts"], types: [] },
+].map((options) => {
+	const [project] = api
+		.createSnapshot({
+			createPrograms: [
+				{
+					rootFiles: [empty],
+					compilerOptions: {
+						...options,
+						typeRoots: [path.join(root, "node_modules/@types")],
+						libReplacement: true,
+					},
+				},
+			],
+		})
+		.getProjects();
+	if (!project) throw new Error("TypeScript made no program of the root file");
+	return project.program;
+});
+
+// Every declaration of a member, by key, so an API counts as branded when any overload is.
+type Member = {
+	key: string;
+	owner: string;
+	name: string;
+	kind: string;
+	declarations: { where: string; type: string; branded: boolean; readonly: boolean }[];
+};
+const members = new Map<string, Member>();
+
+const hasModifier = (node: Declaration, kind: SyntaxKind): boolean =>
+	node.modifiers?.some((m: Declaration) => m.kind === kind) ?? false;
+
+// A file both programs load, as the ES libs are, is read once.
+const read = new Set<string>();
+for (const program of programs)
+	for (const fileName of program.getSourceFileNames()) {
+		if (fileName === empty) continue;
+		const real = fs.realpathSync(fileName);
+		if (read.has(real)) continue;
+		read.add(real);
+		// A lib file TypeScript loads from its own folder, since no copy has a brand in it.
+		const copy = real.startsWith(path.join(root, "packages-public-generated") + path.sep);
+		const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !copy;
+		// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
+		// undici-types: the copy can't brand it.
+		if (!builtinLib && !copy) continue;
+		// The @types/node copy's helper types restate upstream's types with brands: what they leave plain
+		// is upstream's, and shows up there.
+		if (real === path.join(root, "packages-public-generated/node/branded.d.ts")) continue;
+		const source = program.getSourceFile(fileName);
+		if (!source) continue;
+		const text = source.text;
+		const where = builtinLib ? `typescript/lib/${path.basename(real)}` : path.relative(root, real);
+		const lineOf = (node: Declaration) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+		const textOf = (node: Declaration) => text.slice(node.getStart(source), node.end);
+
+		const add = (
+			key: string,
+			owner: string,
+			node: Declaration,
+			typeNode: Declaration,
+			kind: string,
+			isConst = false,
+		) => {
+			if (!typeNode) return;
+			const typeText = textOf(typeNode);
+			const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
+			members.set(key, entry);
+			entry.declarations.push({
+				where: `${where}:${lineOf(node)}`,
+				type: typeText,
+				branded: branded(typeText),
+				readonly: kind === "getter" || isConst || hasModifier(node, SyntaxKind.ReadonlyKeyword),
+			});
+		};
+
+		// The members of an interface, a class or an object type, keyed after `prefix`: `fs.Stats#size`,
+		// and for a nested object type its path, `TestCoverage#summary.files.path`.
+		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[]): void => {
+			for (const member of list) {
+				// Every kind of member this reads has a name, which the type of a member in general doesn't.
+				const { name } = member as { name?: Declaration };
+				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name)) || constant(name.text)) continue;
+				const key = `${prefix}${name.text}`;
+				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
+					add(key, owner, member, member.type, "method");
+				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
+				else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
+					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type)))
+						add(key, owner, member, member.type.type, "method");
+					else {
+						add(key, owner, member, member.type, "property");
+						literals(key, member.type, true);
+					}
+				}
+			}
+		};
+		// The object types a type is made of, through unions, intersections, parentheses, arrays and
+		// type arguments (`Array<{ path: string }>`), visited as members of `key`.
+		const literals = (key: string, type: Declaration, nested = false): void => {
+			if (!type) return;
+			if (is.isTypeLiteralNode(type)) visitMembers(key, nested ? `${key}.` : `${key}#`, type.members);
+			else if (is.isUnionOrIntersectionTypeNode(type)) for (const t of type.types) literals(key, t, nested);
+			else if (is.isParenthesizedTypeNode(type) || is.isTypeOperatorNode(type)) literals(key, type.type, nested);
+			else if (is.isArrayTypeNode(type)) literals(key, type.elementType, nested);
+			else if (is.isTypeReferenceNode(type)) for (const t of type.typeArguments ?? []) literals(key, t, nested);
+		};
+		// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
+		// namespaces. A global script has none.
+		const visit = (node: Declaration, scope: string[]) => {
+			if (is.isModuleDeclaration(node)) {
+				const name = is.isStringLiteral(node.name) ? node.name.text.replace(/^node:/, "") : node.name.text;
+				const inner = name === "global" ? [] : [...scope, name];
+				if (node.body) visit(node.body, inner);
+				return;
+			}
+			if (is.isModuleBlock(node) || is.isSourceFile(node)) {
+				for (const statement of node.statements) visit(statement, scope);
+				return;
+			}
+			if (is.isTypeAliasDeclaration(node)) {
+				const name = node.name.text;
+				if (!node.typeParameters?.length) {
+					const type = textOf(node.type);
+					aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
+				}
+				if (!callerFilled.test(name)) literals([...scope, name].join("."), node.type);
+				return;
+			}
+			// `declare var origin: string`, `const maxHeaderSize: number`. Not the `constants` a module
+			// exports: they are a protocol's or a library's (`ZSTD_c_jobSize`), which no brand describes.
+			if (is.isVariableStatement(node)) {
+				const isConst = (node.declarationList.flags & NodeFlags.Const) !== 0;
+				for (const d of node.declarationList.declarations) {
+					if (
+						!is.isIdentifier(d.name) ||
+						!d.type ||
+						constant(d.name.text) ||
+						[...scope, d.name.text].includes("constants")
+					)
+						continue;
+					const key = [...scope, d.name.text].join(".");
+					if (is.isFunctionTypeNode(d.type)) add(key, scope.join("."), d, d.type.type, "function");
+					else {
+						add(key, scope.join("."), d, d.type, "variable", isConst);
+						literals(key, d.type);
+					}
+				}
+				return;
+			}
+			if (is.isFunctionDeclaration(node) && node.name) {
+				add([...scope, node.name.text].join("."), scope.join("."), node, node.type, "function");
+				return;
+			}
+			if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
+				const owner = [...scope, node.name.text].join(".");
+				if (callerFilled.test(node.name.text)) return;
+				visitMembers(owner, `${owner}#`, node.members);
+			}
+		};
+		visit(source, []);
+	}
+// Everything below works from what the loop collected.
+api.close();
+
+// A member name branded on any type, so one inherited from a plain base (`StatsBase#size`, branded
+// on `Stats`) can be told apart.
+const brandedNames = new Map<string, string[]>();
+for (const entry of members.values())
+	if (entry.declarations.some((d) => d.branded))
+		brandedNames.set(entry.name, [...(brandedNames.get(entry.name) ?? []), entry.key]);
+
+const candidates = [];
+for (const entry of members.values()) {
+	if (entry.declarations.some((d) => d.branded)) continue;
+	const plain = entry.declarations.filter((d) => primitiveOf(d.type));
+	const [first] = plain;
+	const made = first && primitiveOf(first.type);
+	if (!first || !made) continue;
+	const brands = match(entry.name, made.primitive, made.alias);
+	if (!brands.length) continue;
+	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(first.where);
+	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
+	const writable = (entry.kind === "property" || entry.kind === "variable") && !plain.some((d) => d.readonly);
+	if (writable && lib) continue;
+	const notes = [];
+	if (writable) notes.push("writable");
+	const elsewhere = brandedNames.get(entry.name);
+	if (elsewhere) notes.push(`branded on ${elsewhere.slice(0, 3).join(", ")}${elsewhere.length > 3 ? ", …" : ""}`);
+	candidates.push({
+		key: entry.key,
+		kind: entry.kind,
+		type: first.type.replace(/\s+/g, " "),
+		brand: brands.join("; "),
+		where: first.where,
+		notes,
+	});
+}
+candidates.sort((a, b) => a.brand.localeCompare(b.brand) || a.key.localeCompare(b.key));
+
+if (update) {
+	const keys = [...new Set(candidates.map((c) => c.key))].sort();
+	fs.writeFileSync(baselineFile, JSON.stringify(keys, null, "\t") + "\n");
+	console.log(`wrote ${path.relative(root, baselineFile)}: ${keys.length} APIs`);
+	process.exit();
+}
+
+const baseline = new Set<string>(JSON.parse(fs.readFileSync(baselineFile, "utf8")));
+const current = new Set(candidates.map((c) => c.key));
+// Baseline keys that are no longer candidates: branded since, or gone upstream.
+const gone = [...baseline].filter((key) => !current.has(key));
+const shown = all ? candidates : candidates.filter((c) => !baseline.has(c.key));
+
+if (json) {
+	console.log(JSON.stringify(shown, null, "\t"));
+} else {
+	const byBrand = Map.groupBy(shown, (c) => c.brand);
+	console.log(
+		all
+			? `# Brand candidates\n\n${shown.length} plain APIs whose names suggest a brand.\n`
+			: `# New brand candidates\n\n${shown.length} plain APIs whose names suggest a brand, not in the baseline (${candidates.length - shown.length} more are, \`--all\` lists them).\n`,
+	);
+	if (!all && gone.length)
+		console.log(
+			`${gone.length} baseline APIs are no longer candidates (branded, or gone upstream): \`--update\` drops them.\n`,
+		);
+	for (const [brand, list] of byBrand) {
+		console.log(`## ${brand} (${list.length})\n`);
+		console.log("| API | Kind | Type | Declared | Notes |\n| --- | --- | --- | --- | --- |");
+		for (const c of list)
+			console.log(
+				`| \`${c.key}\` | ${c.kind} | \`${c.type.replace(/\|/g, "\\|")}\` | ${c.where} | ${c.notes.join("; ")} |`,
+			);
+		console.log();
+	}
+}

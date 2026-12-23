@@ -1,6 +1,6 @@
 import type { Table } from "./types.mts";
 
-// The brands of the @types/node copy in packages-generated/node, which packages-development/scripts/lib/generate.mts writes in place.
+// The brands of the @types/node copy in packages-public-generated/node, which packages-private/scripts/lib/generate.mts writes in place.
 
 export const prelude = `
 // Inside "node:crypto", \`UUID\` means crypto's own type, so the table names the brand this way.

@@ -20,7 +20,7 @@ Install all of them, whatever your `lib` setting. A `lib` loads every earlier on
 
 ## Install
 
-[`@branded-types/lib`](https://github.com/all1ndev/branded-types/tree/main/packages-generated/lib#readme) installs them all, at your TypeScript's major and minor, next to `@branded-types/builtins`:
+[`@branded-types/lib`](https://github.com/all1ndev/branded-types/tree/main/packages-public-generated/lib#readme) installs them all, at your TypeScript's major and minor, next to `@branded-types/builtins`:
 
 ```sh
 npm i -D @branded-types/builtins @branded-types/lib@7.1
@@ -73,11 +73,11 @@ Turn on `libReplacement`:
 
 A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
 
-With Node.js, add [`@branded-types/node`](https://github.com/all1ndev/branded-types/tree/main/packages-generated/node#readme) as usual. Requires TypeScript 7.1.
+With Node.js, add [`@branded-types/node`](https://github.com/all1ndev/branded-types/tree/main/packages-public-generated/node#readme) as usual. Requires TypeScript 7.1.
 
 ## Branded APIs
 
-Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages/builtins/API.md) lists for JavaScript and the DOM. Written in place, a branded overload replaces the original with the same parameters, so an overloaded method reflected through its last overload keeps the brand (`"".search.call(text, /x/)` is a `SafeInteger`), and hovers list each overload once. Read-only properties of objects the runtime creates, such as `Blob#size` and `performance.timeOrigin`, are branded too.
+Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) lists for JavaScript and the DOM. Written in place, a branded overload replaces the original with the same parameters, so an overloaded method reflected through its last overload keeps the brand (`"".search.call(text, /x/)` is a `SafeInteger`), and hovers list each overload once. Read-only properties of objects the runtime creates, such as `Blob#size` and `performance.timeOrigin`, are branded too.
 
 ## Caveats
 

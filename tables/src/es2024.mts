@@ -33,7 +33,7 @@ const typedArraySearch = (name: string, value = "number", self = "obj: this") =>
 });
 // Not for Uint8Array: Buffer overrides its indexOf() and lastIndexOf(), and upstream's @types/node,
 // which a project can use with the lib copies, returns a plain number from them. Its Buffer would
-// stop being a Uint8Array (packages-test/stock-node). The @types/node copy brands Buffer's own.
+// stop being a Uint8Array (packages-private-test/stock-node). The @types/node copy brands Buffer's own.
 const typedArrayIndexOf = (name: string, value = "number") => ({
 	[`${name}#indexOf`]: safeInteger(`searchElement: ${value}, fromIndex?: number`),
 	[`${name}#lastIndexOf`]: safeInteger(`searchElement: ${value}, fromIndex?: number`),

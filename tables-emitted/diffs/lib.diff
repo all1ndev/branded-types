@@ -1,4 +1,4 @@
-# What packages-development/scripts/lib/generate.mts writes into packages-generated/lib-* for each entry of its tables: under the entry's key
+# What packages-private/scripts/lib/generate.mts writes into packages-public-generated/lib-* for each entry of its tables: under the entry's key
 # and upstream's file, the text it takes out (-) and the text it puts in (+).
 # Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
 
