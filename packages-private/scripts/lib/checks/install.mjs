@@ -14,7 +14,7 @@ const run = (command, args, cwd) =>
 	execFileSync(command, args, { cwd, encoding: "utf8", shell: process.platform === "win32" });
 /** @param {string} dir */
 const pack = (dir) => {
-	// --ignore-scripts: builtins' prepack builds its dist, which the test's build already did.
+	// --ignore-scripts: no package installs or packs with a script of its own.
 	const [{ filename }] = JSON.parse(
 		run("npm", ["pack", dir, "--json", "--ignore-scripts", "--pack-destination", tmp], root),
 	);
@@ -90,7 +90,12 @@ try {
 			Object.keys(configs).flatMap((file) =>
 				run(
 					process.execPath,
-					[path.join(root, "node_modules/typescript/bin/tsc"), "-p", file, "--listFiles"],
+					[
+						path.join(root, "packages-private/scripts/node_modules/typescript/bin/tsc"),
+						"-p",
+						file,
+						"--listFiles",
+					],
 					project,
 				)
 					.split("\n")

@@ -1,5 +1,5 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
 		// Every lib, for the Temporal and es2025 brands. Node runs the file itself, with its types
 		// stripped.

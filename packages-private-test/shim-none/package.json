@@ -5,7 +5,10 @@
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/shim": "workspace:*",
+		"@branded-types/typescript-config": "workspace:*",
+		"@types-upstream/node": "catalog:",
 		"expect-type": "^1.4.0",
-		"test-library": "workspace:*"
+		"test-library": "workspace:*",
+		"typescript": "catalog:"
 	}
 }

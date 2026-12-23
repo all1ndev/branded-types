@@ -6,11 +6,11 @@
 set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
 cd "$(dirname "$0")/../../.."
-echo "typescript $(node node_modules/typescript/bin/tsc -v)"
+echo "typescript $(node packages-private/scripts/node_modules/typescript/bin/tsc -v)"
 # Every project there is, so a new one runs without being listed here: the tables, the scripts and
-# the tests Node runs, then the type tests.
-for project in $(find packages-public/shim packages-private packages-private-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
-	node node_modules/typescript/bin/tsc -p "$project"
+# the tests Node runs, then the type tests. Not the base config the others extend, which has no files.
+for project in $(find packages-public/shim packages-private packages-private-test -name node_modules -prune -o -path packages-private/typescript-config -prune -o -name tsconfig.json -print | sort); do
+	node packages-private/scripts/node_modules/typescript/bin/tsc -p "$project"
 done
 # The library's declarations import the shim, never the brand types its users may not have.
 if grep -rl "@branded-types/builtins" packages-private-test/library/dist; then

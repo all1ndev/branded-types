@@ -157,7 +157,8 @@ const primitiveOf = (text: string) => {
 
 const branded = (text: string) => /@branded-types\/builtins|branded\.js"/.test(text);
 
-const api = new API({ cwd: root });
+// From the scripts package, where TypeScript finds the @typescript/lib-* copies it installs.
+const api = new API({ cwd: path.join(root, "packages-private/scripts") });
 const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "candidates-")), "empty.ts");
 fs.writeFileSync(empty, "");
 // However the script ends: a thrown error and --update's process.exit() included.
@@ -175,7 +176,7 @@ const programs = [
 					rootFiles: [empty],
 					compilerOptions: {
 						...options,
-						typeRoots: [path.join(root, "node_modules/@types")],
+						typeRoots: [path.join(root, "packages-private/scripts/node_modules/@types")],
 						libReplacement: true,
 					},
 				},

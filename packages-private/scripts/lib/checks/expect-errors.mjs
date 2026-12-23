@@ -49,7 +49,7 @@ try {
 
 	// A file in two projects reports its errors twice, so they're collected by where they are.
 	const found = new Map();
-	const tsc = path.join(root, "node_modules/typescript/bin/tsc");
+	const tsc = path.join(root, "packages-private/scripts/node_modules/typescript/bin/tsc");
 	const outputs = await Promise.all(
 		find(copy, (name) => name === "tsconfig.json").map((config) =>
 			promisify(execFile)(process.execPath, [tsc, "-p", config, "--pretty", "false"], { cwd: copy }).then(

@@ -1,8 +1,7 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
-		// Both copies and the registration, as the library's author builds it. The lib copies come
-		// from the root's node_modules, since this folder's has none.
+		// Both copies and the registration, as the library's author builds it.
 		"types": ["node", "@branded-types/builtins/augment"],
 		"libReplacement": true,
 		"rootDir": "src",

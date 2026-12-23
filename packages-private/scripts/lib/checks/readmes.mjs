@@ -9,7 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
-const project = path.join(root, ".readmes");
+// Inside the scripts package, so the project resolves what the package installs.
+const project = path.join(root, "packages-private/scripts/.readmes");
 const readmes = [
 	"README.md",
 	"packages-public/builtins/README.md",
@@ -32,7 +33,7 @@ try {
 	fs.writeFileSync(
 		path.join(project, "tsconfig.json"),
 		JSON.stringify({
-			extends: "../tsconfig.base.json",
+			extends: "@branded-types/typescript-config/base",
 			compilerOptions: {
 				lib: ["esnext", "dom"],
 				libReplacement: true,
@@ -70,7 +71,13 @@ try {
 	try {
 		execFileSync(
 			process.execPath,
-			[path.join(root, "node_modules/typescript/bin/tsc"), "-p", project, "--pretty", "false"],
+			[
+				path.join(root, "packages-private/scripts/node_modules/typescript/bin/tsc"),
+				"-p",
+				project,
+				"--pretty",
+				"false",
+			],
 			{
 				cwd: project,
 				encoding: "utf8",

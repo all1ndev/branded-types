@@ -1,8 +1,8 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
-		// Upstream's @types/node, which the root installs as @types-upstream/node, with the lib copies.
-		"typeRoots": ["../../node_modules/@types-upstream"],
+		// Upstream's @types/node, which this package installs as @types-upstream/node, with the lib copies.
+		"typeRoots": ["node_modules/@types-upstream"],
 		"types": ["node"],
 		"lib": ["es2024", "dom"],
 		"libReplacement": true

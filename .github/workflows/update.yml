@@ -6,8 +6,8 @@ on:
     workflow_dispatch:
 
 jobs:
-    # Moves typescript and @types-upstream/node to the newest versions their ranges allow (typescript's
-    # in the pnpm-workspace.yaml catalog) and regenerates the copies, whose versions follow them, in a
+    # Moves typescript and @types-upstream/node to the newest versions their ranges allow (in the
+    # pnpm-workspace.yaml catalog) and regenerates the copies, whose versions follow them, in a
     # PR. Merging it publishes them.
     update:
         runs-on: ubuntu-latest
@@ -26,11 +26,11 @@ jobs:
             - run: pnpm install --frozen-lockfile
             # @types-upstream/node by the name it publishes under: named by its alias, pnpm update leaves the
             # version where it is and only moves the range in package.json up to it.
-            - run: pnpm update typescript @types/node
+            - run: pnpm update --recursive typescript @types/node
             - run: pnpm ls @types-upstream/node typescript
             # Fails while either can still move within its range (pnpm outdated does go by the alias), so
             # an update that does nothing can't pass for one with nothing to do.
-            - run: pnpm outdated --compatible typescript @types-upstream/node
+            - run: pnpm outdated --recursive --compatible typescript @types-upstream/node
             # Updates the copies' committed package.json files (the @types/node copy's and the lib
             # bundle's), and the @types/node copy's version in the lockfile. A new TypeScript minor can
             # break a table entry: the PR still opens, with the failure, for a fix by hand.
@@ -107,14 +107,16 @@ jobs:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
             # The brand types' peer range, not @latest: a range that starts at a prerelease still
-            # installs it until a stable release satisfies it. Set in the catalog, so the root and the
-            # scripts get the same TypeScript. Saved to pnpm-workspace.yaml, package.json and the
+            # installs it until a stable release satisfies it. Set in the catalog, so every package gets
+            # the same TypeScript, and upstream's @types/node with it. Saved to pnpm-workspace.yaml, package.json and the
             # lockfile, which this job doesn't commit. Like every install here, a version less than a
             # day old fails it.
             - run: |
                   range=$(node -p "require('./packages-public/builtins/package.json').peerDependencies.typescript")
                   sed -i "s|^    typescript: .*|    typescript: \"$range\"|" pnpm-workspace.yaml
-                  pnpm add --workspace-root --save-dev @types-upstream/node@npm:@types/node@latest
+                  latest=$(npm view @types/node version)
+                  sed -i "s|^    \"@types-upstream/node\": .*|    \"@types-upstream/node\": npm:@types/node@^$latest|" pnpm-workspace.yaml
+                  pnpm install --no-frozen-lockfile
             - run: pnpm ls @types-upstream/node typescript
             # A new release changes what the copies publish, and so their committed package.json files.
             # Regenerating updates them, and still fails when an entry no longer

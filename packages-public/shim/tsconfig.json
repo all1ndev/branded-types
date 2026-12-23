@@ -1,5 +1,5 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "../../packages-private/typescript-config/base/tsconfig.json",
 	"compilerOptions": {
 		// The declarations on their own, as a project without the copies or the registration loads
 		// them: the lowest lib, no @types, and skipLibCheck off (from the base) so the file is checked.

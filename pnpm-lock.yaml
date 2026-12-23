@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@types-upstream/node':
+      specifier: npm:@types/node@^26.6.12
+      version: 26.6.12
     prettier:
       specifier: ^3.9.10
       version: 3.10.2
@@ -194,69 +197,15 @@ importers:
 
   .:
     devDependencies:
-      '@all1ndev/prettier-config':
-        specifier: ^2.0.0
-        version: 2.0.0(prettier@3.10.2)
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:packages-public/builtins
+      '@branded-types/prettier-config':
+        specifier: workspace:*
+        version: link:packages-private/prettier-config
       '@branded-types/scripts':
         specifier: workspace:*
         version: link:packages-private/scripts
-      '@branded-types/shim':
-        specifier: workspace:*
-        version: link:packages-public/shim
-      '@types-upstream/node':
-        specifier: npm:@types/node@^26.6.12
-        version: '@types/node@26.6.12'
-      '@types/node':
-        specifier: workspace:@branded-types/node@*
-        version: link:packages-public-generated/node
-      '@typescript/lib-dom':
-        specifier: link:packages-public-generated/lib-dom
-        version: link:packages-public-generated/lib-dom
-      '@typescript/lib-es2015':
-        specifier: link:packages-public-generated/lib-es2015
-        version: link:packages-public-generated/lib-es2015
-      '@typescript/lib-es2016':
-        specifier: link:packages-public-generated/lib-es2016
-        version: link:packages-public-generated/lib-es2016
-      '@typescript/lib-es2017':
-        specifier: link:packages-public-generated/lib-es2017
-        version: link:packages-public-generated/lib-es2017
-      '@typescript/lib-es2018':
-        specifier: link:packages-public-generated/lib-es2018
-        version: link:packages-public-generated/lib-es2018
-      '@typescript/lib-es2020':
-        specifier: link:packages-public-generated/lib-es2020
-        version: link:packages-public-generated/lib-es2020
-      '@typescript/lib-es2021':
-        specifier: link:packages-public-generated/lib-es2021
-        version: link:packages-public-generated/lib-es2021
-      '@typescript/lib-es2022':
-        specifier: link:packages-public-generated/lib-es2022
-        version: link:packages-public-generated/lib-es2022
-      '@typescript/lib-es2023':
-        specifier: link:packages-public-generated/lib-es2023
-        version: link:packages-public-generated/lib-es2023
-      '@typescript/lib-es2024':
-        specifier: link:packages-public-generated/lib-es2024
-        version: link:packages-public-generated/lib-es2024
-      '@typescript/lib-es2025':
-        specifier: link:packages-public-generated/lib-es2025
-        version: link:packages-public-generated/lib-es2025
-      '@typescript/lib-es2026':
-        specifier: link:packages-public-generated/lib-es2026
-        version: link:packages-public-generated/lib-es2026
-      '@typescript/lib-es5':
-        specifier: link:packages-public-generated/lib-es5
-        version: link:packages-public-generated/lib-es5
-      '@typescript/lib-esnext':
-        specifier: link:packages-public-generated/lib-esnext
-        version: link:packages-public-generated/lib-esnext
-      '@typescript/lib-webworker':
-        specifier: link:packages-public-generated/lib-webworker
-        version: link:packages-public-generated/lib-webworker
       prettier:
         specifier: 'catalog:'
         version: 3.10.2
@@ -269,54 +218,360 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/declaration:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/dom:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/es2024:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/es5:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/esnext:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/library:
     dependencies:
@@ -327,42 +582,204 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/node:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/node-dom:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/root:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@types-upstream/node':
+        specifier: 'catalog:'
+        version: '@types/node@26.6.12'
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/shim:
     devDependencies:
@@ -372,15 +789,66 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/shim-node:
     devDependencies:
@@ -390,6 +858,9 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
@@ -399,6 +870,9 @@ importers:
       test-library:
         specifier: workspace:*
         version: link:../library
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/shim-none:
     devDependencies:
@@ -408,12 +882,21 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@types-upstream/node':
+        specifier: 'catalog:'
+        version: '@types/node@26.6.12'
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/shim-plain:
     devDependencies:
@@ -423,15 +906,66 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/shim-worker:
     devDependencies:
@@ -441,57 +975,324 @@ importers:
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
       test-library:
         specifier: workspace:*
         version: link:../library
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/stock-node:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@types-upstream/node':
+        specifier: 'catalog:'
+        version: '@types/node@26.6.12'
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/ts-reset:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
       '@total-typescript/ts-reset':
         specifier: ^0.6.1
         version: 0.6.1
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages-private-test/webworker:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       expect-type:
         specifier: ^1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  packages-private/prettier-config:
+    dependencies:
+      '@all1ndev/prettier-config':
+        specifier: ^2.0.0
+        version: 2.0.0(prettier@3.10.2)
 
   packages-private/scripts:
     devDependencies:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/shim':
+        specifier: workspace:*
+        version: link:../../packages-public/shim
       '@branded-types/tables':
         specifier: workspace:*
         version: link:../tables
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types-upstream/node':
+        specifier: 'catalog:'
+        version: '@types/node@26.6.12'
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      '@typescript/lib-dom':
+        specifier: workspace:@branded-types/lib-dom@*
+        version: link:../../packages-public-generated/lib-dom
+      '@typescript/lib-es2015':
+        specifier: workspace:@branded-types/lib-es2015@*
+        version: link:../../packages-public-generated/lib-es2015
+      '@typescript/lib-es2016':
+        specifier: workspace:@branded-types/lib-es2016@*
+        version: link:../../packages-public-generated/lib-es2016
+      '@typescript/lib-es2017':
+        specifier: workspace:@branded-types/lib-es2017@*
+        version: link:../../packages-public-generated/lib-es2017
+      '@typescript/lib-es2018':
+        specifier: workspace:@branded-types/lib-es2018@*
+        version: link:../../packages-public-generated/lib-es2018
+      '@typescript/lib-es2020':
+        specifier: workspace:@branded-types/lib-es2020@*
+        version: link:../../packages-public-generated/lib-es2020
+      '@typescript/lib-es2021':
+        specifier: workspace:@branded-types/lib-es2021@*
+        version: link:../../packages-public-generated/lib-es2021
+      '@typescript/lib-es2022':
+        specifier: workspace:@branded-types/lib-es2022@*
+        version: link:../../packages-public-generated/lib-es2022
+      '@typescript/lib-es2023':
+        specifier: workspace:@branded-types/lib-es2023@*
+        version: link:../../packages-public-generated/lib-es2023
+      '@typescript/lib-es2024':
+        specifier: workspace:@branded-types/lib-es2024@*
+        version: link:../../packages-public-generated/lib-es2024
+      '@typescript/lib-es2025':
+        specifier: workspace:@branded-types/lib-es2025@*
+        version: link:../../packages-public-generated/lib-es2025
+      '@typescript/lib-es2026':
+        specifier: workspace:@branded-types/lib-es2026@*
+        version: link:../../packages-public-generated/lib-es2026
+      '@typescript/lib-es5':
+        specifier: workspace:@branded-types/lib-es5@*
+        version: link:../../packages-public-generated/lib-es5
+      '@typescript/lib-esnext':
+        specifier: workspace:@branded-types/lib-esnext@*
+        version: link:../../packages-public-generated/lib-esnext
+      '@typescript/lib-webworker':
+        specifier: workspace:@branded-types/lib-webworker@*
+        version: link:../../packages-public-generated/lib-webworker
       prettier:
         specifier: 'catalog:'
         version: 3.10.2
@@ -499,7 +1300,43 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
-  packages-private/tables: {}
+  packages-private/tables:
+    devDependencies:
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+
+  packages-private/typescript-config: {}
+
+  packages-public-generated/lib-dom: {}
+
+  packages-public-generated/lib-es2015: {}
+
+  packages-public-generated/lib-es2016: {}
+
+  packages-public-generated/lib-es2017: {}
+
+  packages-public-generated/lib-es2018: {}
+
+  packages-public-generated/lib-es2020: {}
+
+  packages-public-generated/lib-es2021: {}
+
+  packages-public-generated/lib-es2022: {}
+
+  packages-public-generated/lib-es2023: {}
+
+  packages-public-generated/lib-es2024: {}
+
+  packages-public-generated/lib-es2025: {}
+
+  packages-public-generated/lib-es2026: {}
+
+  packages-public-generated/lib-es5: {}
+
+  packages-public-generated/lib-esnext: {}
+
+  packages-public-generated/lib-webworker: {}
 
   packages-public-generated/node:
     dependencies:
