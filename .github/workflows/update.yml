@@ -41,7 +41,7 @@ jobs:
               if: steps.generate.outcome == 'success'
               run: pnpm test
               continue-on-error: true
-            # APIs the new releases added whose names suggest a brand, beyond packages-development/scripts/lib/candidates-baseline.json.
+            # APIs the new releases added whose names suggest a brand, beyond packages-private/scripts/lib/candidates-baseline.json.
             - id: candidates
               if: steps.generate.outcome == 'success'
               run: echo "count=$(pnpm exec branded-types-candidates --json | jq length)" >> "$GITHUB_OUTPUT"
@@ -112,7 +112,7 @@ jobs:
             # lockfile, which this job doesn't commit. Like every install here, a version less than a
             # day old fails it.
             - run: |
-                  range=$(node -p "require('./packages/builtins/package.json').peerDependencies.typescript")
+                  range=$(node -p "require('./packages-public/builtins/package.json').peerDependencies.typescript")
                   sed -i "s|^    typescript: .*|    typescript: \"$range\"|" pnpm-workspace.yaml
                   pnpm add --workspace-root --save-dev @types-upstream/node@npm:@types/node@latest
             - run: pnpm ls @types-upstream/node typescript

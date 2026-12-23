@@ -1,0 +1,11 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// The workspace installs packages-public-generated/node as its @types/node, links each
+		// packages-public-generated/lib-* as its @typescript/lib-*, and links packages-public/builtins, as a
+		// user's project installs them.
+		"lib": ["es2024"],
+		"libReplacement": true
+	},
+	"include": ["*.mts"]
+}

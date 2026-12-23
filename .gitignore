@@ -1,14 +1,14 @@
 node_modules
 dist
-# packages-development/scripts/lib/checks/expect-errors.mjs compiles a copy of packages-test/ here, and packages-development/scripts/lib/checks/readmes.mjs the READMEs' examples:
+# packages-private/scripts/lib/checks/expect-errors.mjs compiles a copy of packages-private-test/ here, and packages-private/scripts/lib/checks/readmes.mjs the READMEs' examples:
 # each removes its folder.
 /.expect-errors
 /.readmes
-# The generated packages: packages-development/scripts/lib/generate.mts builds the @types/node copy and the lib copies. Only
+# The generated packages: packages-private/scripts/lib/generate.mts builds the @types/node copy and the lib copies. Only
 # the @types/node copy's README and package.json are committed, and none of the lib copies: the lib
-# bundle's package.json (packages-generated/lib) records their version. Their hand-written files are in
+# bundle's package.json (packages-public-generated/lib) records their version. Their hand-written files are in
 # templates/.
-/packages-generated/node/*
-!/packages-generated/node/README.md
-!/packages-generated/node/package.json
-/packages-generated/lib-*/
+/packages-public-generated/node/*
+!/packages-public-generated/node/README.md
+!/packages-public-generated/node/package.json
+/packages-public-generated/lib-*/

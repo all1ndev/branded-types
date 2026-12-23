@@ -1,0 +1,909 @@
+import type { Table } from "./types.mts";
+
+// The brands of the @types/node copy in packages-public-generated/node, which packages-private/scripts/lib/generate.mts writes in place.
+
+export const prelude = `
+// Inside "node:crypto", \`UUID\` means crypto's own type, so the table names the brand this way.
+type BrandedUUID = UUID;
+`;
+
+export default {
+	"fs.statSync": { returns: { Stats: "BrandedStats" } },
+	"fs.lstatSync": { returns: { Stats: "BrandedStats" } },
+	"Buffer#toString": {
+		signatures: [
+			"<E extends BinaryEncoding | TextEncoding>(encoding: E, start?: number, end?: number): Encoded<E, string>",
+			// UTF-8 decoding replaces invalid input with U+FFFD; "utf16le" can give lone surrogates.
+			"(encoding?: TextEncoding, start?: number, end?: number): WellFormedString",
+		],
+	},
+	"Buffer#indexOf": {
+		comment: "A buffer is shorter than 2 ** 53 bytes, so an index into it is safe.",
+		signatures: [
+			"(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, encoding: BufferEncoding): SafeInteger",
+		],
+	},
+	"Buffer#lastIndexOf": {
+		signatures: [
+			"(value: string | number | Uint8Array, start?: number, end?: number, encoding?: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, start: number, encoding: BufferEncoding): SafeInteger",
+			"(value: string | number | Uint8Array, encoding: BufferEncoding): SafeInteger",
+		],
+	},
+	"Buffer#readUIntLE": {
+		comment: "At most 6 bytes, so below 2 ** 48.",
+		signatures: ["(offset: number, byteLength: number): SafeInteger"],
+	},
+	"Buffer#readUintLE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"Buffer#readUIntBE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"Buffer#readUintBE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"Buffer#readIntLE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"Buffer#readIntBE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"Buffer#readUInt8": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUint8": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUInt16LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUint16LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUInt16BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUint16BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUInt32LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUint32LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUInt32BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readUint32BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readInt8": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readInt16LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readInt16BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readInt32LE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#readInt32BE": { signatures: ["(offset?: number): SafeInteger"] },
+	"Buffer#write": {
+		signatures: [
+			"(string: string, encoding?: BufferEncoding): Bytes",
+			"(string: string, offset: number, encoding?: BufferEncoding): Bytes",
+			"(string: string, offset: number, length: number, encoding?: BufferEncoding): Bytes",
+		],
+	},
+	"Buffer#copy": {
+		signatures: ["(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): Bytes"],
+	},
+	"BufferConstructor#byteLength": {
+		signatures: ["(string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding): Bytes"],
+	},
+	"ImportMeta#resolve": { signatures: ["(specifier: string, parent?: string | URL): AbsoluteUrl"] },
+	"fetch": {
+		comment:
+			"fetch bodies decode as UTF-8 with replacement. undici declares `text` as a property, so branding the global Response would reject undici's own instances: only fetch()'s result is branded.",
+		// The brand is listed first in the intersection so its `text` wins. The original is restated
+		// last, as for Math.floor in es2024.
+		signatures: [
+			"(input: string | URL | Request, init?: RequestInit): Promise<{ text(): Promise<WellFormedString> } & Response>",
+			// Same parameters as the original, so the generator wouldn't restate it on its own.
+			"(input: string | URL | Request, init?: RequestInit): Promise<Response>",
+		],
+	},
+	"NodeJS.Process#cwd": { signatures: ["(): AbsolutePath"] },
+	"NodeJS.Process#uptime": { signatures: ["(): Seconds"] },
+	"NodeJS.Process#availableMemory": { signatures: ["(): Bytes"] },
+	"NodeJS.Process#constrainedMemory": { signatures: ["(): Bytes"] },
+	"NodeJS.Process#cpuUsage": {
+		signatures: ["(previousValue?: CpuUsage): CpuUsage & { user: Microseconds; system: Microseconds }"],
+	},
+	"NodeJS.Process#threadCpuUsage": {
+		signatures: ["(previousValue?: CpuUsage): CpuUsage & { user: Microseconds; system: Microseconds }"],
+	},
+	"NodeJS.Process#umask": {
+		comment: "Setting the mask returns the previous one.",
+		signatures: ["(): FileMode", "(mask: string | number): FileMode"],
+	},
+	"NodeJS.Process#resourceUsage": {
+		signatures: [
+			"(): ResourceUsage & { userCPUTime: Microseconds; systemCPUTime: Microseconds; maxRSS: Kilobytes; }",
+		],
+	},
+	"globalThis.process.hrtime": {
+		comment: "Without a previous time, hrtime() is a reading from an arbitrary point, not a duration.",
+		signatures: ["(time: [number, number]): [Seconds, Nanoseconds]"],
+	},
+	"globalThis.process.memoryUsage": { signatures: ["(): { [K in keyof MemoryUsage]: Bytes }"] },
+	"NodeJS.MemoryUsageFn#rss": { signatures: ["(): Bytes"] },
+	"NodeJS.Timeout#[Symbol.toPrimitive]": {
+		comment: "The timer's async id, which clearTimeout() also accepts.",
+		signatures: ["(): AsyncId"],
+	},
+	"NodeJS.RequireResolve#paths": {
+		comment: "null for built-in modules.",
+		signatures: ["(request: string): AbsolutePath[] | null"],
+	},
+	"path.resolve": { signatures: ["(...paths: string[]): AbsolutePath"] },
+	"path.join": { signatures: ["(path: AbsolutePath, ...paths: string[]): AbsolutePath"] },
+	"path.normalize": { signatures: ["(path: AbsolutePath): AbsolutePath"] },
+	"path.dirname": { signatures: ["(path: AbsolutePath): AbsolutePath"] },
+	"path.toNamespacedPath": { signatures: ["(path: AbsolutePath): AbsolutePath"] },
+	"path.parse": { signatures: ["(path: AbsolutePath): ParsedPath & { root: AbsolutePath; dir: AbsolutePath }"] },
+	"path.isAbsolute": { signatures: ["(path: string): path is AbsolutePath"] },
+	"url.fileURLToPath": {
+		comment: '`windows: true` gives a Windows path, which isn\'t absolute on POSIX, and "C:" for file:///C:.',
+		signatures: [
+			"(url: string | URL, options?: FileUrlToPathOptions & { windows?: false | undefined }): AbsolutePath",
+		],
+	},
+	"url.format": {
+		comment: "Options can make the result differ from `href`, so only the plain call is branded.",
+		signatures: ["(urlObject: URL): AbsoluteUrl"],
+	},
+	"url.URL#toString": { signatures: ["(): AbsoluteUrl"] },
+	"url.URL#toJSON": { signatures: ["(): AbsoluteUrl"] },
+	"url.URLSearchParams#toString": { signatures: ["(): FormUrlEncoded"] },
+	"module.findPackageJSON": {
+		signatures: ["(specifier: string | URL, base?: string | URL): AbsolutePath | undefined"],
+	},
+	"module.getCompileCacheDir": { signatures: ["(): AbsolutePath | undefined"] },
+	"module.enableCompileCache": {
+		comment: "A relative cache directory is resolved against the working directory.",
+		signatures: [
+			"(options?: string | EnableCompileCacheOptions): EnableCompileCacheResult & { directory?: AbsolutePath }",
+		],
+	},
+	"module.SourceMap#findEntry": {
+		signatures: ["(lineOffset: number, columnOffset: number): ZeroBasedSourceMapping<SourceMapping> | {}"],
+	},
+	"module.SourceMap#findOrigin": {
+		signatures: ["(lineNumber: number, columnNumber: number): OneBasedPosition<SourceOrigin> | {}"],
+	},
+	"child_process.execSync": {
+		comment:
+			"Output with an encoding is decoded from one buffer per stream, like Buffer#toString().\nAn `any` options object infers nothing for E, so it defaults to any and the result stays unbranded.",
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding = any>(command: string, options: ExecSyncOptions & { encoding: E }): Encoded<E>",
+		],
+	},
+	"child_process.execFileSync": {
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding = any>(file: string, options: ExecFileSyncOptions & { encoding: E }): Encoded<E>",
+			"<E extends TextEncoding | BinaryEncoding = any>(file: string, args: readonly string[], options: ExecFileSyncOptions & { encoding: E }): Encoded<E>",
+		],
+	},
+	"child_process.spawnSync": {
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding = any>(command: string, options: SpawnSyncOptions & { encoding: E }): SpawnSyncReturns<Encoded<E>>",
+			"<E extends TextEncoding | BinaryEncoding = any>(command: string, args: readonly string[], options: SpawnSyncOptions & { encoding: E }): SpawnSyncReturns<Encoded<E>>",
+		],
+	},
+	"stream.getDefaultHighWaterMark": {
+		comment: "Object mode counts objects; otherwise the mark is in bytes.",
+		signatures: ["(objectMode: false): Bytes", "(objectMode: true): Integer"],
+	},
+	"querystring.escape": {
+		comment: "Escapes the same characters as encodeURIComponent().",
+		signatures: ["(str: string): EncodedUriComponent"],
+	},
+	"fs.realpathSync": { signatures: ["(path: PathLike, options?: PathEncodingOption): AbsolutePath"] },
+	"fs.realpathSync.native": { signatures: ["(path: PathLike, options?: PathEncodingOption): AbsolutePath"] },
+	"fs.mkdtempSync": {
+		comment: "A relative prefix or path gives a relative result, so only absolute input keeps the brand.",
+		signatures: ["(prefix: AbsolutePath, options?: PathEncodingOption): AbsolutePath"],
+	},
+	"fs.mkdtempDisposableSync": {
+		signatures: [
+			"(prefix: AbsolutePath, options?: PathEncodingOption): DisposableTempDir & { path: AbsolutePath }",
+		],
+	},
+	"fs.mkdirSync": {
+		signatures: [
+			"(path: AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): AbsolutePath | undefined",
+		],
+	},
+	"fs.openSync": { signatures: ["(path: PathLike, flags: OpenMode, mode?: Mode | null): FileDescriptor"] },
+	"fs.openAsBlob": {
+		signatures: ["(path: PathLike, options?: OpenAsBlobOptions): Promise<Blob & { readonly size: Bytes }>"],
+	},
+	"fs.readFileSync": {
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding>(path: PathOrFileDescriptor, options: E | { encoding: E; flag?: string | undefined }): Encoded<E>",
+		],
+	},
+	"fs.readSync": {
+		signatures: [
+			"(fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): Bytes",
+			"(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): Bytes",
+		],
+	},
+	"fs.writeSync": {
+		signatures: [
+			"(fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): Bytes",
+			"(fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null): Bytes",
+		],
+	},
+	"fs.readvSync": {
+		signatures: ["(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+	},
+	"fs.writevSync": {
+		signatures: ["(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+	},
+	"fs.fstatSync": {
+		signatures: ["(fd: number, options?: StatOptions & { bigint?: false | undefined }): BrandedStats"],
+	},
+	"fs.statfsSync": {
+		signatures: ["(path: PathLike, options?: StatFsOptions & { bigint?: false | undefined }): BrandedStatsFs"],
+	},
+	"fs/promises.realpath": { signatures: ["(path: PathLike, options?: PathEncodingOption): Promise<AbsolutePath>"] },
+	"fs/promises.mkdtemp": {
+		signatures: ["(prefix: AbsolutePath, options?: PathEncodingOption): Promise<AbsolutePath>"],
+	},
+	"fs/promises.mkdtempDisposable": {
+		signatures: [
+			"(prefix: AbsolutePath, options?: PathEncodingOption): Promise<DisposableTempDir & { path: AbsolutePath }>",
+		],
+	},
+	"fs/promises.mkdir": {
+		signatures: [
+			"(path: AbsolutePath, options: MakeDirectoryOptions & { recursive: true }): Promise<AbsolutePath | undefined>",
+		],
+	},
+	"fs/promises.open": {
+		signatures: [
+			"(path: PathLike, flags?: string | number, mode?: Mode): Promise<FileHandle & { readonly fd: FileDescriptor }>",
+		],
+	},
+	"fs/promises.readFile": {
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding>(path: PathLike | FileHandle, options: E | { encoding: E; flag?: OpenMode | undefined; signal?: AbortSignal | undefined }): Promise<Encoded<E>>",
+		],
+	},
+	"fs/promises.stat": {
+		signatures: [
+			"(path: PathLike): Promise<BrandedStats>",
+			"(path: PathLike, opts?: StatOptions & { bigint?: false | undefined; throwIfNoEntry?: true | undefined }): Promise<BrandedStats>",
+			"(path: PathLike, opts: StatOptions & { bigint?: false | undefined; throwIfNoEntry: false }): Promise<BrandedStats | undefined>",
+		],
+	},
+	"fs/promises.lstat": {
+		signatures: ["(path: PathLike, opts?: StatOptions & { bigint?: false | undefined }): Promise<BrandedStats>"],
+	},
+	"fs/promises.statfs": {
+		signatures: [
+			"(path: PathLike, opts?: StatFsOptions & { bigint?: false | undefined }): Promise<BrandedStatsFs>",
+		],
+	},
+	"fs/promises.FileHandle#stat": {
+		signatures: ["(opts?: StatOptions & { bigint?: false | undefined }): Promise<BrandedStats>"],
+	},
+	"fs/promises.FileHandle#readFile": {
+		signatures: [
+			"<E extends TextEncoding | BinaryEncoding>(options: E | { encoding: E; signal?: AbortSignal | undefined }): Promise<Encoded<E>>",
+		],
+	},
+	"fs/promises.FileHandle#read": {
+		signatures: [
+			"<T extends NodeJS.ArrayBufferView>(buffer: T, offset?: number | null, length?: number | null, position?: ReadPosition | null): Promise<FileReadResult<T> & { bytesRead: Bytes }>",
+			"<T extends NodeJS.ArrayBufferView>(buffer: T, options?: ReadOptions): Promise<FileReadResult<T> & { bytesRead: Bytes }>",
+			"<T extends NodeJS.ArrayBufferView = NonSharedBuffer>(options?: ReadOptionsWithBuffer<T>): Promise<FileReadResult<T> & { bytesRead: Bytes }>",
+		],
+	},
+	"fs/promises.FileHandle#readv": {
+		signatures: [
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(buffers: TBuffers, position?: number): Promise<ReadVResult<TBuffers> & { bytesRead: Bytes }>",
+		],
+	},
+	"fs/promises.FileHandle#write": {
+		signatures: [
+			"<TBuffer extends NodeJS.ArrayBufferView>(buffer: TBuffer, offset?: number | null, length?: number | null, position?: number | null): Promise<{ bytesWritten: Bytes; buffer: TBuffer }>",
+			"<TBuffer extends Uint8Array>(buffer: TBuffer, options?: { offset?: number; length?: number; position?: number }): Promise<{ bytesWritten: Bytes; buffer: TBuffer }>",
+			"(data: string, position?: number | null, encoding?: BufferEncoding | null): Promise<{ bytesWritten: Bytes; buffer: string }>",
+		],
+	},
+	"fs/promises.FileHandle#writev": {
+		signatures: [
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(buffers: TBuffers, position?: number): Promise<WriteVResult<TBuffers> & { bytesWritten: Bytes }>",
+		],
+	},
+	"buffer.resolveObjectURL": { signatures: ["(id: string): (Blob & { readonly size: Bytes }) | undefined"] },
+	"buffer.Blob#text": {
+		comment: "Blobs decode as UTF-8 with replacement, so the text has no lone surrogates.",
+		signatures: ["(): Promise<WellFormedString>"],
+	},
+	"buffer.Blob#textStream": {
+		// Not the global ReadableStream, so it's named by module.
+		signatures: ['(): import("node:stream/web").ReadableStream<WellFormedString>'],
+	},
+	"os.homedir": { signatures: ["(): AbsolutePath"] },
+	"os.tmpdir": { signatures: ["(): AbsolutePath"] },
+	"os.uptime": { signatures: ["(): Seconds"] },
+	"os.totalmem": { signatures: ["(): Bytes"] },
+	"os.freemem": { signatures: ["(): Bytes"] },
+	"os.availableParallelism": { signatures: ["(): SafeInteger"] },
+	"os.cpus": {
+		signatures: [
+			"(): (CpuInfo & { times: { user: Milliseconds; nice: Milliseconds; sys: Milliseconds; idle: Milliseconds; irq: Milliseconds }; })[]",
+		],
+	},
+	"os.userInfo": {
+		comment: 'Other encodings ("hex", "utf16le") don\'t give a path, like PathEncodingOption.',
+		signatures: [
+			"(options?: UserInfoOptionsWithStringEncoding & { encoding?: TextEncoding | undefined }): UserInfo<string> & { uid: Uid; gid: Gid; homedir: AbsolutePath }",
+		],
+	},
+	"os.networkInterfaces": {
+		signatures: [
+			"(): NodeJS.Dict< ( | (NetworkInterfaceInfoIPv4 & { address: IPv4; netmask: IPv4; mac: MacAddress; cidr: Cidr | null }) | (NetworkInterfaceInfoIPv6 & { address: IPv6; netmask: IPv6; mac: MacAddress; cidr: Cidr | null }) )[] >",
+		],
+	},
+	"crypto.Hash#digest": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.Hmac#digest": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.Cipheriv#update": {
+		comment: "Cipher output goes through a string decoder, so each chunk is whole hex pairs or base64 groups.",
+		signatures: [
+			"<E extends BinaryEncoding>(data: string | NodeJS.ArrayBufferView, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): Encoded<E>",
+		],
+	},
+	"crypto.Cipheriv#final": {
+		signatures: ["<E extends BinaryEncoding>(outputEncoding: E): Encoded<E>"],
+	},
+	"crypto.Decipheriv#update": {
+		signatures: [
+			"<E extends BinaryEncoding>(data: string | NodeJS.ArrayBufferView, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): Encoded<E>",
+		],
+	},
+	"crypto.Decipheriv#final": {
+		signatures: ["<E extends BinaryEncoding>(outputEncoding: E): Encoded<E>"],
+	},
+	"crypto.Sign#sign": {
+		signatures: [
+			"<E extends BinaryEncoding>(privateKey: KeyLike | SignKeyObjectInput | SignPrivateKeyInput | SignRawPrivateKeyInput | SignJsonWebKeyInput, outputFormat: E): Encoded<E>",
+		],
+	},
+	"crypto.DiffieHellman#generateKeys": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.DiffieHellman#computeSecret": {
+		signatures: [
+			"<E extends BinaryEncoding>(otherPublicKey: BinaryLike, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): Encoded<E>",
+		],
+	},
+	"crypto.DiffieHellman#getPrime": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.DiffieHellman#getGenerator": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.DiffieHellman#getPublicKey": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.DiffieHellman#getPrivateKey": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.ECDH#generateKeys": {
+		signatures: ["<E extends BinaryEncoding>(encoding: E, format?: ECDHKeyFormat): Encoded<E>"],
+	},
+	"crypto.ECDH#computeSecret": {
+		signatures: [
+			"<E extends BinaryEncoding>(otherPublicKey: BinaryLike, inputEncoding: BufferEncoding | null | undefined, outputEncoding: E): Encoded<E>",
+		],
+	},
+	"crypto.ECDH#getPrivateKey": { signatures: ["<E extends BinaryEncoding>(encoding: E): Encoded<E>"] },
+	"crypto.ECDH#getPublicKey": {
+		signatures: ["<E extends BinaryEncoding>(encoding: E, format?: ECDHKeyFormat): Encoded<E>"],
+	},
+	"crypto.KeyObject#export": {
+		signatures: [
+			'(options: (PublicKeyExportOptions | PrivateKeyExportOptions) & { format: "pem" }): Pem',
+			"(options: JwkKeyExportOptions): BrandedJsonWebKey<webcrypto.JsonWebKey>",
+		],
+	},
+	"crypto.X509Certificate#checkIP": { signatures: ["(ip: string): IPv4 | IPv6 | undefined"] },
+	"crypto.X509Certificate#toJSON": {
+		comment: "toJSON() returns the PEM certificate too, not JSON.",
+		signatures: ["(): Pem"],
+	},
+	"crypto.X509Certificate#toString": { signatures: ["(): Pem"] },
+	"crypto.X509Certificate#toLegacyObject": { signatures: ["(): BrandedPeerCertificate"] },
+	"crypto.hash": {
+		comment: '"hex" is the default output encoding.',
+		signatures: [
+			"(algorithm: string, data: BinaryLike): Hex",
+			"<E extends BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): Encoded<E>",
+		],
+	},
+	"crypto.randomUUID": { signatures: ["(options?: RandomUUIDOptions): BrandedUUID"] },
+	"crypto.randomInt": {
+		comment: "Node requires max - min < 2 ** 48, so the result is always safe.",
+		signatures: ["(max: number): SafeInteger", "(min: number, max: number): SafeInteger"],
+	},
+	"crypto.randomUUIDv7": { signatures: ["(options?: RandomUUIDV7Options): BrandedUUID"] },
+	"crypto.getCipherInfo": {
+		signatures: [
+			"(nameOrNid: string | number, options?: CipherInfoOptions): (CipherInfo & { keyLength: Bytes; blockSize?: Bytes; ivLength?: Bytes }) | undefined",
+		],
+	},
+	"crypto.secureHeapUsed": { signatures: ["(): SecureHeapUsage & { total: Bytes; min: Bytes; used: Bytes }"] },
+	"crypto.webcrypto.Crypto#randomUUID": { signatures: ["(): BrandedUUID"] },
+	"tls.getCACertificates": { signatures: ['(type?: "default" | "system" | "bundled" | "extra"): Pem[]'] },
+	"tls.TLSSocket#getCertificate": { signatures: ["(): BrandedPeerCertificate | object | null"] },
+	"perf_hooks.monitorEventLoopDelay": {
+		signatures: ["(options?: EventLoopMonitorOptions): EventLoopDelays & ELDHistogram"],
+	},
+	"perf_hooks.eventLoopUtilization": {
+		signatures: [
+			"(utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization): BrandedEventLoopUtilization",
+		],
+	},
+	"perf_hooks.Performance#now": { signatures: ["(): PerformanceTimestamp"] },
+	"perf_hooks.Performance#mark": {
+		comment: "A caller-supplied start time keeps the brand only if it already has it.",
+		signatures: [
+			"(markName: string, markOptions?: PerformanceMarkOptions & { startTime?: PerformanceTimestamp | undefined }): PerformanceMark & { readonly startTime: PerformanceTimestamp }",
+		],
+	},
+	"perf_hooks.Performance#measure": {
+		comment:
+			"A named start mark can carry a caller's start time, so only a measure from the time origin or\nfrom a branded start keeps startTime branded.",
+		signatures: [
+			"(measureName: string): PerformanceMeasure & { readonly startTime: PerformanceTimestamp; readonly duration: Milliseconds }",
+			"(measureName: string, startMark?: string, endMark?: string): PerformanceMeasure & { readonly duration: Milliseconds }",
+			"(measureName: string, options: PerformanceMeasureOptions & { start: PerformanceTimestamp }, endMark?: string): PerformanceMeasure & { readonly startTime: PerformanceTimestamp; readonly duration: Milliseconds }",
+			"(measureName: string, options: PerformanceMeasureOptions, endMark?: string): PerformanceMeasure & { readonly duration: Milliseconds }",
+		],
+	},
+	"perf_hooks.Performance#getEntries": { signatures: ["(): BrandedPerformanceEntry[]"] },
+	"perf_hooks.Performance#getEntriesByName": {
+		signatures: ["(name: string, type?: EntryType): BrandedPerformanceEntry[]"],
+	},
+	"perf_hooks.Performance#getEntriesByType": {
+		signatures: [
+			'(type: "resource"): BrandedPerformanceResourceTiming[]',
+			"(type: EntryType): BrandedPerformanceEntry[]",
+		],
+	},
+	"perf_hooks.Performance#eventLoopUtilization": {
+		signatures: [
+			"(utilization1?: EventLoopUtilization, utilization2?: EventLoopUtilization): BrandedEventLoopUtilization",
+		],
+	},
+	"perf_hooks.PerformanceObserverEntryList#getEntries": { signatures: ["(): BrandedPerformanceEntry[]"] },
+	"perf_hooks.PerformanceObserverEntryList#getEntriesByName": {
+		signatures: ["(name: string, type?: EntryType): BrandedPerformanceEntry[]"],
+	},
+	"perf_hooks.PerformanceObserverEntryList#getEntriesByType": {
+		signatures: [
+			'(type: "resource"): BrandedPerformanceResourceTiming[]',
+			"(type: EntryType): BrandedPerformanceEntry[]",
+		],
+	},
+	"perf_hooks.PerformanceObserver#takeRecords": { signatures: ["(): BrandedPerformanceEntry[]"] },
+	"v8.cachedDataVersionTag": { signatures: ["(): Uint32"] },
+	"v8.getHeapStatistics": { signatures: ["(): SizesInBytes<HeapInfo>"] },
+	"v8.getHeapSpaceStatistics": { signatures: ["(): SizesInBytes<HeapSpaceInfo>[]"] },
+	"v8.getHeapCodeStatistics": { signatures: ["(): SizesInBytes<HeapCodeStatistics>"] },
+	"v8.SyncCPUProfileHandle#stop": {
+		comment: "Profiles are the JSON of a .cpuprofile or .heapprofile file.",
+		signatures: ["(): Json"],
+	},
+	"v8.SyncHeapProfileHandle#stop": { signatures: ["(): Json"] },
+	"v8.CPUProfileHandle#stop": { signatures: ["(): Promise<Json>"] },
+	"v8.HeapProfileHandle#stop": { signatures: ["(): Promise<Json>"] },
+	"v8.GCProfiler#stop": {
+		signatures: [
+			'(): { startTime: EpochMilliseconds; endTime: EpochMilliseconds; statistics: BrandedGCStatistics<GCProfilerResult["statistics"][number]>[]; } & GCProfilerResult',
+		],
+	},
+	"worker_threads.Worker#cpuUsage": {
+		signatures: [
+			"(prev?: NodeJS.CpuUsage): Promise<NodeJS.CpuUsage & { user: Microseconds; system: Microseconds }>",
+		],
+	},
+	"worker_threads.Worker#getHeapStatistics": { signatures: ["(): Promise<SizesInBytes<HeapInfo>>"] },
+	"vm.measureMemory": {
+		signatures: [
+			"(options?: MeasureMemoryOptions): Promise<{ total: { jsMemoryEstimate: Bytes; jsMemoryRange: [Bytes, Bytes] } } & MemoryMeasurement>",
+		],
+	},
+	"util.toUSVString": {
+		comment: "Unpaired surrogates become U+FFFD.",
+		signatures: ["(string: string): WellFormedString"],
+	},
+	"util.getCallSites": {
+		signatures: [
+			"(frameCount?: number, options?: GetCallSitesOptions): BrandedCallSite[]",
+			"(options: GetCallSitesOptions): BrandedCallSite[]",
+		],
+	},
+	"util.TextDecoder#decode": {
+		comment:
+			"Decoders replace invalid sequences with U+FFFD (or throw when fatal), so the result has no lone surrogates.",
+		signatures: ["(input?: NodeJS.AllowSharedBufferSource, options?: TextDecodeOptions): WellFormedString"],
+	},
+	"util.TextEncoder#encodeInto": {
+		comment: "`read` counts UTF-16 code units, so it stays a plain number.",
+		signatures: ["(source: string, destination: Uint8Array): TextEncoderEncodeIntoResult & { written: Bytes }"],
+	},
+	"TextDecoder#decode": {
+		// @types/node 26 declares the global TextDecoder and TextEncoder as extending util's, so they need
+		// the same overloads: otherwise the DOM lib's declarations of them no longer match their base.
+		signatures: ["(input?: NodeJS.AllowSharedBufferSource, options?: TextDecodeOptions): WellFormedString"],
+	},
+	"TextEncoder#encodeInto": {
+		signatures: ["(source: string, destination: Uint8Array): TextEncoderEncodeIntoResult & { written: Bytes }"],
+	},
+	"zlib.crc32": { signatures: ["(data: string | NodeJS.ArrayBufferView, value?: number): Uint32"] },
+	"sqlite.DatabaseSync#location": {
+		comment: "null for an in-memory or temporary database.",
+		signatures: ["(dbName?: string): AbsolutePath | null"],
+	},
+	"sqlite.StatementSync#run": {
+		signatures: [
+			"(...anonymousParameters: SQLInputValue[]): BrandedChanges",
+			"(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): BrandedChanges",
+		],
+	},
+	"sqlite.SQLTagStore#run": {
+		signatures: ["(stringElements: TemplateStringsArray, ...boundParameters: SQLInputValue[]): BrandedChanges"],
+	},
+	"tty.WriteStream#getWindowSize": { signatures: ["(): [columns: Integer, rows: Integer]"] },
+	"readline.Interface#getCursorPos": { signatures: ["(): CursorPos & { rows: ZeroBased; cols: ZeroBased }"] },
+	"test.test.MockFunctionContext#callCount": { signatures: ["(): Integer"] },
+	"test.test.MockPropertyContext#accessCount": { signatures: ["(): Integer"] },
+	"ffi.dlsym": { signatures: ["(handle: DynamicLibrary, symbol: string): Pointer"] },
+	"ffi.getRawPointer": { signatures: ["(source: ArrayBuffer | NodeJS.ArrayBufferView): Pointer"] },
+	"ffi.getCurrentEventLoop": { signatures: ["(): Pointer"] },
+	"ffi.getInt8": { signatures: ["(pointer: bigint, offset?: number): SafeInteger"] },
+	"ffi.getUint8": { signatures: ["(pointer: bigint, offset?: number): SafeInteger"] },
+	"ffi.getInt16": { signatures: ["(pointer: bigint, offset?: number): SafeInteger"] },
+	"ffi.getUint16": { signatures: ["(pointer: bigint, offset?: number): SafeInteger"] },
+	"ffi.getInt32": { signatures: ["(pointer: bigint, offset?: number): SafeInteger"] },
+	"ffi.getUint32": { signatures: ["(pointer: bigint, offset?: number): Uint32"] },
+	"ffi.DynamicLibrary#getSymbol": { signatures: ["(name: string): Pointer"] },
+	"ffi.DynamicLibrary#getSymbols": { signatures: ["(): Record<string, Pointer>"] },
+	"ffi.DynamicLibrary#registerCallback": {
+		signatures: [
+			"(callback: () => void): Pointer",
+			"<const T extends FunctionSignature>(signature: T, callback: CallbackFunctionFromSignature<T>): Pointer",
+		],
+	},
+	"net.isIPv4": { signatures: ["(input: string): input is IPv4"] },
+	"net.isIPv6": { signatures: ["(input: string): input is IPv6"] },
+	"net.getDefaultAutoSelectFamilyAttemptTimeout": { signatures: ["(): Milliseconds"] },
+	"net.Server#address": {
+		comment: "A string for a pipe or Unix domain socket.",
+		signatures: ["(): BrandedAddressInfo | string | null"],
+	},
+	"net.Socket#address": { signatures: ["(): BrandedAddressInfo | {}"] },
+	"net.BoundSocket#address": { signatures: ["(): BrandedAddressInfo"] },
+	"dgram.Socket#address": { signatures: ["(): BrandedAddressInfo"] },
+	"dgram.Socket#remoteAddress": { signatures: ["(): BrandedAddressInfo"] },
+	"dgram.Socket#bindSync": {
+		signatures: ["(options?: BindSyncOptions): BrandedAddressInfo"],
+	},
+	"dgram.Socket#getRecvBufferSize": { signatures: ["(): Bytes"] },
+	"dgram.Socket#getSendBufferSize": { signatures: ["(): Bytes"] },
+	"dgram.Socket#getSendQueueSize": { signatures: ["(): Bytes"] },
+	"dgram.Socket#getSendQueueCount": { signatures: ["(): Integer"] },
+	"http.validateHeaderName": {
+		comment: "Throws unless the name is a valid header token.",
+		signatures: ["(name: string): asserts name is HeaderName"],
+	},
+	"http.OutgoingMessage#getHeaderNames": {
+		comment: "Names are stored in lowercase, and setHeader() has already validated them.",
+		signatures: ["(): LowercaseHeaderName[]"],
+	},
+	"http.ClientRequest#getRawHeaderNames": { signatures: ["(): HeaderName[]"] },
+	"http.maxHeaderSize": {
+		comment: "A getter with no setter: --max-http-header-size sets it, 16 KiB by default.",
+		constant: "Bytes",
+	},
+	"http2.getDefaultSettings": { signatures: ["(): BrandedSettings"] },
+	"http2.getUnpackedSettings": { signatures: ["(buf: Uint8Array): BrandedSettings"] },
+	"dns/promises.lookup": {
+		signatures: [
+			"(hostname: string, family: number): Promise<BrandedLookupAddress>",
+			"(hostname: string, options: LookupOneOptions): Promise<BrandedLookupAddress>",
+			"(hostname: string, options: LookupAllOptions): Promise<BrandedLookupAddress[]>",
+			"(hostname: string, options: LookupOptions): Promise<BrandedLookupAddress | BrandedLookupAddress[]>",
+			"(hostname: string): Promise<BrandedLookupAddress>",
+		],
+	},
+	"dns/promises.resolve": {
+		signatures: [
+			"(hostname: string): Promise<IPv4[]>",
+			'(hostname: string, rrtype: "A"): Promise<IPv4[]>',
+			'(hostname: string, rrtype: "AAAA"): Promise<IPv6[]>',
+		],
+	},
+	"dns/promises.resolve4": {
+		signatures: [
+			"(hostname: string): Promise<IPv4[]>",
+			"(hostname: string, options: ResolveWithTtlOptions): Promise<(RecordWithTtl & { address: IPv4; ttl: Seconds })[]>",
+		],
+	},
+	"dns/promises.resolve6": {
+		signatures: [
+			"(hostname: string): Promise<IPv6[]>",
+			"(hostname: string, options: ResolveWithTtlOptions): Promise<(RecordWithTtl & { address: IPv6; ttl: Seconds })[]>",
+		],
+	},
+	"dns/promises.resolveSoa": { signatures: ["(hostname: string): Promise<BrandedSoaRecord>"] },
+	"dns/promises.resolveSrv": { signatures: ["(hostname: string): Promise<(SrvRecord & { port: Port })[]>"] },
+	"async_hooks.executionAsyncId": { signatures: ["(): AsyncId"] },
+	"async_hooks.triggerAsyncId": { signatures: ["(): AsyncId"] },
+	"async_hooks.AsyncResource#asyncId": { signatures: ["(): AsyncId"] },
+	"async_hooks.AsyncResource#triggerAsyncId": { signatures: ["(): AsyncId"] },
+	"worker_threads.threadId": { comment: "0 on the main thread.", constant: "ThreadId" },
+	"inspector.url": {
+		comment: "Undefined while the inspector is inactive.",
+		signatures: ["(): AbsoluteUrl | undefined"],
+	},
+	"net.BoundSocket#fd": {
+		comment: "-1 on a platform that exposes no descriptor for a socket, such as Windows.",
+		signatures: ["(): FileDescriptor | -1"],
+	},
+	"zlib.getMaxZipContentSize": { signatures: ["(): Bytes"] },
+	"NodeJS.CallSite#getLineNumber": {
+		comment:
+			"A V8 call site counts from 1, as util.getCallSites() does, and has no position in a built-in function.",
+		signatures: ["(): OneBased | null"],
+	},
+	"NodeJS.CallSite#getColumnNumber": { signatures: ["(): OneBased | null"] },
+	"NodeJS.CallSite#getEnclosingLineNumber": { signatures: ["(): OneBased | null"] },
+	"NodeJS.CallSite#getEnclosingColumnNumber": { signatures: ["(): OneBased | null"] },
+	"NodeJS.CallSite#getPromiseIndex": {
+		comment: "The index of the promise that settled, in Promise.all() or Promise.any().",
+		signatures: ["(): SafeInteger | null"],
+	},
+
+	// Property brands. Each type is one an API returns, not one callers pass in, so only code that
+	// builds these objects itself has to change.
+	"fs.Stats": {
+		properties: {
+			size: "Bytes",
+			blksize: "Bytes",
+			mode: "FileMode",
+			uid: "Uid",
+			gid: "Gid",
+			atimeMs: "EpochMilliseconds",
+			mtimeMs: "EpochMilliseconds",
+			ctimeMs: "EpochMilliseconds",
+			birthtimeMs: "EpochMilliseconds",
+		},
+	},
+	"fs.BigIntStats": {
+		comment:
+			"Only the nanosecond timestamps: the sizes and the millisecond times are bigints, which no other brand is.",
+		properties: {
+			atimeNs: "EpochNanoseconds",
+			mtimeNs: "EpochNanoseconds",
+			ctimeNs: "EpochNanoseconds",
+			birthtimeNs: "EpochNanoseconds",
+		},
+	},
+	"fs.StatsFs": { properties: { bsize: "Bytes", frsize: "Bytes" } },
+	"net.AddressInfo": { properties: { address: "IPv4 | IPv6", port: "Port" } },
+	"ImportMeta": { properties: { dirname: "AbsolutePath", filename: "AbsolutePath" } },
+	"perf_hooks.Performance": { properties: { timeOrigin: "EpochMilliseconds" } },
+	"perf_hooks.PerformanceEntry": { properties: { duration: "Milliseconds" } },
+	"perf_hooks.PerformanceResourceTiming": {
+		comment: "The same timestamps the DOM lib brands, so Node's entries still fit its type.",
+		plain: { name: "performance.markResourceTiming() takes it from its caller, as any string." },
+		properties: {
+			connectEnd: "PerformanceTimestamp",
+			connectStart: "PerformanceTimestamp",
+			domainLookupEnd: "PerformanceTimestamp",
+			domainLookupStart: "PerformanceTimestamp",
+			fetchStart: "PerformanceTimestamp",
+			redirectEnd: "PerformanceTimestamp",
+			redirectStart: "PerformanceTimestamp",
+			requestStart: "PerformanceTimestamp",
+			responseEnd: "PerformanceTimestamp",
+			responseStart: "PerformanceTimestamp",
+			secureConnectionStart: "PerformanceTimestamp",
+			workerStart: "PerformanceTimestamp",
+			transferSize: "Bytes",
+			encodedBodySize: "Bytes",
+			decodedBodySize: "Bytes",
+		},
+	},
+	"perf_hooks.EventLoopUtilization": { properties: { idle: "Milliseconds", active: "Milliseconds" } },
+	"dns.SoaRecord": {
+		comment: "RFC 1035 counts SOA timers in seconds.",
+		properties: { refresh: "Seconds", retry: "Seconds", expire: "Seconds", minttl: "Seconds" },
+	},
+	"tls.PeerCertificate": {
+		properties: {
+			fingerprint: "ColonHexFingerprint",
+			fingerprint256: "ColonHexFingerprint",
+			fingerprint512: "ColonHexFingerprint",
+		},
+	},
+	"sqlite.StatementResultingChanges": {
+		properties: { changes: "Integer | bigint", lastInsertRowid: "Integer | bigint" },
+	},
+	"util.CallSiteObject": { properties: { lineNumber: "OneBased", columnNumber: "OneBased" } },
+	"NodeJS.Process": {
+		comment: "The id functions are missing on Windows, so they stay optional.",
+		properties: {
+			getuid: "() => Uid",
+			geteuid: "() => Uid",
+			getgid: "() => Gid",
+			getegid: "() => Gid",
+			getgroups: "() => Gid[]",
+			pid: "Pid",
+			ppid: "Pid",
+		},
+	},
+	"child_process.ChildProcess": {
+		comment: "Undefined when the spawn failed.",
+		properties: { pid: "Pid | undefined" },
+	},
+	"child_process.SpawnSyncReturns": {
+		comment: "0 when the spawn failed.",
+		properties: { pid: "Pid | 0" },
+	},
+	"crypto.X509Certificate": {
+		properties: {
+			fingerprint: "ColonHexFingerprint",
+			fingerprint256: "ColonHexFingerprint",
+			fingerprint512: "ColonHexFingerprint",
+		},
+	},
+	"crypto.KeyObject": { comment: "Undefined for an asymmetric key.", properties: { symmetricKeySize: "Bytes" } },
+	"net.Socket": {
+		comment: [
+			"The addresses and ports are undefined for a pipe, or once the socket is destroyed.",
+			"timeout is the caller's number from setTimeout(), but milliseconds either way, and undefined until set.",
+		].join("\n"),
+		properties: {
+			timeout: "Milliseconds | undefined",
+			bytesRead: "Bytes",
+			bytesWritten: "Bytes",
+			localAddress: "IPv4 | IPv6",
+			localPort: "Port",
+			remoteAddress: "IPv4 | IPv6 | undefined",
+			remotePort: "Port | undefined",
+		},
+	},
+	"net.SocketAddress": {
+		comment: "The constructor validates both and the getters return the canonical form.",
+		properties: { address: "IPv4 | IPv6", port: "Port" },
+	},
+	"dgram.RemoteInfo": { properties: { address: "IPv4 | IPv6", port: "Port", size: "Bytes" } },
+	"net.DropArgument": {
+		comment: "What a server's 'drop' event gets. A pipe's connection has no addresses or ports.",
+		properties: {
+			localAddress: "IPv4 | IPv6",
+			localPort: "Port",
+			remoteAddress: "IPv4 | IPv6",
+			remotePort: "Port",
+		},
+	},
+	"dns.RecordWithTtl": { properties: { address: "IPv4 | IPv6", ttl: "Seconds" } },
+	"dns.SrvRecord": { properties: { port: "Port" } },
+	"zlib.Zlib": { properties: { bytesWritten: "Bytes" } },
+	"worker_threads.Worker": {
+		comment: "-1 once the thread has exited.",
+		properties: { threadId: "ThreadId | -1" },
+	},
+	"cluster.Worker": { properties: { id: "ClusterWorkerId" } },
+	"http2.Http2Stream": {
+		comment: "Undefined until the stream has its identifier, which a client's request gets once it is ready.",
+		properties: { id: "Http2StreamId | undefined" },
+	},
+	"zlib.ZipEntry": {
+		comment: "mode has the permission bits only, and is 0 for an archive not written on a Unix-like system.",
+		properties: { size: "Bytes", compressedSize: "Bytes", mode: "FileMode" },
+	},
+	"quic.QuicSession": {
+		comment: "0 when the peer takes no datagrams, or before the handshake completes.",
+		properties: { maxDatagramSize: "Bytes" },
+	},
+	"vfs.RealFSProvider": {
+		comment: "The constructor resolves the root it is given.",
+		properties: { rootPath: "AbsolutePath" },
+	},
+	"stream/iter.Broadcast": { properties: { consumerCount: "Integer" } },
+	"stream/iter.Share": { properties: { consumerCount: "Integer" } },
+	"stream/iter.SyncShare": { properties: { consumerCount: "Integer" } },
+	"events.EventEmitter.EventEmitterAsyncResource": {
+		properties: { asyncId: "AsyncId", triggerAsyncId: "AsyncId" },
+	},
+	"NodeJS.ProcessRelease": {
+		comment: "Undefined in a build that isn't a release.",
+		properties: {
+			sourceUrl: "AbsoluteUrl | undefined",
+			headersUrl: "AbsoluteUrl | undefined",
+			libUrl: "AbsoluteUrl | undefined",
+		},
+	},
+	"test.test.TestContext": {
+		comment: "The test file's path, and undefined in the REPL.",
+		properties: { filePath: "AbsolutePath | undefined" },
+	},
+	"test.test.SuiteContext": { properties: { filePath: "AbsolutePath | undefined" } },
+	// test:stdout and test:stderr give the file as the runner was given it, so TestStdout#file and
+	// TestStderr#file stay plain.
+	"test.test.EventData.LocationInfo": {
+		comment:
+			"Where a reporter's event says the test is defined: its file, and the entry file of the process that ran it, and a line and column counted from 1 as in a stack trace.",
+		properties: { line: "OneBased", column: "OneBased", file: "AbsolutePath", entryFile: "AbsolutePath" },
+	},
+	"test.test.EventData.TestPlan": { properties: { count: "Integer" } },
+	"test.test.EventData.TestComplete": {
+		comment: "parentId is the enclosing test's id.",
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestCompleteDetails",
+		},
+	},
+	"test.test.EventData.TestDequeue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestEnqueue": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestFail": {
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestFailDetails",
+		},
+	},
+	"test.test.EventData.TestLog": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestPass": {
+		properties: {
+			testId: "TestId",
+			parentId: "TestId | undefined",
+			details: "BrandedTestPassDetails",
+		},
+	},
+	"test.test.EventData.TestStart": { properties: { testId: "TestId", parentId: "TestId | undefined" } },
+	"test.test.EventData.TestSummary": {
+		comment: "file is undefined for the summary of a whole run.",
+		properties: {
+			duration_ms: "Milliseconds",
+			file: "AbsolutePath | undefined",
+			counts: "BrandedTestCounts",
+		},
+	},
+	"test.test.EventData.TestCoverage": {
+		comment:
+			"Absolute paths, counts of lines, branches and functions, and lines counted from 1. The percentages stay plain.",
+		properties: {
+			summary: "BrandedCoverageSummary",
+		},
+	},
+	"fs.ReadStream": { properties: { bytesRead: "Bytes" } },
+	"fs.WriteStream": { properties: { bytesWritten: "Bytes" } },
+	"fs/promises.FileHandle": { properties: { fd: "FileDescriptor" } },
+	"fs.Utf8Stream": {
+		comment: "-1 until an asynchronous stream has opened its file.",
+		properties: { fd: "FileDescriptor | -1" },
+	},
+	"http2.Http2Session": {
+		comment: "The settings a session negotiated, as getDefaultSettings() returns them.",
+		properties: { localSettings: "BrandedSettings", remoteSettings: "BrandedSettings" },
+	},
+	"http2.SessionState": {
+		comment:
+			"HTTP/2 flow-control windows and HPACK table sizes are octets. lastProcStreamID is 0 before the session has processed a stream.",
+		properties: {
+			effectiveLocalWindowSize: "Bytes | undefined",
+			effectiveRecvDataLength: "Bytes | undefined",
+			localWindowSize: "Bytes | undefined",
+			remoteWindowSize: "Bytes | undefined",
+			deflateDynamicTableSize: "Bytes | undefined",
+			inflateDynamicTableSize: "Bytes | undefined",
+			nextStreamID: "Http2StreamId | undefined",
+			lastProcStreamID: "Http2StreamId | undefined",
+		},
+	},
+	"http2.StreamState": { properties: { localWindowSize: "Bytes | undefined" } },
+	"perf_hooks.PerformanceNodeTiming": {
+		comment: "loopStart and loopExit are -1 until the event loop has started, and exited.",
+		properties: {
+			nodeStart: "PerformanceTimestamp",
+			v8Start: "PerformanceTimestamp",
+			environment: "PerformanceTimestamp",
+			bootstrapComplete: "PerformanceTimestamp",
+			idleTime: "Milliseconds",
+			loopStart: "PerformanceTimestamp | -1",
+			loopExit: "PerformanceTimestamp | -1",
+		},
+	},
+	"perf_hooks.UVMetrics": { properties: { loopCount: "Integer", events: "Integer", eventsWaiting: "Integer" } },
+	"perf_hooks.Histogram": { properties: { count: "Integer" } },
+	// The DOM lib brands its Blob, URL and Event the same way, so Node's stay assignable to them.
+	"buffer.Blob": { properties: { size: "Bytes" } },
+	"url.URL": { properties: { origin: 'Origin | "null"' }, getters: { href: "AbsoluteUrl" } },
+	"Event": {
+		comment: "Set when the event is created, on performance.now()'s clock.",
+		properties: { timeStamp: "PerformanceTimestamp" },
+	},
+	"Navigator": {
+		comment: "The default locale of the process, as Intl resolves it.",
+		properties: { language: "LanguageTag", languages: "readonly LanguageTag[]" },
+	},
+} satisfies Table;

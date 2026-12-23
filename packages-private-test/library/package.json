@@ -1,0 +1,19 @@
+{
+	"name": "test-library",
+	"private": true,
+	"description": "A published library, built with the copies, its API spelled with @branded-types/shim, for the packages-private-test/shim* projects. Never published.",
+	"type": "module",
+	"types": "./dist/index.d.mts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts"
+		}
+	},
+	"dependencies": {
+		"@branded-types/shim": "workspace:*"
+	},
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*"
+	}
+}

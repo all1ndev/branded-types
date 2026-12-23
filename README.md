@@ -17,7 +17,7 @@
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="#what-gets-branded"><b>What gets branded</b></a> ·
-  <a href="packages/builtins/API.md"><b>API reference</b></a> ·
+  <a href="packages-public/builtins/API.md"><b>API reference</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#good-to-know"><b>Good to know</b></a>
 </p>
@@ -91,7 +91,7 @@ function open(input: string) {
 ## Quick start
 
 > [!IMPORTANT]
-> **Before 1.0.** A minor release of `@branded-types/builtins` (`0.9` → `0.10`) can rename or remove brand types, and any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](packages/builtins/README.md#versioning).
+> **Before 1.0.** A minor release of `@branded-types/builtins` (`0.9` → `0.10`) can rename or remove brand types, and any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](packages-public/builtins/README.md#versioning).
 
 You need TypeScript 7.1 or later.
 
@@ -149,7 +149,7 @@ pnpm add -D @branded-types/builtins @branded-types/lib@7.1 @types/node@npm:@bran
 
 </details>
 
-Yarn Plug'n'Play, or a `@typescript/lib-*` package of your own? See the [full install guide](packages/builtins/README.md#install). Writing a published library? Spell its API with [`@branded-types/shim`](packages/shim/README.md).
+Yarn Plug'n'Play, or a `@typescript/lib-*` package of your own? See the [full install guide](packages-public/builtins/README.md#install). Writing a published library? Spell its API with [`@branded-types/shim`](packages-public/shim/README.md).
 
 ## What gets branded
 
@@ -179,21 +179,21 @@ A sample of the brands, and where they come from:
 Brands stack: a `ValidEpochMilliseconds` is also an `EpochMilliseconds` and a `SafeInteger`.
 
 <p align="center">
-  <a href="packages/builtins/README.md#brands"><b>Every brand →</b></a> ·
-  <a href="packages/builtins/API.md"><b>Every branded API →</b></a>
+  <a href="packages-public/builtins/README.md#brands"><b>Every brand →</b></a> ·
+  <a href="packages-public/builtins/API.md"><b>Every branded API →</b></a>
 </p>
 
 ## How it works
 
 TypeScript already loads declarations for the built-ins: its own lib files for JavaScript and the DOM, and `@types/node` for Node.js. These packages are copies of those declarations with the brands written in place, installed under the names TypeScript looks for, so nothing in your code changes.
 
-| Package                                                    | What                                                                                                        |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`@branded-types/builtins`](packages/builtins/README.md)   | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                                              |
-| [`@branded-types/lib`](packages-generated/lib/README.md)   | Installs every lib copy in one go                                                                           |
-| [`@branded-types/lib-*`](templates/lib-copies/README.md)   | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*`                |
-| [`@branded-types/node`](packages-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                                  |
-| [`@branded-types/shim`](packages/shim/README.md)           | For a published library's API: a type per brand, the brand for users who opt in and plain for everyone else |
+| Package                                                           | What                                                                                                        |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`@branded-types/builtins`](packages-public/builtins/README.md)   | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                                              |
+| [`@branded-types/lib`](packages-public-generated/lib/README.md)   | Installs every lib copy in one go                                                                           |
+| [`@branded-types/lib-*`](templates/lib-copies/README.md)          | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*`                |
+| [`@branded-types/node`](packages-public-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                                  |
+| [`@branded-types/shim`](packages-public/shim/README.md)           | For a published library's API: a type per brand, the brand for users who opt in and plain for everyone else |
 
 A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.
 
@@ -205,9 +205,9 @@ A branded overload goes before the originals and replaces the one with the same 
 - **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
 - **Update the lib copies with TypeScript.** Lib files change between TypeScript minors, so `@branded-types/lib` follows your TypeScript's minor.
 
-[When to use it](packages/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.
+[When to use it](packages-public/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages-public/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.
 
-The [full list of caveats](packages/builtins/README.md#caveats) has the rest, and [Versioning](packages/builtins/README.md#versioning) says what a release can change and how to depend on the packages.
+The [full list of caveats](packages-public/builtins/README.md#caveats) has the rest, and [Versioning](packages-public/builtins/README.md#versioning) says what a release can change and how to depend on the packages.
 
 ## Learn more
 
