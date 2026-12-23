@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="branded-types: nominal types for the built-in APIs you already use">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3178c6"/><stop offset="1" stop-color="#a371f7"/></linearGradient></defs>
+<path d="M174 110 C 130 100, 100 62, 70 82" fill="none" stroke="#7d8590" stroke-width="3" stroke-linecap="round"/>
+<path d="M180 52 H276 a14 14 0 0 1 14 14 V154 a14 14 0 0 1 -14 14 H180 L140 110 Z M164 110 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z" fill="url(#g)" fill-rule="evenodd"/>
+<text x="232" y="125" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="44" font-weight="700" fill="#ffffff">T&amp;</text>
+<text x="326" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5" fill="#e6edf3">branded<tspan fill="url(#g)">-types</tspan></text>
+<text x="329" y="158" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="21" fill="#7d8590">Nominal types for the built-in APIs you already use.</text>
+</svg>

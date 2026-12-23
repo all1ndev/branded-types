@@ -1,52 +1,60 @@
-<h1 align="center">branded-types</h1>
-
 <p align="center">
-  <strong>Nominal types for the built-in APIs you already use.</strong>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg" />
+    <img src=".github/assets/banner-light.svg" alt="branded-types: nominal types for the built-in APIs you already use" width="720" />
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@branded-types/builtins"><img src="https://img.shields.io/npm/v/@branded-types/builtins" alt="npm" /></a>
-  <a href="https://github.com/all1ndev/branded-types/actions/workflows/test.yml"><img src="https://github.com/all1ndev/branded-types/actions/workflows/test.yml/badge.svg" alt="test" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/all1ndev/branded-types" alt="license" /></a>
+  <a href="https://www.npmjs.com/package/@branded-types/builtins"><img src="https://img.shields.io/npm/v/@branded-types/builtins?style=flat-square&color=3178c6&label=npm" alt="npm" /></a>
+  <a href="https://github.com/all1ndev/branded-types/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/all1ndev/branded-types/test.yml?branch=main&style=flat-square&label=tests" alt="tests" /></a>
+  <img src="https://img.shields.io/badge/TypeScript-7.1%2B-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7.1+" />
+  <img src="https://img.shields.io/badge/Node.js-26-5fa04e?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 26" />
+  <img src="https://img.shields.io/badge/runtime-0%20bytes-8250df?style=flat-square" alt="0 bytes of runtime" />
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/all1ndev/branded-types?style=flat-square&color=lightgrey" alt="MIT license" /></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#what-gets-branded">What gets branded</a> ·
-  <a href="packages/builtins/API.md">API reference</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#good-to-know">Good to know</a>
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#what-gets-branded"><b>What gets branded</b></a> ·
+  <a href="packages/builtins/API.md"><b>API reference</b></a> ·
+  <a href="#how-it-works"><b>How it works</b></a> ·
+  <a href="#good-to-know"><b>Good to know</b></a>
 </p>
 
-> [!WARNING]
-> **Before 1.0.** `@branded-types/builtins` is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. [Versioning](packages/builtins/README.md#versioning) has the details.
+<br />
 
-To TypeScript, `path.resolve()`, `Date.now()` and `performance.now()` return a plain `string` or `number`, so nothing stops you from mixing them up. These packages make JavaScript, DOM and Node.js built-ins return **branded types** instead, so those mix-ups become compile errors.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/demo-dark.svg" />
+    <img src=".github/assets/demo-light.svg" alt="In an editor, readPost(&quot;posts/a.md&quot;) and isExpired(performance.now()) are underlined as errors: a string is not an AbsolutePath, and a PerformanceTimestamp is not an EpochMilliseconds." width="760" />
+  </picture>
+</p>
 
-```ts
-import path from "node:path";
-import type { AbsolutePath, EpochMilliseconds } from "@branded-types/builtins";
+<br />
 
-function readPost(file: AbsolutePath) {}
+To TypeScript, `path.resolve()`, `Date.now()` and `performance.now()` return a plain `string` or `number`, so nothing stops you from mixing them up. **branded-types** makes JavaScript, DOM and Node.js built-ins return **branded types** instead, so those mix-ups become compile errors.
 
-readPost(path.resolve("posts/a.md")); // ✅
-readPost(path.join(process.cwd(), "posts/a.md")); // ✅ join keeps the brand of an absolute base
-readPost("posts/a.md"); // ❌ string is not an AbsolutePath
-
-function isExpired(at: EpochMilliseconds) {}
-
-isExpired(Date.now()); // ✅
-isExpired(performance.now()); // ❌ PerformanceTimestamp is a different clock
-```
-
-```
-error TS2345: Argument of type 'PerformanceTimestamp' is not assignable to parameter of type 'EpochMilliseconds'.
-```
-
-- **Types only.** No runtime code, no wrappers, nothing in your bundle. Brands are erased at compile time.
-- **Nothing new to call.** You keep writing `Date.now()` and `path.join()`, and their return types say more.
-- **Still a `string` or a `number`.** A branded value goes anywhere a plain one does.
-- **JavaScript, DOM and Node.js.** Any `lib` from `es5` up, and `@types/node` 26.
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <h3>🪶 Types only</h3>
+      No runtime code, no wrappers, nothing in your bundle. Brands are erased at compile time.
+    </td>
+    <td width="25%" valign="top">
+      <h3>✍️ Nothing to learn</h3>
+      Keep writing <code>Date.now()</code> and <code>path.join()</code>. Their return types just say more.
+    </td>
+    <td width="25%" valign="top">
+      <h3>🧩 Still a string</h3>
+      A branded value is still a <code>string</code> or a <code>number</code>, and goes anywhere a plain one does.
+    </td>
+    <td width="25%" valign="top">
+      <h3>🌐 Everywhere</h3>
+      JavaScript from <code>es5</code> up, the DOM, web workers, and <code>@types/node</code> 26.
+    </td>
+  </tr>
+</table>
 
 In the spirit of [`@total-typescript/ts-reset`](https://github.com/total-typescript/ts-reset), and it works alongside it.
 
@@ -82,6 +90,9 @@ function open(input: string) {
 
 ## Quick start
 
+> [!IMPORTANT]
+> **Before 1.0.** A minor release of `@branded-types/builtins` (`0.9` → `0.10`) can rename or remove brand types, and any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](packages/builtins/README.md#versioning).
+
 You need TypeScript 7.1 or later.
 
 **1. Install** the brand types, the branded lib files at your TypeScript's major and minor, and the branded `@types/node` at your Node.js major:
@@ -116,7 +127,7 @@ Not using Node.js? Leave `@types/node` out, skip step 2, and drop `"types": ["no
 
 A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
 
-That's all: `Date.now()` is now an `EpochMilliseconds`.
+**That's it.** `Date.now()` is now an `EpochMilliseconds`. ✨
 
 <details>
 <summary><strong>With pnpm</strong></summary>
@@ -167,7 +178,10 @@ A sample of the brands, and where they come from:
 
 Brands stack: a `ValidEpochMilliseconds` is also an `EpochMilliseconds` and a `SafeInteger`.
 
-**[Every brand →](packages/builtins/README.md#brands)** · **[Every branded API →](packages/builtins/API.md)**
+<p align="center">
+  <a href="packages/builtins/README.md#brands"><b>Every brand →</b></a> ·
+  <a href="packages/builtins/API.md"><b>Every branded API →</b></a>
+</p>
 
 ## How it works
 
@@ -202,3 +216,5 @@ The [full list of caveats](packages/builtins/README.md#caveats) has the rest, an
 ## License
 
 [MIT](LICENSE). The lib copies are Apache-2.0, like TypeScript.
+
+<p align="center"><sub>Made with 🏷️ for people who have mixed up seconds and milliseconds at least once.</sub></p>
