@@ -7,14 +7,14 @@ set -e
 echo "typescript $(node node_modules/typescript/bin/tsc -v)"
 # Every project there is, so a new one runs without being listed here: the tables, the scripts and
 # the tests Node runs, then the type tests.
-for project in $(find brands scripts test packages-development -name node_modules -prune -o -name tsconfig.json -print | sort); do
+for project in $(find brands scripts packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
 	node node_modules/typescript/bin/tsc -p "$project"
 done
-node test/expect-errors.mjs
-node test/coverage.mjs
-node test/readmes.mjs
-node test/runtime.mjs
-node test/brands/index.mts
-node test/versions.mjs
-node test/generator.mjs
-node test/install.mjs
+node scripts/checks/expect-errors.mjs
+node scripts/checks/coverage.mjs
+node scripts/checks/readmes.mjs
+node scripts/checks/runtime.mjs
+node packages-test/brands/index.mts
+node scripts/checks/versions.mjs
+node scripts/checks/generator.mjs
+node scripts/checks/install.mjs

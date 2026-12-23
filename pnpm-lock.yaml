@@ -191,9 +191,6 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:packages/builtins
-      '@total-typescript/ts-reset':
-        specifier: ^0.6.1
-        version: 0.6.1
       '@types-upstream/node':
         specifier: npm:@types/node@^26.6.12
         version: '@types/node@26.6.12'
@@ -257,6 +254,96 @@ importers:
       undici-types:
         specifier: ~8.9.0
         version: 8.9.0
+
+  packages-test/brands:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
+  packages-test/declaration:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
+  packages-test/dom:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/es2024:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/es5:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/esnext:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/node:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
+  packages-test/node-dom:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
+  packages-test/root:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/stock-node:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+
+  packages-test/ts-reset:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
+      '@total-typescript/ts-reset':
+        specifier: ^0.6.1
+        version: 0.6.1
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-generated/node
+
+  packages-test/webworker:
+    devDependencies:
+      '@branded-types/builtins':
+        specifier: workspace:*
+        version: link:../../packages/builtins
 
   packages/builtins: {}
 

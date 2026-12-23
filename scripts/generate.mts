@@ -13,7 +13,7 @@
 //              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
-//   --tables   a folder to read the tables from instead of brands/, as test/generator.mjs does
+//   --tables   a folder to read the tables from instead of brands/, as scripts/checks/generator.mjs does
 //              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";

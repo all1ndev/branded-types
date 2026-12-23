@@ -8,8 +8,8 @@
 		"lib": ["esnext"],
 		"libReplacement": true
 	},
-	"include": ["*.mts", "../test/*.mjs"],
-	// It calls APIs in ways their types don't allow, to see what they do: test/brands/index.mts is
+	"include": ["*.mts", "checks/*.mjs"],
+	// It calls APIs in ways their types don't allow, to see what they do: packages-test/brands/index.mts is
 	// the typed side of it.
-	"exclude": ["../test/runtime.mjs"]
+	"exclude": ["checks/runtime.mjs"]
 }

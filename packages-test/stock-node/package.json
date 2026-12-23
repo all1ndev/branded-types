@@ -1,0 +1,8 @@
+{
+	"name": "test-stock-node",
+	"private": true,
+	"description": "The lib copies with upstream's @types/node.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*"
+	}
+}

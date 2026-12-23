@@ -17,7 +17,6 @@
 	"devDependencies": {
 		"@all1ndev/prettier-config": "^2.0.0",
 		"@branded-types/builtins": "workspace:*",
-		"@total-typescript/ts-reset": "^0.6.1",
 		"@types/node": "workspace:@branded-types/node@*",
 		"@types-upstream/node": "npm:@types/node@^26.6.12",
 		"@typescript/lib-dom": "link:packages-generated/lib-dom",

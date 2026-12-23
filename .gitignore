@@ -1,6 +1,6 @@
 node_modules
 dist
-# test/expect-errors.mjs compiles a copy of test/ here, and test/readmes.mjs the READMEs' examples:
+# scripts/checks/expect-errors.mjs compiles a copy of packages-test/ here, and scripts/checks/readmes.mjs the READMEs' examples:
 # each removes its folder.
 /.expect-errors
 /.readmes

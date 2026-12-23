@@ -1,0 +1,8 @@
+{
+	"name": "test-es2024",
+	"private": true,
+	"description": "The lib copies for es2024 on their own.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*"
+	}
+}
