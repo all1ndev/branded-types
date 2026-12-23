@@ -13,6 +13,7 @@
 	},
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
+		"@branded-types/tables": "workspace:*",
 		"@types/node": "workspace:@branded-types/node@*",
 		"prettier": "catalog:",
 		"typescript": "catalog:"

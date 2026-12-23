@@ -1,11 +1,11 @@
 // Writes the tables of the brand package's API.md and README from what they describe: the brand
-// types in packages/builtins/src/index.ts and the brand tables in brands/. Everything around the
+// types in packages/builtins/src/index.ts and the brand tables of @branded-types/tables. Everything around the
 // tables is hand-written and stays as it is.
 //
 // A table sits between two HTML comments, which GitHub and npm don't show:
 //   <!-- generated: brands -->            every brand with its doc comment, by group
 //   <!-- generated: brand-groups -->      each group's brands, with the group's examples
-//   <!-- generated: apis dom web -->      every entry of those tables in brands/, with its type
+//   <!-- generated: apis dom web -->      every entry of those tables, with its type
 //   <!-- generated: modules node web -->  the same, in a table per Node.js module
 //   <!-- /generated -->
 //
@@ -16,7 +16,7 @@ import path from "node:path";
 import * as prettier from "prettier";
 import type { SourceFile } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Entry } from "../../../brands/types.mts";
+import { loadTable, tablePath, tablesFolder } from "./tables.mts";
 
 // A group of brands, as index.ts has it.
 type Group = { title: string; examples: string; brands: { name: string; doc: string }[] };
@@ -31,7 +31,6 @@ type Parse = (text: string) => SourceFile;
 export const documents = ["packages/builtins/API.md", "packages/builtins/README.md"];
 const brandsFile = "packages/builtins/src/index.ts";
 const helpersFile = "templates/node/branded.d.ts";
-const tableFile = (name: string) => `brands/${name}.mts`;
 
 export class DocsError extends Error {}
 
@@ -145,8 +144,7 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 	const used = new Set<string>();
 	const rowsOf = async (name: string, section: (key: string) => string = () => ""): Promise<TableRow[]> => {
 		used.add(name);
-		const { default: entries, prelude = "" }: { default: Record<string, Entry | Entry[]>; prelude?: string } =
-			await import(path.join(root, tableFile(name)));
+		const { default: entries, prelude = "" } = await loadTable(name);
 		const preludes = new Map(aliases(parse, prelude).map((a) => [a.name, a]));
 		// A prelude alias without parameters reads as its type, as the copies have it: `BrandedUUID`
 		// is how a table names the brand inside "node:crypto", where `UUID` is crypto's own type.
@@ -184,7 +182,7 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 						const [declaration] = parse(`declare function f${text};`).statements;
 						if (!declaration || !is.isFunctionDeclaration(declaration) || !declaration.type)
 							throw new DocsError(
-								`${tableFile(name)}: ${key}: ${text} is not a signature with a returned type`,
+								`${tablePath(name)}: ${key}: ${text} is not a signature with a returned type`,
 							);
 						const parameters = declaration.parameters.map((p) => p.getText()).join(", ");
 						return { parameters, type: declaration.type.getText() };
@@ -281,8 +279,8 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 				`packages-development/scripts/lib/docs.mts: no table has a key of ${type}, which \`instances\` names`,
 			);
 	// A table no document shows would be a set of brands no one can look up.
-	for (const name of fs.readdirSync(path.join(root, "brands")).map((f) => f.match(/^(.+)\.mts$/)?.[1]))
+	for (const name of fs.readdirSync(tablesFolder).map((f) => f.match(/^(.+)\.mts$/)?.[1]))
 		if (name && name !== "types" && !used.has(name))
-			throw new DocsError(`${documents[0]} has no generated table for ${tableFile(name)}`);
+			throw new DocsError(`${documents[0]} has no generated table for ${tablePath(name)}`);
 	return output;
 };

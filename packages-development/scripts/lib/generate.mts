@@ -1,4 +1,4 @@
-// Writes the brand tables in brands/ into copies of upstream's declarations, one per target: the
+// Writes the brand tables of @branded-types/tables into copies of upstream's declarations, one per target: the
 // @types/node copy in packages-generated/node and the lib copies in packages-generated/lib-*.
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
@@ -13,7 +13,7 @@
 //              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
-//   --tables   a folder to read the tables from instead of brands/, as packages-development/scripts/lib/checks/generator.mjs does
+//   --tables   a folder to read the tables from instead of @branded-types/tables, as packages-development/scripts/lib/checks/generator.mjs does
 //              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -25,10 +25,11 @@ import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
 import type { Checker, Program, Symbol as TsSymbol } from "typescript/sync";
-import type { Entry, Target as TargetName } from "../../../brands/types.mts";
+import type { Entry, Target as TargetName } from "@branded-types/tables/types.mts";
 import type { Declaration } from "./ast.mts";
 import { DocsError, generateDocs } from "./docs.mts";
 import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.mts";
+import { loadTable as loadTableFrom, tablePath } from "./tables.mts";
 import { copyVersion } from "./versions.mts";
 
 // A package.json, as far as the generator reads one.
@@ -76,7 +77,7 @@ const targets: Target[] = [
 	// package and installed as an npm alias of @types/node. Built, not committed.
 	{
 		name: "types-node",
-		tables: ["brands/node.mts", "brands/web.mts"],
+		tables: ["node", "web"],
 		// The entries an `only` list gives this name apply.
 		only: "node",
 		config: "packages/builtins/src/tsconfig.json",
@@ -97,7 +98,7 @@ const targets: Target[] = [
 	// the bundle's package.json records the version and contentHash they all share.
 	{
 		name: "lib",
-		tables: ["brands/es2024.mts", "brands/es2025.mts", "brands/esnext.mts", "brands/dom.mts", "brands/web.mts"],
+		tables: ["es2024", "es2025", "esnext", "dom", "web"],
 		only: "lib",
 		config: "packages/builtins/src/tsconfig.json",
 		// Every lib a table brands, and no @types/node; the copy comes from the lib folder of the
@@ -109,8 +110,8 @@ const targets: Target[] = [
 			{
 				name: "webworker",
 				lib: ["esnext", "webworker"],
-				shared: ["brands/dom.mts", "brands/web.mts"],
-				tables: ["brands/webworker.mts"],
+				shared: ["dom", "web"],
+				tables: ["webworker"],
 				only: "webworker",
 			},
 		],
@@ -146,9 +147,8 @@ const { values: flags, positionals: selected } = parseArgs({
 	},
 	allowPositionals: true,
 });
-// A table, by its name in a target's list: from brands/, or from the folder --tables names.
-const loadTable = (file: string): Promise<{ default: Record<string, Entry | Entry[]>; prelude?: string }> =>
-	import(path.resolve(flags.tables ?? path.join(root, path.dirname(file)), path.basename(file)));
+// A table, by its name in a target's list: from @branded-types/tables, or from the folder --tables names.
+const loadTable = (name: string) => loadTableFrom(name, flags.tables);
 const unknown = selected.filter((name) => !targets.some((t) => t.name === name));
 if (unknown.length) {
 	console.error(`unknown target ${unknown.join(", ")}: the targets are ${targets.map((t) => t.name).join(", ")}`);
@@ -1113,16 +1113,20 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 	// The property entries of the tables this copy doesn't read, by the name of the type each brands.
 	const twins = new Map<string, { key: string; table: string; properties: Record<string, string> }[]>();
 	for (const other of targets)
-		for (const tableFile of other.tables.filter((t) => !tables.includes(t))) {
-			const { default: table } = await loadTable(tableFile);
+		for (const tableName of other.tables.filter((t) => !tables.includes(t))) {
+			const { default: table } = await loadTable(tableName);
 			for (const [key, value] of Object.entries(table))
 				for (const entry of [value].flat()) {
 					if (!entry.properties || (entry.only && !entry.only.includes(other.only))) continue;
 					const name = key.split(".").at(-1) ?? key;
 					const list = twins.get(name) ?? [];
 					twins.set(name, list);
-					if (!list.some((t) => t.key === key && t.table === tableFile))
-						list.push({ key, table: tableFile, properties: { ...entry.properties, ...entry.getters } });
+					if (!list.some((t) => t.key === key && t.table === tablePath(tableName)))
+						list.push({
+							key,
+							table: tablePath(tableName),
+							properties: { ...entry.properties, ...entry.getters },
+						});
 				}
 		}
 
@@ -1139,14 +1143,14 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			failures.push(error.message);
 		}
 	};
-	for (const tableFile of tables) {
+	for (const tableName of tables) {
 		// A table this lib shares with another takes effect where the lib has the entry's API.
-		lenient = variant?.shared.includes(tableFile) ?? false;
-		const { default: table, prelude = "" } = await loadTable(tableFile);
+		lenient = variant?.shared.includes(tableName) ?? false;
+		const { default: table, prelude = "" } = await loadTable(tableName);
 		for (const key of Object.keys(table))
 			attempt(() => {
-				if (tableOf.has(key)) fail(key, label, `is in both ${tableOf.get(key)} and ${tableFile}`);
-				tableOf.set(key, tableFile);
+				if (tableOf.has(key)) fail(key, label, `is in both ${tableOf.get(key)} and ${tablePath(tableName)}`);
+				tableOf.set(key, tablePath(tableName));
 			});
 		// Prelude aliases, like `type BrandedUUID = UUID` for text inside "node:crypto", are written
 		// out as their types.
@@ -1319,7 +1323,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// The snapshot of what each entry writes: a change to a table or to the generator shows in
 	// review as what it changes in the copy, which itself isn't committed.
 	const snapshot = {
-		file: `brands/emitted/${target.name}.diff`,
+		file: `tables-emitted/diffs/${target.name}.diff`,
 		text: `${[
 			`# What packages-development/scripts/lib/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
 			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",

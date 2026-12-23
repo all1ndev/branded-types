@@ -4,6 +4,8 @@ packages:
     - packages-generated/*
     # Private packages for the repo's own work, never published: its commands.
     - packages-development/*
+    # The brand tables, which the generator writes into the copies. At the root, as the files to edit.
+    - tables
     # Private packages for the tests, which resolve their dependencies as a user's packages do. Never
     # published.
     - packages-test/*
