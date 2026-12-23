@@ -6,9 +6,9 @@ dist
 /.readmes
 # The generated packages: scripts/generate.mts builds the @types/node copy and the lib copies. Only
 # the @types/node copy's README and package.json are committed, and none of the lib copies: the lib
-# bundle's package.json (packages/lib) records their version. Their hand-written files are in
+# bundle's package.json (packages-generated/lib) records their version. Their hand-written files are in
 # templates/.
-/packages/node/*
-!/packages/node/README.md
-!/packages/node/package.json
-/packages/lib-*/
+/packages-generated/node/*
+!/packages-generated/node/README.md
+!/packages-generated/node/package.json
+/packages-generated/lib-*/

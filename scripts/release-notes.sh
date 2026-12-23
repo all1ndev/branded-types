@@ -6,10 +6,10 @@
 # previous release, sorted by label as .github/release.yml says.
 set -e
 latest=--latest
-for dir in packages/builtins packages/node packages/lib; do
+for dir in packages/builtins packages-generated/node packages-generated/lib; do
 	name=$(node -p "require('./$dir/package.json').name")
 	version=$(node -p "require('./$dir/package.json').version")
-	tag="${dir#packages/}@$version"
+	tag="${dir##*/}@$version"
 	if gh release view "$tag" >/dev/null 2>&1; then
 		echo "$tag has a release, skipped"
 		latest=--latest=false
@@ -17,7 +17,7 @@ for dir in packages/builtins packages/node packages/lib; do
 	fi
 	# The family's newest release before this one, for where the notes start. Without one, the notes
 	# would list every pull request ever merged.
-	previous=$(gh release list --limit 1000 --json tagName --jq "[.[].tagName | select(startswith(\"${dir#packages/}@\"))][0] // empty")
+	previous=$(gh release list --limit 1000 --json tagName --jq "[.[].tagName | select(startswith(\"${dir##*/}@\"))][0] // empty")
 	set -- --title "$name $version" --target "${GITHUB_SHA:-main}" "$latest"
 	case $version in *-*) set -- "$@" --prerelease ;; esac
 	if [ -n "$previous" ]; then

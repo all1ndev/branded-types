@@ -22,10 +22,10 @@ const pack = (dir) => {
 };
 
 try {
-	const bundle = JSON.parse(fs.readFileSync(path.join(root, "packages/lib/package.json"), "utf8"));
+	const bundle = JSON.parse(fs.readFileSync(path.join(root, "packages-generated/lib/package.json"), "utf8"));
 	const copies = Object.entries(bundle.dependencies).map(([name, spec]) => {
 		const [, packageName] = spec.match(/^npm:(.+)@[^@]+$/);
-		const folder = `packages/${packageName.slice("@branded-types/".length)}`;
+		const folder = `packages-generated/${packageName.slice("@branded-types/".length)}`;
 		const { version } = JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8"));
 		// The lib copies and the bundle release in lockstep, so each names the bundle's own version.
 		if (!spec.endsWith(`@${version}`)) throw new Error(`${spec} doesn't name ${folder}'s version ${version}`);
@@ -35,7 +35,7 @@ try {
 	});
 	const builtins = pack("./packages/builtins");
 	const bundleDir = path.join(tmp, "bundle");
-	fs.cpSync(path.join(root, "packages/lib"), bundleDir, { recursive: true });
+	fs.cpSync(path.join(root, "packages-generated/lib"), bundleDir, { recursive: true });
 	fs.writeFileSync(
 		path.join(bundleDir, "package.json"),
 		JSON.stringify({

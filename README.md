@@ -187,12 +187,12 @@ Brands stack: a `ValidEpochMilliseconds` is also an `EpochMilliseconds` and a `S
 
 TypeScript already loads declarations for the built-ins: its own lib files for JavaScript and the DOM, and `@types/node` for Node.js. These packages are copies of those declarations with the brands written in place, installed under the names TypeScript looks for, so nothing in your code changes.
 
-| Package                                                  | What                                                                                         |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [`@branded-types/builtins`](packages/builtins/README.md) | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                               |
-| [`@branded-types/lib`](packages/lib/README.md)           | Installs every lib copy in one go                                                            |
-| [`@branded-types/lib-*`](templates/lib-copies/README.md) | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*` |
-| [`@branded-types/node`](packages/node/README.md)         | `@types/node` with the Node.js brands in place, installed as `@types/node`                   |
+| Package                                                    | What                                                                                         |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`@branded-types/builtins`](packages/builtins/README.md)   | The brand types you import: `AbsolutePath`, `Bytes`, `UUID`, …                               |
+| [`@branded-types/lib`](packages-generated/lib/README.md)   | Installs every lib copy in one go                                                            |
+| [`@branded-types/lib-*`](templates/lib-copies/README.md)   | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*` |
+| [`@branded-types/node`](packages-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                   |
 
 A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.
 

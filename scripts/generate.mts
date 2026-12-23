@@ -1,5 +1,5 @@
 // Writes the brand tables in brands/ into copies of upstream's declarations, one per target: the
-// @types/node copy in packages/node and the lib copies in packages/lib-*.
+// @types/node copy in packages-generated/node and the lib copies in packages-generated/lib-*.
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
 // rewrites them in place (see generateCopy). It also writes the tables of the brand package's API.md
@@ -88,7 +88,7 @@ const targets: Target[] = [
 		// copy is installed.
 		templates: "templates/node",
 		helpers: "branded.d.ts",
-		out: "packages/node",
+		out: "packages-generated/node",
 		packageName: "@branded-types/node",
 	},
 	// Copies of TypeScript's lib files with every ES, DOM and web brand written in place, one package
@@ -114,9 +114,9 @@ const targets: Target[] = [
 			},
 		],
 		types: [],
-		// Each package goes in packages/lib-<lib>, with a copy of this README, which GitHub shows in
+		// Each package goes in packages-generated/lib-<lib>, with a copy of this README, which GitHub shows in
 		// templates/ since the packages aren't committed.
-		out: "packages",
+		out: "packages-generated",
 		folderPrefix: "lib-",
 		packagePrefix: "@branded-types/lib-",
 		readme: "templates/lib-copies/README.md",
@@ -1595,10 +1595,13 @@ const isLibPackage = (dir: string) =>
 	targets.some((t) => t.name === "lib" && (dir === t.bundle.folder || dir.startsWith(t.folderPrefix)));
 const workspaceManifests = () =>
 	JSON.stringify(
-		fs
-			.readdirSync(path.join(root, "packages"))
-			.filter((dir) => !isLibPackage(dir))
-			.map((dir) => path.join(root, "packages", dir, "package.json"))
+		["packages", "packages-generated"]
+			.flatMap((folder) =>
+				fs
+					.readdirSync(path.join(root, folder))
+					.filter((dir) => !isLibPackage(dir))
+					.map((dir) => path.join(root, folder, dir, "package.json")),
+			)
 			.filter((file) => fs.existsSync(file))
 			.map((file) => {
 				const { name, version, dependencies = {} } = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -1623,8 +1626,8 @@ const syncInstall = (before: string) => {
 // they all share (the root links the lib packages, which needs no package.json before the build).
 const isCommitted = (target: Target, file: string) =>
 	target.name === "lib" ? path.dirname(file) === target.bundle.folder : ["package.json", "README.md"].includes(file);
-// What a copy generates in its folder: all of packages/node but the node_modules pnpm links its
-// dependencies into, or every packages/lib-* folder. Their hand-written files are in templates/.
+// What a copy generates in its folder: all of packages-generated/node but the node_modules pnpm links its
+// dependencies into, or every packages-generated/lib-* folder. Their hand-written files are in templates/.
 const isGenerated = (target: Target, name: string) =>
 	target.name === "lib" ? name.startsWith(target.folderPrefix) : name !== "node_modules";
 

@@ -208,13 +208,14 @@ for (const program of programs)
 		if (read.has(real)) continue;
 		read.add(real);
 		// A lib file TypeScript loads from its own folder, since no copy has a brand in it.
-		const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !real.startsWith(path.join(root, "packages"));
+		const copy = real.startsWith(path.join(root, "packages-generated") + path.sep);
+		const builtinLib = /\/lib\/lib\.[\w.]+\.d\.ts$/.test(real) && !copy;
 		// The copies, and TypeScript's lib files no copy replaces. Not what @types/node depends on, such as
 		// undici-types: the copy can't brand it.
-		if (!builtinLib && !real.startsWith(path.join(root, "packages"))) continue;
+		if (!builtinLib && !copy) continue;
 		// The @types/node copy's helper types restate upstream's types with brands: what they leave plain
 		// is upstream's, and shows up there.
-		if (real === path.join(root, "packages/node/branded.d.ts")) continue;
+		if (real === path.join(root, "packages-generated/node/branded.d.ts")) continue;
 		const source = program.getSourceFile(fileName);
 		if (!source) continue;
 		const text = source.text;

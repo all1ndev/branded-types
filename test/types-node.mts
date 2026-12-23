@@ -1,4 +1,4 @@
-// Property brands: the @types/node copy in packages/node writes them on the types themselves.
+// Property brands: the @types/node copy in packages-generated/node writes them on the types themselves.
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import crypto from "node:crypto";

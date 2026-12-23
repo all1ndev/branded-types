@@ -6,7 +6,7 @@ set -e
 err=$(mktemp)
 # @branded-types/builtins first: the copies peer on its current version. The bundle last, after the
 # lib copies it depends on.
-for dir in packages/builtins packages/node packages/lib-* packages/lib; do
+for dir in packages/builtins packages-generated/node packages-generated/lib-* packages-generated/lib; do
 	name=$(node -p "require('./$dir/package.json').name")
 	version=$(node -p "require('./$dir/package.json').version")
 	# npm view fails with E404 both for a missing version and a missing package; any other failure
@@ -33,6 +33,6 @@ for dir in packages/builtins packages/node packages/lib-* packages/lib; do
 		;;
 	*) tag=latest ;;
 	esac
-	# The ./ keeps npm from reading packages/node as a GitHub repo.
+	# The ./ keeps npm from reading packages-generated/node as a GitHub repo.
 	npm publish "./$dir" --tag "$tag" "$@"
 done

@@ -6,7 +6,7 @@ set -e
 tsc() { node node_modules/typescript/bin/tsc "$@"; }
 rm -rf packages/builtins/dist
 tsc -p packages/builtins/src
-# The @types/node copy in packages/node and the lib copies in packages/lib-*,
+# The @types/node copy in packages-generated/node and the lib copies in packages-generated/lib-*,
 # published as their own packages. --check also type-checks them, and that each property brand
 # narrows the type it replaces.
 node scripts/generate.mts --check "$@" types-node lib

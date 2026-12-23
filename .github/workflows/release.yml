@@ -5,7 +5,7 @@ name: release
 on:
     push:
         branches: [main]
-        paths: ["packages/*/package.json"]
+        paths: ["packages/*/package.json", "packages-generated/*/package.json"]
     workflow_dispatch:
 
 # One run publishes at a time; a second one waits instead of cancelling a run midway.
