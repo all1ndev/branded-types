@@ -2,8 +2,9 @@
 // accepts the directive over any error, so a misspelled API or a wrong argument would pass as the
 // plain case the line means to show.
 //
-// A directive hides exactly one error, of the code it names: `// @ts-expect-error TS2550: why`. One
-// that names none expects TS1360, a `satisfies` that doesn't hold, which is what most lines test.
+// A directive hides exactly one error, of the code it names: `// @ts-expect-error TS2550: why`, and
+// has to name one. What a value's type is, or isn't, is an expect-type assertion instead
+// (`expectTypeOf(x).not.toExtend<B.Hex>()`), which needs no directive.
 //
 // It compiles a copy of packages-test/ with the directives taken out, next to it so that every
 // relative path in it still resolves, and reads the errors. Runs after the build, like the type tests.
@@ -15,7 +16,6 @@ import { promisify } from "node:util";
 const root = path.resolve(import.meta.dirname, "../../../..");
 const copy = path.join(root, ".expect-errors");
 const directive = /\/\/ @ts-expect-error\b(?: (TS\d+)\b)?.*$/;
-const unnamed = "TS1360";
 
 // Every tsconfig.json under a folder, and every type test.
 /** @param {string} dir @param {(name: string) => boolean} test */
@@ -41,7 +41,7 @@ try {
 		lines.forEach((line, i) => {
 			const match = line.match(directive);
 			if (!match) return;
-			expected.set(`${path.relative(copy, file)}:${i + 2}`, match[1] ?? unnamed);
+			expected.set(`${path.relative(copy, file)}:${i + 2}`, match[1]);
 			lines[i] = line.replace(directive, "//");
 		});
 		fs.writeFileSync(file, lines.join("\n"));
@@ -81,12 +81,14 @@ try {
 			/:(\d+)$/,
 			(/** @type {string} */ _, /** @type {string} */ row) => `:${Number(row) - 1}`,
 		);
-		if (!errors.length) problems.push(`packages-test/${at}: the directive hides no error`);
+		if (!code)
+			problems.push(
+				`packages-test/${at}: name the code the directive expects, as in "@ts-expect-error TS2339: why", or check a type with expectTypeOf`,
+			);
+		else if (!errors.length) problems.push(`packages-test/${at}: the directive hides no error`);
 		else if (errors.length > 1) problems.push(`packages-test/${at}: the directive hides ${errors.join(" and ")}`);
 		else if (!errors[0].startsWith(`${code} `))
-			problems.push(
-				`packages-test/${at}: the directive hides ${errors[0]}, not ${code}${code === unnamed ? `: name the code it expects, as in "@ts-expect-error ${errors[0].split(" ")[0]}: why"` : ""}`,
-			);
+			problems.push(`packages-test/${at}: the directive hides ${errors[0]}, not ${code}`);
 	}
 	for (const [where, errors] of found)
 		if (!expected.has(where))

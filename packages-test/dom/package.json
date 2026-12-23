@@ -3,6 +3,7 @@
 	"private": true,
 	"description": "The lib copies for es2024 and the DOM.",
 	"devDependencies": {
-		"@branded-types/builtins": "workspace:*"
+		"@branded-types/builtins": "workspace:*",
+		"expect-type": "^1.4.0"
 	}
 }

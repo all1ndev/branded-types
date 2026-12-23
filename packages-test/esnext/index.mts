@@ -1,85 +1,84 @@
 // The lib copies for es2025 and esnext APIs.
 import type * as B from "@branded-types/builtins";
+import { expectTypeOf } from "expect-type";
 
 declare const raw: string;
 declare const bytes: Uint8Array;
 
-RegExp.escape(raw) satisfies B.RegExpSource;
-// @ts-expect-error
-raw satisfies B.RegExpSource;
+expectTypeOf(RegExp.escape(raw)).toEqualTypeOf<B.RegExpSource>();
+expectTypeOf(raw).not.toExtend<B.RegExpSource>();
 
-bytes.toBase64() satisfies B.Base64;
-bytes.toBase64({ omitPadding: true }) satisfies B.Base64;
-bytes.toBase64({ alphabet: "base64url" }) satisfies B.Base64Url;
-// @ts-expect-error
-bytes.toBase64({ alphabet: "base64url" }) satisfies B.Base64;
-bytes.toHex() satisfies B.Hex;
+expectTypeOf(bytes.toBase64()).toEqualTypeOf<B.Base64>();
+expectTypeOf(bytes.toBase64({ omitPadding: true })).toEqualTypeOf<B.Base64>();
+expectTypeOf(bytes.toBase64({ alphabet: "base64url" })).toEqualTypeOf<B.Base64Url>();
+expectTypeOf(bytes.toBase64({ alphabet: "base64url" })).not.toExtend<B.Base64>();
+expectTypeOf(bytes.toHex()).toEqualTypeOf<B.Hex>();
 
 declare const duration: Temporal.Duration;
-duration.total("minutes") satisfies B.Minutes;
-duration.total("second") satisfies B.Seconds;
-duration.total({ unit: "milliseconds" }) satisfies B.Milliseconds;
-duration.total({ unit: "microsecond", relativeTo: "2026-01-01" }) satisfies B.Microseconds;
-duration.total("nanoseconds") satisfies B.Nanoseconds;
-duration.total("hours") satisfies B.Hours;
-duration.total({ unit: "hour" }) satisfies B.Hours;
-// @ts-expect-error
-duration.total("hours") satisfies B.Minutes;
-// @ts-expect-error days can be calendar days
-duration.total("days") satisfies B.Hours;
-// @ts-expect-error
-duration.total("seconds") satisfies B.Milliseconds;
-Temporal.Now.timeZoneId() satisfies B.TimeZoneId;
-new Intl.Locale(raw).getTimeZones() satisfies B.TimeZoneId[] | undefined;
-// @ts-expect-error
-Temporal.Now.instant().toString() satisfies B.TimeZoneId;
-Temporal.Now.instant().toString() satisfies B.IsoInstant;
-Temporal.Now.instant().toJSON() satisfies B.IsoInstant;
-Temporal.Now.plainDateISO().toString() satisfies B.IsoDate;
-Temporal.Now.plainTimeISO().toJSON() satisfies B.IsoTime;
-Temporal.Now.plainDateTimeISO().toString() satisfies B.IsoDateTime;
-Temporal.Now.zonedDateTimeISO().toString() satisfies B.IsoZonedDateTime;
-duration.toString() satisfies B.IsoDuration;
-duration.toJSON() satisfies B.IsoDuration;
-new Date().toISOString() satisfies B.IsoInstant;
-// @ts-expect-error options can drop the offset and time zone
-Temporal.Now.zonedDateTimeISO().toString({ offset: "never", timeZoneName: "never" }) satisfies B.IsoZonedDateTime;
-// @ts-expect-error
-Temporal.Now.instant().toString() satisfies B.IsoUtcString;
-new Intl.DurationFormat().resolvedOptions().locale satisfies B.LanguageTag;
+expectTypeOf(duration.total("minutes")).toEqualTypeOf<B.Minutes>();
+expectTypeOf(duration.total("second")).toEqualTypeOf<B.Seconds>();
+expectTypeOf(duration.total({ unit: "milliseconds" })).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(duration.total({ unit: "microsecond", relativeTo: "2026-01-01" })).toEqualTypeOf<B.Microseconds>();
+expectTypeOf(duration.total("nanoseconds")).toEqualTypeOf<B.Nanoseconds>();
+expectTypeOf(duration.total("hours")).toEqualTypeOf<B.Hours>();
+expectTypeOf(duration.total({ unit: "hour" })).toEqualTypeOf<B.Hours>();
+expectTypeOf(duration.total("hours")).not.toExtend<B.Minutes>();
+// days can be calendar days
+expectTypeOf(duration.total("days")).not.toExtend<B.Hours>();
+expectTypeOf(duration.total("seconds")).not.toExtend<B.Milliseconds>();
+expectTypeOf(Temporal.Now.timeZoneId()).toEqualTypeOf<B.TimeZoneId>();
+expectTypeOf(new Intl.Locale(raw).getTimeZones()).toEqualTypeOf<B.TimeZoneId[] | undefined>();
+expectTypeOf(Temporal.Now.instant().toString()).not.toExtend<B.TimeZoneId>();
+expectTypeOf(Temporal.Now.instant().toString()).toEqualTypeOf<B.IsoInstant>();
+expectTypeOf(Temporal.Now.instant().toJSON()).toEqualTypeOf<B.IsoInstant>();
+expectTypeOf(Temporal.Now.plainDateISO().toString()).toEqualTypeOf<B.IsoDate>();
+expectTypeOf(Temporal.Now.plainTimeISO().toJSON()).toEqualTypeOf<B.IsoTime>();
+expectTypeOf(Temporal.Now.plainDateTimeISO().toString()).toEqualTypeOf<B.IsoDateTime>();
+expectTypeOf(Temporal.Now.zonedDateTimeISO().toString()).toEqualTypeOf<B.IsoZonedDateTime>();
+expectTypeOf(duration.toString()).toEqualTypeOf<B.IsoDuration>();
+expectTypeOf(duration.toJSON()).toEqualTypeOf<B.IsoDuration>();
+expectTypeOf(new Date().toISOString()).toExtend<B.IsoInstant>();
+// options can drop the offset and time zone
+expectTypeOf(
+	Temporal.Now.zonedDateTimeISO().toString({ offset: "never", timeZoneName: "never" }),
+).not.toExtend<B.IsoZonedDateTime>();
+expectTypeOf(Temporal.Now.instant().toString()).not.toExtend<B.IsoUtcString>();
+expectTypeOf(new Intl.DurationFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
 
 // Passed as a value or reflected, the original signatures apply.
-"" satisfies ReturnType<Temporal.Instant["toString"]>;
-0 satisfies ReturnType<Temporal.Duration["total"]>;
-"" satisfies ReturnType<Uint8Array["toBase64"]>;
+expectTypeOf("").toEqualTypeOf<ReturnType<Temporal.Instant["toString"]>>();
+expectTypeOf(0).toEqualTypeOf<ReturnType<Temporal.Duration["total"]>>();
+expectTypeOf("").toEqualTypeOf<ReturnType<Uint8Array["toBase64"]>>();
 
 declare const yearMonth: Temporal.PlainYearMonth;
 declare const monthDay: Temporal.PlainMonthDay;
-yearMonth.toString() satisfies B.IsoYearMonth;
-yearMonth.toJSON() satisfies B.IsoYearMonth;
-monthDay.toString() satisfies B.IsoMonthDay;
-monthDay.toJSON() satisfies B.IsoMonthDay;
-// @ts-expect-error options can add a calendar annotation
-yearMonth.toString({ calendarName: "always" }) satisfies B.IsoYearMonth;
+expectTypeOf(yearMonth.toString()).toEqualTypeOf<B.IsoYearMonth>();
+expectTypeOf(yearMonth.toJSON()).toEqualTypeOf<B.IsoYearMonth>();
+expectTypeOf(monthDay.toString()).toEqualTypeOf<B.IsoMonthDay>();
+expectTypeOf(monthDay.toJSON()).toEqualTypeOf<B.IsoMonthDay>();
+// options can add a calendar annotation
+expectTypeOf(yearMonth.toString({ calendarName: "always" })).not.toExtend<B.IsoYearMonth>();
 const instant = Temporal.Now.instant();
-instant.epochMilliseconds satisfies B.EpochMilliseconds & B.SafeInteger;
-instant.epochNanoseconds satisfies B.EpochNanoseconds;
+expectTypeOf(instant.epochMilliseconds).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+expectTypeOf(instant.epochNanoseconds).toEqualTypeOf<B.EpochNanoseconds>();
 const zoned = Temporal.Now.zonedDateTimeISO();
-zoned.epochMilliseconds satisfies B.EpochMilliseconds & B.SafeInteger;
-zoned.epochNanoseconds satisfies B.EpochNanoseconds;
-zoned.timeZoneId satisfies B.TimeZoneId;
-zoned.hoursInDay satisfies B.Hours;
-zoned.offsetNanoseconds satisfies B.Nanoseconds;
-// @ts-expect-error a duration, not an instant
-zoned.offsetNanoseconds satisfies B.EpochNanoseconds;
-// @ts-expect-error a field of the duration, not all of it
-duration.hours satisfies B.Hours;
-// @ts-expect-error a duration, not an instant
-instant.epochNanoseconds satisfies B.BigIntNanoseconds;
+expectTypeOf(zoned.epochMilliseconds).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+expectTypeOf(zoned.epochNanoseconds).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(zoned.timeZoneId).toEqualTypeOf<B.TimeZoneId>();
+expectTypeOf(zoned.hoursInDay).toEqualTypeOf<B.Hours>();
+expectTypeOf(zoned.offsetNanoseconds).toEqualTypeOf<B.Nanoseconds>();
+// a duration, not an instant
+expectTypeOf(zoned.offsetNanoseconds).not.toExtend<B.EpochNanoseconds>();
+// a field of the duration, not all of it
+expectTypeOf(duration.hours).not.toExtend<B.Hours>();
+// a duration, not an instant
+expectTypeOf(instant.epochNanoseconds).not.toExtend<B.BigIntNanoseconds>();
 
-new Float16Array(8).byteLength satisfies B.Bytes;
-new Float16Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Float16Array(8).indexOf(1) satisfies B.SafeInteger;
-new Float16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Float16Array(8).findLastIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
-JSON.rawJSON(raw).rawJSON satisfies B.Json;
+expectTypeOf(new Float16Array(8).byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new Float16Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float16Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float16Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(
+	new Float16Array(8).findLastIndex((item, _index, array) => item > array.length),
+).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(JSON.rawJSON(raw).rawJSON).toEqualTypeOf<B.Json>();

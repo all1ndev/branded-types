@@ -3,6 +3,7 @@
 	"private": true,
 	"description": "Upstream's @types/node and lib files: importing the brand types alone leaves every API plain.",
 	"devDependencies": {
-		"@branded-types/builtins": "workspace:*"
+		"@branded-types/builtins": "workspace:*",
+		"expect-type": "^1.4.0"
 	}
 }

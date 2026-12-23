@@ -27,221 +27,215 @@ import { threadId, type Worker } from "node:worker_threads";
 import type { ZipEntry } from "node:zlib";
 import type { StatementResultingChanges } from "node:sqlite";
 import type * as B from "@branded-types/builtins";
+import { expectTypeOf } from "expect-type";
 
 declare const stats: fs.Stats;
-stats.size satisfies B.Bytes;
-stats.blksize satisfies B.Bytes;
-stats.mode satisfies B.FileMode;
-stats.uid satisfies B.Uid;
-stats.gid satisfies B.Gid;
-stats.atimeMs satisfies B.EpochMilliseconds;
-stats.mtimeMs satisfies B.EpochMilliseconds;
-stats.ctimeMs satisfies B.EpochMilliseconds;
-stats.birthtimeMs satisfies B.EpochMilliseconds;
+expectTypeOf(stats.size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(stats.blksize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(stats.mode).toEqualTypeOf<B.FileMode>();
+expectTypeOf(stats.uid).toEqualTypeOf<B.Uid>();
+expectTypeOf(stats.gid).toEqualTypeOf<B.Gid>();
+expectTypeOf(stats.atimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(stats.mtimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(stats.ctimeMs).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(stats.birthtimeMs).toEqualTypeOf<B.EpochMilliseconds>();
 // Stats built by hand, as memfs or a test fake does, need branded values.
-// @ts-expect-error TS2322: a plain number is not Bytes
-({ ...stats, size: 1 }) satisfies fs.Stats;
+// a plain number is not Bytes
+expectTypeOf({ ...stats, size: 1 }).not.toExtend<fs.Stats>();
 // BigIntStats brands its nanosecond timestamps: no other brand is a bigint, so the rest stays plain.
 declare const bigStats: fs.BigIntStats;
-bigStats.atimeNs satisfies B.EpochNanoseconds;
-bigStats.mtimeNs satisfies B.EpochNanoseconds;
-bigStats.ctimeNs satisfies B.EpochNanoseconds;
-bigStats.birthtimeNs satisfies B.EpochNanoseconds;
-fs.statSync(".", { bigint: true }).mtimeNs satisfies B.EpochNanoseconds;
-// @ts-expect-error
-bigStats.size satisfies B.Bytes;
-// @ts-expect-error an instant, not a duration
-bigStats.mtimeNs satisfies B.BigIntNanoseconds;
+expectTypeOf(bigStats.atimeNs).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(bigStats.mtimeNs).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(bigStats.ctimeNs).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(bigStats.birthtimeNs).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(fs.statSync(".", { bigint: true }).mtimeNs).toEqualTypeOf<B.EpochNanoseconds>();
+expectTypeOf(bigStats.size).not.toExtend<B.Bytes>();
+// an instant, not a duration
+expectTypeOf(bigStats.mtimeNs).not.toExtend<B.BigIntNanoseconds>();
 
 declare const statsFs: fs.StatsFs;
-statsFs.bsize satisfies B.Bytes;
-statsFs.frsize satisfies B.Bytes;
-// @ts-expect-error
-statsFs.blocks satisfies B.Bytes;
+expectTypeOf(statsFs.bsize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(statsFs.frsize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(statsFs.blocks).not.toExtend<B.Bytes>();
 
 declare const address: net.AddressInfo;
-address.address satisfies B.IPv4 | B.IPv6;
-address.port satisfies B.Port;
+expectTypeOf(address.address).toEqualTypeOf<B.IPv4 | B.IPv6>();
+expectTypeOf(address.port).toEqualTypeOf<B.Port>();
 
-import.meta.dirname satisfies B.AbsolutePath;
-import.meta.filename satisfies B.AbsolutePath;
-// @ts-expect-error
-import.meta.url satisfies B.AbsolutePath;
+expectTypeOf(import.meta.dirname).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(import.meta.filename).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(import.meta.url).not.toExtend<B.AbsolutePath>();
 
-performance.timeOrigin satisfies B.EpochMilliseconds;
-globalThis.performance.timeOrigin satisfies B.EpochMilliseconds;
+expectTypeOf(performance.timeOrigin).toEqualTypeOf<B.EpochMilliseconds>();
+expectTypeOf(globalThis.performance.timeOrigin).toEqualTypeOf<B.EpochMilliseconds>();
 declare const entry: PerformanceEntry;
-entry.duration satisfies B.Milliseconds;
+expectTypeOf(entry.duration).toEqualTypeOf<B.Milliseconds>();
 // A mark's start time is whatever its caller passed.
-// @ts-expect-error
-entry.startTime satisfies B.PerformanceTimestamp;
-performance.eventLoopUtilization().idle satisfies B.Milliseconds;
+expectTypeOf(entry.startTime).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(performance.eventLoopUtilization().idle).toEqualTypeOf<B.Milliseconds>();
 
 declare const soa: dns.SoaRecord;
-soa.refresh satisfies B.Seconds;
-soa.retry satisfies B.Seconds;
-soa.expire satisfies B.Seconds;
-soa.minttl satisfies B.Seconds;
-// @ts-expect-error
-soa.serial satisfies B.Seconds;
+expectTypeOf(soa.refresh).toEqualTypeOf<B.Seconds>();
+expectTypeOf(soa.retry).toEqualTypeOf<B.Seconds>();
+expectTypeOf(soa.expire).toEqualTypeOf<B.Seconds>();
+expectTypeOf(soa.minttl).toEqualTypeOf<B.Seconds>();
+expectTypeOf(soa.serial).not.toExtend<B.Seconds>();
 
 declare const certificate: tls.PeerCertificate;
-certificate.fingerprint satisfies B.ColonHexFingerprint;
-certificate.fingerprint256 satisfies B.ColonHexFingerprint;
-certificate.fingerprint512 satisfies B.ColonHexFingerprint;
+expectTypeOf(certificate.fingerprint).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(certificate.fingerprint256).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(certificate.fingerprint512).toEqualTypeOf<B.ColonHexFingerprint>();
 
 declare const changes: StatementResultingChanges;
-changes.lastInsertRowid satisfies B.Integer | bigint;
+expectTypeOf(changes.lastInsertRowid).toEqualTypeOf<B.Integer | bigint>();
 
-util.getCallSites()[0]!.lineNumber satisfies B.OneBased;
+expectTypeOf(util.getCallSites()[0]!.lineNumber).toEqualTypeOf<B.OneBased>();
 
-process.pid satisfies B.Pid;
-process.ppid satisfies B.Pid;
-process.getuid?.() satisfies B.Uid | undefined;
-process.geteuid?.() satisfies B.Uid | undefined;
-process.getgid?.() satisfies B.Gid | undefined;
-process.getegid?.() satisfies B.Gid | undefined;
-process.getgroups?.() satisfies B.Gid[] | undefined;
-// @ts-expect-error a pid isn't a port
-process.pid satisfies B.Port;
-spawn("node").pid satisfies B.Pid | undefined;
-spawnSync("node").pid satisfies B.Pid | 0;
-// @ts-expect-error a failed spawn's pid is 0
-spawnSync("node").pid satisfies B.Pid;
+expectTypeOf(process.pid).toEqualTypeOf<B.Pid>();
+expectTypeOf(process.ppid).toEqualTypeOf<B.Pid>();
+expectTypeOf(process.getuid?.()).toEqualTypeOf<B.Uid | undefined>();
+expectTypeOf(process.geteuid?.()).toEqualTypeOf<B.Uid | undefined>();
+expectTypeOf(process.getgid?.()).toEqualTypeOf<B.Gid | undefined>();
+expectTypeOf(process.getegid?.()).toEqualTypeOf<B.Gid | undefined>();
+expectTypeOf(process.getgroups?.()).toEqualTypeOf<B.Gid[] | undefined>();
+// a pid isn't a port
+expectTypeOf(process.pid).not.toExtend<B.Port>();
+expectTypeOf(spawn("node").pid).toEqualTypeOf<B.Pid | undefined>();
+expectTypeOf(spawnSync("node").pid).toEqualTypeOf<B.Pid | 0>();
+// a failed spawn's pid is 0
+expectTypeOf(spawnSync("node").pid).not.toExtend<B.Pid>();
 declare const nodeResource: PerformanceResourceTiming;
-nodeResource.connectEnd satisfies B.PerformanceTimestamp;
-nodeResource.connectStart satisfies B.PerformanceTimestamp;
-nodeResource.domainLookupEnd satisfies B.PerformanceTimestamp;
-nodeResource.domainLookupStart satisfies B.PerformanceTimestamp;
-nodeResource.fetchStart satisfies B.PerformanceTimestamp;
-nodeResource.redirectEnd satisfies B.PerformanceTimestamp;
-nodeResource.redirectStart satisfies B.PerformanceTimestamp;
-nodeResource.requestStart satisfies B.PerformanceTimestamp;
-nodeResource.responseStart satisfies B.PerformanceTimestamp;
-nodeResource.secureConnectionStart satisfies B.PerformanceTimestamp;
-nodeResource.responseEnd satisfies B.PerformanceTimestamp;
-nodeResource.workerStart satisfies B.PerformanceTimestamp;
-nodeResource.transferSize satisfies B.Bytes;
-nodeResource.encodedBodySize satisfies B.Bytes;
-nodeResource.decodedBodySize satisfies B.Bytes;
-// @ts-expect-error a status code isn't a timestamp
-nodeResource.responseStatus satisfies B.PerformanceTimestamp;
+expectTypeOf(nodeResource.connectEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.connectStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.domainLookupEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.domainLookupStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.fetchStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.redirectEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.redirectStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.requestStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.responseStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.secureConnectionStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.responseEnd).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.workerStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(nodeResource.transferSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(nodeResource.encodedBodySize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(nodeResource.decodedBodySize).toEqualTypeOf<B.Bytes>();
+// a status code isn't a timestamp
+expectTypeOf(nodeResource.responseStatus).not.toExtend<B.PerformanceTimestamp>();
 declare const x509: crypto.X509Certificate;
-x509.fingerprint satisfies B.ColonHexFingerprint;
-x509.fingerprint256 satisfies B.ColonHexFingerprint;
-x509.fingerprint512 satisfies B.ColonHexFingerprint;
-crypto.createSecretKey(Buffer.alloc(32)).symmetricKeySize satisfies B.Bytes | undefined;
+expectTypeOf(x509.fingerprint).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(x509.fingerprint256).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(x509.fingerprint512).toEqualTypeOf<B.ColonHexFingerprint>();
+expectTypeOf(crypto.createSecretKey(Buffer.alloc(32)).symmetricKeySize).toEqualTypeOf<B.Bytes | undefined>();
 declare const socket: net.Socket;
-socket.bytesRead satisfies B.Bytes;
-socket.remotePort satisfies B.Port | undefined;
-socket.timeout satisfies B.Milliseconds | undefined;
-// @ts-expect-error undefined until setTimeout()
-socket.timeout satisfies B.Milliseconds;
-socket.remoteAddress satisfies B.IPv4 | B.IPv6 | undefined;
-socket.localAddress satisfies B.IPv4 | B.IPv6 | undefined;
-socket.localPort satisfies B.Port | undefined;
-new net.SocketAddress({ address: "127.0.0.1", port: 80 }).port satisfies B.Port;
+expectTypeOf(socket.bytesRead).toEqualTypeOf<B.Bytes>();
+expectTypeOf(socket.remotePort).toEqualTypeOf<B.Port | undefined>();
+expectTypeOf(socket.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+// undefined until setTimeout()
+expectTypeOf(socket.timeout).not.toExtend<B.Milliseconds>();
+expectTypeOf(socket.remoteAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
+expectTypeOf(socket.localAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
+expectTypeOf(socket.localPort).toEqualTypeOf<B.Port | undefined>();
+expectTypeOf(new net.SocketAddress({ address: "127.0.0.1", port: 80 }).port).toEqualTypeOf<B.Port>();
 declare const rinfo: dgram.RemoteInfo;
-rinfo.size satisfies B.Bytes;
-rinfo.port satisfies B.Port;
+expectTypeOf(rinfo.size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(rinfo.port).toEqualTypeOf<B.Port>();
 declare const srv: dns.SrvRecord;
-srv.port satisfies B.Port;
+expectTypeOf(srv.port).toEqualTypeOf<B.Port>();
 declare const readStream: fs.ReadStream;
-readStream.bytesRead satisfies B.Bytes;
+expectTypeOf(readStream.bytesRead).toEqualTypeOf<B.Bytes>();
 declare const handle: fsp.FileHandle;
-handle.fd satisfies B.FileDescriptor;
+expectTypeOf(handle.fd).toEqualTypeOf<B.FileDescriptor>();
 declare const utf8Stream: fs.Utf8Stream;
-utf8Stream.fd satisfies B.FileDescriptor | -1;
-// @ts-expect-error -1 until an asynchronous stream has opened its file
-utf8Stream.fd satisfies B.FileDescriptor;
+expectTypeOf(utf8Stream.fd).toEqualTypeOf<B.FileDescriptor | -1>();
+// -1 until an asynchronous stream has opened its file
+expectTypeOf(utf8Stream.fd).not.toExtend<B.FileDescriptor>();
 declare const session: http2.Http2Session;
-session.localSettings.initialWindowSize satisfies B.Bytes | undefined;
-session.remoteSettings.maxFrameSize satisfies B.Bytes | undefined;
-session.state.effectiveLocalWindowSize satisfies B.Bytes | undefined;
-session.state.effectiveRecvDataLength satisfies B.Bytes | undefined;
-session.state.localWindowSize satisfies B.Bytes | undefined;
-session.state.remoteWindowSize satisfies B.Bytes | undefined;
-session.state.deflateDynamicTableSize satisfies B.Bytes | undefined;
-session.state.inflateDynamicTableSize satisfies B.Bytes | undefined;
-session.state.nextStreamID satisfies B.Http2StreamId | undefined;
-session.state.lastProcStreamID satisfies B.Http2StreamId | undefined;
-// @ts-expect-error a count of frames
-session.state.outboundQueueSize satisfies B.Http2StreamId | undefined;
+expectTypeOf(session.localSettings.initialWindowSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.remoteSettings.maxFrameSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.effectiveLocalWindowSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.effectiveRecvDataLength).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.localWindowSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.remoteWindowSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.deflateDynamicTableSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.inflateDynamicTableSize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(session.state.nextStreamID).toEqualTypeOf<B.Http2StreamId | undefined>();
+expectTypeOf(session.state.lastProcStreamID).toEqualTypeOf<B.Http2StreamId | undefined>();
+// a count of frames
+expectTypeOf(session.state.outboundQueueSize).not.toExtend<B.Http2StreamId | undefined>();
 declare const http2Stream: http2.Http2Stream;
-http2Stream.id satisfies B.Http2StreamId | undefined;
-// @ts-expect-error undefined until the stream has its identifier
-http2Stream.id satisfies B.Http2StreamId;
-performance.nodeTiming.nodeStart satisfies B.PerformanceTimestamp;
-performance.nodeTiming.v8Start satisfies B.PerformanceTimestamp;
-performance.nodeTiming.environment satisfies B.PerformanceTimestamp;
-performance.nodeTiming.bootstrapComplete satisfies B.PerformanceTimestamp;
-performance.nodeTiming.idleTime satisfies B.Milliseconds;
-performance.nodeTiming.loopStart satisfies B.PerformanceTimestamp | -1;
-performance.nodeTiming.loopExit satisfies B.PerformanceTimestamp | -1;
-// @ts-expect-error -1 until the event loop has started
-performance.nodeTiming.loopStart satisfies B.PerformanceTimestamp;
-performance.nodeTiming.uvMetricsInfo.loopCount satisfies B.Integer;
-performance.nodeTiming.uvMetricsInfo.events satisfies B.Integer;
-performance.nodeTiming.uvMetricsInfo.eventsWaiting satisfies B.Integer;
-createHistogram().count satisfies B.Integer;
-monitorEventLoopDelay().count satisfies B.Integer;
-// @ts-expect-error a bigint has no Integer brand
-createHistogram().countBigInt satisfies B.Integer;
-new Blob(["a"]).size satisfies B.Bytes;
-new URL("https://a").origin satisfies B.Origin | "null";
-new Event("a").timeStamp satisfies B.PerformanceTimestamp;
-// @ts-expect-error a reading of the performance clock, not of the wall clock
-new Event("a").timeStamp satisfies B.EpochMilliseconds;
+expectTypeOf(http2Stream.id).toEqualTypeOf<B.Http2StreamId | undefined>();
+// undefined until the stream has its identifier
+expectTypeOf(http2Stream.id).not.toExtend<B.Http2StreamId>();
+expectTypeOf(performance.nodeTiming.nodeStart).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.nodeTiming.v8Start).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.nodeTiming.environment).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.nodeTiming.bootstrapComplete).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(performance.nodeTiming.idleTime).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(performance.nodeTiming.loopStart).toEqualTypeOf<B.PerformanceTimestamp | -1>();
+expectTypeOf(performance.nodeTiming.loopExit).toEqualTypeOf<B.PerformanceTimestamp | -1>();
+// -1 until the event loop has started
+expectTypeOf(performance.nodeTiming.loopStart).not.toExtend<B.PerformanceTimestamp>();
+expectTypeOf(performance.nodeTiming.uvMetricsInfo.loopCount).toEqualTypeOf<B.Integer>();
+expectTypeOf(performance.nodeTiming.uvMetricsInfo.events).toEqualTypeOf<B.Integer>();
+expectTypeOf(performance.nodeTiming.uvMetricsInfo.eventsWaiting).toEqualTypeOf<B.Integer>();
+expectTypeOf(createHistogram().count).toEqualTypeOf<B.Integer>();
+expectTypeOf(monitorEventLoopDelay().count).toEqualTypeOf<B.Integer>();
+// a bigint has no Integer brand
+expectTypeOf(createHistogram().countBigInt).not.toExtend<B.Integer>();
+expectTypeOf(new Blob(["a"]).size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new URL("https://a").origin).toEqualTypeOf<B.Origin | "null">();
+expectTypeOf(new Event("a").timeStamp).toEqualTypeOf<B.PerformanceTimestamp>();
+// a reading of the performance clock, not of the wall clock
+expectTypeOf(new Event("a").timeStamp).not.toExtend<B.EpochMilliseconds>();
 
 declare const dropped: net.DropArgument;
-dropped.localAddress satisfies B.IPv4 | B.IPv6 | undefined;
-dropped.remoteAddress satisfies B.IPv4 | B.IPv6 | undefined;
-dropped.localPort satisfies B.Port | undefined;
-dropped.remotePort satisfies B.Port | undefined;
-// @ts-expect-error "IPv4" or "IPv6", not an address
-dropped.remoteFamily satisfies B.IPv4 | B.IPv6 | undefined;
+expectTypeOf(dropped.localAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
+expectTypeOf(dropped.remoteAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
+expectTypeOf(dropped.localPort).toEqualTypeOf<B.Port | undefined>();
+expectTypeOf(dropped.remotePort).toEqualTypeOf<B.Port | undefined>();
+// "IPv4" or "IPv6", not an address
+expectTypeOf(dropped.remoteFamily).not.toExtend<B.IPv4 | B.IPv6 | undefined>();
 
 declare const zipEntry: ZipEntry;
-zipEntry.size satisfies B.Bytes;
-zipEntry.compressedSize satisfies B.Bytes;
-zipEntry.mode satisfies B.FileMode;
-// @ts-expect-error a checksum
-zipEntry.crc32 satisfies B.Bytes;
+expectTypeOf(zipEntry.size).toEqualTypeOf<B.Bytes>();
+expectTypeOf(zipEntry.compressedSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(zipEntry.mode).toEqualTypeOf<B.FileMode>();
+// a checksum
+expectTypeOf(zipEntry.crc32).not.toExtend<B.Bytes>();
 declare const quicSession: QuicSession;
-quicSession.maxDatagramSize satisfies B.Bytes;
+expectTypeOf(quicSession.maxDatagramSize).toEqualTypeOf<B.Bytes>();
 declare const realProvider: RealFSProvider;
-realProvider.rootPath satisfies B.AbsolutePath;
+expectTypeOf(realProvider.rootPath).toEqualTypeOf<B.AbsolutePath>();
 declare const broadcast: Broadcast;
 declare const share: Share;
 declare const syncShare: SyncShare;
-broadcast.consumerCount satisfies B.Integer;
-share.consumerCount satisfies B.Integer;
-syncShare.consumerCount satisfies B.Integer;
+expectTypeOf(broadcast.consumerCount).toEqualTypeOf<B.Integer>();
+expectTypeOf(share.consumerCount).toEqualTypeOf<B.Integer>();
+expectTypeOf(syncShare.consumerCount).toEqualTypeOf<B.Integer>();
 
 const emitterResource = new EventEmitterAsyncResource({ name: "a" });
-emitterResource.asyncId satisfies B.AsyncId;
-emitterResource.triggerAsyncId satisfies B.AsyncId;
-process.release.sourceUrl satisfies B.AbsoluteUrl | undefined;
-process.release.headersUrl satisfies B.AbsoluteUrl | undefined;
-process.release.libUrl satisfies B.AbsoluteUrl | undefined;
-// @ts-expect-error
-process.release.name satisfies B.AbsoluteUrl;
+expectTypeOf(emitterResource.asyncId).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(emitterResource.triggerAsyncId).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(process.release.sourceUrl).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+expectTypeOf(process.release.headersUrl).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+expectTypeOf(process.release.libUrl).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+expectTypeOf(process.release.name).not.toExtend<B.AbsoluteUrl>();
 
 declare const testContext: TestContext;
 declare const suiteContext: SuiteContext;
-testContext.filePath satisfies B.AbsolutePath | undefined;
-suiteContext.filePath satisfies B.AbsolutePath | undefined;
-// @ts-expect-error the caller's string
-testContext.name satisfies B.AbsolutePath;
+expectTypeOf(testContext.filePath).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(suiteContext.filePath).toEqualTypeOf<B.AbsolutePath | undefined>();
+// the caller's string
+expectTypeOf(testContext.name).not.toExtend<B.AbsolutePath>();
 declare const testStart: EventData.TestStart;
-testStart.line satisfies B.OneBased | undefined;
-testStart.column satisfies B.OneBased | undefined;
-// @ts-expect-error
-testStart.nesting satisfies B.OneBased;
-testStart.testId satisfies B.TestId;
-testStart.parentId satisfies B.TestId | undefined;
-// @ts-expect-error undefined for a top-level test
-testStart.parentId satisfies B.TestId;
+expectTypeOf(testStart.line).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(testStart.column).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(testStart.nesting).not.toExtend<B.OneBased>();
+expectTypeOf(testStart.testId).toEqualTypeOf<B.TestId>();
+expectTypeOf(testStart.parentId).toEqualTypeOf<B.TestId | undefined>();
+// undefined for a top-level test
+expectTypeOf(testStart.parentId).not.toExtend<B.TestId>();
 declare const testEvents:
 	| EventData.TestComplete
 	| EventData.TestDequeue
@@ -249,65 +243,63 @@ declare const testEvents:
 	| EventData.TestFail
 	| EventData.TestLog
 	| EventData.TestPass;
-testEvents.testId satisfies B.TestId;
-testEvents.parentId satisfies B.TestId | undefined;
-// @ts-expect-error the pool's slot for the test file, not a test's id
-testContext.workerId satisfies B.TestId | undefined;
+expectTypeOf(testEvents.testId).toEqualTypeOf<B.TestId>();
+expectTypeOf(testEvents.parentId).toEqualTypeOf<B.TestId | undefined>();
+// the pool's slot for the test file, not a test's id
+expectTypeOf(testContext.workerId).not.toExtend<B.TestId | undefined>();
 declare const testPlan: EventData.TestPlan;
-testPlan.count satisfies B.Integer;
-testPlan.line satisfies B.OneBased | undefined;
+expectTypeOf(testPlan.count).toEqualTypeOf<B.Integer>();
+expectTypeOf(testPlan.line).toEqualTypeOf<B.OneBased | undefined>();
 declare const testSummary: EventData.TestSummary;
-testSummary.duration_ms satisfies B.Milliseconds;
-testSummary.file satisfies B.AbsolutePath | undefined;
-// @ts-expect-error undefined for a whole run's summary
-testSummary.file satisfies B.AbsolutePath;
-testSummary.counts.tests satisfies B.SafeInteger;
-testSummary.counts.topLevel satisfies B.SafeInteger;
-testStart.file satisfies B.AbsolutePath | undefined;
-testStart.entryFile satisfies B.AbsolutePath | undefined;
+expectTypeOf(testSummary.duration_ms).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(testSummary.file).toEqualTypeOf<B.AbsolutePath | undefined>();
+// undefined for a whole run's summary
+expectTypeOf(testSummary.file).not.toExtend<B.AbsolutePath>();
+expectTypeOf(testSummary.counts.tests).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(testSummary.counts.topLevel).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(testStart.file).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(testStart.entryFile).toEqualTypeOf<B.AbsolutePath | undefined>();
 declare const testOutput: EventData.TestStdout | EventData.TestStderr;
-// @ts-expect-error the file as the runner was given it, which can be relative
-testOutput.file satisfies B.AbsolutePath;
+// the file as the runner was given it, which can be relative
+expectTypeOf(testOutput.file).not.toExtend<B.AbsolutePath>();
 declare const testDone: EventData.TestComplete | EventData.TestFail | EventData.TestPass;
-testDone.details.duration_ms satisfies B.Milliseconds;
+expectTypeOf(testDone.details.duration_ms).toEqualTypeOf<B.Milliseconds>();
 declare const testPass: EventData.TestPass;
-testPass.details.passed_on_attempt satisfies number | undefined;
-// @ts-expect-error a count of attempts
-testPass.details.passed_on_attempt satisfies B.SafeInteger | undefined;
+expectTypeOf(testPass.details.passed_on_attempt).toEqualTypeOf<number | undefined>();
+// a count of attempts
+expectTypeOf(testPass.details.passed_on_attempt).not.toExtend<B.SafeInteger | undefined>();
 declare const testFail: EventData.TestFail;
-testFail.details.error satisfies EventData.Error;
+expectTypeOf(testFail.details.error).toEqualTypeOf<EventData.Error>();
 declare const testCoverage: EventData.TestCoverage;
 const { files: coveredFiles, totals: coverageTotals } = testCoverage.summary;
-testCoverage.summary.workingDirectory satisfies B.AbsolutePath;
-coverageTotals.totalLineCount satisfies B.SafeInteger;
-coverageTotals.coveredFunctionCount satisfies B.SafeInteger;
-// @ts-expect-error a percentage
-coverageTotals.coveredLinePercent satisfies B.SafeInteger;
-coveredFiles[0]?.path satisfies B.AbsolutePath | undefined;
-coveredFiles[0]?.coveredBranchCount satisfies B.SafeInteger | undefined;
-coveredFiles[0]?.lines[0]?.line satisfies B.OneBased | undefined;
-coveredFiles[0]?.branches[0]?.count satisfies B.SafeInteger | undefined;
-coveredFiles[0]?.functions[0]?.line satisfies B.OneBased | undefined;
-// @ts-expect-error the caller's threshold, a percentage
-testCoverage.summary.thresholds.line satisfies B.OneBased;
+expectTypeOf(testCoverage.summary.workingDirectory).toEqualTypeOf<B.AbsolutePath>();
+expectTypeOf(coverageTotals.totalLineCount).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(coverageTotals.coveredFunctionCount).toEqualTypeOf<B.SafeInteger>();
+// a percentage
+expectTypeOf(coverageTotals.coveredLinePercent).not.toExtend<B.SafeInteger>();
+expectTypeOf(coveredFiles[0]?.path).toEqualTypeOf<B.AbsolutePath | undefined>();
+expectTypeOf(coveredFiles[0]?.coveredBranchCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(coveredFiles[0]?.lines[0]?.line).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(coveredFiles[0]?.branches[0]?.count).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(coveredFiles[0]?.functions[0]?.line).toEqualTypeOf<B.OneBased | undefined>();
+// the caller's threshold, a percentage
+expectTypeOf(testCoverage.summary.thresholds.line).not.toExtend<B.OneBased>();
 
-maxHeaderSize satisfies B.Bytes;
-http.maxHeaderSize satisfies B.Bytes;
+expectTypeOf(maxHeaderSize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(http.maxHeaderSize).toEqualTypeOf<B.Bytes>();
 
-navigator.language satisfies B.LanguageTag;
-navigator.languages satisfies readonly B.LanguageTag[];
-// @ts-expect-error
-navigator.platform satisfies B.LanguageTag;
+expectTypeOf(navigator.language).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.LanguageTag[]>();
+expectTypeOf(navigator.platform).not.toExtend<B.LanguageTag>();
 
-threadId satisfies B.ThreadId;
+expectTypeOf(threadId).toEqualTypeOf<B.ThreadId>();
 declare const thread: Worker;
-thread.threadId satisfies B.ThreadId | -1;
-// @ts-expect-error -1 once the thread has exited
-thread.threadId satisfies B.ThreadId;
-// @ts-expect-error a thread's id isn't a process's
-threadId satisfies B.Pid;
+expectTypeOf(thread.threadId).toEqualTypeOf<B.ThreadId | -1>();
+// -1 once the thread has exited
+expectTypeOf(thread.threadId).not.toExtend<B.ThreadId>();
+// a thread's id isn't a process's
+expectTypeOf(threadId).not.toExtend<B.Pid>();
 declare const clusterWorker: cluster.Worker;
-clusterWorker.id satisfies B.ClusterWorkerId;
-// @ts-expect-error
-clusterWorker.id satisfies B.ThreadId;
-clusterWorker.process.pid satisfies B.Pid | undefined;
+expectTypeOf(clusterWorker.id).toEqualTypeOf<B.ClusterWorkerId>();
+expectTypeOf(clusterWorker.id).not.toExtend<B.ThreadId>();
+expectTypeOf(clusterWorker.process.pid).toEqualTypeOf<B.Pid | undefined>();

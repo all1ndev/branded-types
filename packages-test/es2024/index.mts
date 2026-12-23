@@ -1,271 +1,263 @@
 // The lib copies for es2024 on their own: no DOM, no @types/node.
 import type * as B from "@branded-types/builtins";
+import { expectTypeOf } from "expect-type";
 
 declare const raw: string;
 // NaN for an invalid date.
 type TimeValue = B.ValidEpochMilliseconds | B.NaN;
 
-Date.now() satisfies B.ValidEpochMilliseconds;
-Date.now() satisfies B.EpochMilliseconds & B.SafeInteger;
-Date.parse(raw) satisfies TimeValue;
-// @ts-expect-error NaN for an unparsable string
-Date.parse(raw) satisfies B.EpochMilliseconds;
-Date.UTC(2026, 0) satisfies TimeValue;
-new Date().getTime() satisfies TimeValue;
-new Date().valueOf() satisfies TimeValue;
+expectTypeOf(Date.now()).toEqualTypeOf<B.ValidEpochMilliseconds>();
+expectTypeOf(Date.now()).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+expectTypeOf(Date.parse(raw)).toEqualTypeOf<TimeValue>();
+// NaN for an unparsable string
+expectTypeOf(Date.parse(raw)).not.toExtend<B.EpochMilliseconds>();
+expectTypeOf(Date.UTC(2026, 0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(new Date().getTime()).toEqualTypeOf<TimeValue>();
+expectTypeOf(new Date().valueOf()).toEqualTypeOf<TimeValue>();
 const parsed = Date.parse(raw);
-if (!Number.isNaN(parsed)) parsed satisfies B.EpochMilliseconds & B.SafeInteger;
-else parsed satisfies B.NaN;
-if (!isNaN(parsed)) parsed satisfies B.EpochMilliseconds & B.SafeInteger;
-if (Number.isFinite(parsed)) parsed satisfies B.EpochMilliseconds & B.SafeInteger;
-Number.NaN satisfies B.NaN;
-NaN satisfies B.NaN;
+if (!Number.isNaN(parsed)) expectTypeOf(parsed).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+else expectTypeOf(parsed).toEqualTypeOf<B.NaN>();
+if (!isNaN(parsed)) expectTypeOf(parsed).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+if (Number.isFinite(parsed)) expectTypeOf(parsed).toExtend<B.EpochMilliseconds & B.SafeInteger>();
+expectTypeOf(Number.NaN).toEqualTypeOf<B.NaN>();
+expectTypeOf(NaN).toEqualTypeOf<B.NaN>();
 declare const plain: number;
-// @ts-expect-error a plain number may or may not be NaN
-plain satisfies B.NaN;
-if (Number.isNaN(plain)) plain satisfies B.NaN;
-JSON.stringify({ a: 1 }) satisfies B.Json;
-JSON.stringify({ a: 1 }, null, 2) satisfies B.Json;
-JSON.stringify({ a: 1 }, ["a"]) satisfies B.Json;
-encodeURIComponent(raw) satisfies B.EncodedUriComponent;
-encodeURI(raw) satisfies B.EncodedUri;
-decodeURIComponent(encodeURIComponent(raw)) satisfies string;
-// @ts-expect-error
-encodeURI(raw) satisfies B.EncodedUriComponent;
-// @ts-expect-error
-raw satisfies B.Json;
+// a plain number may or may not be NaN
+expectTypeOf(plain).not.toExtend<B.NaN>();
+if (Number.isNaN(plain)) expectTypeOf(plain).toEqualTypeOf<B.NaN>();
+expectTypeOf(JSON.stringify({ a: 1 })).toEqualTypeOf<B.Json>();
+expectTypeOf(JSON.stringify({ a: 1 }, null, 2)).toEqualTypeOf<B.Json>();
+expectTypeOf(JSON.stringify({ a: 1 }, ["a"])).toEqualTypeOf<B.Json>();
+expectTypeOf(encodeURIComponent(raw)).toEqualTypeOf<B.EncodedUriComponent>();
+expectTypeOf(encodeURI(raw)).toEqualTypeOf<B.EncodedUri>();
+expectTypeOf(decodeURIComponent(encodeURIComponent(raw))).toEqualTypeOf<string>();
+expectTypeOf(encodeURI(raw)).not.toExtend<B.EncodedUriComponent>();
+expectTypeOf(raw).not.toExtend<B.Json>();
 // @ts-expect-error TS2304: no host APIs are declared
 btoa(raw);
 
-new Date().toISOString() satisfies B.IsoUtcString;
-new Date().toJSON() satisfies B.IsoUtcString | null;
-// @ts-expect-error null for an invalid date
-new Date().toJSON() satisfies B.IsoUtcString;
-raw.normalize() satisfies B.NfcString;
-raw.normalize("NFC") satisfies B.NfcString;
-raw.normalize("NFD") satisfies B.NfdString;
-raw.normalize("NFKC") satisfies B.NfkcString;
-raw.normalize("NFKD") satisfies B.NfkdString;
-// @ts-expect-error
-raw.normalize("NFD") satisfies B.NfcString;
+expectTypeOf(new Date().toISOString()).toEqualTypeOf<B.IsoUtcString>();
+expectTypeOf(new Date().toJSON()).toEqualTypeOf<B.IsoUtcString | null>();
+// null for an invalid date
+expectTypeOf(new Date().toJSON()).not.toExtend<B.IsoUtcString>();
+expectTypeOf(raw.normalize()).toEqualTypeOf<B.NfcString>();
+expectTypeOf(raw.normalize("NFC")).toEqualTypeOf<B.NfcString>();
+expectTypeOf(raw.normalize("NFD")).toEqualTypeOf<B.NfdString>();
+expectTypeOf(raw.normalize("NFKC")).toEqualTypeOf<B.NfkcString>();
+expectTypeOf(raw.normalize("NFKD")).toEqualTypeOf<B.NfkdString>();
+expectTypeOf(raw.normalize("NFD")).not.toExtend<B.NfcString>();
 
 declare const value: unknown;
 if (Number.isSafeInteger(value)) {
-	value satisfies B.SafeInteger;
+	expectTypeOf(value).toEqualTypeOf<B.SafeInteger>();
 	// Brands stack: a SafeInteger is also an Integer and Finite.
-	value satisfies B.Integer;
-	value satisfies B.Finite;
+	expectTypeOf(value).toExtend<B.Integer>();
+	expectTypeOf(value).toExtend<B.Finite>();
 }
 if (Number.isInteger(value)) {
-	value satisfies B.Integer;
-	// @ts-expect-error an Integer is not necessarily safe
-	value satisfies B.SafeInteger;
+	expectTypeOf(value).toEqualTypeOf<B.Integer>();
+	// an Integer is not necessarily safe
+	expectTypeOf(value).not.toExtend<B.SafeInteger>();
 }
 if (Number.isFinite(value)) {
-	// @ts-expect-error a Finite number is not necessarily an Integer
-	value satisfies B.Integer;
+	// a Finite number is not necessarily an Integer
+	expectTypeOf(value).not.toExtend<B.Integer>();
 }
 
-new Date().getTimezoneOffset() satisfies B.Minutes | B.NaN;
-// @ts-expect-error NaN for an invalid date
-new Date().getTimezoneOffset() satisfies B.Minutes;
-raw.toWellFormed() satisfies B.WellFormedString;
+expectTypeOf(new Date().getTimezoneOffset()).toEqualTypeOf<B.Minutes | B.NaN>();
+// NaN for an invalid date
+expectTypeOf(new Date().getTimezoneOffset()).not.toExtend<B.Minutes>();
+expectTypeOf(raw.toWellFormed()).toEqualTypeOf<B.WellFormedString>();
 if (raw.isWellFormed()) {
-	raw satisfies B.WellFormedString;
+	expectTypeOf(raw).toEqualTypeOf<B.WellFormedString>();
 }
-// @ts-expect-error
-raw satisfies B.WellFormedString;
+expectTypeOf(raw).not.toExtend<B.WellFormedString>();
 
 declare const finite: B.Finite;
 declare const num: number;
-Math.floor(finite) satisfies B.Integer;
-Math.ceil(finite) satisfies B.Integer;
-Math.round(finite) satisfies B.Integer;
-Math.trunc(finite) satisfies B.Integer;
-// @ts-expect-error Math.floor(Infinity) is Infinity
-Math.floor(num) satisfies B.Integer;
+expectTypeOf(Math.floor(finite)).toEqualTypeOf<B.Integer>();
+expectTypeOf(Math.ceil(finite)).toEqualTypeOf<B.Integer>();
+expectTypeOf(Math.round(finite)).toEqualTypeOf<B.Integer>();
+expectTypeOf(Math.trunc(finite)).toEqualTypeOf<B.Integer>();
+// Math.floor(Infinity) is Infinity
+expectTypeOf(Math.floor(num)).not.toExtend<B.Integer>();
 // An `any` argument fits a Finite parameter as it fits any other, so it isn't taken for one.
 declare const anyNumber: any;
-Math.floor(anyNumber) satisfies number;
-// @ts-expect-error
-Math.floor(anyNumber) satisfies B.Integer;
-// @ts-expect-error
-Math.sign(anyNumber) satisfies B.Integer;
+expectTypeOf(Math.floor(anyNumber)).toEqualTypeOf<number>();
+expectTypeOf(Math.floor(anyNumber)).not.toExtend<B.Integer>();
+expectTypeOf(Math.sign(anyNumber)).not.toExtend<B.Integer>();
 // Passed as a value, the original signature applies.
-[num].map(Math.round) satisfies number[];
-Array.from([num], Math.trunc) satisfies number[];
+expectTypeOf([num].map(Math.round)).toEqualTypeOf<number[]>();
+expectTypeOf(Array.from([num], Math.trunc)).toEqualTypeOf<number[]>();
 
 declare const date: Date;
-// @ts-expect-error "Invalid Date" for an invalid date
-date.toUTCString() satisfies B.HttpDate;
+// "Invalid Date" for an invalid date
+expectTypeOf(date.toUTCString()).not.toExtend<B.HttpDate>();
 const utc = date.toUTCString();
-if (utc !== "Invalid Date") utc satisfies B.HttpDate;
+if (utc !== "Invalid Date") expectTypeOf(utc).toEqualTypeOf<B.HttpDate>();
 const time = date.getTime();
-if (Number.isSafeInteger(time)) time satisfies ReturnType<typeof Date.now>;
-// @ts-expect-error NaN for an invalid date
-time satisfies B.EpochMilliseconds;
-date.setTime(0) satisfies TimeValue;
-date.setMilliseconds(0) satisfies TimeValue;
-date.setUTCMilliseconds(0) satisfies TimeValue;
-date.setSeconds(0, 0) satisfies TimeValue;
-date.setUTCSeconds(0) satisfies TimeValue;
-date.setMinutes(0) satisfies TimeValue;
-date.setUTCMinutes(0, 0, 0) satisfies TimeValue;
-date.setHours(0) satisfies TimeValue;
-date.setUTCHours(0, 0, 0, 0) satisfies TimeValue;
-date.setDate(1) satisfies TimeValue;
-date.setUTCDate(1) satisfies TimeValue;
-date.setMonth(0) satisfies TimeValue;
-date.setUTCMonth(0, 1) satisfies TimeValue;
-date.setFullYear(2026) satisfies TimeValue;
-date.setUTCFullYear(2026, 0, 1) satisfies TimeValue;
-// @ts-expect-error
-date.toString() satisfies B.HttpDate;
+if (Number.isSafeInteger(time)) expectTypeOf(time).toEqualTypeOf<ReturnType<typeof Date.now>>();
+// NaN for an invalid date
+expectTypeOf(time).not.toExtend<B.EpochMilliseconds>();
+expectTypeOf(date.setTime(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setMilliseconds(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCMilliseconds(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setSeconds(0, 0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCSeconds(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setMinutes(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCMinutes(0, 0, 0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setHours(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCHours(0, 0, 0, 0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setDate(1)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCDate(1)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setMonth(0)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCMonth(0, 1)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setFullYear(2026)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.setUTCFullYear(2026, 0, 1)).toEqualTypeOf<TimeValue>();
+expectTypeOf(date.toString()).not.toExtend<B.HttpDate>();
 
-Math.clz32(num) satisfies B.SafeInteger;
-Math.imul(num, num) satisfies B.SafeInteger;
+expectTypeOf(Math.clz32(num)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(Math.imul(num, num)).toEqualTypeOf<B.SafeInteger>();
 declare const view: DataView;
-view.getInt8(0) satisfies B.SafeInteger;
-view.getInt16(0) satisfies B.SafeInteger;
-view.getInt32(0, true) satisfies B.SafeInteger;
-view.getUint8(0) satisfies B.SafeInteger;
-view.getUint16(0, true) satisfies B.SafeInteger;
-view.getUint32(0) satisfies B.SafeInteger;
-// @ts-expect-error getFloat64 can return NaN
-view.getFloat64(0) satisfies B.Finite;
+expectTypeOf(view.getInt8(0)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getInt16(0)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getInt32(0, true)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint8(0)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint16(0, true)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint32(0)).toEqualTypeOf<B.SafeInteger>();
+// getFloat64 can return NaN
+expectTypeOf(view.getFloat64(0)).not.toExtend<B.Finite>();
 
-Intl.getCanonicalLocales(raw) satisfies B.LanguageTag[];
-Intl.getCanonicalLocales() satisfies B.LanguageTag[];
-new Intl.Locale(raw).toString() satisfies B.LanguageTag;
-// @ts-expect-error
-raw satisfies B.LanguageTag;
-Intl.supportedValuesOf("timeZone") satisfies B.TimeZoneId[];
-new Intl.DateTimeFormat().resolvedOptions().timeZone satisfies B.TimeZoneId;
-new Intl.DateTimeFormat().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.Collator().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.NumberFormat().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.NumberFormat().resolvedOptions().currency satisfies B.CurrencyCode | undefined;
-new Intl.PluralRules().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.RelativeTimeFormat().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.DisplayNames(raw, { type: "region" }).resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.ListFormat().resolvedOptions().locale satisfies B.LanguageTag;
-new Intl.Segmenter().resolvedOptions().locale satisfies B.LanguageTag;
-// @ts-expect-error
-new Intl.NumberFormat().resolvedOptions().numberingSystem satisfies B.LanguageTag;
-Intl.DateTimeFormat.supportedLocalesOf(raw) satisfies B.LanguageTag[];
-Intl.Collator.supportedLocalesOf([raw]) satisfies B.LanguageTag[];
-Intl.NumberFormat.supportedLocalesOf(raw, { style: "currency" }) satisfies B.LanguageTag[];
-Intl.PluralRules.supportedLocalesOf(raw) satisfies B.LanguageTag[];
+expectTypeOf(Intl.getCanonicalLocales(raw)).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.getCanonicalLocales()).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(new Intl.Locale(raw).toString()).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(raw).not.toExtend<B.LanguageTag>();
+expectTypeOf(Intl.supportedValuesOf("timeZone")).toEqualTypeOf<B.TimeZoneId[]>();
+expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().timeZone).toEqualTypeOf<B.TimeZoneId>();
+expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.Collator().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.NumberFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.NumberFormat().resolvedOptions().currency).toEqualTypeOf<B.CurrencyCode | undefined>();
+expectTypeOf(new Intl.PluralRules().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.RelativeTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.DisplayNames(raw, { type: "region" }).resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.ListFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.Segmenter().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.NumberFormat().resolvedOptions().numberingSystem).not.toExtend<B.LanguageTag>();
+expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.Collator.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.NumberFormat.supportedLocalesOf(raw, { style: "currency" })).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.PluralRules.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
 // es2020's overload, which es5's copy can't declare: LocalesArgument is es2020's.
-Intl.Collator.supportedLocalesOf(new Intl.Locale(raw)) satisfies B.LanguageTag[];
-Intl.PluralRules.supportedLocalesOf([new Intl.Locale(raw)]) satisfies B.LanguageTag[];
-Intl.supportedValuesOf("currency") satisfies B.CurrencyCode[];
-// @ts-expect-error
-Intl.supportedValuesOf("unit") satisfies B.CurrencyCode[];
-// @ts-expect-error
-Intl.supportedValuesOf("currency") satisfies B.TimeZoneId[];
+expectTypeOf(Intl.Collator.supportedLocalesOf(new Intl.Locale(raw))).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.PluralRules.supportedLocalesOf([new Intl.Locale(raw)])).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.supportedValuesOf("currency")).toEqualTypeOf<B.CurrencyCode[]>();
+expectTypeOf(Intl.supportedValuesOf("unit")).not.toExtend<B.CurrencyCode[]>();
+expectTypeOf(Intl.supportedValuesOf("currency")).not.toExtend<B.TimeZoneId[]>();
 
 declare const items: number[];
 declare const readonlyItems: readonly string[];
-items.indexOf(1) satisfies B.SafeInteger;
-items.lastIndexOf(1, 2) satisfies B.SafeInteger;
-items.findIndex((item) => item > 1) satisfies B.SafeInteger;
-items.findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-items.push(1, 2) satisfies B.SafeInteger;
-items.unshift(1) satisfies B.SafeInteger;
-readonlyItems.indexOf(raw) satisfies B.SafeInteger;
-readonlyItems.lastIndexOf(raw) satisfies B.SafeInteger;
-readonlyItems.findIndex((item) => item === raw) satisfies B.SafeInteger;
-readonlyItems.findLastIndex((item) => item === raw) satisfies B.SafeInteger;
+expectTypeOf(items.indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(items.lastIndexOf(1, 2)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(items.findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(items.findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(items.push(1, 2)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(items.unshift(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(readonlyItems.indexOf(raw)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(readonlyItems.lastIndexOf(raw)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(readonlyItems.findIndex((item) => item === raw)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(readonlyItems.findLastIndex((item) => item === raw)).toEqualTypeOf<B.SafeInteger>();
 // The typed arrays' own findIndex() and findLastIndex().
-new Int8Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Int8Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint8Array(8).findIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
-new Uint8Array(8).findLastIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
-new Uint8ClampedArray(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint8ClampedArray(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Int16Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Int16Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint16Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint16Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Int32Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Int32Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint32Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Uint32Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Float32Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Float32Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new Float64Array(8).findIndex((item) => item > 1) satisfies B.SafeInteger;
-new Float64Array(8).findLastIndex((item) => item > 1) satisfies B.SafeInteger;
-new BigInt64Array(8).findIndex((item) => item > 1n) satisfies B.SafeInteger;
-new BigInt64Array(8).findLastIndex((item) => item > 1n) satisfies B.SafeInteger;
-new BigUint64Array(8).findIndex((item, _index, array) => item > array.length) satisfies B.SafeInteger;
-new BigUint64Array(8).findLastIndex((item) => item > 1n) satisfies B.SafeInteger;
-new Int8Array(8).indexOf(1) satisfies B.SafeInteger;
-new Int8Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Uint8ClampedArray(8).indexOf(1) satisfies B.SafeInteger;
-new Uint8ClampedArray(8).lastIndexOf(1, 2) satisfies B.SafeInteger;
-new Int16Array(8).indexOf(1) satisfies B.SafeInteger;
-new Int16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Uint16Array(8).indexOf(1) satisfies B.SafeInteger;
-new Uint16Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Int32Array(8).indexOf(1) satisfies B.SafeInteger;
-new Int32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Uint32Array(8).indexOf(1) satisfies B.SafeInteger;
-new Uint32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Float32Array(8).indexOf(1) satisfies B.SafeInteger;
-new Float32Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new Float64Array(8).indexOf(1) satisfies B.SafeInteger;
-new Float64Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-new BigInt64Array(8).indexOf(1n) satisfies B.SafeInteger;
-new BigInt64Array(8).lastIndexOf(1n) satisfies B.SafeInteger;
-new BigUint64Array(8).indexOf(1n) satisfies B.SafeInteger;
-new BigUint64Array(8).lastIndexOf(1n) satisfies B.SafeInteger;
-// @ts-expect-error plain, so that upstream's Buffer, which overrides it, is still a Uint8Array
-new Uint8Array(8).indexOf(1) satisfies B.SafeInteger;
-// @ts-expect-error
-new Uint8Array(8).lastIndexOf(1) satisfies B.SafeInteger;
-raw.indexOf("a") satisfies B.SafeInteger;
-raw.lastIndexOf("a", 1) satisfies B.SafeInteger;
-raw.search(/a/) satisfies B.SafeInteger;
-raw.codePointAt(0) satisfies B.SafeInteger | undefined;
-// @ts-expect-error NaN past the end
-raw.charCodeAt(0) satisfies B.SafeInteger;
-// @ts-expect-error -1 for a missing item
-items.indexOf(1) satisfies B.Uint32;
+expectTypeOf(new Int8Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int8Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint8Array(8).findIndex((item, _index, array) => item > array.length)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(
+	new Uint8Array(8).findLastIndex((item, _index, array) => item > array.length),
+).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint8ClampedArray(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint8ClampedArray(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int16Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int16Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint16Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint16Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int32Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int32Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint32Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint32Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float32Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float32Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float64Array(8).findIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float64Array(8).findLastIndex((item) => item > 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigInt64Array(8).findIndex((item) => item > 1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigInt64Array(8).findLastIndex((item) => item > 1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(
+	new BigUint64Array(8).findIndex((item, _index, array) => item > array.length),
+).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigUint64Array(8).findLastIndex((item) => item > 1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int8Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int8Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint8ClampedArray(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint8ClampedArray(8).lastIndexOf(1, 2)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int16Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int16Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint16Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint16Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int32Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Int32Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint32Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Uint32Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float32Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float32Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float64Array(8).indexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new Float64Array(8).lastIndexOf(1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigInt64Array(8).indexOf(1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigInt64Array(8).lastIndexOf(1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigUint64Array(8).indexOf(1n)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(new BigUint64Array(8).lastIndexOf(1n)).toEqualTypeOf<B.SafeInteger>();
+// plain, so that upstream's Buffer, which overrides it, is still a Uint8Array
+expectTypeOf(new Uint8Array(8).indexOf(1)).not.toExtend<B.SafeInteger>();
+expectTypeOf(new Uint8Array(8).lastIndexOf(1)).not.toExtend<B.SafeInteger>();
+expectTypeOf(raw.indexOf("a")).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(raw.lastIndexOf("a", 1)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(raw.search(/a/)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(raw.codePointAt(0)).toEqualTypeOf<B.SafeInteger | undefined>();
+// NaN past the end
+expectTypeOf(raw.charCodeAt(0)).not.toExtend<B.SafeInteger>();
+// -1 for a missing item
+expectTypeOf(items.indexOf(1)).not.toExtend<B.Uint32>();
 
 // Arrays of branded values can be searched for plain ones.
-Intl.supportedValuesOf("timeZone").includes(raw) satisfies boolean;
-Intl.getCanonicalLocales(raw).indexOf(raw) satisfies B.SafeInteger;
+expectTypeOf(Intl.supportedValuesOf("timeZone").includes(raw)).toEqualTypeOf<boolean>();
+expectTypeOf(Intl.getCanonicalLocales(raw).indexOf(raw)).toEqualTypeOf<B.SafeInteger>();
 declare const integers: readonly B.Integer[];
-integers.lastIndexOf(1.5) satisfies B.SafeInteger;
+expectTypeOf(integers.lastIndexOf(1.5)).toEqualTypeOf<B.SafeInteger>();
 declare const letters: ("a" | "b")[];
 // @ts-expect-error TS2769: unbranded element types stay exact
 letters.includes("c");
 
 // A branded overload replaces the original with the same parameters, so a method reflected through
 // its last overload keeps the brand.
-raw.search.call(raw, /x/) satisfies B.SafeInteger;
-({}) as ReturnType<typeof raw.search> satisfies B.SafeInteger;
+expectTypeOf(raw.search.call(raw, /x/)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf({} as ReturnType<typeof raw.search>).toEqualTypeOf<B.SafeInteger>();
 
-Math.sign(1 as B.Finite) satisfies B.Integer;
-// @ts-expect-error NaN in, NaN out
-Math.sign(0) satisfies B.Integer;
-for (const index of ["a"].keys()) index satisfies B.SafeInteger;
-for (const [index] of (["a"] as readonly string[]).entries()) index satisfies B.SafeInteger;
-/a/.exec(raw)?.index satisfies B.SafeInteger | undefined;
-raw.match(/a/)?.index satisfies B.SafeInteger | undefined;
-for (const match of raw.matchAll(/a/g)) match.index satisfies B.SafeInteger;
+expectTypeOf(Math.sign(1 as B.Finite)).toEqualTypeOf<B.Integer>();
+// NaN in, NaN out
+expectTypeOf(Math.sign(0)).not.toExtend<B.Integer>();
+for (const index of ["a"].keys()) expectTypeOf(index).toEqualTypeOf<B.SafeInteger>();
+for (const [index] of (["a"] as readonly string[]).entries()) expectTypeOf(index).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(/a/.exec(raw)?.index).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(raw.match(/a/)?.index).toEqualTypeOf<B.SafeInteger | undefined>();
+for (const match of raw.matchAll(/a/g)) expectTypeOf(match.index).toEqualTypeOf<B.SafeInteger>();
 declare const matcher: { [Symbol.match](string: string): RegExpMatchArray | null };
-// @ts-expect-error a custom matcher can return anything
-raw.match(matcher)?.index satisfies B.SafeInteger | undefined;
-new ArrayBuffer(8).byteLength satisfies B.Bytes;
-new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength satisfies B.Bytes;
-new SharedArrayBuffer(8).byteLength satisfies B.Bytes;
-new Uint8Array(8).byteLength satisfies B.Bytes;
-new Float64Array(8).byteOffset satisfies B.Bytes;
-new BigInt64Array(8).byteLength satisfies B.Bytes;
-new DataView(new ArrayBuffer(8)).byteOffset satisfies B.Bytes;
+// a custom matcher can return anything
+expectTypeOf(raw.match(matcher)?.index).not.toExtend<B.SafeInteger | undefined>();
+expectTypeOf(new ArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new SharedArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new Uint8Array(8).byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new Float64Array(8).byteOffset).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new BigInt64Array(8).byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new DataView(new ArrayBuffer(8)).byteOffset).toEqualTypeOf<B.Bytes>();
 declare const anyView: ArrayBufferView;
-anyView.byteLength satisfies B.Bytes;
-// @ts-expect-error
-new Uint8Array(8).length satisfies B.Bytes;
+expectTypeOf(anyView.byteLength).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new Uint8Array(8).length).not.toExtend<B.Bytes>();

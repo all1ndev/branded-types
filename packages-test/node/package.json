@@ -4,6 +4,7 @@
 	"description": "The @types/node copy, with the lib copies for es2024.",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
-		"@types/node": "workspace:@branded-types/node@*"
+		"@types/node": "workspace:@branded-types/node@*",
+		"expect-type": "^1.4.0"
 	}
 }
