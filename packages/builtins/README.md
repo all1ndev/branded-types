@@ -6,6 +6,8 @@
 [![test](https://github.com/all1ndev/branded-types/actions/workflows/test.yml/badge.svg)](https://github.com/all1ndev/branded-types/actions/workflows/test.yml)
 [![license](https://img.shields.io/npm/l/@branded-types/builtins)](LICENSE)
 
+> **Before 1.0.** This package is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](#versioning).
+
 To TypeScript, `path.resolve()`, `Date.now()` and `performance.now()` return a plain `string` or `number`, so nothing stops you from mixing them up. This package makes JavaScript, DOM and Node.js built-ins return **branded types** instead, so those mix-ups become compile errors. It ships no runtime code.
 
 ```ts
@@ -25,8 +27,6 @@ isExpired(performance.now()); // ❌ PerformanceTimestamp is a different clock
 ```
 
 In the spirit of [`@total-typescript/ts-reset`](https://github.com/total-typescript/ts-reset), and it works alongside it.
-
-> **Before 1.0.** This package is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](#versioning).
 
 ## Install
 

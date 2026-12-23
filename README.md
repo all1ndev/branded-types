@@ -18,6 +18,9 @@
   <a href="#good-to-know">Good to know</a>
 </p>
 
+> [!WARNING]
+> **Before 1.0.** `@branded-types/builtins` is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. [Versioning](packages/builtins/README.md#versioning) has the details.
+
 To TypeScript, `path.resolve()`, `Date.now()` and `performance.now()` return a plain `string` or `number`, so nothing stops you from mixing them up. These packages make JavaScript, DOM and Node.js built-ins return **branded types** instead, so those mix-ups become compile errors.
 
 ```ts
@@ -46,8 +49,6 @@ error TS2345: Argument of type 'PerformanceTimestamp' is not assignable to param
 - **JavaScript, DOM and Node.js.** Any `lib` from `es5` up, and `@types/node` 26.
 
 In the spirit of [`@total-typescript/ts-reset`](https://github.com/total-typescript/ts-reset), and it works alongside it.
-
-> **Before 1.0.** `@branded-types/builtins` is at `0.x`, so a minor release (`0.9` → `0.10`) can rename or remove brand types. Any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. [Versioning](packages/builtins/README.md#versioning) has the details.
 
 ## More that it catches
 
