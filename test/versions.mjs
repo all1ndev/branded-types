@@ -1,6 +1,6 @@
 // The copies' version rule (scripts/versions.mts), case by case.
 import assert from "node:assert/strict";
-import { copyVersion, familyReference } from "../scripts/versions.mts";
+import { copyVersion } from "../scripts/versions.mts";
 
 // A copy whose package.json on main, and on the branch, is `released`.
 /**
@@ -47,22 +47,4 @@ assert.equal(after({ version: "7.1.1-rc" }, "7.1.1-rc", "a"), "7.1.2");
 
 assert.throws(() => copyVersion({ upstream: "latest", contentHash: "a" }), /latest is not a version/);
 
-// A family of packages released together: the highest version, with the hash only when all agree.
-/** @param {string} version */
-const at = (version, contentHash = "f") => ({ version, contentHash });
-assert.deepEqual(familyReference([at("7.1.7"), at("7.1.7")]), at("7.1.7"));
-// Coming from versions of their own (7.1.10 is above 7.1.9), or one package changed: the hash doesn't
-// count, so the family moves past the highest.
-assert.deepEqual(familyReference([at("7.1.9", "a"), at("7.1.10", "b"), at("7.1.3", "c")]), { version: "7.1.10" });
-assert.deepEqual(familyReference([at("7.1.7"), at("7.1.7", "g")]), { version: "7.1.7" });
-// A package with no release yet, such as a new lib package.
-assert.deepEqual(familyReference([at("7.1.7"), undefined]), { version: "7.1.7" });
-// No package.json anywhere (a shallow checkout's main): no reference.
-assert.equal(familyReference([undefined, undefined]), undefined);
-/** @param {Released[]} released @param {string} contentHash */
-const family = (released, contentHash) =>
-	copyVersion({ upstream: "7.1.1-rc", contentHash, committed: {}, main: () => familyReference(released) });
-assert.equal(family([at("7.1.5", "a"), at("7.1.6", "b")], "x"), "7.1.7");
-assert.equal(family([at("7.1.7"), at("7.1.7")], "f"), "7.1.7");
-assert.equal(family([at("7.1.7"), at("7.1.7")], "g"), "7.1.8");
 console.log("version checks passed");

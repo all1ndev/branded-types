@@ -201,49 +201,49 @@ importers:
         specifier: workspace:@branded-types/node@*
         version: link:packages/node
       '@typescript/lib-dom':
-        specifier: workspace:@branded-types/lib-dom@*
+        specifier: link:packages/lib-dom
         version: link:packages/lib-dom
       '@typescript/lib-es2015':
-        specifier: workspace:@branded-types/lib-es2015@*
+        specifier: link:packages/lib-es2015
         version: link:packages/lib-es2015
       '@typescript/lib-es2016':
-        specifier: workspace:@branded-types/lib-es2016@*
+        specifier: link:packages/lib-es2016
         version: link:packages/lib-es2016
       '@typescript/lib-es2017':
-        specifier: workspace:@branded-types/lib-es2017@*
+        specifier: link:packages/lib-es2017
         version: link:packages/lib-es2017
       '@typescript/lib-es2018':
-        specifier: workspace:@branded-types/lib-es2018@*
+        specifier: link:packages/lib-es2018
         version: link:packages/lib-es2018
       '@typescript/lib-es2020':
-        specifier: workspace:@branded-types/lib-es2020@*
+        specifier: link:packages/lib-es2020
         version: link:packages/lib-es2020
       '@typescript/lib-es2021':
-        specifier: workspace:@branded-types/lib-es2021@*
+        specifier: link:packages/lib-es2021
         version: link:packages/lib-es2021
       '@typescript/lib-es2022':
-        specifier: workspace:@branded-types/lib-es2022@*
+        specifier: link:packages/lib-es2022
         version: link:packages/lib-es2022
       '@typescript/lib-es2023':
-        specifier: workspace:@branded-types/lib-es2023@*
+        specifier: link:packages/lib-es2023
         version: link:packages/lib-es2023
       '@typescript/lib-es2024':
-        specifier: workspace:@branded-types/lib-es2024@*
+        specifier: link:packages/lib-es2024
         version: link:packages/lib-es2024
       '@typescript/lib-es2025':
-        specifier: workspace:@branded-types/lib-es2025@*
+        specifier: link:packages/lib-es2025
         version: link:packages/lib-es2025
       '@typescript/lib-es2026':
-        specifier: workspace:@branded-types/lib-es2026@*
+        specifier: link:packages/lib-es2026
         version: link:packages/lib-es2026
       '@typescript/lib-es5':
-        specifier: workspace:@branded-types/lib-es5@*
+        specifier: link:packages/lib-es5
         version: link:packages/lib-es5
       '@typescript/lib-esnext':
-        specifier: workspace:@branded-types/lib-esnext@*
+        specifier: link:packages/lib-esnext
         version: link:packages/lib-esnext
       '@typescript/lib-webworker':
-        specifier: workspace:@branded-types/lib-webworker@*
+        specifier: link:packages/lib-webworker
         version: link:packages/lib-webworker
       prettier:
         specifier: ^3.9.10
@@ -253,36 +253,6 @@ importers:
         version: 7.1.2
 
   packages/builtins: {}
-
-  packages/lib-dom: {}
-
-  packages/lib-es2015: {}
-
-  packages/lib-es2016: {}
-
-  packages/lib-es2017: {}
-
-  packages/lib-es2018: {}
-
-  packages/lib-es2020: {}
-
-  packages/lib-es2021: {}
-
-  packages/lib-es2022: {}
-
-  packages/lib-es2023: {}
-
-  packages/lib-es2024: {}
-
-  packages/lib-es2025: {}
-
-  packages/lib-es2026: {}
-
-  packages/lib-es5: {}
-
-  packages/lib-esnext: {}
-
-  packages/lib-webworker: {}
 
   packages/node:
     dependencies:

@@ -32,7 +32,7 @@ In the spirit of [`@total-typescript/ts-reset`](https://github.com/total-typescr
 
 This package holds the brand types. The brands themselves come with copies of the declarations you already load, each installed in place of the original:
 
-- [`@branded-types/lib`](../lib/README.md) for JavaScript and the DOM, at your TypeScript's major and minor. It installs every [`@branded-types/lib-*`](../lib-es5/README.md) package, TypeScript's lib files with the brands written in, under the `@typescript/lib-*` name TypeScript loads it by.
+- [`@branded-types/lib`](../lib/README.md) for JavaScript and the DOM, at your TypeScript's major and minor. It installs every [`@branded-types/lib-*`](../../templates/lib-copies/README.md) package, TypeScript's lib files with the brands written in, under the `@typescript/lib-*` name TypeScript loads it by.
 - [`@branded-types/node`](../node/README.md) for Node.js: `@types/node` 26 with the brands written in. Override it so that dependencies get the same copy.
 
 With Node.js, at your Node.js major and TypeScript minor:
@@ -93,7 +93,7 @@ overrides:
     "@types/node": "npm:@branded-types/node@26"
 ```
 
-The [lib copies' README](../lib-es5/README.md#packages) explains why every lib package, though TypeScript loads only those for your `lib`. A library whose published declaration files infer branded types imports them from this package, so it needs it in `dependencies` instead.
+The [lib copies' README](../../templates/lib-copies/README.md#packages) explains why every lib package, though TypeScript loads only those for your `lib`. A library whose published declaration files infer branded types imports them from this package, so it needs it in `dependencies` instead.
 
 ## Setup
 

@@ -30,9 +30,9 @@ jobs:
             # Fails while either can still move within its range (pnpm outdated does go by the alias), so
             # an update that does nothing can't pass for one with nothing to do.
             - run: pnpm outdated --compatible typescript @types-upstream/node
-            # Updates the copies' committed package.json files, and their versions in the lockfile. A new
-            # TypeScript minor can break a table entry: the PR still opens, with the failure, for a fix by
-            # hand.
+            # Updates the copies' committed package.json files (the @types/node copy's and the lib
+            # bundle's), and the @types/node copy's version in the lockfile. A new TypeScript minor can
+            # break a table entry: the PR still opens, with the failure, for a fix by hand.
             - id: generate
               run: pnpm generate
               continue-on-error: true
