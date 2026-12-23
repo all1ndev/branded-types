@@ -169,11 +169,13 @@ The copies replace `@types/node` and TypeScript's lib files for a whole compilat
     - tools that type-check with their own config (`ts-jest`, `vue-tsc`) extend the shared `tsconfig.json`.
 - **A published library's own development.** Use the copies in its build to catch bugs in its code.
 
-**Use with care:** a published library's public API. Returning a brand is fine, since it still fits wherever a plain `string` or `number` does, but declaration files that infer brands import `@branded-types/builtins`, so it goes in `dependencies` (see [Install](#install)).
+**With [`@branded-types/shim`](../shim/README.md):** a published library's public API, parameters included. Spell its types with the shim's (`load(file: AbsolutePath)`), and each is the brand only for users who opt in with `@branded-types/builtins/augment`, and the plain type for everyone else. The shim has no dependencies and no TypeScript peer, so your users install nothing they didn't have.
+
+**Use with care:** returning brands of this package from a published library. A brand still fits wherever a plain `string` or `number` does, but declaration files that infer brands import `@branded-types/builtins`, so it goes in `dependencies` (see [Install](#install)), and its TypeScript peer comes with it: users on an older TypeScript get a peer conflict. The shim's types avoid both.
 
 **Never:**
 
-- **Branded parameters in a published library's API.** Users without the copies can't make a brand except with `as`. Take the plain type and check it at runtime, or export a guard or constructor (below).
+- **Branded parameters of this package in a published library's API.** Users without the copies can't make a brand except with `as`. Use the shim's types, take the plain type and check it at runtime, or export a guard or constructor (below).
 - **Requiring your users to install the copies.** A library can't choose its users' `@types/node` or lib files, and shouldn't try.
 - **A workspace where only some packages load the copies.** Calls between packages break unpredictably. Brand the whole workspace or none of it.
 - **A workspace with more than one installed version of `@branded-types/builtins`.** The brands silently stop matching each other.

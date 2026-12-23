@@ -28,6 +28,7 @@ import type { Checker, Program, Symbol as TsSymbol } from "typescript/sync";
 import type { Entry, Target as TargetName } from "../../../brands/types.mts";
 import type { Declaration } from "./ast.mts";
 import { DocsError, generateDocs } from "./docs.mts";
+import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.mts";
 import { copyVersion } from "./versions.mts";
 
 // A package.json, as far as the generator reads one.
@@ -129,6 +130,10 @@ const targets: Target[] = [
 	},
 ];
 const brandsFile = "packages/builtins/src/index.ts";
+// The brand types with their tags, for the lists of brands each file of a copy returns.
+const brandList = readBrandTypes(root);
+// A file of a copy with its list of the brands it returns appended (see packages-development/scripts/lib/shim.mts).
+const withReturned = (text: string, names = namedBrands(text, brandList)) => text + returnedList(names, brandList);
 
 // Strict: a misspelled flag or target fails, rather than run as if it weren't there (`--frozn` would
 // write the copies it was meant to verify, and an unknown target would generate nothing and pass).
@@ -1289,6 +1294,10 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 	};
 	// The helpers are hand-written, but published with the rest.
 	files.set(target.helpers, fs.readFileSync(path.join(root, target.templates, target.helpers), "utf8"));
+	// The copy loads whole, so its entry lists every brand any of its files returns, helpers included.
+	const types = upstream.types ?? "index.d.ts";
+	const returned = new Set([...files.values()].flatMap((text) => [...namedBrands(text, brandList)]));
+	files.set(types, withReturned(files.get(types), returned));
 	files.set("package.json", versioned(target.out, manifest, upstream.version, files));
 	files.set("README.md", generatedReadme(path.join(target.templates, "README.md")));
 	return { pass, snapshotLines, files };
@@ -1381,7 +1390,8 @@ const libPackages = (
 	const libs = new Map();
 	for (const file of edits.keys()) {
 		const { lib, file: name } = libPackageFile(file);
-		files.set(`${target.folderPrefix}${lib}/${name}`, edited(file, fs.readFileSync(file, "utf8")));
+		// Each lib file loads on its own, so each lists the brands it returns.
+		files.set(`${target.folderPrefix}${lib}/${name}`, withReturned(edited(file, fs.readFileSync(file, "utf8"))));
 		(libs.get(lib) ?? libs.set(lib, []).get(lib)).push(name);
 	}
 	// Every lib package and the bundle release together, at one version (see familyVersion).
@@ -1581,6 +1591,51 @@ const syncDocs = async () => {
 		if (fs.readFileSync(path.join(root, file), "utf8") === text) continue;
 		if (verifying) {
 			console.error(`${file} has a stale table: run pnpm generate`);
+			ok = false;
+		} else fs.writeFileSync(path.join(root, file), text);
+	}
+	return ok;
+};
+
+// The shim's types and the augment entry, which packages-development/scripts/lib/shim.mts writes from the brand types, and the
+// shim's package.json: its version's major and minor are the brands package's, whose brands it lists,
+// and its patch counts its releases in that minor. Each run rewrites them, and --verify fails on a
+// stale one.
+const shimFolder = path.dirname(shimFile);
+const syncShim = async () => {
+	let output;
+	try {
+		output = await generateShim(root);
+	} catch (error) {
+		if (!(error instanceof ShimError)) throw error;
+		console.error(error.message);
+		return false;
+	}
+	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages/builtins/package.json"), "utf8"));
+	const committed = committedManifest(shimFolder) ?? {};
+	const manifest = {
+		name: "@branded-types/shim",
+		description: `The brand types of ${brandsModule}, for a published library's API: each is the brand where the program opts in with ${brandsModule}/augment, and the plain type everywhere else.`,
+		keywords: ["typescript", "types", "branded-types", "nominal-types"],
+		homepage: `${pkg.homepage.replace(/\/tree\/.*$/, "")}/tree/main/${shimFolder}#readme`,
+		bugs: pkg.bugs,
+		repository: { ...pkg.repository, directory: shimFolder },
+		license: pkg.license,
+		types: "./index.d.ts",
+		exports: { ".": { types: "./index.d.ts" } },
+		files: committed.files ?? ["index.d.ts"],
+		// No TypeScript peer: a library's users install it with their own TypeScript, of any version
+		// that reads conditional types, and a peer they don't meet would fail their install.
+		publishConfig: { access: "public" },
+	};
+	const published = new Map([["index.d.ts", output.get(shimFile) ?? ""]]);
+	output.set(path.join(shimFolder, "package.json"), versioned(shimFolder, manifest, pkg.version, published));
+	let ok = true;
+	for (const [file, text] of output) {
+		const current = fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), "utf8") : "";
+		if (current === text) continue;
+		if (verifying) {
+			console.error(`${file} is out of date: run pnpm generate`);
 			ok = false;
 		} else fs.writeFileSync(path.join(root, file), text);
 	}
@@ -2035,6 +2090,7 @@ async function main() {
 	// After the copies, which set their versions.
 	if (!syncReadmes()) ok = false;
 	if (!(await syncDocs())) ok = false;
+	if (!(await syncShim())) ok = false;
 	for (const [target, result] of results) {
 		// Against upstream, so it needs no copy written, and --verify runs it too.
 		if (flags.check && !checkSignatures(target, result)) ok = false;

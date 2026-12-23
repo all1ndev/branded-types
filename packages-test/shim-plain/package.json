@@ -1,0 +1,11 @@
+{
+	"name": "test-shim-plain",
+	"private": true,
+	"description": "Both copies without the registration: the shim's types stay plain.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@branded-types/shim": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*",
+		"test-library": "workspace:*"
+	}
+}

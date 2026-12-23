@@ -53,7 +53,17 @@ for (const { tables, text } of copies)
 		}
 	}
 
+// Every brand type, in each project that tests @branded-types/shim: plain where the program
+// registers nothing, the brand or the plain type where it registers what the loaded copies return.
+const brands = [...read("packages/builtins/src/index.ts").matchAll(/^export type (\w+) = Brand</gm)].map((m) => m[1]);
+for (const folder of fs.readdirSync(path.join(root, "packages-test")).filter((name) => name.startsWith("shim"))) {
+	const text = tests(`packages-test/${folder}`);
+	for (const brand of brands)
+		if (!text.includes(`shim.${brand},`))
+			problems.push(`packages-test/${folder}: no type test names shim.${brand}`);
+}
+
 if (problems.length) {
 	for (const problem of problems) console.error(problem);
 	process.exitCode = 1;
-} else console.log("every table entry is in a type test");
+} else console.log("every table entry is in a type test, and every brand in each shim test");

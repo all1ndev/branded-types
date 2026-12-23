@@ -1,0 +1,11 @@
+{
+	"name": "test-shim",
+	"private": true,
+	"description": "@branded-types/builtins/augment with both copies: the shim's types are the brands.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@branded-types/shim": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*",
+		"test-library": "workspace:*"
+	}
+}

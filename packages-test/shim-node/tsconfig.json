@@ -1,0 +1,9 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// The @types/node copy, with upstream's lib files.
+		"types": ["node", "@branded-types/builtins/augment"],
+		"libReplacement": false
+	},
+	"include": ["index.mts"]
+}

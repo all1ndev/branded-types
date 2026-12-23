@@ -1,0 +1,34 @@
+{
+	"name": "@branded-types/shim",
+	"version": "0.9.0",
+	"description": "The brand types of @branded-types/builtins, for a published library's API: each is the brand where the program opts in with @branded-types/builtins/augment, and the plain type everywhere else.",
+	"keywords": [
+		"typescript",
+		"types",
+		"branded-types",
+		"nominal-types"
+	],
+	"homepage": "https://github.com/all1ndev/branded-types/tree/main/packages/shim#readme",
+	"bugs": {
+		"url": "https://github.com/all1ndev/branded-types/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/all1ndev/branded-types.git",
+		"directory": "packages/shim"
+	},
+	"license": "MIT",
+	"types": "./index.d.ts",
+	"exports": {
+		".": {
+			"types": "./index.d.ts"
+		}
+	},
+	"files": [
+		"index.d.ts"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"contentHash": "a436cb78e1eab7635891cac01ad1085d0075fe885522f0dd30409cc383fa4302"
+}

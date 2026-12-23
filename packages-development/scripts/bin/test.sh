@@ -12,6 +12,11 @@ echo "typescript $(node node_modules/typescript/bin/tsc -v)"
 for project in $(find brands packages-development packages-test -name node_modules -prune -o -name tsconfig.json -print | sort); do
 	node node_modules/typescript/bin/tsc -p "$project"
 done
+# The library's declarations import the shim, never the brand types its users may not have.
+if grep -rl "@branded-types/builtins" packages-test/library/dist; then
+	echo "packages-test/library's declarations import @branded-types/builtins: write their types with @branded-types/shim's" >&2
+	exit 1
+fi
 node packages-development/scripts/lib/checks/expect-errors.mjs
 node packages-development/scripts/lib/checks/coverage.mjs
 node packages-development/scripts/lib/checks/readmes.mjs
