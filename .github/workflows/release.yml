@@ -5,7 +5,7 @@ name: release
 on:
     push:
         branches: [main]
-        paths: ["packages/*/package.json"]
+        paths: ["packages/*/package.json", "packages-generated/*/package.json"]
     workflow_dispatch:
 
 # One run publishes at a time; a second one waits instead of cancelling a run midway.
@@ -36,7 +36,7 @@ jobs:
             - run: pnpm install --frozen-lockfile
             # Builds the copies, which publish needs, and checks them.
             - run: pnpm test
-            - run: sh scripts/publish.sh
-            - run: sh scripts/release-notes.sh
+            - run: pnpm exec branded-types-publish
+            - run: pnpm exec branded-types-release-notes
               env:
                   GH_TOKEN: ${{ github.token }}

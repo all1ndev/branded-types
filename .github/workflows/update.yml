@@ -6,8 +6,9 @@ on:
     workflow_dispatch:
 
 jobs:
-    # Moves typescript and @types-upstream/node to the newest versions their devDependency ranges allow and
-    # regenerates the copies, whose versions follow them, in a PR. Merging it publishes them.
+    # Moves typescript and @types-upstream/node to the newest versions their ranges allow (typescript's
+    # in the pnpm-workspace.yaml catalog) and regenerates the copies, whose versions follow them, in a
+    # PR. Merging it publishes them.
     update:
         runs-on: ubuntu-latest
         permissions:
@@ -40,10 +41,10 @@ jobs:
               if: steps.generate.outcome == 'success'
               run: pnpm test
               continue-on-error: true
-            # APIs the new releases added whose names suggest a brand, beyond scripts/candidates-baseline.json.
+            # APIs the new releases added whose names suggest a brand, beyond packages-development/scripts/lib/candidates-baseline.json.
             - id: candidates
               if: steps.generate.outcome == 'success'
-              run: echo "count=$(node scripts/candidates.mts --json | jq length)" >> "$GITHUB_OUTPUT"
+              run: echo "count=$(pnpm exec branded-types-candidates --json | jq length)" >> "$GITHUB_OUTPUT"
               continue-on-error: true
             # Pushes the changes to the update-upstream branch, and opens a PR for it or updates the one
             # that is open. Each run rewrites the branch. With nothing to update, or nothing new since
@@ -90,7 +91,7 @@ jobs:
             - if: steps.generate.outcome != 'success' || steps.test.outcome != 'success'
               run: exit 1
 
-    # The newest releases beyond the devDependency ranges: a new @types/node major (see "Adding a Node
+    # The newest releases beyond those ranges: a new @types/node major (see "Adding a Node
     # version" in CONTRIBUTING.md) or TypeScript major. Only tests, so a release that breaks an overload
     # fails here before anyone moves to it.
     latest:
@@ -106,13 +107,14 @@ jobs:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
             # The brand types' peer range, not @latest: a range that starts at a prerelease still
-            # installs it until a stable release satisfies it. Saved to package.json and the lockfile,
-            # which this job doesn't commit. Like every install here, a version less than a day old
-            # fails it.
-            - run: >-
-                  pnpm add --workspace-root --save-dev
-                  @types-upstream/node@npm:@types/node@latest
-                  "typescript@$(node -p "require('./packages/builtins/package.json').peerDependencies.typescript")"
+            # installs it until a stable release satisfies it. Set in the catalog, so the root and the
+            # scripts get the same TypeScript. Saved to pnpm-workspace.yaml, package.json and the
+            # lockfile, which this job doesn't commit. Like every install here, a version less than a
+            # day old fails it.
+            - run: |
+                  range=$(node -p "require('./packages/builtins/package.json').peerDependencies.typescript")
+                  sed -i "s|^    typescript: .*|    typescript: \"$range\"|" pnpm-workspace.yaml
+                  pnpm add --workspace-root --save-dev @types-upstream/node@npm:@types/node@latest
             - run: pnpm ls @types-upstream/node typescript
             # A new release changes what the copies publish, and so their committed package.json files.
             # Regenerating updates them, and still fails when an entry no longer

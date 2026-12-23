@@ -1,0 +1,8 @@
+{
+	"name": "test-es5",
+	"private": true,
+	"description": "The lib copies for es5.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*"
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"name": "test-ts-reset",
+	"private": true,
+	"description": "The copies with @total-typescript/ts-reset.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@total-typescript/ts-reset": "^0.6.1",
+		"@types/node": "workspace:@branded-types/node@*"
+	}
+}

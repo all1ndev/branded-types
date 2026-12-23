@@ -1,0 +1,8 @@
+{
+	"name": "test-webworker",
+	"private": true,
+	"description": "The lib copies for a worker.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*"
+	}
+}

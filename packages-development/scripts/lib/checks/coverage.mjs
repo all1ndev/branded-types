@@ -1,0 +1,59 @@
+// Checks that every table entry is named in a type test of a project that loads its copy, so an
+// entry added without one (CONTRIBUTING.md#adding-a-brand) fails here rather than in a later review.
+// It is a floor, not proof: it finds an API no test mentions, not a test that proves little.
+import fs from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "../../../..");
+/** @param {string} file */
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const problems = [];
+
+// The type tests of the projects that load each copy, and the tables written into it.
+/** @param {string[]} folders */
+const tests = (...folders) =>
+	folders
+		.flatMap((folder) => fs.readdirSync(path.join(root, folder)).map((name) => path.join(folder, name)))
+		.filter((file) => file.endsWith(".mts"))
+		.map(read)
+		.join("\n");
+const copies = [
+	{
+		tables: ["es2024", "es2025", "esnext", "dom", "web"],
+		text: tests("packages-test/es5", "packages-test/es2024", "packages-test/esnext", "packages-test/dom"),
+	},
+	{ tables: ["node", "web"], text: tests("packages-test/node", "packages-test/node-dom") },
+	// The worker lib's copy: its own table. The dom and web entries it shares are tested above.
+	{ tables: ["webworker"], text: tests("packages-test/webworker") },
+];
+// Entries a test reaches without naming them, each with the test's text that does.
+/** @type {Record<string, string>} */
+const unnamed = {
+	"Headers#[Symbol.iterator]": "for (const [name] of headers)",
+};
+for (const { tables, text } of copies)
+	for (const table of tables) {
+		const file = `brands/${table}.mts`;
+		const { default: entries } = await import(path.join(root, file));
+		for (const [key, value] of Object.entries(entries)) {
+			const reached = unnamed[key];
+			if (reached !== undefined) {
+				if (!text.includes(reached)) problems.push(`${file}: no type test has "${reached}", for ${key}`);
+				continue;
+			}
+			const member = (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");
+			const names = [value]
+				.flat()
+				.flatMap((entry) =>
+					entry.properties ? Object.keys({ ...entry.properties, ...entry.getters }) : [member],
+				);
+			for (const name of new Set(names))
+				if (!new RegExp(`(?<![\\w$])${name.replace(/[.$]/g, "\\$&")}(?![\\w$])`).test(text))
+					problems.push(`${file}: no type test names ${name}, for ${key}`);
+		}
+	}
+
+if (problems.length) {
+	for (const problem of problems) console.error(problem);
+	process.exitCode = 1;
+} else console.log("every table entry is in a type test");

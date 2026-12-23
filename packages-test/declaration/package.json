@@ -1,0 +1,9 @@
+{
+	"name": "test-declaration",
+	"private": true,
+	"description": "Declaration emit names the brands the copies infer.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*"
+	}
+}

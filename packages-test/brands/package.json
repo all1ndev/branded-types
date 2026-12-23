@@ -1,0 +1,9 @@
+{
+	"name": "test-brands",
+	"private": true,
+	"description": "A validator for every brand, run on values the branded APIs return.",
+	"devDependencies": {
+		"@branded-types/builtins": "workspace:*",
+		"@types/node": "workspace:@branded-types/node@*"
+	}
+}

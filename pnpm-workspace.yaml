@@ -1,10 +1,22 @@
 packages:
+    # The packages written by hand, then those packages-development/scripts/lib/generate.mts writes.
     - packages/*
+    - packages-generated/*
+    # Private packages for the repo's own work, never published: its commands.
+    - packages-development/*
+    # Private packages for the tests, which resolve their dependencies as a user's packages do. Never
+    # published.
+    - packages-test/*
     # The bundle depends on the lib copies' published versions, which a release publishes after
     # merging, so the workspace can't install it. The root links each copy instead (`link:` in
     # package.json): the build writes them, so they aren't there to install before it.
-    - "!packages/lib"
-    - "!packages/lib-*"
+    - "!packages-generated/lib"
+    - "!packages-generated/lib-*"
+
+# One version of each, for the root and the packages that need it too: `pnpm update` moves it here.
+catalog:
+    prettier: ^3.9.10
+    typescript: ^7.1.2
 
 # Strict on purpose: the copies are installed under other packages' names, so any dependency the
 # repo gets only by accident (hoisting, an auto-installed peer) has to fail here, not for users.
