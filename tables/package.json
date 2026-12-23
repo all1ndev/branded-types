@@ -1,0 +1,9 @@
+{
+	"name": "@branded-types/tables",
+	"private": true,
+	"description": "The brand tables: where each brand lands in the copies. packages-development/scripts/lib/generate.mts writes them in, and types.mts types them.",
+	"type": "module",
+	"exports": {
+		"./*.mts": "./src/*.mts"
+	}
+}

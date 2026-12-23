@@ -269,6 +269,9 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages/builtins
+      '@branded-types/tables':
+        specifier: workspace:*
+        version: link:../../tables
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-generated/node
@@ -505,6 +508,8 @@ importers:
   packages/builtins: {}
 
   packages/shim: {}
+
+  tables: {}
 
 packages:
 

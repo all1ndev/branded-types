@@ -33,7 +33,7 @@ const unnamed = {
 };
 for (const { tables, text } of copies)
 	for (const table of tables) {
-		const file = `brands/${table}.mts`;
+		const file = `tables/src/${table}.mts`;
 		const { default: entries } = await import(path.join(root, file));
 		for (const [key, value] of Object.entries(entries)) {
 			const reached = unnamed[key];

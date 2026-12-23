@@ -1,4 +1,4 @@
-// Writes the brand tables in brands/ into copies of upstream's declarations, one per target: the
+// Writes the brand tables in tables/ into copies of upstream's declarations, one per target: the
 // @types/node copy in packages-generated/node and the lib copies in packages-generated/lib-*.
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
@@ -13,7 +13,7 @@
 //              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
-//   --tables   a folder to read the tables from instead of brands/, as packages-development/scripts/lib/checks/generator.mjs does
+//   --tables   a folder to read the tables from instead of tables/, as packages-development/scripts/lib/checks/generator.mjs does
 //              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -25,7 +25,7 @@ import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
 import type { Checker, Program, Symbol as TsSymbol } from "typescript/sync";
-import type { Entry, Target as TargetName } from "../../../brands/types.mts";
+import type { Entry, Target as TargetName } from "@branded-types/tables/types.mts";
 import type { Declaration } from "./ast.mts";
 import { DocsError, generateDocs } from "./docs.mts";
 import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.mts";
@@ -76,7 +76,7 @@ const targets: Target[] = [
 	// package and installed as an npm alias of @types/node. Built, not committed.
 	{
 		name: "types-node",
-		tables: ["brands/node.mts", "brands/web.mts"],
+		tables: ["tables/src/node.mts", "tables/src/web.mts"],
 		// The entries an `only` list gives this name apply.
 		only: "node",
 		config: "packages/builtins/src/tsconfig.json",
@@ -97,7 +97,13 @@ const targets: Target[] = [
 	// the bundle's package.json records the version and contentHash they all share.
 	{
 		name: "lib",
-		tables: ["brands/es2024.mts", "brands/es2025.mts", "brands/esnext.mts", "brands/dom.mts", "brands/web.mts"],
+		tables: [
+			"tables/src/es2024.mts",
+			"tables/src/es2025.mts",
+			"tables/src/esnext.mts",
+			"tables/src/dom.mts",
+			"tables/src/web.mts",
+		],
 		only: "lib",
 		config: "packages/builtins/src/tsconfig.json",
 		// Every lib a table brands, and no @types/node; the copy comes from the lib folder of the
@@ -109,8 +115,8 @@ const targets: Target[] = [
 			{
 				name: "webworker",
 				lib: ["esnext", "webworker"],
-				shared: ["brands/dom.mts", "brands/web.mts"],
-				tables: ["brands/webworker.mts"],
+				shared: ["tables/src/dom.mts", "tables/src/web.mts"],
+				tables: ["tables/src/webworker.mts"],
 				only: "webworker",
 			},
 		],
@@ -146,7 +152,7 @@ const { values: flags, positionals: selected } = parseArgs({
 	},
 	allowPositionals: true,
 });
-// A table, by its name in a target's list: from brands/, or from the folder --tables names.
+// A table, by its name in a target's list: from tables/, or from the folder --tables names.
 const loadTable = (file: string): Promise<{ default: Record<string, Entry | Entry[]>; prelude?: string }> =>
 	import(path.resolve(flags.tables ?? path.join(root, path.dirname(file)), path.basename(file)));
 const unknown = selected.filter((name) => !targets.some((t) => t.name === name));
@@ -1319,7 +1325,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// The snapshot of what each entry writes: a change to a table or to the generator shows in
 	// review as what it changes in the copy, which itself isn't committed.
 	const snapshot = {
-		file: `brands/emitted/${target.name}.diff`,
+		file: `tables-emitted/diffs/${target.name}.diff`,
 		text: `${[
 			`# What packages-development/scripts/lib/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
 			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",
