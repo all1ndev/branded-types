@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-esnext",
-	"version": "7.1.15",
+	"version": "7.1.16",
 	"description": "TypeScript 7.1.2's \"esnext\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-esnext.",
 	"keywords": [
 		"typescript",
@@ -19,11 +19,11 @@
 	},
 	"license": "Apache-2.0",
 	"peerDependencies": {
-		"@branded-types/builtins": ">=0.9.4 <1.0.0",
+		"@branded-types/builtins": "^0.9.4",
 		"typescript": ">=7.1.2 <7.2.0-0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "ac800d2fc168ba3b5b3262455b86137dcf882839b907c1db67b32dee80fe36f7"
+	"contentHash": "c31a9d2988e27f07c1df71662a20703f38044e8ecca37ad2fad2e4cebe048fbd"
 }

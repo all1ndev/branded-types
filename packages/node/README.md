@@ -16,7 +16,7 @@ import.meta.dirname; // AbsolutePath
 performance.timeOrigin; // EpochMilliseconds
 ```
 
-Versions follow DefinitelyTyped's scheme: the major and minor are `@types/node`'s, and the patch goes up with each release, for a new `@types/node` release or a brand change. The description names the `@types/node` release it copies.
+Versions follow DefinitelyTyped's scheme: the major and minor are `@types/node`'s, and the patch goes up with each release, for a new `@types/node` release or a brand change. Any release, a patch included, can brand more APIs, which can make code that compiled fail to type-check: commit your lockfile, and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. The description names the `@types/node` release it copies.
 
 ## Install
 
