@@ -83,8 +83,8 @@ const targets: Target[] = [
 		config: "packages-public/builtins/src/tsconfig.json",
 		types: ["node"],
 		// Upstream's @types/node, under an alias that names no major: moving to a new one changes
-		// only its version in the root package.json.
-		from: "node_modules/@types-upstream/node",
+		// only its version in the pnpm-workspace.yaml catalog.
+		from: "packages-private/scripts/node_modules/@types-upstream/node",
 		// The copy's hand-written files: its README, and the helper types, which go in the copy's
 		// folder, where each copy file imports them by a relative path that resolves however the
 		// copy is installed.
@@ -169,7 +169,8 @@ function fail(key: string, target: string, message: string): never {
 	throw new EntryError(`${target}: ${key}: ${message}`);
 }
 
-const api = new API({ cwd: root });
+// From the scripts package, where TypeScript finds the @typescript/lib-* copies it installs.
+const api = new API({ cwd: path.join(root, "packages-private/scripts") });
 // A program needs a root file to load anything, so one that only wants the lib and @types/node gets
 // an empty one. It also serves as the location for looking up globals.
 const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "generate-")), "empty.ts");
@@ -565,6 +566,10 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			...loaded.options,
 			...(target.name === "lib" && { lib: (variant ?? target).lib.map((l) => `lib.${l}.d.ts`) }),
 			...(target.types && { types: target.types }),
+			// Upstream's @types/node, from the folder the scripts package installs it in.
+			...(target.name !== "lib" && {
+				typeRoots: [path.dirname(path.join(root, target.from)) as string as TypeRoot],
+			}),
 		},
 	};
 	const project = createProject([], config.options);
@@ -1375,7 +1380,9 @@ const libPackageFile = (file: string) => {
 	return { lib, file: `${rest.length ? rest.join("-") : "index"}.d.ts` };
 };
 const typescriptVersion = () =>
-	JSON.parse(fs.readFileSync(path.join(root, "node_modules/typescript/package.json"), "utf8")).version;
+	JSON.parse(
+		fs.readFileSync(path.join(root, "packages-private/scripts/node_modules/typescript/package.json"), "utf8"),
+	).version;
 const libPackages = (
 	target: LibTarget,
 	edits: Map<string, Edit[]>,
@@ -1388,7 +1395,7 @@ const libPackages = (
 	// TypeScript's license and notice, which Apache-2.0 asks copies to keep.
 	const legal = ["LICENSE", "NOTICE.txt"].map((f) => [
 		f,
-		fs.readFileSync(path.join(root, "node_modules/typescript", f), "utf8"),
+		fs.readFileSync(path.join(root, "packages-private/scripts/node_modules/typescript", f), "utf8"),
 	]);
 	const files = new Map();
 	const libs = new Map();
@@ -1682,7 +1689,7 @@ const syncInstall = (before: string) => {
 
 // The files a copy commits: the @types/node copy's package.json, so the workspace can install it, and
 // its README, which GitHub shows; for the lib packages, only the bundle's, which holds the version
-// they all share (the root links the lib packages, which needs no package.json before the build).
+// they all share (the packages that load them link the lib packages, which needs no package.json before the build).
 const isCommitted = (target: Target, file: string) =>
 	target.name === "lib" ? path.dirname(file) === target.bundle.folder : ["package.json", "README.md"].includes(file);
 // What a copy generates in its folder: all of packages-public-generated/node but the node_modules pnpm links its
@@ -1700,8 +1707,16 @@ const withHelpers = (text: string, folder: string, helpers: string) => {
 	);
 };
 
-// Fails when a committed file differs from the output, and, for the lib packages, when the root
-// package.json doesn't link exactly the packages as @typescript/lib-*.
+// Fails when a committed file differs from the output, and, for the lib packages, when a package
+// that loads them doesn't link exactly the packages as @typescript/lib-*: the scripts package, for
+// the generator, and each test package that links one.
+const libLinkers = () => [
+	"packages-private/scripts",
+	...fs
+		.readdirSync(path.join(root, "packages-private-test"))
+		.map((name) => `packages-private-test/${name}`)
+		.filter((dir) => fs.existsSync(path.join(root, dir, "package.json"))),
+];
 const verifyCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => {
 	const errors = [];
 	const committedSnapshot = path.join(root, snapshot.file);
@@ -1716,19 +1731,21 @@ const verifyCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => 
 		const folders = new Set<string>(
 			[...files.keys()].map((f) => path.dirname(f)).filter((f) => isGenerated(target, f)),
 		);
-		const { devDependencies } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 		const libOf = (folder: string) => folder.slice(target.folderPrefix.length);
-		for (const folder of folders)
-			if (devDependencies[`@typescript/lib-${libOf(folder)}`] !== `link:${target.out}/${folder}`)
-				errors.push(
-					`the root package.json must link ${target.out}/${folder} as @typescript/lib-${libOf(folder)}`,
-				);
-		for (const name of Object.keys(devDependencies))
-			if (
-				name.startsWith("@typescript/lib-") &&
-				!folders.has(target.folderPrefix + name.slice("@typescript/lib-".length))
-			)
-				errors.push(`the root package.json installs ${name}, which has no brands`);
+		for (const dir of libLinkers()) {
+			const { devDependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, dir, "package.json"), "utf8"));
+			const names = Object.keys(devDependencies).filter((name) => name.startsWith("@typescript/lib-"));
+			if (dir !== "packages-private/scripts" && names.length === 0) continue;
+			const link = (folder: string) => `link:${path.relative(dir, target.out)}/${folder}`;
+			for (const folder of folders)
+				if (devDependencies[`@typescript/lib-${libOf(folder)}`] !== link(folder))
+					errors.push(
+						`${dir}/package.json must link ${target.out}/${folder} as @typescript/lib-${libOf(folder)}`,
+					);
+			for (const name of names)
+				if (!folders.has(target.folderPrefix + name.slice("@typescript/lib-".length)))
+					errors.push(`${dir}/package.json installs ${name}, which has no brands`);
+		}
 	}
 	for (const error of errors) console.error(error);
 	return errors.length === 0;
@@ -1758,7 +1775,7 @@ const checkCopy = (target: Target, copy: Copy) => {
 			.filter((f) => !loaded.has(fs.realpathSync(path.join(copy.outFile, f))));
 		if (unloaded.length) {
 			console.error(
-				`TypeScript didn't load ${unloaded.join(", ")}: link each package in the root package.json and run pnpm install`,
+				`TypeScript didn't load ${unloaded.join(", ")}: link each package in packages-private/scripts/package.json and run pnpm install`,
 			);
 			ok = false;
 		}
@@ -1884,7 +1901,7 @@ const checkPass = (
 	if (target.name === "lib") options.libReplacement = true;
 	else {
 		// TypeScript brands its paths too, and a string is neither its brand nor this package's.
-		options.typeRoots = [path.join(root, "node_modules/@types") as string as TypeRoot];
+		options.typeRoots = [path.join(root, "packages-private/scripts/node_modules/@types") as string as TypeRoot];
 		options.types = ["node"];
 	}
 	options.paths = { [brandsModule]: [path.join(root, brandsFile)] };

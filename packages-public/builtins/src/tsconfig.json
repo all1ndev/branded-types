@@ -1,9 +1,9 @@
 {
-	"extends": "../../../tsconfig.base.json",
+	"extends": "../../../packages-private/typescript-config/base/tsconfig.json",
 	"compilerOptions": {
-		// The brand types need no host. The generator loads this config too, with its own `lib` and
-		// `types` for each copy.
-		"typeRoots": ["../../../node_modules/@types-upstream"],
+		// The brand types need no host. The generator loads this config too, with its own `lib`,
+		// `types` and `typeRoots` for each copy.
+		"typeRoots": [],
 		"types": [],
 		"rootDir": ".",
 		"outDir": "../dist",

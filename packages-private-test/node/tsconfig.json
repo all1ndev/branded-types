@@ -1,5 +1,5 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
 		// The workspace installs packages-public-generated/node as its @types/node, links each
 		// packages-public-generated/lib-* as its @typescript/lib-*, and links packages-public/builtins, as a

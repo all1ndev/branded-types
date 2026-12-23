@@ -4,6 +4,24 @@
 	"description": "The lib copies with upstream's @types/node.",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
-		"expect-type": "^1.4.0"
+		"@branded-types/typescript-config": "workspace:*",
+		"@types-upstream/node": "catalog:",
+		"@typescript/lib-dom": "link:../../packages-public-generated/lib-dom",
+		"@typescript/lib-es2015": "link:../../packages-public-generated/lib-es2015",
+		"@typescript/lib-es2016": "link:../../packages-public-generated/lib-es2016",
+		"@typescript/lib-es2017": "link:../../packages-public-generated/lib-es2017",
+		"@typescript/lib-es2018": "link:../../packages-public-generated/lib-es2018",
+		"@typescript/lib-es2020": "link:../../packages-public-generated/lib-es2020",
+		"@typescript/lib-es2021": "link:../../packages-public-generated/lib-es2021",
+		"@typescript/lib-es2022": "link:../../packages-public-generated/lib-es2022",
+		"@typescript/lib-es2023": "link:../../packages-public-generated/lib-es2023",
+		"@typescript/lib-es2024": "link:../../packages-public-generated/lib-es2024",
+		"@typescript/lib-es2025": "link:../../packages-public-generated/lib-es2025",
+		"@typescript/lib-es2026": "link:../../packages-public-generated/lib-es2026",
+		"@typescript/lib-es5": "link:../../packages-public-generated/lib-es5",
+		"@typescript/lib-esnext": "link:../../packages-public-generated/lib-esnext",
+		"@typescript/lib-webworker": "link:../../packages-public-generated/lib-webworker",
+		"expect-type": "^1.4.0",
+		"typescript": "catalog:"
 	}
 }

@@ -4,6 +4,9 @@
 	"description": "Upstream's @types/node and lib files: importing the brand types alone leaves every API plain.",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
-		"expect-type": "^1.4.0"
+		"@branded-types/typescript-config": "workspace:*",
+		"@types-upstream/node": "catalog:",
+		"expect-type": "^1.4.0",
+		"typescript": "catalog:"
 	}
 }

@@ -34,9 +34,6 @@
 		"dist",
 		"API.md"
 	],
-	"scripts": {
-		"prepack": "rm -rf dist && node ../../node_modules/typescript/bin/tsc -p src"
-	},
 	"peerDependencies": {
 		"typescript": ">=7.1.2"
 	},

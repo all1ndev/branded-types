@@ -5,7 +5,7 @@
 set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
 cd "$(dirname "$0")/../../.."
-tsc() { node node_modules/typescript/bin/tsc "$@"; }
+tsc() { node packages-private/scripts/node_modules/typescript/bin/tsc "$@"; }
 rm -rf packages-public/builtins/dist
 tsc -p packages-public/builtins/src
 # The @types/node copy in packages-public-generated/node and the lib copies in packages-public-generated/lib-*,

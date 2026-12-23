@@ -1,5 +1,5 @@
 {
-	"extends": "../../tsconfig.base.json",
+	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
 		// The bins, what they load, and the checks Node runs, which are JavaScript with their types in
 		// comments. They load the copies, as a user's project does.

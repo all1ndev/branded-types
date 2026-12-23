@@ -5,5 +5,8 @@
 	"type": "module",
 	"exports": {
 		"./*.mts": "./src/*.mts"
+	},
+	"devDependencies": {
+		"@branded-types/typescript-config": "workspace:*"
 	}
 }
