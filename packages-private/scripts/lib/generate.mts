@@ -1323,7 +1323,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	// The snapshot of what each entry writes: a change to a table or to the generator shows in
 	// review as what it changes in the copy, which itself isn't committed.
 	const snapshot = {
-		file: `tables-emitted/diffs/${target.name}.diff`,
+		file: `packages-private/tables/emitted/${target.name}.diff`,
 		text: `${[
 			`# What packages-private/scripts/lib/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
 			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",

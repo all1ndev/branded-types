@@ -2,10 +2,9 @@ packages:
     # The packages written by hand, then those packages-private/scripts/lib/generate.mts writes.
     - packages-public/*
     - packages-public-generated/*
-    # Private packages for the repo's own work, never published: its commands.
+    # Private packages for the repo's own work, never published: its commands and the brand tables, which
+    # the generator writes into the copies.
     - packages-private/*
-    # The brand tables, which the generator writes into the copies. At the root, as the files to edit.
-    - tables
     # Private packages for the tests, which resolve their dependencies as a user's packages do. Never
     # published.
     - packages-private-test/*

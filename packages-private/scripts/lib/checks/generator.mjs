@@ -2,7 +2,7 @@
 // in one way, in a copy of the tables, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
-// What the generator writes for the real tables is in tables-emitted/, which `pnpm test` verifies.
+// What the generator writes for the real tables is in packages-private/tables/emitted/, which `pnpm test` verifies.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -44,7 +44,7 @@ const cases = [
 		run: "types-node",
 		table: "node",
 		add: `"btoa": ${signature("(data: string): Base64")}`,
-		says: "types-node: btoa: is in both tables/src/node.mts and tables/src/web.mts",
+		says: "types-node: btoa: is in both packages-private/tables/src/node.mts and packages-private/tables/src/web.mts",
 	},
 	{
 		name: "two entries for one target",
@@ -60,7 +60,7 @@ const cases = [
 		table: "node",
 		replace: `"perf_hooks.Performance": { properties: { timeOrigin: "EpochMilliseconds" } }`,
 		add: `"perf_hooks.Performance": { properties: { timeOrigin: "Milliseconds" } }`,
-		says: "types-node: perf_hooks.Performance: brands timeOrigin as Milliseconds, but tables/src/dom.mts brands Performance#timeOrigin as EpochMilliseconds",
+		says: "types-node: perf_hooks.Performance: brands timeOrigin as Milliseconds, but packages-private/tables/src/dom.mts brands Performance#timeOrigin as EpochMilliseconds",
 	},
 	{
 		name: "a property the other copy brands, left plain without a reason",
@@ -68,7 +68,7 @@ const cases = [
 		table: "node",
 		replace: `\t\tplain: { name: "performance.markResourceTiming() takes it from its caller, as any string." },\n`,
 		add: "",
-		says: "types-node: perf_hooks.PerformanceResourceTiming: tables/src/dom.mts brands PerformanceResourceTiming#name as AbsoluteUrl: brand it here too, or say why not in `plain`",
+		says: "types-node: perf_hooks.PerformanceResourceTiming: packages-private/tables/src/dom.mts brands PerformanceResourceTiming#name as AbsoluteUrl: brand it here too, or say why not in `plain`",
 	},
 	{
 		name: "a `plain` no other table brands",
