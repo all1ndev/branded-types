@@ -349,7 +349,7 @@ for (const entry of members.values()) {
 	if (!first || !made) continue;
 	const brands = match(entry.name, made.primitive, made.alias);
 	if (!brands.length) continue;
-	const lib = /^(packages\/lib-|typescript\/lib\/)/.test(first.where);
+	const lib = /^(packages-public-generated\/lib-|typescript\/lib\/)/.test(first.where);
 	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
 	const writable = (entry.kind === "property" || entry.kind === "variable") && !plain.some((d) => d.readonly);
 	if (writable && lib) continue;
