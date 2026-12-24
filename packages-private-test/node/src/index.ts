@@ -379,7 +379,7 @@ expectTypeOf(fs.readFileSync(raw, "utf16le")).not.toExtend<B.WellFormedString>()
 (async () => {
 	expectTypeOf(await fsp.readFile(raw, "hex")).toEqualTypeOf<B.Hex>();
 	expectTypeOf(
-		await fsp.readFile(raw, { encoding: "utf8", signal: AbortSignal.timeout(1) }),
+		await fsp.readFile(raw, { encoding: "utf8", signal: AbortSignal.timeout(waitFor) }),
 	).toEqualTypeOf<B.WellFormedString>();
 	expectTypeOf(await fsp.readFile(raw)).toExtend<Buffer>();
 	const fh = await fsp.open(raw);
@@ -492,7 +492,7 @@ expectTypeOf(process.threadCpuUsage().user).toEqualTypeOf<B.Microseconds>();
 expectTypeOf(process.umask()).toEqualTypeOf<B.FileMode>();
 expectTypeOf(process.umask(0o22)).toEqualTypeOf<B.FileMode>();
 expectTypeOf(process.hrtime(hrStart)[1]).toEqualTypeOf<B.Nanoseconds>();
-expectTypeOf(setTimeout(() => {}, 1)[Symbol.toPrimitive]()).toEqualTypeOf<B.AsyncId>();
+expectTypeOf(setTimeout(() => {}, waitFor)[Symbol.toPrimitive]()).toEqualTypeOf<B.AsyncId>();
 
 // An `any` encoding says nothing about the result, so it stays unbranded.
 declare const anyEncoding: any;
@@ -934,3 +934,9 @@ declare const byob: import("node:stream/web").ReadableStreamBYOBRequest;
 byob.respond(size);
 // @ts-expect-error TS2345: takes Bytes
 byob.respond(8);
+
+// Timer delays.
+expectTypeOf(setTimeout((_a: string) => {}, waitFor, "a")).toEqualTypeOf<NodeJS.Timeout>();
+await new Promise<void>((resolve) => setTimeout(resolve, waitFor));
+clearInterval(setInterval(() => {}, waitFor));
+// The plain delays are in node-dom, where these globals have the DOM's overloads too.

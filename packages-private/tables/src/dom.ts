@@ -414,6 +414,14 @@ export default {
 		strict: true,
 	},
 	"RTCPeerConnectionIceErrorEventInit": { properties: { port: "Port | null" } },
+	"AbortSignal.timeout": { signatures: ["(milliseconds: Milliseconds): AbortSignal"], strict: true },
+	"MIDIOutput#send": {
+		signatures: [
+			"(data: number[], timestamp?: PerformanceTimestamp): void",
+			"(data: Iterable<number>, timestamp?: PerformanceTimestamp): void",
+		],
+		strict: true,
+	},
 	"DocumentTimelineOptions": {
 		comment: "Milliseconds after the time origin, on performance.now()'s clock.",
 		properties: { originTime: "PerformanceTimestamp" },
