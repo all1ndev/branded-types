@@ -250,8 +250,6 @@ export default {
 	"Intl.ListFormat#resolvedOptions": { signatures: ["(): ResolvedListFormatOptions & { locale: LanguageTag }"] },
 	"Intl.Segmenter#resolvedOptions": { signatures: ["(): ResolvedSegmenterOptions & { locale: LanguageTag }"] },
 	"Intl.DateTimeFormat.supportedLocalesOf": {
-		comment:
-			"The other formatters' constructors are anonymous types, which a key can't name, so theirs stay plain.",
 		// es5 (es2018 for PluralRules) declares the string overload and es2020 the LocalesArgument one,
 		// which a lower lib doesn't declare: inPlace keeps each in its lib.
 		inPlace: true,
@@ -280,6 +278,21 @@ export default {
 			'(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): LanguageTag[]',
 			'(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): LanguageTag[]',
 		],
+	},
+
+	"Intl.RelativeTimeFormat.supportedLocalesOf": {
+		signatures: ["(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): LanguageTag[]"],
+	},
+	"Intl.DisplayNames.supportedLocalesOf": {
+		signatures: [
+			"(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): LanguageTag[]",
+		],
+	},
+	"Intl.ListFormat.supportedLocalesOf": {
+		signatures: ['(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): LanguageTag[]'],
+	},
+	"Intl.Segmenter.supportedLocalesOf": {
+		signatures: ['(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): LanguageTag[]'],
 	},
 
 	"JSON.stringify": {
@@ -335,4 +348,21 @@ export default {
 	"Float64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
 	"BigInt64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
 	"BigUint64Array": { properties: { byteLength: "Bytes", byteOffset: "Bytes" } },
+	"Atomics.wait": {
+		comment: "The timeout is in milliseconds, Infinity by default.",
+		// es2017 declares the Int32Array overload and es2020 the BigInt64Array one.
+		inPlace: true,
+		signatures: [
+			'(typedArray: Int32Array<ArrayBufferLike>, index: number, value: number, timeout?: Milliseconds): "ok" | "not-equal" | "timed-out"',
+			'(typedArray: BigInt64Array<ArrayBufferLike>, index: number, value: bigint, timeout?: Milliseconds): "ok" | "not-equal" | "timed-out"',
+		],
+		strict: true,
+	},
+	"Atomics.waitAsync": {
+		signatures: [
+			'(typedArray: Int32Array, index: number, value: number, timeout?: Milliseconds): { async: false; value: "not-equal" | "timed-out" } | { async: true; value: Promise<"ok" | "timed-out"> }',
+			'(typedArray: BigInt64Array, index: number, value: bigint, timeout?: Milliseconds): { async: false; value: "not-equal" | "timed-out" } | { async: true; value: Promise<"ok" | "timed-out"> }',
+		],
+		strict: true,
+	},
 } satisfies Table;

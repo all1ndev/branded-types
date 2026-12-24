@@ -576,6 +576,22 @@
 -supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit"; }): string[];
 +supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").LanguageTag[];
 
+@@ Intl.RelativeTimeFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf( locales?: LocalesArgument, options?: RelativeTimeFormatOptions, ): UnicodeBCP47LocaleIdentifier[];
++supportedLocalesOf(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.DisplayNames.supportedLocalesOf @@ lib.es2020.intl.d.ts
+-supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher; }): UnicodeBCP47LocaleIdentifier[];
++supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.ListFormat.supportedLocalesOf @@ lib.es2021.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[];
++supportedLocalesOf(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): import("@branded-types/builtins").LanguageTag[];
+
+@@ Intl.Segmenter.supportedLocalesOf @@ lib.es2022.intl.d.ts
+-supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[];
++supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): import("@branded-types/builtins").LanguageTag[];
+
 @@ JSON.stringify @@ lib.es5.d.ts
 -stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): string;
 +stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): import("@branded-types/builtins").Json;
@@ -737,6 +753,20 @@
 -byteOffset: number
 +byteOffset: import("@branded-types/builtins").Bytes
 
+@@ Atomics.wait @@ lib.es2017.sharedmemory.d.ts
+-wait(typedArray: Int32Array<ArrayBufferLike>, index: number, value: number, timeout?: number): "ok" | "not-equal" | "timed-out";
++wait(typedArray: Int32Array<ArrayBufferLike>, index: number, value: number, timeout?: import("@branded-types/builtins").Milliseconds): "ok" | "not-equal" | "timed-out";
+
+@@ Atomics.wait @@ lib.es2020.sharedmemory.d.ts
+-wait(typedArray: BigInt64Array<ArrayBufferLike>, index: number, value: bigint, timeout?: number): "ok" | "not-equal" | "timed-out";
++wait(typedArray: BigInt64Array<ArrayBufferLike>, index: number, value: bigint, timeout?: import("@branded-types/builtins").Milliseconds): "ok" | "not-equal" | "timed-out";
+
+@@ Atomics.waitAsync @@ lib.es2024.sharedmemory.d.ts
+-waitAsync(typedArray: Int32Array, index: number, value: number, timeout?: number): { async: false; value: "not-equal" | "timed-out"; } | { async: true; value: Promise<"ok" | "timed-out">; };
++waitAsync(typedArray: Int32Array, index: number, value: number, timeout?: import("@branded-types/builtins").Milliseconds): { async: false; value: "not-equal" | "timed-out" } | { async: true; value: Promise<"ok" | "timed-out"> };
++waitAsync(typedArray: BigInt64Array, index: number, value: bigint, timeout?: import("@branded-types/builtins").Milliseconds): { async: false; value: "not-equal" | "timed-out" } | { async: true; value: Promise<"ok" | "timed-out"> };
+-waitAsync(typedArray: BigInt64Array, index: number, value: bigint, timeout?: number): { async: false; value: "not-equal" | "timed-out"; } | { async: true; value: Promise<"ok" | "timed-out">; };
+
 @@ RegExp.escape @@ lib.es2025.regexp.d.ts
 -escape(string: string): string;
 +escape(string: string): import("@branded-types/builtins").RegExpSource;
@@ -756,6 +786,10 @@
 @@ Float16Array#findLastIndex @@ lib.es2025.float16.d.ts
 -findLastIndex( predicate: ( value: number, index: number, array: this, ) => unknown, thisArg?: any, ): number;
 +findLastIndex(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): import("@branded-types/builtins").SafeInteger;
+
+@@ Intl.DurationFormat.supportedLocalesOf @@ lib.es2025.intl.d.ts
+-supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher; }): UnicodeBCP47LocaleIdentifier[];
++supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): import("@branded-types/builtins").LanguageTag[];
 
 @@ Intl.DurationFormat#resolvedOptions @@ lib.es2025.intl.d.ts
 -resolvedOptions(): ResolvedDurationFormatOptions;
@@ -866,6 +900,14 @@
 @@ DataView#setFloat16 @@ lib.es2025.float16.d.ts
 -setFloat16(byteOffset: number, value: number, littleEndian?: boolean): void;
 +setFloat16(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ Temporal.Instant.fromEpochMilliseconds @@ lib.esnext.temporal.d.ts
+-fromEpochMilliseconds(epochMilliseconds: number): Instant;
++fromEpochMilliseconds(epochMilliseconds: import("@branded-types/builtins").EpochMilliseconds): Instant;
+
+@@ Temporal.Instant.fromEpochNanoseconds @@ lib.esnext.temporal.d.ts
+-fromEpochNanoseconds(epochNanoseconds: bigint): Instant;
++fromEpochNanoseconds(epochNanoseconds: import("@branded-types/builtins").EpochNanoseconds): Instant;
 
 @@ Crypto#randomUUID @@ lib.dom.d.ts
 -randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
@@ -1571,6 +1613,20 @@
 @@ AudioParam#setValueAtTime @@ lib.dom.d.ts
 -setValueAtTime(value: number, startTime: number): AudioParam;
 +setValueAtTime(value: number, startTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#setValueCurveAtTime @@ lib.dom.d.ts
+-setValueCurveAtTime(values: number[] | Float32Array, startTime: number, duration: number): AudioParam;
++setValueCurveAtTime(values: number[] | Float32Array, startTime: import("@branded-types/builtins").Seconds, duration: import("@branded-types/builtins").Seconds): AudioParam;
++setValueCurveAtTime(values: Iterable<number>, startTime: import("@branded-types/builtins").Seconds, duration: import("@branded-types/builtins").Seconds): AudioParam;
+-setValueCurveAtTime(values: Iterable<number>, startTime: number, duration: number): AudioParam;
+
+@@ SVGSVGElement#setCurrentTime @@ lib.dom.d.ts
+-setCurrentTime(seconds: number): void;
++setCurrentTime(seconds: import("@branded-types/builtins").Seconds): void;
+
+@@ RTCDataChannelInit @@ lib.dom.d.ts
+-maxPacketLifeTime: number
++maxPacketLifeTime: import("@branded-types/builtins").Milliseconds
 
 @@ AudioScheduledSourceNode#start @@ lib.dom.d.ts
 -start(when?: number): void;

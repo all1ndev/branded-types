@@ -44,6 +44,7 @@ expectTypeOf(
 ).not.toExtend<B.IsoZonedDateTime>();
 expectTypeOf(Temporal.Now.instant().toString()).not.toExtend<B.IsoUtcString>();
 expectTypeOf(new Intl.DurationFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(Intl.DurationFormat.supportedLocalesOf("en")).toEqualTypeOf<B.LanguageTag[]>();
 
 // Passed as a value or reflected, the original signatures apply.
 expectTypeOf("").toEqualTypeOf<ReturnType<Temporal.Instant["toString"]>>();
@@ -89,3 +90,13 @@ expectTypeOf(float16View.getFloat16(float16At, true)).toEqualTypeOf<number>();
 float16View.setFloat16(float16At, 1.5);
 // @ts-expect-error TS2345: takes Bytes
 float16View.getFloat16(0);
+
+declare const epochMs: B.EpochMilliseconds;
+declare const epochNs: B.EpochNanoseconds;
+expectTypeOf(Temporal.Instant.fromEpochMilliseconds(epochMs)).toEqualTypeOf<Temporal.Instant>();
+expectTypeOf(Temporal.Instant.fromEpochNanoseconds(epochNs)).toEqualTypeOf<Temporal.Instant>();
+expectTypeOf(
+	Temporal.Instant.fromEpochMilliseconds(Temporal.Now.instant().epochMilliseconds),
+).toEqualTypeOf<Temporal.Instant>();
+// @ts-expect-error TS2345: takes EpochMilliseconds
+Temporal.Instant.fromEpochMilliseconds(0);
