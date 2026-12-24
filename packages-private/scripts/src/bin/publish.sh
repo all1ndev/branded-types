@@ -37,6 +37,7 @@ for dir in packages-public/builtins packages-public/guards packages-public/shim 
 	esac
 	# pnpm writes workspace: ranges as versions (the guards' dependency on @branded-types/builtins),
 	# trades the job's OIDC token for a publish token as npm does, and attaches provenance when asked.
-	# Its git checks would refuse the detached checkout a workflow run can have; the job runs on main.
-	pnpm publish "./$dir" --tag "$tag" --provenance --no-git-checks "$@"
+	# Its git checks refuse to publish from a branch other than main, a dirty tree, or a main behind
+	# origin's; the build writes only ignored files.
+	pnpm publish "./$dir" --tag "$tag" --provenance "$@"
 done
