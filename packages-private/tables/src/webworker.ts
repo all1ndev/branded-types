@@ -5,6 +5,8 @@ import type { Table } from "./types.ts";
 
 const bytes = (parameters: string) => ({ signatures: [`(${parameters}): Bytes`] });
 
+const check = "`unknown` rather than `any`: check the value before using it.";
+
 export default {
 	"WorkerLocation#toString": { signatures: ["(): AbsoluteUrl"] },
 	"WorkerLocation": {
@@ -32,4 +34,12 @@ export default {
 	"FileSystemSyncAccessHandle#read": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
 	"FileSystemSyncAccessHandle#write": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
 	"FileSystemSyncAccessHandle#truncate": { signatures: ["(newSize: Bytes): void"], strict: true },
+	"PushMessageData#json": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(): unknown"],
+	},
+	"ExtendableMessageEvent": { comment: check, properties: { data: "unknown" } },
+	"FetchEvent": { comment: check, properties: { preloadResponse: "Promise<unknown>" } },
+	"RTCRtpScriptTransformer": { comment: check, properties: { options: "unknown" } },
 } satisfies Table;

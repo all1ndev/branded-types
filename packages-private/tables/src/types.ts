@@ -12,8 +12,10 @@ type Kinds = {
 		// Branded overloads, written as they would appear after the API's name. They go before the
 		// first original and replace the originals with the same parameters.
 		signatures: string[];
-		// Each overload that replaces an original in a later lib's file goes there instead, for one
-		// that names a type only that lib declares. A lower lib then doesn't load it.
+		// Each overload that replaces an original goes where that original is, instead of before the
+		// first: in a later lib's file, for one that names a type only that lib declares, which a lower
+		// lib then doesn't load; after the overloads a call picks first, for a fallback that gives
+		// `unknown` where upstream's gives `any` (`Object.assign(target, ...sources: any[])`).
 		inPlace?: true;
 		// The signatures' branded parameters are required: each signature replaces the original whose
 		// parameters are its own with every brand read as its primitive, so a plain value no longer
@@ -46,7 +48,8 @@ type Kinds = {
 	constant: {
 		// For a key naming a global constant (`NaN`) or one a module exports (`worker_threads.threadId`):
 		// its branded type, which replaces the declared one.
-		// Only for a constant the runtime makes read-only, whatever the declaration says.
+		// Only for a constant the runtime makes read-only, whatever the declaration says, or for
+		// `unknown`, which still takes whatever is assigned.
 		constant: string;
 	};
 };

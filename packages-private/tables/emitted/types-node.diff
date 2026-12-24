@@ -2109,6 +2109,140 @@
 +get href(): import("@branded-types/builtins").AbsoluteUrl;
 +set href(value: string);
 
+@@ v8.deserialize @@ v8.d.ts
+-function deserialize(buffer: NodeJS.ArrayBufferView): any;
++function deserialize(buffer: NodeJS.ArrayBufferView): unknown;
+
+@@ v8.Deserializer#readValue @@ v8.d.ts
+-readValue(): any;
++readValue(): unknown;
+
+@@ vm.runInContext @@ vm.d.ts
+-function runInContext(code: string, contextifiedObject: Context, options?: RunningCodeOptions | string): any;
++function runInContext(code: string, contextifiedObject: Context, options?: RunningCodeOptions | string): unknown;
+
+@@ vm.runInNewContext @@ vm.d.ts
+-function runInNewContext( code: string, contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningCodeInNewContextOptions | string, ): any;
++function runInNewContext(code: string, contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningCodeInNewContextOptions | string): unknown;
+
+@@ vm.runInThisContext @@ vm.d.ts
+-function runInThisContext(code: string, options?: RunningCodeOptions | string): any;
++function runInThisContext(code: string, options?: RunningCodeOptions | string): unknown;
+
+@@ vm.Script#runInContext @@ vm.d.ts
+-runInContext(contextifiedObject: Context, options?: RunningScriptOptions): any;
++runInContext(contextifiedObject: Context, options?: RunningScriptOptions): unknown;
+
+@@ vm.Script#runInNewContext @@ vm.d.ts
+-runInNewContext( contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningScriptInNewContextOptions, ): any;
++runInNewContext(contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningScriptInNewContextOptions): unknown;
+
+@@ vm.Script#runInThisContext @@ vm.d.ts
+-runInThisContext(options?: RunningScriptOptions): any;
++runInThisContext(options?: RunningScriptOptions): unknown;
+
+@@ vm.Module @@ vm.d.ts
+-error: any
++error: unknown
+
+@@ events.on @@ events.d.ts
+-function on( emitter: EventEmitter, eventName: string | symbol, options?: OnOptions, ): NodeJS.AsyncIterator<any[]>;
++function on(emitter: EventEmitter, eventName: string | symbol, options?: OnOptions): NodeJS.AsyncIterator<unknown[]>;
+-function on( emitter: EventTarget, eventName: string, options?: OnOptions, ): NodeJS.AsyncIterator<any[]>;
++function on(emitter: EventTarget, eventName: string, options?: OnOptions): NodeJS.AsyncIterator<unknown[]>;
+
+@@ events.once @@ events.d.ts
+-function once( emitter: EventEmitter, eventName: string | symbol, options?: OnceOptions, ): Promise<any[]>;
++function once(emitter: EventEmitter, eventName: string | symbol, options?: OnceOptions): Promise<unknown[]>;
+-function once(emitter: EventTarget, eventName: string, options?: OnceOptions): Promise<any[]>;
++function once(emitter: EventTarget, eventName: string, options?: OnceOptions): Promise<unknown[]>;
+
+@@ worker_threads.receiveMessageOnPort @@ worker_threads.d.ts
+-function receiveMessageOnPort(port: MessagePort): | { message: any; } | undefined;
++function receiveMessageOnPort(port: MessagePort): { message: unknown } | undefined;
+
+@@ worker_threads.workerData @@ worker_threads.d.ts
+-worker_threads.workerData: any
++worker_threads.workerData: unknown
+
+@@ stream.Readable#iterator @@ stream.d.ts
+-iterator(options?: ReadableIteratorOptions): NodeJS.AsyncIterator<any>;
++iterator(options?: ReadableIteratorOptions): NodeJS.AsyncIterator<unknown>;
+
+@@ stream.Readable#toArray @@ stream.d.ts
+-toArray(options?: Abortable): Promise<any[]>;
++toArray(options?: Abortable): Promise<unknown[]>;
+
+@@ stream.Readable#find @@ stream.d.ts
+-find( fn: (data: any, options?: Abortable) => boolean | Promise<boolean>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal">, ): Promise<any>;
++find(fn: (data: any, options?: Abortable) => boolean | Promise<boolean>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal">): Promise<unknown>;
+
+@@ perf_hooks.Performance#toJSON @@ perf_hooks.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ perf_hooks.PerformanceEntry#toJSON @@ perf_hooks.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ perf_hooks.PerformanceResourceTiming#toJSON @@ perf_hooks.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ perf_hooks.PerformanceMark @@ perf_hooks.d.ts
+-detail: any
++detail: unknown
+
+@@ perf_hooks.PerformanceMeasure @@ perf_hooks.d.ts
+-detail: any
++detail: unknown
+
+@@ perf_hooks.PerformanceNodeEntry @@ perf_hooks.d.ts
+-detail: any
++detail: unknown
+
+@@ repl.REPLServer @@ repl.d.ts
+-last: any
++last: unknown
+-lastError: any
++lastError: unknown
+
+@@ tls.SecureContext @@ tls.d.ts
+-context: any
++context: unknown
+
+@@ wasi.WASI @@ wasi.d.ts
+-wasiImport: NodeJS.Dict<any>
++wasiImport: NodeJS.Dict<unknown>
+
+@@ inspector.Runtime.RemoteObject @@ inspector.generated.d.ts
+-value: any
++value: unknown
+
+@@ inspector.Runtime.CallArgument @@ inspector.generated.d.ts
+-value: any
++value: unknown
+
+@@ ErrorConstructor#prepareStackTrace @@ globals.d.ts
+-prepareStackTrace(err: Error, stackTraces: NodeJS.CallSite[]): any;
++prepareStackTrace(err: Error, stackTraces: NodeJS.CallSite[]): unknown;
+
+@@ fs.FSImplementation @@ fs.d.ts
+-open: (...args: any[]) => any
++open: (...args: any[]) => unknown
+-close: (...args: any[]) => any
++close: (...args: any[]) => unknown
+
+@@ fs.CreateReadStreamFSImplementation @@ fs.d.ts
+-read: (...args: any[]) => any
++read: (...args: any[]) => unknown
+
+@@ fs.CreateWriteStreamFSImplementation @@ fs.d.ts
+-write: (...args: any[]) => any
++write: (...args: any[]) => unknown
+-writev: (...args: any[]) => any
++writev: (...args: any[]) => unknown
+
 @@ btoa @@ web-globals/blob.d.ts
 -function btoa(data: string): string;
 +function btoa(data: string): import("@branded-types/builtins").Base64;

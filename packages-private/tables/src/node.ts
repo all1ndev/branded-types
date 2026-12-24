@@ -7,6 +7,9 @@ export const prelude = `
 type BrandedUUID = UUID;
 `;
 
+const implemented = "What the runtime gets back is `unknown` rather than `any`; any function still fits.";
+const check = "`unknown` rather than `any`: check the value before using it.";
+
 export default {
 	"fs.statSync": { returns: { Stats: "BrandedStats" } },
 	"fs.lstatSync": { returns: { Stats: "BrandedStats" } },
@@ -1374,5 +1377,118 @@ export default {
 	"Navigator": {
 		comment: "The default locale of the process, as Intl resolves it.",
 		properties: { language: "LanguageTag", languages: "readonly LanguageTag[]" },
+	},
+
+	// `unknown` where upstream says `any`, each replacing upstream's overload where it is. require()
+	// and module.exports stay for now; so do the values an event passes its listener, which a
+	// listener that names their type would no longer fit, and Readable#read(), which has to fit
+	// NodeJS.ReadableStream's.
+	"v8.deserialize": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(buffer: NodeJS.ArrayBufferView): unknown"],
+	},
+	"v8.Deserializer#readValue": { comment: check, inPlace: true, signatures: ["(): unknown"] },
+	"vm.runInContext": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(code: string, contextifiedObject: Context, options?: RunningCodeOptions | string): unknown"],
+	},
+	"vm.runInNewContext": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			"(code: string, contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningCodeInNewContextOptions | string): unknown",
+		],
+	},
+	"vm.runInThisContext": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(code: string, options?: RunningCodeOptions | string): unknown"],
+	},
+	"vm.Script#runInContext": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(contextifiedObject: Context, options?: RunningScriptOptions): unknown"],
+	},
+	"vm.Script#runInNewContext": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			"(contextObject?: Context | typeof constants.DONT_CONTEXTIFY, options?: RunningScriptInNewContextOptions): unknown",
+		],
+	},
+	"vm.Script#runInThisContext": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(options?: RunningScriptOptions): unknown"],
+	},
+	"vm.Module": { comment: check, properties: { error: "unknown" } },
+	"events.on": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			"(emitter: EventEmitter, eventName: string | symbol, options?: OnOptions): NodeJS.AsyncIterator<unknown[]>",
+			"(emitter: EventTarget, eventName: string, options?: OnOptions): NodeJS.AsyncIterator<unknown[]>",
+		],
+	},
+	"events.once": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			"(emitter: EventEmitter, eventName: string | symbol, options?: OnceOptions): Promise<unknown[]>",
+			"(emitter: EventTarget, eventName: string, options?: OnceOptions): Promise<unknown[]>",
+		],
+	},
+	"worker_threads.receiveMessageOnPort": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(port: MessagePort): { message: unknown } | undefined"],
+	},
+	"worker_threads.workerData": { comment: check, constant: "unknown" },
+	"stream.Readable#iterator": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(options?: ReadableIteratorOptions): NodeJS.AsyncIterator<unknown>"],
+	},
+	"stream.Readable#toArray": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(options?: Abortable): Promise<unknown[]>"],
+	},
+	"stream.Readable#find": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			'(fn: (data: any, options?: Abortable) => boolean | Promise<boolean>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal">): Promise<unknown>',
+		],
+	},
+	"perf_hooks.Performance#toJSON": { comment: check, inPlace: true, signatures: ["(): unknown"] },
+	"perf_hooks.PerformanceEntry#toJSON": { comment: check, inPlace: true, signatures: ["(): unknown"] },
+	"perf_hooks.PerformanceResourceTiming#toJSON": { comment: check, inPlace: true, signatures: ["(): unknown"] },
+	"perf_hooks.PerformanceMark": { comment: check, properties: { detail: "unknown" } },
+	"perf_hooks.PerformanceMeasure": { comment: check, properties: { detail: "unknown" } },
+	"perf_hooks.PerformanceNodeEntry": { comment: check, properties: { detail: "unknown" } },
+	"repl.REPLServer": { comment: check, properties: { last: "unknown", lastError: "unknown" } },
+	"tls.SecureContext": { comment: check, properties: { context: "unknown" } },
+	"wasi.WASI": { comment: check, properties: { wasiImport: "NodeJS.Dict<unknown>" } },
+	"inspector.Runtime.RemoteObject": { comment: check, properties: { value: "unknown" } },
+	"inspector.Runtime.CallArgument": { comment: check, properties: { value: "unknown" } },
+	"ErrorConstructor#prepareStackTrace": {
+		comment: implemented,
+		inPlace: true,
+		signatures: ["(err: Error, stackTraces: NodeJS.CallSite[]): unknown"],
+	},
+	"fs.FSImplementation": {
+		comment: implemented,
+		properties: { open: "(...args: any[]) => unknown", close: "(...args: any[]) => unknown" },
+	},
+	"fs.CreateReadStreamFSImplementation": {
+		comment: implemented,
+		properties: { read: "(...args: any[]) => unknown" },
+	},
+	"fs.CreateWriteStreamFSImplementation": {
+		comment: implemented,
+		properties: { write: "(...args: any[]) => unknown", writev: "(...args: any[]) => unknown" },
 	},
 } satisfies Table;

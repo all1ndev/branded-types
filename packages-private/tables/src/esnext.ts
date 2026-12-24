@@ -89,4 +89,8 @@ export default {
 		signatures: ["(epochNanoseconds: EpochNanoseconds): Instant"],
 		strict: true,
 	},
+	"SuppressedError": {
+		comment: "`unknown` rather than `any`: check the value before using it.",
+		properties: { error: "unknown", suppressed: "unknown" },
+	},
 } satisfies Table;

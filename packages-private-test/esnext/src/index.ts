@@ -100,3 +100,8 @@ expectTypeOf(
 ).toEqualTypeOf<Temporal.Instant>();
 // @ts-expect-error TS2345: takes EpochMilliseconds
 Temporal.Instant.fromEpochMilliseconds(0);
+
+// `unknown` where upstream says `any`.
+declare const suppressed: SuppressedError;
+expectTypeOf(suppressed.error).toEqualTypeOf<unknown>();
+expectTypeOf(suppressed.suppressed).toEqualTypeOf<unknown>();

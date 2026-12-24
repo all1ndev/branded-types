@@ -640,6 +640,114 @@
 @@ ReadonlyArray#filter @@ lib.es5.d.ts
 +filter(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | 0 | 0n | "" | null | undefined>[];
 
+@@ eval @@ lib.es5.d.ts
+-declare function eval(x: string): any;
++declare function eval(x: string): unknown;
+
+@@ Function#apply @@ lib.es5.d.ts
+-apply(this: Function, thisArg: any, argArray?: any): any;
++apply(this: Function, thisArg: any, argArray?: any): unknown;
+
+@@ Function#call @@ lib.es5.d.ts
+-call(this: Function, thisArg: any, ...argArray: any[]): any;
++call(this: Function, thisArg: any, ...argArray: any[]): unknown;
+
+@@ Function#bind @@ lib.es5.d.ts
+-bind(this: Function, thisArg: any, ...argArray: any[]): any;
++bind(this: Function, thisArg: any, ...argArray: any[]): unknown;
+
+@@ Function @@ lib.es5.d.ts
+-prototype: any
++prototype: unknown
+-arguments: any
++arguments: unknown
+
+@@ Reflect.apply @@ lib.es2015.reflect.d.ts
+-function apply(target: Function, thisArgument: any, argumentsList: ArrayLike<any>): any;
++function apply(target: Function, thisArgument: any, argumentsList: ArrayLike<any>): unknown;
+
+@@ Reflect.construct @@ lib.es2015.reflect.d.ts
+-function construct(target: Function, argumentsList: ArrayLike<any>, newTarget?: Function): any;
++function construct(target: Function, argumentsList: ArrayLike<any>, newTarget?: Function): unknown;
+
+@@ Reflect.get @@ lib.es2015.reflect.d.ts
+-function get<T extends object, P extends PropertyKey>( target: T, propertyKey: P, receiver?: unknown, ): P extends keyof T ? T[P] : any;
++function get<T extends object, P extends PropertyKey>(target: T, propertyKey: P, receiver?: unknown): P extends keyof T ? T[P] : unknown;
+
+@@ Reflect.getOwnPropertyDescriptor @@ lib.es2015.reflect.d.ts
+-function getOwnPropertyDescriptor<T extends object, P extends PropertyKey>( target: T, propertyKey: P, ): TypedPropertyDescriptor<P extends keyof T ? T[P] : any> | undefined;
++function getOwnPropertyDescriptor<T extends object, P extends PropertyKey>(target: T, propertyKey: P): TypedPropertyDescriptor<P extends keyof T ? T[P] : unknown> | undefined;
+
+@@ Object.create @@ lib.es5.d.ts
+-create(o: object | null): any;
++create(o: object | null): unknown;
++create(o: object | null, properties: PropertyDescriptorMap & ThisType<any>): unknown;
+-create(o: object | null, properties: PropertyDescriptorMap & ThisType<any>): any;
+
+@@ Object.getPrototypeOf @@ lib.es5.d.ts
+-getPrototypeOf(o: any): any;
++getPrototypeOf(o: any): unknown;
+
+@@ Object.setPrototypeOf @@ lib.es2015.core.d.ts
+-setPrototypeOf(o: any, proto: object | null): any;
++setPrototypeOf(o: any, proto: object | null): unknown;
+
+@@ Object.assign @@ lib.es2015.core.d.ts
+-assign(target: object, ...sources: any[]): any;
++assign(target: object, ...sources: any[]): unknown;
+
+@@ Object.values @@ lib.es2017.object.d.ts
+-values(o: {}): any[];
++values(o: {}): unknown[];
+
+@@ Object.entries @@ lib.es2017.object.d.ts
+-entries(o: {}): [string, any][];
++entries(o: {}): [string, unknown][];
+
+@@ AggregateError @@ lib.es2021.promise.d.ts
+-errors: any[]
++errors: unknown[]
+
+@@ PromiseRejectedResult @@ lib.es2020.promise.d.ts
+-reason: any
++reason: unknown
+
+@@ ProxyHandler#apply @@ lib.es2015.proxy.d.ts
+-apply?(target: T, thisArg: any, argArray: any[]): any;
++apply?(target: T, thisArg: any, argArray: any[]): unknown;
+
+@@ ProxyHandler#get @@ lib.es2015.proxy.d.ts
+-get?(target: T, p: string | symbol, receiver: any): any;
++get?(target: T, p: string | symbol, receiver: any): unknown;
+
+@@ ArrayConstructor @@ lib.es5.d.ts
+-prototype: any[]
++prototype: unknown[]
+
+@@ MapConstructor @@ lib.es2015.collection.d.ts
+-prototype: Map<any, any>
++prototype: Map<unknown, unknown>
+
+@@ SetConstructor @@ lib.es2015.collection.d.ts
+-prototype: Set<any>
++prototype: Set<unknown>
+
+@@ WeakMapConstructor @@ lib.es2015.collection.d.ts
+-prototype: WeakMap<WeakKey, any>
++prototype: WeakMap<WeakKey, unknown>
+
+@@ PromiseConstructor @@ lib.es2015.promise.d.ts
+-prototype: Promise<any>
++prototype: Promise<unknown>
+
+@@ WeakRefConstructor @@ lib.es2021.weakref.d.ts
+-prototype: WeakRef<any>
++prototype: WeakRef<WeakKey>
+
+@@ FinalizationRegistryConstructor @@ lib.es2021.weakref.d.ts
+-prototype: FinalizationRegistry<any>
++prototype: FinalizationRegistry<unknown>
+
 @@ Array#keys @@ lib.es2015.iterable.d.ts
 -keys(): ArrayIterator<number>;
 +keys(): ArrayIterator<import("@branded-types/builtins").SafeInteger>;
@@ -939,6 +1047,12 @@
 @@ Temporal.Instant.fromEpochNanoseconds @@ lib.esnext.temporal.d.ts
 -fromEpochNanoseconds(epochNanoseconds: bigint): Instant;
 +fromEpochNanoseconds(epochNanoseconds: import("@branded-types/builtins").EpochNanoseconds): Instant;
+
+@@ SuppressedError @@ lib.esnext.disposable.d.ts
+-error: any
++error: unknown
+-suppressed: any
++suppressed: unknown
 
 @@ Crypto#randomUUID @@ lib.dom.d.ts
 -randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
@@ -1430,6 +1544,8 @@
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
 -timeout: number
 +timeout: import("@branded-types/builtins").Milliseconds
+-response: any
++response: unknown
 
 @@ StyleSheet @@ lib.dom.d.ts
 -href: string | null
@@ -2067,6 +2183,284 @@
 -tabIndex: number
 +tabIndex: import("@branded-types/builtins").SafeInteger
 
+@@ DOMMatrixReadOnly#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMPointReadOnly#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMQuad#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMRectReadOnly#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DigitalCredential#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ GeolocationCoordinates#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ GeolocationPosition#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ LargestContentfulPaint#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ MediaDeviceInfo#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PaymentAddress#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PaymentResponse#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ Performance#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceEntry#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceEventTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceNavigation#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceNavigationTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformancePaintTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceResourceTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceServerTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceTiming#toJSON @@ lib.dom.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ IDBIndex#get @@ lib.dom.d.ts
+-get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
++get(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>;
+
+@@ IDBIndex#getAll @@ lib.dom.d.ts
+-getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
++getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>;
+
+@@ IDBObjectStore#get @@ lib.dom.d.ts
+-get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
++get(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>;
+
+@@ IDBObjectStore#getAll @@ lib.dom.d.ts
+-getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
++getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>;
+
+@@ IDBCursorWithValue @@ lib.dom.d.ts
+-value: any
++value: unknown
+
+@@ IDBKeyRange @@ lib.dom.d.ts
+-lower: any
++lower: unknown
+-upper: any
++upper: unknown
+
+@@ NavigationDestination#getState @@ lib.dom.d.ts
+-getState(): any;
++getState(): unknown;
+
+@@ NavigationHistoryEntry#getState @@ lib.dom.d.ts
+-getState(): any;
++getState(): unknown;
+
+@@ NavigateEvent @@ lib.dom.d.ts
+-info: any
++info: unknown
+
+@@ History @@ lib.dom.d.ts
+-state: any
++state: unknown
+
+@@ PopStateEvent @@ lib.dom.d.ts
+-state: any
++state: unknown
+
+@@ Scheduler#postTask @@ lib.dom.d.ts
+-postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<any>;
++postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<unknown>;
+
+@@ AbortSignal @@ lib.dom.d.ts
+-reason: any
++reason: unknown
+
+@@ ErrorEvent @@ lib.dom.d.ts
+-error: any
++error: unknown
+
+@@ PromiseRejectionEvent @@ lib.dom.d.ts
+-promise: Promise<any>
++promise: Promise<unknown>
+-reason: any
++reason: unknown
+
+@@ HTMLFormElement @@ lib.dom.d.ts
+-[string]: any
++[string]: unknown
+
+@@ Window @@ lib.dom.d.ts
+-opener: any
++opener: unknown
+
+@@ opener @@ lib.dom.d.ts
+-opener: any
++opener: unknown
+
+@@ Notification @@ lib.dom.d.ts
+-data: any
++data: unknown
+
+@@ DigitalCredential @@ lib.dom.d.ts
+-data: any
++data: unknown
+
+@@ PaymentResponse @@ lib.dom.d.ts
+-details: any
++details: unknown
+
+@@ PaymentMethodChangeEvent @@ lib.dom.d.ts
+-methodDetails: any
++methodDetails: unknown
+
+@@ PaymentMethodData @@ lib.dom.d.ts
+-data: any
++data: unknown
+
+@@ PaymentDetailsModifier @@ lib.dom.d.ts
+-data: any
++data: unknown
+
+@@ PaymentDetailsUpdate @@ lib.dom.d.ts
+-paymentMethodErrors: any
++paymentMethodErrors: unknown
+
+@@ PerformanceMark @@ lib.dom.d.ts
+-detail: any
++detail: unknown
+
+@@ PerformanceMeasure @@ lib.dom.d.ts
+-detail: any
++detail: unknown
+
+@@ WebAssembly.Exception#getArg @@ lib.dom.d.ts
+-getArg(exceptionTag: Tag, index: number): any;
++getArg(exceptionTag: Tag, index: number): unknown;
+
+@@ WebAssembly.Table#get @@ lib.dom.d.ts
+-get(index: AddressValue): any;
++get(index: AddressValue): unknown;
+
+@@ WebAssembly.ValueTypeMap @@ lib.dom.d.ts
+-externref: any
++externref: unknown
+
+@@ XSLTProcessor#getParameter @@ lib.dom.d.ts
+-getParameter(namespaceURI: string | null, localName: string): any;
++getParameter(namespaceURI: string | null, localName: string): unknown;
+
+@@ WebGLRenderingContextBase#getBufferParameter @@ lib.dom.d.ts
+-getBufferParameter(target: GLenum, pname: GLenum): any;
++getBufferParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getExtension @@ lib.dom.d.ts
+-getExtension(name: string): any;
++getExtension(name: string): unknown;
+
+@@ WebGLRenderingContextBase#getFramebufferAttachmentParameter @@ lib.dom.d.ts
+-getFramebufferAttachmentParameter(target: GLenum, attachment: GLenum, pname: GLenum): any;
++getFramebufferAttachmentParameter(target: GLenum, attachment: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getParameter @@ lib.dom.d.ts
+-getParameter(pname: GLenum): any;
++getParameter(pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getProgramParameter @@ lib.dom.d.ts
+-getProgramParameter(program: WebGLProgram, pname: GLenum): any;
++getProgramParameter(program: WebGLProgram, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getRenderbufferParameter @@ lib.dom.d.ts
+-getRenderbufferParameter(target: GLenum, pname: GLenum): any;
++getRenderbufferParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getShaderParameter @@ lib.dom.d.ts
+-getShaderParameter(shader: WebGLShader, pname: GLenum): any;
++getShaderParameter(shader: WebGLShader, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getTexParameter @@ lib.dom.d.ts
+-getTexParameter(target: GLenum, pname: GLenum): any;
++getTexParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getUniform @@ lib.dom.d.ts
+-getUniform(program: WebGLProgram, location: WebGLUniformLocation): any;
++getUniform(program: WebGLProgram, location: WebGLUniformLocation): unknown;
+
+@@ WebGLRenderingContextBase#getVertexAttrib @@ lib.dom.d.ts
+-getVertexAttrib(index: GLuint, pname: GLenum): any;
++getVertexAttrib(index: GLuint, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getActiveUniformBlockParameter @@ lib.dom.d.ts
+-getActiveUniformBlockParameter(program: WebGLProgram, uniformBlockIndex: GLuint, pname: GLenum): any;
++getActiveUniformBlockParameter(program: WebGLProgram, uniformBlockIndex: GLuint, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getActiveUniforms @@ lib.dom.d.ts
+-getActiveUniforms(program: WebGLProgram, uniformIndices: GLuint[], pname: GLenum): any;
++getActiveUniforms(program: WebGLProgram, uniformIndices: GLuint[], pname: GLenum): unknown;
+-getActiveUniforms(program: WebGLProgram, uniformIndices: Iterable<GLuint>, pname: GLenum): any;
++getActiveUniforms(program: WebGLProgram, uniformIndices: Iterable<GLuint>, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getIndexedParameter @@ lib.dom.d.ts
+-getIndexedParameter(target: GLenum, index: GLuint): any;
++getIndexedParameter(target: GLenum, index: GLuint): unknown;
+
+@@ WebGL2RenderingContextBase#getInternalformatParameter @@ lib.dom.d.ts
+-getInternalformatParameter(target: GLenum, internalformat: GLenum, pname: GLenum): any;
++getInternalformatParameter(target: GLenum, internalformat: GLenum, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getQueryParameter @@ lib.dom.d.ts
+-getQueryParameter(query: WebGLQuery, pname: GLenum): any;
++getQueryParameter(query: WebGLQuery, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getSamplerParameter @@ lib.dom.d.ts
+-getSamplerParameter(sampler: WebGLSampler, pname: GLenum): any;
++getSamplerParameter(sampler: WebGLSampler, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getSyncParameter @@ lib.dom.d.ts
+-getSyncParameter(sync: WebGLSync, pname: GLenum): any;
++getSyncParameter(sync: WebGLSync, pname: GLenum): unknown;
+
 @@ URL#toString @@ lib.dom.d.ts
 -toString(): string;
 +toString(): import("@branded-types/builtins").AbsoluteUrl;
@@ -2362,6 +2756,8 @@
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
 -timeout: number
 +timeout: import("@branded-types/builtins").Milliseconds
+-response: any
++response: unknown
 
 @@ URL @@ lib.webworker.d.ts
 -origin: string
@@ -2558,6 +2954,176 @@
 -url: string
 +url: import("@branded-types/builtins").AbsoluteUrl
 
+@@ DOMMatrixReadOnly#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMPointReadOnly#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMQuad#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ DOMRectReadOnly#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ Performance#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceEntry#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceResourceTiming#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ PerformanceServerTiming#toJSON @@ lib.webworker.d.ts
+-toJSON(): any;
++toJSON(): unknown;
+
+@@ IDBIndex#get @@ lib.webworker.d.ts
+-get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
++get(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>;
+
+@@ IDBIndex#getAll @@ lib.webworker.d.ts
+-getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
++getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>;
+
+@@ IDBObjectStore#get @@ lib.webworker.d.ts
+-get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
++get(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>;
+
+@@ IDBObjectStore#getAll @@ lib.webworker.d.ts
+-getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
++getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>;
+
+@@ IDBCursorWithValue @@ lib.webworker.d.ts
+-value: any
++value: unknown
+
+@@ IDBKeyRange @@ lib.webworker.d.ts
+-lower: any
++lower: unknown
+-upper: any
++upper: unknown
+
+@@ Scheduler#postTask @@ lib.webworker.d.ts
+-postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<any>;
++postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<unknown>;
+
+@@ AbortSignal @@ lib.webworker.d.ts
+-reason: any
++reason: unknown
+
+@@ ErrorEvent @@ lib.webworker.d.ts
+-error: any
++error: unknown
+
+@@ PromiseRejectionEvent @@ lib.webworker.d.ts
+-promise: Promise<any>
++promise: Promise<unknown>
+-reason: any
++reason: unknown
+
+@@ Notification @@ lib.webworker.d.ts
+-data: any
++data: unknown
+
+@@ PerformanceMark @@ lib.webworker.d.ts
+-detail: any
++detail: unknown
+
+@@ PerformanceMeasure @@ lib.webworker.d.ts
+-detail: any
++detail: unknown
+
+@@ WebAssembly.Exception#getArg @@ lib.webworker.d.ts
+-getArg(exceptionTag: Tag, index: number): any;
++getArg(exceptionTag: Tag, index: number): unknown;
+
+@@ WebAssembly.Table#get @@ lib.webworker.d.ts
+-get(index: AddressValue): any;
++get(index: AddressValue): unknown;
+
+@@ WebAssembly.ValueTypeMap @@ lib.webworker.d.ts
+-externref: any
++externref: unknown
+
+@@ WebGLRenderingContextBase#getBufferParameter @@ lib.webworker.d.ts
+-getBufferParameter(target: GLenum, pname: GLenum): any;
++getBufferParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getExtension @@ lib.webworker.d.ts
+-getExtension(name: string): any;
++getExtension(name: string): unknown;
+
+@@ WebGLRenderingContextBase#getFramebufferAttachmentParameter @@ lib.webworker.d.ts
+-getFramebufferAttachmentParameter(target: GLenum, attachment: GLenum, pname: GLenum): any;
++getFramebufferAttachmentParameter(target: GLenum, attachment: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getParameter @@ lib.webworker.d.ts
+-getParameter(pname: GLenum): any;
++getParameter(pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getProgramParameter @@ lib.webworker.d.ts
+-getProgramParameter(program: WebGLProgram, pname: GLenum): any;
++getProgramParameter(program: WebGLProgram, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getRenderbufferParameter @@ lib.webworker.d.ts
+-getRenderbufferParameter(target: GLenum, pname: GLenum): any;
++getRenderbufferParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getShaderParameter @@ lib.webworker.d.ts
+-getShaderParameter(shader: WebGLShader, pname: GLenum): any;
++getShaderParameter(shader: WebGLShader, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getTexParameter @@ lib.webworker.d.ts
+-getTexParameter(target: GLenum, pname: GLenum): any;
++getTexParameter(target: GLenum, pname: GLenum): unknown;
+
+@@ WebGLRenderingContextBase#getUniform @@ lib.webworker.d.ts
+-getUniform(program: WebGLProgram, location: WebGLUniformLocation): any;
++getUniform(program: WebGLProgram, location: WebGLUniformLocation): unknown;
+
+@@ WebGLRenderingContextBase#getVertexAttrib @@ lib.webworker.d.ts
+-getVertexAttrib(index: GLuint, pname: GLenum): any;
++getVertexAttrib(index: GLuint, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getActiveUniformBlockParameter @@ lib.webworker.d.ts
+-getActiveUniformBlockParameter(program: WebGLProgram, uniformBlockIndex: GLuint, pname: GLenum): any;
++getActiveUniformBlockParameter(program: WebGLProgram, uniformBlockIndex: GLuint, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getActiveUniforms @@ lib.webworker.d.ts
+-getActiveUniforms(program: WebGLProgram, uniformIndices: GLuint[], pname: GLenum): any;
++getActiveUniforms(program: WebGLProgram, uniformIndices: GLuint[], pname: GLenum): unknown;
+-getActiveUniforms(program: WebGLProgram, uniformIndices: Iterable<GLuint>, pname: GLenum): any;
++getActiveUniforms(program: WebGLProgram, uniformIndices: Iterable<GLuint>, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getIndexedParameter @@ lib.webworker.d.ts
+-getIndexedParameter(target: GLenum, index: GLuint): any;
++getIndexedParameter(target: GLenum, index: GLuint): unknown;
+
+@@ WebGL2RenderingContextBase#getInternalformatParameter @@ lib.webworker.d.ts
+-getInternalformatParameter(target: GLenum, internalformat: GLenum, pname: GLenum): any;
++getInternalformatParameter(target: GLenum, internalformat: GLenum, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getQueryParameter @@ lib.webworker.d.ts
+-getQueryParameter(query: WebGLQuery, pname: GLenum): any;
++getQueryParameter(query: WebGLQuery, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getSamplerParameter @@ lib.webworker.d.ts
+-getSamplerParameter(sampler: WebGLSampler, pname: GLenum): any;
++getSamplerParameter(sampler: WebGLSampler, pname: GLenum): unknown;
+
+@@ WebGL2RenderingContextBase#getSyncParameter @@ lib.webworker.d.ts
+-getSyncParameter(sync: WebGLSync, pname: GLenum): any;
++getSyncParameter(sync: WebGLSync, pname: GLenum): unknown;
+
 @@ URL#toString @@ lib.webworker.d.ts
 -toString(): string;
 +toString(): import("@branded-types/builtins").AbsoluteUrl;
@@ -2619,6 +3185,22 @@
 @@ FileSystemSyncAccessHandle#truncate @@ lib.webworker.d.ts
 -truncate(newSize: number): void;
 +truncate(newSize: import("@branded-types/builtins").Bytes): void;
+
+@@ PushMessageData#json @@ lib.webworker.d.ts
+-json(): any;
++json(): unknown;
+
+@@ ExtendableMessageEvent @@ lib.webworker.d.ts
+-data: any
++data: unknown
+
+@@ FetchEvent @@ lib.webworker.d.ts
+-preloadResponse: Promise<any>
++preloadResponse: Promise<unknown>
+
+@@ RTCRtpScriptTransformer @@ lib.webworker.d.ts
+-options: any
++options: unknown
 
 @@ PerformanceResourceTiming @@ lib.webworker.d.ts
 +PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;
