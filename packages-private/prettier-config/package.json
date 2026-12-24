@@ -4,7 +4,7 @@
 	"description": "The formatting every file in the repo follows: @all1ndev/prettier-config, with a wider line. The root's package.json names it as its prettier config.",
 	"type": "module",
 	"exports": {
-		".": "./index.js"
+		".": "./src/index.js"
 	},
 	"dependencies": {
 		"@all1ndev/prettier-config": "^2.0.0"

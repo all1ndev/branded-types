@@ -41,7 +41,7 @@ jobs:
               if: steps.generate.outcome == 'success'
               run: pnpm test
               continue-on-error: true
-            # APIs the new releases added whose names suggest a brand, beyond packages-private/scripts/lib/candidates-baseline.json.
+            # APIs the new releases added whose names suggest a brand, beyond packages-private/scripts/src/lib/candidates-baseline.json.
             - id: candidates
               if: steps.generate.outcome == 'success'
               run: echo "count=$(pnpm exec branded-types-candidates --json | jq length)" >> "$GITHUB_OUTPUT"

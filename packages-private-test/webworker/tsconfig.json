@@ -5,5 +5,5 @@
 		"lib": ["es2024", "webworker"],
 		"libReplacement": true
 	},
-	"include": ["index.ts"]
+	"include": ["src/index.ts"]
 }

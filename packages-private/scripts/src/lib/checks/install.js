@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "../../../..");
+const root = path.resolve(import.meta.dirname, "../../../../..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "install-"));
 /** @param {string} command @param {string[]} args @param {string} cwd */
 const run = (command, args, cwd) =>

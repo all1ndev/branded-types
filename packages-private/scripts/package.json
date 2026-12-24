@@ -4,12 +4,12 @@
 	"description": "The repo's commands: the generator, the candidates list, the build, the tests and the release. The root's package.json runs them.",
 	"type": "module",
 	"bin": {
-		"branded-types-build": "./bin/build.sh",
-		"branded-types-candidates": "./bin/candidates.ts",
-		"branded-types-generate": "./bin/generate.ts",
-		"branded-types-publish": "./bin/publish.sh",
-		"branded-types-release-notes": "./bin/release-notes.sh",
-		"branded-types-test": "./bin/test.sh"
+		"branded-types-build": "./src/bin/build.sh",
+		"branded-types-candidates": "./src/bin/candidates.ts",
+		"branded-types-generate": "./src/bin/generate.ts",
+		"branded-types-publish": "./src/bin/publish.sh",
+		"branded-types-release-notes": "./src/bin/release-notes.sh",
+		"branded-types-test": "./src/bin/test.sh"
 	},
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",

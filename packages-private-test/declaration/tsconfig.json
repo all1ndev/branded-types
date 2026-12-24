@@ -4,5 +4,5 @@
 		"declaration": true,
 		"libReplacement": true
 	},
-	"include": ["index.ts"]
+	"include": ["src/index.ts"]
 }

@@ -5,5 +5,5 @@
 		"typeRoots": ["node_modules/@types-upstream"],
 		"libReplacement": false
 	},
-	"include": ["index.ts"]
+	"include": ["src/index.ts"]
 }

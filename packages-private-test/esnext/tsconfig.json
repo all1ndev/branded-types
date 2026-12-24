@@ -5,5 +5,5 @@
 		"lib": ["esnext"],
 		"libReplacement": true
 	},
-	"include": ["index.ts", "../es2024/index.ts"]
+	"include": ["src/index.ts", "../es2024/src/index.ts"]
 }

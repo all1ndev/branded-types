@@ -1,7 +1,7 @@
 {
 	"name": "@branded-types/tables",
 	"private": true,
-	"description": "The brand tables: where each brand lands in the copies. packages-private/scripts/lib/generate.ts writes them in, and types.ts types them.",
+	"description": "The brand tables: where each brand lands in the copies. packages-private/scripts/src/lib/generate.ts writes them in, and types.ts types them.",
 	"type": "module",
 	"exports": {
 		"./*.ts": "./src/*.ts"

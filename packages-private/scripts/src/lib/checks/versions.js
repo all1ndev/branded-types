@@ -1,4 +1,4 @@
-// The copies' version rule (packages-private/scripts/lib/versions.ts), case by case.
+// The copies' version rule (packages-private/scripts/src/lib/versions.ts), case by case.
 import assert from "node:assert/strict";
 import { copyVersion } from "../versions.ts";
 

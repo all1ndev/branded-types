@@ -6,5 +6,5 @@
 		"types": ["node"],
 		"libReplacement": false
 	},
-	"include": ["index.ts"]
+	"include": ["src/index.ts"]
 }

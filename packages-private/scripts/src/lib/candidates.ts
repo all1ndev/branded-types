@@ -11,11 +11,11 @@
 // first (`pnpm build`).
 //
 // Some of what it lists stays plain for good (a name that suggests a brand the value doesn't have), so
-// packages-private/scripts/lib/candidates-baseline.json keeps the keys already looked at, and only the others print:
+// packages-private/scripts/src/lib/candidates-baseline.json keeps the keys already looked at, and only the others print:
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
 //
-// Usage: node packages-private/scripts/lib/candidates.ts [--json] [--all | --update]
+// Usage: node packages-private/scripts/src/lib/candidates.ts [--json] [--all | --update]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -25,7 +25,7 @@ import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
 import type { Declaration } from "./ast.ts";
 
-const root = path.resolve(import.meta.dirname, "../../..");
+const root = path.resolve(import.meta.dirname, "../../../..");
 // Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
 const {
 	values: { json, all, update },

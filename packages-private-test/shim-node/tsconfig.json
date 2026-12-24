@@ -5,5 +5,5 @@
 		"types": ["node", "@branded-types/builtins/augment"],
 		"libReplacement": false
 	},
-	"include": ["index.ts"]
+	"include": ["src/index.ts"]
 }
