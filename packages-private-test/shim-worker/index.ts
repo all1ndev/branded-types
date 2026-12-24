@@ -30,7 +30,7 @@ expectTypeOf<shim.Finite>().toEqualTypeOf<brands.Finite>();
 expectTypeOf<shim.Integer>().toEqualTypeOf<brands.Integer>();
 expectTypeOf<shim.SafeInteger>().toEqualTypeOf<brands.SafeInteger>();
 expectTypeOf<shim.Uint32>().toEqualTypeOf<number>();
-expectTypeOf<shim.ZeroBased>().toEqualTypeOf<number>();
+expectTypeOf<shim.ZeroBased>().toEqualTypeOf<brands.ZeroBased>();
 expectTypeOf<shim.OneBased>().toEqualTypeOf<number>();
 expectTypeOf<shim.NaN>().toEqualTypeOf<brands.NaN>();
 expectTypeOf<shim.Hex>().toEqualTypeOf<string>();

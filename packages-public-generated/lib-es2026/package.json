@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2026",
-	"version": "7.1.21",
+	"version": "7.1.22",
 	"description": "TypeScript 7.1.2's \"es2026\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2026.",
 	"keywords": [
 		"typescript",
@@ -24,5 +24,5 @@
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "87a6055b1589403df18112ba00e8b091809c551156cb9709ba79e04b37bbb29a"
+	"contentHash": "19d58f7c12a3de404a5622ac34f7edabb7eb79d859fdb19306477d45b2db1966"
 }

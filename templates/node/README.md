@@ -69,7 +69,7 @@ Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages
 
 ## 🧷 Branded properties
 
-Read-only properties of objects Node.js creates are branded on the types themselves:
+Properties of objects Node.js creates are branded on the types themselves:
 
 | Property              | Type               |
 | --------------------- | ------------------ |

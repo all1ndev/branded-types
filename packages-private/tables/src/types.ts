@@ -28,7 +28,7 @@ type Kinds = {
 	};
 	properties: {
 		// For a key naming an interface or class: each property's branded type, which replaces the
-		// declared one. In the lib copies, only a property the lib marks `readonly`, or a getter.
+		// declared one, for reading and, when it's writable, for assigning.
 		properties: Record<string, string>;
 		// Writable properties that read back what the runtime wrote, whatever was assigned to them
 		// (`URL#href` is always the serialized URL): each one's branded type when read. The copy declares
