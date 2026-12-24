@@ -3,7 +3,9 @@
 // (`GPUSize64Out` is a number), and an alias that says what the number is suggests a brand whatever
 // the name: `domComplete: DOMHighResTimeStamp`. It reads the members of interfaces and classes, of
 // object types at any depth (`TestCoverage#summary.files.path`, through arrays and unions), and the
-// variables of modules and of the global scope (`http.maxHeaderSize`). A starting point for new table entries, not a list
+// variables of modules and of the global scope (`http.maxHeaderSize`). And what the caller passes in,
+// which strict signatures and `properties` brand: parameters (`fs.fchmod(fd)`) and the members of
+// options types (`http.AgentOptions#timeout`). A starting point for new table entries, not a list
 // to brand wholesale: check each against the rules in CONTRIBUTING.md#adding-a-brand.
 //
 // It loads the lib copies and the @types/node copy the way a user's program does (libReplacement on,
@@ -33,8 +35,17 @@ const {
 const baselineFile = path.join(import.meta.dirname, "candidates-baseline.json");
 
 // Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
-// returns, and suggests a brand.
-const rules = [
+// returns, and suggests a brand. `outputsOnly` leaves a rule out for what the caller passes in, where
+// a plain value is legitimate: `fs.readFile("relative")`, `fetch("/api")`, `postMessage(data, "*")`,
+// `net.connect({ host: "localhost" })`. `inputsOnly` is the other way round.
+const rules: {
+	type: string;
+	last?: string[];
+	words?: string[];
+	brand: string;
+	outputsOnly?: true;
+	inputsOnly?: true;
+}[] = [
 	// Time
 	{ type: "number", last: ["ms", "millis", "milliseconds"], brand: "Milliseconds" },
 	{ type: "number", last: ["us", "micros", "microseconds"], brand: "Microseconds" },
@@ -50,9 +61,17 @@ const rules = [
 	},
 	{
 		type: "number",
-		last: ["time", "timestamp", "now", "stamp", "start", "end", "origin"],
+		last: ["time", "timestamp", "now", "stamp"],
 		brand: "EpochMilliseconds or PerformanceTimestamp (check the clock)",
 	},
+	{
+		type: "number",
+		last: ["start", "end", "origin"],
+		brand: "EpochMilliseconds or PerformanceTimestamp (check the clock)",
+		outputsOnly: true,
+	},
+	// What the caller passes as a start or an end is mostly a position: `Array#slice(start, end)`.
+	{ type: "number", last: ["start", "end"], brand: "ZeroBased, or a time (check)", inputsOnly: true },
 	// Sizes
 	{ type: "number", last: ["bytes", "size", "rss", "mark"], brand: "Bytes" },
 	{ type: "number", words: ["byte"], brand: "Bytes" },
@@ -75,11 +94,12 @@ const rules = [
 		type: "string",
 		last: ["path", "dir", "dirname", "file", "filename", "cwd", "homedir", "tmpdir", "directory"],
 		brand: "AbsolutePath",
+		outputsOnly: true,
 	},
-	{ type: "string", last: ["url", "href", "uri", "src", "referrer"], brand: "AbsoluteUrl" },
-	{ type: "string", last: ["origin"], brand: "Origin" },
+	{ type: "string", last: ["url", "href", "uri", "src", "referrer"], brand: "AbsoluteUrl", outputsOnly: true },
+	{ type: "string", last: ["origin"], brand: "Origin", outputsOnly: true },
 	{ type: "string", last: ["uuid"], brand: "UUID" },
-	{ type: "string", last: ["address", "ip"], brand: "IPv4 or IPv6" },
+	{ type: "string", last: ["address", "ip"], brand: "IPv4 or IPv6", outputsOnly: true },
 	{ type: "string", last: ["cidr"], brand: "Cidr" },
 	{ type: "string", last: ["mac"], brand: "MacAddress" },
 	{ type: "string", last: ["locale", "lang", "language", "locales"], brand: "LanguageTag" },
@@ -103,6 +123,10 @@ const aliasRules: Record<string, string> = {
 // The inspector protocol's `…ParameterType` types are what a caller sends.
 const callerFilled =
 	/(Options|Init|Config|Configuration|Settings|Args|Arguments|Params|Parameters|ParameterType|Dictionary|Descriptor|Opts)$/;
+// Except what a `resolvedOptions()` returns, which the runtime fills in. Its brands go on the method's
+// return type (`ResolvedDateTimeFormatOptions & { timeZone: TimeZoneId }`), so its own members stay
+// plain and aren't read.
+const resolved = /^Resolved/;
 
 // A constant's name: `BYTES_PER_ELEMENT`, `HTTP_STATUS_REQUEST_TIMEOUT`.
 const constant = (name: string) => /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)+$/.test(name);
@@ -115,11 +139,11 @@ const words = (name: string) =>
 		.filter(Boolean)
 		.map((w: string) => w.toLowerCase());
 
-const match = (name: string, type: string, alias: string | undefined) => {
+const match = (name: string, type: string, alias: string | undefined, input: boolean) => {
 	const w = words(name);
 	const found = alias !== undefined && aliasRules[alias] !== undefined ? [aliasRules[alias]] : [];
 	for (const rule of rules) {
-		if (rule.type !== type) continue;
+		if (rule.type !== type || (input ? rule.outputsOnly : rule.inputsOnly)) continue;
 		if (rule.last && !rule.last.includes(w.at(-1) ?? "")) continue;
 		if (rule.words && !rule.words.every((x) => w.includes(x))) continue;
 		if (!found.includes(rule.brand)) found.push(rule.brand);
@@ -244,21 +268,47 @@ for (const program of programs)
 			});
 		};
 
+		// The parameters of a function, a method or a constructor, keyed `fs.read(fd)`, and the
+		// properties of an object type one takes, `timers.setInterval(options).ref`: values the caller
+		// passes in, which a strict signature brands.
+		const parameters = (key: string, owner: string, node: Declaration): void => {
+			for (const parameter of node.parameters ?? []) {
+				if (!is.isIdentifier(parameter.name) || parameter.name.text === "this") continue;
+				const parameterKey = `${key}(${parameter.name.text})`;
+				add(parameterKey, owner, parameter, parameter.type, "parameter");
+				literals(parameterKey, parameter.type, true, true);
+			}
+		};
 		// The members of an interface, a class or an object type, keyed after `prefix`: `fs.Stats#size`,
-		// and for a nested object type its path, `TestCoverage#summary.files.path`.
-		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[]): void => {
+		// and for a nested object type its path, `TestCoverage#summary.files.path`. With `input`, the
+		// members of a type the caller fills in (`net.ListenOptions#port`), as "option"s; their methods are
+		// callbacks, left out.
+		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[], input = false): void => {
 			for (const member of list) {
+				if (!input && is.isConstructorDeclaration(member)) {
+					parameters(`${prefix}constructor`, owner, member);
+					continue;
+				}
 				// Every kind of member this reads has a name, which the type of a member in general doesn't.
 				const { name } = member as { name?: Declaration };
 				if (!name || !(is.isIdentifier(name) || is.isStringLiteral(name)) || constant(name.text)) continue;
 				const key = `${prefix}${name.text}`;
-				if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member))
+				if (input) {
+					const callback =
+						member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type));
+					if ((is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) && !callback) {
+						add(key, owner, member, member.type, "option");
+						literals(key, member.type, true, true);
+					}
+				} else if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member)) {
 					add(key, owner, member, member.type, "method");
-				else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
+					parameters(key, owner, member);
+				} else if (is.isGetAccessorDeclaration(member)) add(key, owner, member, member.type, "getter");
 				else if (is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) {
-					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type)))
+					if (member.type && (is.isFunctionTypeNode(member.type) || is.isConstructorTypeNode(member.type))) {
 						add(key, owner, member, member.type.type, "method");
-					else {
+						parameters(key, owner, member.type);
+					} else {
 						add(key, owner, member, member.type, "property");
 						literals(key, member.type, true);
 					}
@@ -267,13 +317,16 @@ for (const program of programs)
 		};
 		// The object types a type is made of, through unions, intersections, parentheses, arrays and
 		// type arguments (`Array<{ path: string }>`), visited as members of `key`.
-		const literals = (key: string, type: Declaration, nested = false): void => {
+		const literals = (key: string, type: Declaration, nested = false, input = false): void => {
 			if (!type) return;
-			if (is.isTypeLiteralNode(type)) visitMembers(key, nested ? `${key}.` : `${key}#`, type.members);
-			else if (is.isUnionOrIntersectionTypeNode(type)) for (const t of type.types) literals(key, t, nested);
-			else if (is.isParenthesizedTypeNode(type) || is.isTypeOperatorNode(type)) literals(key, type.type, nested);
-			else if (is.isArrayTypeNode(type)) literals(key, type.elementType, nested);
-			else if (is.isTypeReferenceNode(type)) for (const t of type.typeArguments ?? []) literals(key, t, nested);
+			if (is.isTypeLiteralNode(type)) visitMembers(key, nested ? `${key}.` : `${key}#`, type.members, input);
+			else if (is.isUnionOrIntersectionTypeNode(type))
+				for (const t of type.types) literals(key, t, nested, input);
+			else if (is.isParenthesizedTypeNode(type) || is.isTypeOperatorNode(type))
+				literals(key, type.type, nested, input);
+			else if (is.isArrayTypeNode(type)) literals(key, type.elementType, nested, input);
+			else if (is.isTypeReferenceNode(type))
+				for (const t of type.typeArguments ?? []) literals(key, t, nested, input);
 		};
 		// `scope` is the dotted path a key starts with: the module ("fs", without "node:"), then
 		// namespaces. A global script has none.
@@ -294,7 +347,8 @@ for (const program of programs)
 					const type = textOf(node.type);
 					aliases.set(name, aliases.has(name) && aliases.get(name) !== type ? undefined : type);
 				}
-				if (!callerFilled.test(name)) literals([...scope, name].join("."), node.type);
+				if (!resolved.test(name))
+					literals([...scope, name].join("."), node.type, false, callerFilled.test(name));
 				return;
 			}
 			// `declare var origin: string`, `const maxHeaderSize: number`. Not the `constants` a module
@@ -310,22 +364,28 @@ for (const program of programs)
 					)
 						continue;
 					const key = [...scope, d.name.text].join(".");
-					if (is.isFunctionTypeNode(d.type)) add(key, scope.join("."), d, d.type.type, "function");
-					else {
+					if (is.isFunctionTypeNode(d.type)) {
+						add(key, scope.join("."), d, d.type.type, "function");
+						parameters(key, scope.join("."), d.type);
+					} else {
 						add(key, scope.join("."), d, d.type, "variable", isConst);
 						literals(key, d.type);
 					}
 				}
 				return;
 			}
-			if (is.isFunctionDeclaration(node) && node.name) {
-				add([...scope, node.name.text].join("."), scope.join("."), node, node.type, "function");
+			// Not `fs.chown.__promisify__`: what util.promisify() makes of a function, which a table brands
+			// through the function itself.
+			if (is.isFunctionDeclaration(node) && node.name && node.name.text !== "__promisify__") {
+				const key = [...scope, node.name.text].join(".");
+				add(key, scope.join("."), node, node.type, "function");
+				parameters(key, scope.join("."), node);
 				return;
 			}
 			if ((is.isInterfaceDeclaration(node) || is.isClassDeclaration(node)) && node.name) {
 				const owner = [...scope, node.name.text].join(".");
-				if (callerFilled.test(node.name.text)) return;
-				visitMembers(owner, `${owner}#`, node.members);
+				if (resolved.test(node.name.text)) return;
+				visitMembers(owner, `${owner}#`, node.members, callerFilled.test(node.name.text));
 			}
 		};
 		visit(source, []);
@@ -347,7 +407,8 @@ for (const entry of members.values()) {
 	const [first] = plain;
 	const made = first && primitiveOf(first.type);
 	if (!first || !made) continue;
-	const brands = match(entry.name, made.primitive, made.alias);
+	const input = entry.kind === "parameter" || entry.kind === "option";
+	const brands = match(entry.name, made.primitive, made.alias, input);
 	if (!brands.length) continue;
 	// Branded on both sides when it's writable: assigning it then takes the brand too.
 	const writable = (entry.kind === "property" || entry.kind === "variable") && !plain.some((d) => d.readonly);
