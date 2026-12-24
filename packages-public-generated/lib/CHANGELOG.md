@@ -1,5 +1,21 @@
 # Changelog
 
+## [7.1.28](https://github.com/all1ndev/branded-types/compare/lib@7.1.27...lib@7.1.28) (2026-12-24)
+
+
+### Features
+
+* **lib:** require Bytes for allocation sizes, DataView offsets and ArrayBuffer lengths ([#94](https://github.com/all1ndev/branded-types/issues/94)) ([a69c529](https://github.com/all1ndev/branded-types/commit/a69c529f4411d27afa2f6d042d56c07bcf65cf63))
+* **lib:** require time brands for the last time parameters, and brand every supportedLocalesOf ([#95](https://github.com/all1ndev/branded-types/issues/95)) ([0de0324](https://github.com/all1ndev/branded-types/commit/0de0324893ed9b0e38b16acb82faad3d1c4a1bff))
+* **node:** require Milliseconds for the global timer delays and AbortSignal.timeout ([#93](https://github.com/all1ndev/branded-types/issues/93)) ([cf756c4](https://github.com/all1ndev/branded-types/commit/cf756c4693011083d65dd105e8345f9f1d294adb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @branded-types/builtins bumped from ^0.9.9 to ^0.9.10
+
 ## [7.1.27](https://github.com/all1ndev/branded-types/compare/lib@7.1.26...lib@7.1.27) (2026-12-24)
 
 

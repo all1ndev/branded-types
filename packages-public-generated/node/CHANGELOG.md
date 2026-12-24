@@ -1,5 +1,20 @@
 # Changelog
 
+## [26.6.34](https://github.com/all1ndev/branded-types/compare/node@26.6.33...node@26.6.34) (2026-12-24)
+
+
+### Features
+
+* **lib:** require Bytes for allocation sizes, DataView offsets and ArrayBuffer lengths ([#94](https://github.com/all1ndev/branded-types/issues/94)) ([a69c529](https://github.com/all1ndev/branded-types/commit/a69c529f4411d27afa2f6d042d56c07bcf65cf63))
+* **node:** require Milliseconds for the global timer delays and AbortSignal.timeout ([#93](https://github.com/all1ndev/branded-types/issues/93)) ([cf756c4](https://github.com/all1ndev/branded-types/commit/cf756c4693011083d65dd105e8345f9f1d294adb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @branded-types/builtins bumped from ^0.9.9 to ^0.9.10
+
 ## [26.6.33](https://github.com/all1ndev/branded-types/compare/node@26.6.32...node@26.6.33) (2026-12-24)
 
 
