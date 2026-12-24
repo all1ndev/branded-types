@@ -549,6 +549,10 @@
 -matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>;
 +matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: import("@branded-types/builtins").SafeInteger }>;
 
+@@ RegExp @@ lib.es5.d.ts
+-lastIndex: number
++lastIndex: import("@branded-types/builtins").ZeroBased
+
 @@ ArrayBuffer @@ lib.es5.d.ts
 -byteLength: number
 +byteLength: import("@branded-types/builtins").Bytes

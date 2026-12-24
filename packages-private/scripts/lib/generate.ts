@@ -64,7 +64,6 @@ type LibTarget = CopyOf & {
 	folderPrefix: string;
 	packagePrefix: string;
 	readme: string;
-	readonlyProperties: true;
 	bundle: { folder: string; packageName: string; readme: string };
 };
 type Target = NodeTarget | LibTarget;
@@ -122,9 +121,6 @@ const targets: Target[] = [
 		folderPrefix: "lib-",
 		packagePrefix: "@branded-types/lib-",
 		readme: "templates/lib-copies/README.md",
-		// The lib files mark what the runtime makes read-only (@types/node mostly doesn't), so a
-		// property brand must land on a `readonly` property or a getter.
-		readonlyProperties: true,
 		// One package that depends on every lib package under its @typescript/lib-* name, for a package
 		// manager that hoists them where TypeScript looks.
 		bundle: { folder: "lib", packageName: "@branded-types/lib", readme: "templates/lib/README.md" },
@@ -916,11 +912,6 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			)
 				fail(key, label, `${name} is not a property or a getter without a setter`);
 			if (!declarations.every(ours)) fail(key, label, `${name} is declared outside ${upstreamName}`);
-			const isReadonly = (d: Declaration) =>
-				is.isGetAccessorDeclaration(d) ||
-				d.modifiers?.some((m: Declaration) => m.kind === SyntaxKind.ReadonlyKeyword);
-			if (target.name === "lib" && target.readonlyProperties && !declarations.every(isReadonly))
-				fail(key, label, `${name} is writable: brand only read-only properties`);
 			const text = qualify(key, branded);
 			// Fully qualified, so a type the module keeps to itself (http2's Settings) still resolves.
 			const original = checker.typeToString(
@@ -1833,12 +1824,12 @@ const checkPass = (
 			return [lines.length, message];
 		}),
 	);
-	// The copy types no call less than upstream does. For each branded API, `like` has upstream's
+	// The copy types no call wider than upstream does. For each branded API, `like` has upstream's
 	// overloads, written out again from upstream's own text in the order TypeScript tries them, and
 	// `copy` is the API as the copy declares it. Each is called with every list of arguments either
 	// side declares: upstream's overloads' parameters and the branded signatures', whole and with one
-	// member of each union at a time. Where upstream takes the call, the copy has to take it too, and
-	// give a type that upstream's result includes. A branded overload goes before upstream's, so one
+	// member of each union at a time. Where both take the call, the copy has to give a type that
+	// upstream's result includes; the copy may refuse it, as a branded parameter does a plain value. A branded overload goes before upstream's, so one
 	// that took a call from a later, more exact overload of upstream's would give that call a wider
 	// type. (TypeScript itself tries an overload with a literal parameter first, in `like` as in the
 	// copy, which is what keeps `getContext("2d")` exact under a branded `getContext(id: string)`.)
@@ -1946,16 +1937,15 @@ const checkPass = (
 		for (const [line, message] of parityLine) if (report.includes(`check.ts(${line},`)) console.error(message);
 		for (const [line, message] of wholeLine) if (report.includes(`check.ts(${line},`)) console.error(message);
 		for (const { key, corrects, set, parts } of sets.values()) {
-			// A call upstream doesn't take is none it could type better.
-			if (parts.has("expected")) continue;
-			const call = parts.get("call");
+			// A call upstream doesn't take is none it could type better. One the copy doesn't take is
+			// what a branded parameter is for: the copies are strict, and checkSignatures fails on a
+			// signature that takes what upstream doesn't.
+			if (parts.has("expected") || parts.has("call")) continue;
 			const fits = parts.get("fits");
 			// An entry's `corrects` says why its signatures give what upstream's types don't.
-			if (call === undefined && (fits === undefined || corrects)) continue;
+			if (fits === undefined || corrects) continue;
 			console.error(
-				call === undefined
-					? `${label}: ${key}: called with ${set}, the copy gives a type that upstream's doesn't include: ${fits}`
-					: `${label}: ${key}: upstream takes a call with ${set}, and the copy doesn't: ${call}`,
+				`${label}: ${key}: called with ${set}, the copy gives a type that upstream's doesn't include: ${fits}`,
 			);
 			ok = false;
 		}

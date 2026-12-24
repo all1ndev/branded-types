@@ -10,7 +10,7 @@
 // @types/node from the workspace), so an API a table already brands doesn't show up. Build the copies
 // first (`pnpm build`).
 //
-// Most of what it lists stays plain for good (a writable property, a value the caller passes in), so
+// Some of what it lists stays plain for good (a name that suggests a brand the value doesn't have), so
 // packages-private/scripts/lib/candidates-baseline.json keeps the keys already looked at, and only the others print:
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
@@ -349,10 +349,8 @@ for (const entry of members.values()) {
 	if (!first || !made) continue;
 	const brands = match(entry.name, made.primitive, made.alias);
 	if (!brands.length) continue;
-	const lib = /^(packages-public-generated\/lib-|typescript\/lib\/)/.test(first.where);
-	// The DOM and ES libs mark what the runtime makes read-only; @types/node mostly doesn't.
+	// Branded on both sides when it's writable: assigning it then takes the brand too.
 	const writable = (entry.kind === "property" || entry.kind === "variable") && !plain.some((d) => d.readonly);
-	if (writable && lib) continue;
 	const notes = [];
 	if (writable) notes.push("writable");
 	const elsewhere = brandedNames.get(entry.name);

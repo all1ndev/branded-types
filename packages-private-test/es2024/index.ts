@@ -252,6 +252,11 @@ declare const matcher: { [Symbol.match](string: string): RegExpMatchArray | null
 // a custom matcher can return anything
 expectTypeOf(raw.match(matcher)?.index).not.toExtend<B.SafeInteger | undefined>();
 expectTypeOf(new ArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
+const sticky = /a/y;
+expectTypeOf(sticky.lastIndex).toEqualTypeOf<B.ZeroBased>();
+sticky.lastIndex = sticky.lastIndex;
+// @ts-expect-error TS2322: assigning a writable branded property takes the brand
+sticky.lastIndex = -1;
 expectTypeOf(new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new SharedArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new Uint8Array(8).byteLength).toEqualTypeOf<B.Bytes>();

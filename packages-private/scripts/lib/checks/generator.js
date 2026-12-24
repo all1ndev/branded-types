@@ -145,13 +145,6 @@ const cases = [
 		says: "lib: HTMLAnchorElement: href is inherited: `getters` takes a property the type declares",
 	},
 	{
-		name: "a writable property in a lib",
-		run: "lib",
-		table: "dom",
-		add: `"HTMLElement": { properties: { title: "Json" } }`,
-		says: "lib: HTMLElement: title is writable: brand only read-only properties",
-	},
-	{
 		name: "a parameter upstream doesn't have",
 		run: "types-node --check",
 		table: "node",

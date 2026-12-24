@@ -266,6 +266,11 @@ export default {
 	"String#matchAll": {
 		signatures: ["(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: SafeInteger }>"],
 	},
+	"RegExp": {
+		comment:
+			"Where the next match starts: the runtime only ever sets it to 0 or a match's end, and assigning it takes a ZeroBased.",
+		properties: { lastIndex: "ZeroBased" },
+	},
 
 	// Properties of objects only the runtime creates.
 	"ArrayBuffer": { properties: { byteLength: "Bytes", maxByteLength: "Bytes" } },
