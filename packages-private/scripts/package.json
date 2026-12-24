@@ -13,6 +13,7 @@
 	},
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
+		"@branded-types/guards": "workspace:*",
 		"@branded-types/shim": "workspace:*",
 		"@branded-types/tables": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

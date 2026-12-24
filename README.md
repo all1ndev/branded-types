@@ -194,6 +194,7 @@ TypeScript already loads declarations for the built-ins: its own lib files for J
 | [`@branded-types/lib-*`](templates/lib-copies/README.md)          | TypeScript's lib files with the ES and DOM brands in place, installed as `@typescript/lib-*`                |
 | [`@branded-types/node`](packages-public-generated/node/README.md) | `@types/node` with the Node.js brands in place, installed as `@types/node`                                  |
 | [`@branded-types/shim`](packages-public/shim/README.md)           | For a published library's API: a type per brand, the brand for users who opt in and plain for everyone else |
+| [`@branded-types/guards`](packages-public/guards/README.md)       | Runtime guards: make a brand from a plain value (`Port(8080)`), test one or assert one                      |
 
 A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.
 

@@ -1,7 +1,7 @@
 {
 	"name": "test-brands",
 	"private": true,
-	"description": "A validator for every brand, run on values the branded APIs return.",
+	"description": "The guard of every brand, run on values the branded APIs return.",
 	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",

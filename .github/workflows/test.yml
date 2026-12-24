@@ -35,5 +35,5 @@ jobs:
               with:
                   node-version: 26
             - run: node packages-private/scripts/lib/checks/runtime.js
-            # Node runs the validators with their types stripped, so they need no install either.
+            # Node runs the guards and their test with their types stripped, so they need no install either.
             - run: node packages-private-test/brands/index.ts

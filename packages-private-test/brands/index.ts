@@ -1,12 +1,10 @@
-// A validator for every brand, run on values the branded APIs return.
+// The guard of every brand (packages-public/guards), run on values the branded APIs return.
 //
 // The type tests show that an API returns a brand, and packages-private/scripts/lib/checks/runtime.js checks facts about single
 // APIs. This file is what ties the two for every brand: `check("Hex", value)` compiles only if
-// `value` has the brand's type, and passes only if the value is what the brand says. It fails for a
-// brand without a validator, and for a validator that ran on no value, so a new brand needs both.
-//
-// A validator checks what a value can show: a format, a range, or for a unit only that it is a
-// number, since nothing in 250 says milliseconds. Node runs the file itself, with its types stripped.
+// `value` has the brand's type, and passes only if the brand's guard takes the value. It fails for a
+// brand without a guard, and for a guard that ran on no value, so a new brand needs both. Node runs
+// the file itself, with its types stripped.
 import assert from "node:assert/strict";
 import { executionAsyncId } from "node:async_hooks";
 import cluster from "node:cluster";
@@ -27,140 +25,32 @@ import util from "node:util";
 import { threadId, Worker } from "node:worker_threads";
 import zlib from "node:zlib";
 import type * as B from "@branded-types/builtins";
+import * as core from "../../packages-public/guards/src/index.ts";
+import type { Guard } from "../../packages-public/guards/src/index.ts";
+import * as node from "../../packages-public/guards/src/node.ts";
 
-const number = (value: number) => typeof value === "number" && !Number.isNaN(value);
-const count = (value: number) => Number.isSafeInteger(value) && value >= 0;
-const within = (value: number, max: number) => count(value) && value <= max;
-const bigint = (value: bigint) => typeof value === "bigint";
-const parses = (parse: () => unknown) => {
-	try {
-		parse();
-		return true;
-	} catch {
-		return false;
-	}
-};
-const token = /^[!#$%&'*+.^_`|~\w-]+$/;
-const date = String.raw`[+-]?\d{4,6}-\d\d-\d\d`;
-const time = String.raw`\d\d:\d\d(:\d\d(\.\d+)?)?`;
-const calendar = String.raw`(\[u-ca=[\w-]+\])?`;
-const matches = (pattern: string) => (value: string) => new RegExp(`^${pattern}$`).test(value);
-
-const validators = {
-	AbsolutePath: (value: B.AbsolutePath) => path.isAbsolute(value),
-	FileDescriptor: (value: B.FileDescriptor) => count(value),
-	FileMode: (value: B.FileMode) => within(value, 0o177777),
-
-	EpochMilliseconds: (value: B.EpochMilliseconds) => number(value),
-	ValidEpochMilliseconds: (value: B.ValidEpochMilliseconds) =>
-		Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15,
-	PerformanceTimestamp: (value: B.PerformanceTimestamp) => number(value) && value >= 0,
-	EpochNanoseconds: (value: B.EpochNanoseconds) => bigint(value),
-
-	Hours: (value: B.Hours) => number(value),
-	Minutes: (value: B.Minutes) => number(value),
-	Seconds: (value: B.Seconds) => number(value),
-	Milliseconds: (value: B.Milliseconds) => number(value),
-	Microseconds: (value: B.Microseconds) => number(value),
-	Nanoseconds: (value: B.Nanoseconds) => number(value),
-	BigIntNanoseconds: (value: B.BigIntNanoseconds) => bigint(value),
-
-	Bytes: (value: B.Bytes) => count(value),
-	Kilobytes: (value: B.Kilobytes) => count(value),
-
-	Finite: (value: B.Finite) => Number.isFinite(value),
-	Integer: (value: B.Integer) => Number.isInteger(value),
-	SafeInteger: (value: B.SafeInteger) => Number.isSafeInteger(value),
-	Uint32: (value: B.Uint32) => within(value, 2 ** 32 - 1),
-	ZeroBased: (value: B.ZeroBased) => count(value),
-	OneBased: (value: B.OneBased) => count(value) && value >= 1,
-	NaN: (value: B.NaN) => Number.isNaN(value),
-
-	Hex: (value: B.Hex) => /^([0-9a-f]{2})*$/.test(value),
-	Base64: (value: B.Base64) => /^[A-Za-z0-9+/]*={0,2}$/.test(value),
-	Base64Url: (value: B.Base64Url) => /^[A-Za-z0-9_-]*={0,2}$/.test(value),
-	Json: (value: B.Json) => parses(() => JSON.parse(value)),
-	Pem: (value: B.Pem) => /^(-----BEGIN [A-Z0-9 ]+-----\n[A-Za-z0-9+/=\n]+-----END [A-Z0-9 ]+-----\n?)+$/.test(value),
-	ColonHexFingerprint: (value: B.ColonHexFingerprint) => /^[0-9A-F]{2}(:[0-9A-F]{2})+$/.test(value),
-
-	AbsoluteUrl: (value: B.AbsoluteUrl) => URL.canParse(value),
-	DataUrl: (value: B.DataUrl) => value.startsWith("data:") && URL.canParse(value),
-	Origin: (value: B.Origin) => parses(() => assert.equal(new URL(value).origin, value)),
-	EncodedUri: (value: B.EncodedUri) => /^[\x21-\x7e]*$/.test(value) && parses(() => decodeURI(value)),
-	EncodedUriComponent: (value: B.EncodedUriComponent) =>
-		/^[\w.!~*'()%-]*$/.test(value) && parses(() => decodeURIComponent(value)),
-	FormUrlEncoded: (value: B.FormUrlEncoded) => new URLSearchParams(value).toString() === value,
-
-	IsoUtcString: (value: B.IsoUtcString) =>
-		matches(String.raw`([+-]\d{6}|\d{4})-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z`)(value),
-	IsoInstant: (value: B.IsoInstant) => matches(String.raw`${date}T${time}(Z|[+-]\d\d:\d\d)`)(value),
-	IsoDate: (value: B.IsoDate) => matches(date + calendar)(value),
-	IsoTime: (value: B.IsoTime) => matches(time)(value),
-	IsoDateTime: (value: B.IsoDateTime) => matches(`${date}T${time}${calendar}`)(value),
-	IsoZonedDateTime: (value: B.IsoZonedDateTime) =>
-		matches(String.raw`${date}T${time}[+-]\d\d:\d\d(\[[^\]]+\])+`)(value),
-	IsoYearMonth: (value: B.IsoYearMonth) => matches(String.raw`[+-]?\d{4,6}-\d\d(-\d\d${calendar})?`)(value),
-	IsoMonthDay: (value: B.IsoMonthDay) => matches(String.raw`(${date}${calendar}|\d\d-\d\d)`)(value),
-	IsoDuration: (value: B.IsoDuration) => /^[+-]?P(?=.)(\d+[YMWD])*(T(\d+(\.\d+)?[HMS])+)?$/.test(value),
-	HttpDate: (value: B.HttpDate) =>
-		/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d\d (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d\d:\d\d:\d\d GMT$/.test(
-			value,
-		),
-
-	WellFormedString: (value: B.WellFormedString) => value.isWellFormed(),
-	NfcString: (value: B.NfcString) => value.normalize("NFC") === value,
-	NfdString: (value: B.NfdString) => value.normalize("NFD") === value,
-	NfkcString: (value: B.NfkcString) => value.normalize("NFKC") === value,
-	NfkdString: (value: B.NfkdString) => value.normalize("NFKD") === value,
-	RegExpSource: (value: B.RegExpSource) => parses(() => new RegExp(value)),
-	CssIdentifier: (value: B.CssIdentifier) => value.length > 0 && !/\s/.test(value),
-
-	UUID: (value: B.UUID) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value),
-	Uid: (value: B.Uid) => count(value),
-	Gid: (value: B.Gid) => count(value),
-	Pid: (value: B.Pid) => count(value) && value > 0,
-	AsyncId: (value: B.AsyncId) => count(value),
-	TimerId: (value: B.TimerId) => count(value) && value > 0,
-	AnimationFrameId: (value: B.AnimationFrameId) => count(value) && value > 0,
-	IdleCallbackId: (value: B.IdleCallbackId) => count(value) && value > 0,
-	ThreadId: (value: B.ThreadId) => count(value),
-	ClusterWorkerId: (value: B.ClusterWorkerId) => count(value) && value > 0,
-	Http2StreamId: (value: B.Http2StreamId) => within(value, 2 ** 31 - 1),
-	TestId: (value: B.TestId) => count(value),
-	InteractionId: (value: B.InteractionId) => count(value) && value > 0,
-	Pointer: (value: B.Pointer) => bigint(value),
-
-	LanguageTag: (value: B.LanguageTag) => parses(() => assert.deepEqual(Intl.getCanonicalLocales(value), [value])),
-	TimeZoneId: (value: B.TimeZoneId) => parses(() => new Intl.DateTimeFormat("en", { timeZone: value })),
-	CurrencyCode: (value: B.CurrencyCode) => /^[A-Z]{3}$/.test(value),
-
-	IPv4: (value: B.IPv4) => net.isIPv4(value),
-	IPv6: (value: B.IPv6) => net.isIPv6(value),
-	Port: (value: B.Port) => within(value, 65535),
-	Cidr: (value: B.Cidr) => /^[^/]+\/\d{1,3}$/.test(value) && net.isIP(value.slice(0, value.indexOf("/"))) > 0,
-	MacAddress: (value: B.MacAddress) => /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(value),
-	HeaderName: (value: B.HeaderName) => token.test(value),
-	LowercaseHeaderName: (value: B.LowercaseHeaderName) => token.test(value) && value === value.toLowerCase(),
-};
-type Name = keyof typeof validators;
-type Value<K extends Name> = Parameters<(typeof validators)[K]>[0];
-// A validator takes the brand it is listed under: its parameter has the tag of that name. The names
+// Every brand's guard, under the brand's name: the NaN brand's guard is named NotANumber, so that
+// importing it doesn't shadow the global. Imported from the source, which Node runs with its types
+// stripped, so the Windows job needs no install.
+const { guard: _guard, NotANumber, ...anywhere } = core;
+const guards = { ...anywhere, ...node, NaN: NotANumber };
+type Name = keyof typeof guards;
+type Value<K extends Name> = (typeof guards)[K] extends Guard<infer _P, infer T> ? T : never;
+// A guard makes the brand it is listed under: the type it narrows to has the tag of that name. The names
 // of those that don't are what this fails to assign `true` to. ValidEpochMilliseconds has no tag of
 // its own: it is what an EpochMilliseconds that is a SafeInteger is.
 type Mislabeled = { [K in Name]: Value<K> extends B.BrandTags<K> ? never : K }[Exclude<Name, "ValidEpochMilliseconds">];
 true satisfies [Mislabeled] extends [never] ? true : Mislabeled;
 
-// One validator per brand type, and no other.
+// One guard per brand type, and no other.
 const source = fs.readFileSync(path.join(import.meta.dirname, "../../packages-public/builtins/src/index.ts"), "utf8");
 const brands = [...source.matchAll(/^export type (\w+) = Brand</gm)].map((match) => match[1]);
-assert.deepEqual(Object.keys(validators).toSorted(), brands.toSorted(), "a validator for each brand");
+assert.deepEqual(Object.keys(guards).toSorted(), brands.toSorted(), "a guard for each brand");
 
 const ran = new Set<Name>();
 const check = <K extends Name>(name: K, value: Value<K>) => {
 	ran.add(name);
-	// TypeScript can't see that the validator at `name` takes the value of `name`.
-	const valid = validators[name] as (value: Value<K>) => boolean;
-	assert.ok(valid(value), `not a ${name}: ${String(value)}`);
+	assert.ok(guards[name].is(value), `not a ${name}: ${String(value)}`);
 };
 
 // Paths and files
@@ -398,6 +288,6 @@ const absent = new Set<Name>([
 	"Pointer",
 ]);
 if (!process.getuid) for (const name of ["Uid", "Gid"] as const) absent.add(name);
-const unchecked = Object.keys(validators).filter((name) => !ran.has(name as Name) && !absent.has(name as Name));
+const unchecked = Object.keys(guards).filter((name) => !ran.has(name as Name) && !absent.has(name as Name));
 assert.deepEqual(unchecked, [], "a value checked for each brand Node can give one of");
 console.log(`${ran.size} brands hold on the values their APIs return`);
