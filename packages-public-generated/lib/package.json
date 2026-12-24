@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib",
-	"version": "7.1.25",
+	"version": "7.1.26",
 	"description": "Every @branded-types/lib-* package of TypeScript 7.1.2, installed as @typescript/lib-*. Needs a package manager that hoists them, such as npm, or pnpm with publicHoistPattern.",
 	"keywords": [
 		"typescript",
@@ -36,7 +36,7 @@
 		"@typescript/lib-webworker": "npm:@branded-types/lib-webworker@7.1.25"
 	},
 	"peerDependencies": {
-		"@branded-types/builtins": "^0.9.7",
+		"@branded-types/builtins": "^0.9.8",
 		"typescript": ">=7.1.2 <7.2.0-0"
 	},
 	"publishConfig": {
