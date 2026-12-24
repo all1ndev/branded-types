@@ -840,11 +840,47 @@
 
 @@ WindowOrWorkerGlobalScope#setTimeout @@ lib.dom.d.ts
 -setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
-+setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
++setTimeout(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): import("@branded-types/builtins").TimerId;
 
 @@ WindowOrWorkerGlobalScope#setInterval @@ lib.dom.d.ts
 -setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
-+setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
++setInterval(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ WindowOrWorkerGlobalScope#clearTimeout @@ lib.dom.d.ts
+-clearTimeout(id: number | undefined): void;
++clearTimeout(id: import("@branded-types/builtins").TimerId | undefined): void;
+
+@@ WindowOrWorkerGlobalScope#clearInterval @@ lib.dom.d.ts
+-clearInterval(id: number | undefined): void;
++clearInterval(id: import("@branded-types/builtins").TimerId | undefined): void;
+
+@@ setTimeout @@ lib.dom.d.ts
+-declare function setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++declare function setTimeout(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): number;
+
+@@ setInterval @@ lib.dom.d.ts
+-declare function setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++declare function setInterval(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): number;
+
+@@ AnimationFrameProvider#cancelAnimationFrame @@ lib.dom.d.ts
+-cancelAnimationFrame(handle: number): void;
++cancelAnimationFrame(handle: import("@branded-types/builtins").AnimationFrameId): void;
+
+@@ cancelAnimationFrame @@ lib.dom.d.ts
+-declare function cancelAnimationFrame(handle: number): void;
++declare function cancelAnimationFrame(handle: import("@branded-types/builtins").AnimationFrameId): void;
+
+@@ Window#cancelIdleCallback @@ lib.dom.d.ts
+-cancelIdleCallback(handle: number): void;
++cancelIdleCallback(handle: import("@branded-types/builtins").IdleCallbackId): void;
+
+@@ cancelIdleCallback @@ lib.dom.d.ts
+-declare function cancelIdleCallback(handle: number): void;
++declare function cancelIdleCallback(handle: import("@branded-types/builtins").IdleCallbackId): void;
+
+@@ Animatable#animate @@ lib.dom.d.ts
+-animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation;
++animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: import("@branded-types/builtins").Milliseconds | KeyframeAnimationOptions): Animation;
 
 @@ AnimationFrameProvider#requestAnimationFrame @@ lib.dom.d.ts
 -requestAnimationFrame(callback: FrameRequestCallback): number;
@@ -1363,6 +1399,12 @@
 +delay: import("@branded-types/builtins").Milliseconds
 -endDelay: number
 +endDelay: import("@branded-types/builtins").Milliseconds
+-duration: number | string
++duration: import("@branded-types/builtins").Milliseconds | string
+
+@@ IdleRequestOptions @@ lib.dom.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
 
 @@ HTMLMarqueeElement @@ lib.dom.d.ts
 -scrollDelay: number
@@ -1732,11 +1774,35 @@
 
 @@ WindowOrWorkerGlobalScope#setTimeout @@ lib.webworker.d.ts
 -setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
-+setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
++setTimeout(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): import("@branded-types/builtins").TimerId;
 
 @@ WindowOrWorkerGlobalScope#setInterval @@ lib.webworker.d.ts
 -setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
-+setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): import("@branded-types/builtins").TimerId;
++setInterval(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): import("@branded-types/builtins").TimerId;
+
+@@ WindowOrWorkerGlobalScope#clearTimeout @@ lib.webworker.d.ts
+-clearTimeout(id: number | undefined): void;
++clearTimeout(id: import("@branded-types/builtins").TimerId | undefined): void;
+
+@@ WindowOrWorkerGlobalScope#clearInterval @@ lib.webworker.d.ts
+-clearInterval(id: number | undefined): void;
++clearInterval(id: import("@branded-types/builtins").TimerId | undefined): void;
+
+@@ setTimeout @@ lib.webworker.d.ts
+-declare function setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++declare function setTimeout(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): number;
+
+@@ setInterval @@ lib.webworker.d.ts
+-declare function setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
++declare function setInterval(handler: TimerHandler, timeout?: import("@branded-types/builtins").Milliseconds, ...arguments: any[]): number;
+
+@@ AnimationFrameProvider#cancelAnimationFrame @@ lib.webworker.d.ts
+-cancelAnimationFrame(handle: number): void;
++cancelAnimationFrame(handle: import("@branded-types/builtins").AnimationFrameId): void;
+
+@@ cancelAnimationFrame @@ lib.webworker.d.ts
+-declare function cancelAnimationFrame(handle: number): void;
++declare function cancelAnimationFrame(handle: import("@branded-types/builtins").AnimationFrameId): void;
 
 @@ AnimationFrameProvider#requestAnimationFrame @@ lib.webworker.d.ts
 -requestAnimationFrame(callback: FrameRequestCallback): number;

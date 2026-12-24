@@ -203,28 +203,48 @@ export default {
 		],
 	},
 	"fs.readSync": {
+		comment: "A file descriptor comes from fs.openSync(), fs.open() or a FileHandle's fd.",
 		signatures: [
-			"(fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): Bytes",
-			"(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): Bytes",
+			"(fd: FileDescriptor, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): Bytes",
+			"(fd: FileDescriptor, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): Bytes",
 		],
+		strict: true,
 	},
 	"fs.writeSync": {
 		signatures: [
-			"(fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): Bytes",
-			"(fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null): Bytes",
+			"(fd: FileDescriptor, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): Bytes",
+			"(fd: FileDescriptor, string: string, position?: number | null, encoding?: BufferEncoding | null): Bytes",
 		],
+		strict: true,
 	},
 	"fs.readvSync": {
-		signatures: ["(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+		signatures: ["(fd: FileDescriptor, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+		strict: true,
 	},
 	"fs.writevSync": {
-		signatures: ["(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+		signatures: ["(fd: FileDescriptor, buffers: readonly NodeJS.ArrayBufferView[], position?: number): Bytes"],
+		strict: true,
 	},
 	"fs.fstatSync": {
-		signatures: ["(fd: number, options?: StatOptions & { bigint?: false | undefined }): BrandedStats"],
+		signatures: [
+			"(fd: FileDescriptor, options?: StatOptions & { bigint?: false | undefined }): BrandedStats",
+			"(fd: FileDescriptor, options: StatOptions & { bigint: true }): BigIntStats",
+			"(fd: FileDescriptor, options?: StatOptions): Stats | BigIntStats",
+		],
+		strict: true,
 	},
-	"fs.statfsSync": {
-		signatures: ["(path: PathLike, options?: StatFsOptions & { bigint?: false | undefined }): BrandedStatsFs"],
+	"fs.closeSync": { signatures: ["(fd: FileDescriptor): void"], strict: true },
+	"fs.close": { signatures: ["(fd: FileDescriptor, callback?: NoParamCallback): void"], strict: true },
+	"fs.fsyncSync": { signatures: ["(fd: FileDescriptor): void"], strict: true },
+	"fs.fdatasyncSync": { signatures: ["(fd: FileDescriptor): void"], strict: true },
+	"fs.ftruncateSync": { signatures: ["(fd: FileDescriptor, len?: number): void"], strict: true },
+	"timers/promises.setTimeout": {
+		signatures: ["<T = void>(delay?: Milliseconds, value?: T, options?: TimerOptions): Promise<T>"],
+		strict: true,
+	},
+	"timers/promises.setInterval": {
+		signatures: ["<T = void>(delay?: Milliseconds, value?: T, options?: TimerOptions): NodeJS.AsyncIterator<T>"],
+		strict: true,
 	},
 	"fs/promises.realpath": { signatures: ["(path: PathLike, options?: PathEncodingOption): Promise<AbsolutePath>"] },
 	"fs/promises.mkdtemp": {

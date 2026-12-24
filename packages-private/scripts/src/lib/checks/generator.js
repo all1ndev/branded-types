@@ -145,6 +145,13 @@ const cases = [
 		says: "lib: HTMLAnchorElement: href is inherited: `getters` takes a property the type declares",
 	},
 	{
+		name: "a strict signature that replaces no original",
+		run: "types-node",
+		table: "node",
+		add: `"os.hostname": { signatures: ["(scratch: Port): string"], strict: true }`,
+		says: "types-node: os.hostname: (scratch: Port): string is strict, but replaces no original: its brands read as their primitives give (scratch: number)",
+	},
+	{
 		name: "a parameter upstream doesn't have",
 		run: "types-node --check",
 		table: "node",

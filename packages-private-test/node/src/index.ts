@@ -91,6 +91,24 @@ if (net.isIPv6(raw)) expectTypeOf(raw).toEqualTypeOf<B.IPv6>();
 const fd = fs.openSync(raw, "r");
 expectTypeOf(fd).toEqualTypeOf<B.FileDescriptor>();
 fs.closeSync(fd);
+fs.close(fd);
+fs.fsyncSync(fd);
+fs.fdatasyncSync(fd);
+fs.ftruncateSync(fd, 0);
+expectTypeOf(fs.fstatSync(fd, { bigint: false }).size).toEqualTypeOf<B.Bytes>();
+declare const statOptions: fs.StatOptions;
+expectTypeOf(fs.fstatSync(fd, statOptions)).toEqualTypeOf<fs.Stats | fs.BigIntStats>();
+// @ts-expect-error TS2345: takes a FileDescriptor
+fs.closeSync(3);
+// @ts-expect-error TS2345: takes a FileDescriptor
+fs.readSync(3, Buffer.alloc(8));
+// @ts-expect-error TS2769: takes a FileDescriptor
+fs.fstatSync(3);
+declare const waitFor: B.Milliseconds;
+expectTypeOf(timersPromises.setTimeout(waitFor, "done")).toEqualTypeOf<Promise<string>>();
+expectTypeOf(timersPromises.setInterval(waitFor)).toEqualTypeOf<NodeJS.AsyncIterator<void>>();
+// @ts-expect-error TS2345: the delay is Milliseconds
+timersPromises.setTimeout(100);
 // a plain number isn't a FileDescriptor
 expectTypeOf(1 as number).not.toExtend<B.FileDescriptor>();
 
@@ -652,6 +670,7 @@ import childProcess from "node:child_process";
 import { enableCompileCache, SourceMap } from "node:module";
 import querystring from "node:querystring";
 import stream from "node:stream";
+import * as timersPromises from "node:timers/promises";
 import { expectTypeOf } from "expect-type";
 expectTypeOf(childProcess.execSync(raw, { encoding: "utf8" })).toEqualTypeOf<B.WellFormedString>();
 expectTypeOf(childProcess.execSync(raw, { encoding: "base64" })).toEqualTypeOf<B.Base64>();
