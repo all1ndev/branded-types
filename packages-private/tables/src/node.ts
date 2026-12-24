@@ -321,6 +321,16 @@ export default {
 	"fs/promises.lchown": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"fs/promises.FileHandle#chown": { signatures: ["(uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"tty.isatty": { signatures: ["(fd: FileDescriptor): boolean"], strict: true },
+	"test.test.MockTimers#tick": { signatures: ["(milliseconds: Milliseconds): void"], strict: true },
+	"test.test.MockTimers#setTime": {
+		comment: "The mocked Date.now().",
+		signatures: ["(milliseconds: EpochMilliseconds): void"],
+		strict: true,
+	},
+	"http2.Http2Session#goaway": {
+		signatures: ["(code?: number, lastStreamID?: Http2StreamId, opaqueData?: NodeJS.ArrayBufferView): void"],
+		strict: true,
+	},
 	"net.Socket#setTimeout": {
 		signatures: ["(timeout: Milliseconds, callback?: () => void): this"],
 		strict: true,
@@ -403,8 +413,8 @@ export default {
 	},
 	"worker_threads.postMessageToThread": {
 		signatures: [
-			"(threadId: number, value: any, timeout?: Milliseconds): Promise<void>",
-			"(threadId: number, value: any, transferList: readonly Transferable[], timeout?: Milliseconds): Promise<void>",
+			"(threadId: ThreadId, value: any, timeout?: Milliseconds): Promise<void>",
+			"(threadId: ThreadId, value: any, transferList: readonly Transferable[], timeout?: Milliseconds): Promise<void>",
 		],
 		strict: true,
 	},
@@ -917,6 +927,10 @@ export default {
 		properties: { interval: "Milliseconds | undefined", timeout: "Milliseconds | undefined" },
 	},
 	"vm.RunningScriptOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"perf_hooks.PerformanceMarkOptions": { properties: { startTime: "PerformanceTimestamp | undefined" } },
+	"perf_hooks.PerformanceMeasureOptions": { properties: { duration: "Milliseconds | undefined" } },
+	"async_hooks.AsyncResourceOptions": { properties: { triggerAsyncId: "AsyncId | undefined" } },
+	"cluster.WorkerOptions": { properties: { id: "ClusterWorkerId | undefined" } },
 	"fs.Utf8StreamOptions": { properties: { fd: "FileDescriptor | undefined" } },
 	"child_process.ProcessEnvOptions": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },
 	"cluster.ClusterSettings": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },

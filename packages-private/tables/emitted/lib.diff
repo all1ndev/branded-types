@@ -1406,6 +1406,14 @@
 -timeout: number
 +timeout: import("@branded-types/builtins").Milliseconds
 
+@@ PerformanceMarkOptions @@ lib.dom.d.ts
+-startTime: DOMHighResTimeStamp
++startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
+
+@@ PerformanceMeasureOptions @@ lib.dom.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds | undefined
+
 @@ HTMLMarqueeElement @@ lib.dom.d.ts
 -scrollDelay: number
 +scrollDelay: import("@branded-types/builtins").Milliseconds
@@ -2026,6 +2034,14 @@
 +mipLevelCount: import("@branded-types/builtins").SafeInteger
 -sampleCount: GPUSize32Out
 +sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ PerformanceMarkOptions @@ lib.webworker.d.ts
+-startTime: DOMHighResTimeStamp
++startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
+
+@@ PerformanceMeasureOptions @@ lib.webworker.d.ts
+-duration: DOMHighResTimeStamp
++duration: import("@branded-types/builtins").Milliseconds | undefined
 
 @@ RTCEncodedFrameMetadata @@ lib.webworker.d.ts
 -rtpTimestamp: number
