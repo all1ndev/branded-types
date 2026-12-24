@@ -128,3 +128,14 @@ expectTypeOf(workerRequest.timeout).toEqualTypeOf<B.Milliseconds>();
 // What a page has and a worker doesn't isn't declared here.
 // @ts-expect-error TS2584: no document in a worker
 document;
+
+// Times the caller passes in, as the DOM lib brands them.
+declare const workerMicros: B.Microseconds;
+const workerChunk: EncodedVideoChunkInit = { type: "key", timestamp: workerMicros, data: new Uint8Array(8) };
+expectTypeOf(workerChunk.duration).toEqualTypeOf<B.Microseconds | undefined>();
+const workerFrameInit: VideoFrameInit = { timestamp: workerMicros };
+expectTypeOf(workerFrameInit.timestamp).toEqualTypeOf<B.Microseconds | undefined>();
+const workerMark: PerformanceMarkOptions = { startTime: performance.now() };
+expectTypeOf(workerMark.startTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+// @ts-expect-error TS2322: in Microseconds
+new EncodedAudioChunk({ type: "key", timestamp: 0, data: new Uint8Array(8) });

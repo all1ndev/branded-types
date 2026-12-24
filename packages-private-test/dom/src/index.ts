@@ -600,3 +600,72 @@ declare const timedRequest: XMLHttpRequest;
 expectTypeOf(timedRequest.timeout).toEqualTypeOf<B.Milliseconds>();
 // @ts-expect-error TS2322: assigning takes the brand
 timedRequest.timeout = 5000;
+
+// Durations, times and ports the caller passes in.
+declare const at: B.Seconds;
+declare const micros: B.Microseconds;
+const chunkData = new Uint8Array(8);
+const gain = audioContext.createGain().gain;
+gain.setValueAtTime(1, at);
+gain.linearRampToValueAtTime(0, at);
+gain.exponentialRampToValueAtTime(0.01, at);
+gain.setTargetAtTime(0, at, at);
+gain.cancelScheduledValues(at);
+gain.cancelAndHoldAtTime(at);
+// @ts-expect-error TS2345: on the context's clock, in Seconds
+gain.setValueAtTime(1, 0.5);
+const scheduledSource = audioContext.createBufferSource();
+scheduledSource.start(at, at, at);
+scheduledSource.stop(at);
+audioContext.createOscillator().start(at);
+// @ts-expect-error TS2345: in Seconds
+scheduledSource.start(1);
+audioContext.createDelay(at);
+new DelayNode(audioContext, { delayTime: at, maxDelayTime: at });
+await new OfflineAudioContext(1, 44100, 44100).suspend(at);
+video.fastSeek(at);
+// @ts-expect-error TS2345: in Seconds
+video.fastSeek(10);
+navigator.geolocation.getCurrentPosition(() => {}, null, { timeout: delay, maximumAge: delay });
+// @ts-expect-error TS2322: takes Milliseconds
+navigator.geolocation.getCurrentPosition(() => {}, null, { timeout: 5000 });
+const publicKeyRequest: PublicKeyCredentialRequestOptions = { challenge: chunkData, timeout: delay };
+expectTypeOf(publicKeyRequest.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const creation: PublicKeyCredentialCreationOptions;
+expectTypeOf(creation.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+const postTask: SchedulerPostTaskOptions = { delay };
+expectTypeOf(postTask.delay).toEqualTypeOf<B.Milliseconds | undefined>();
+const rumble: GamepadEffectParameters = { duration: delay, startDelay: delay };
+expectTypeOf(rumble.startDelay).toEqualTypeOf<B.Milliseconds | undefined>();
+new DeviceMotionEvent("devicemotion", { interval: delay });
+declare const dtmf: RTCDTMFSender;
+dtmf.insertDTMF("123", delay, delay);
+// @ts-expect-error TS2345: takes Milliseconds
+dtmf.insertDTMF("123", 100);
+declare const icePort: B.Port;
+new RTCPeerConnectionIceErrorEvent("icecandidateerror", { errorCode: 701, port: icePort });
+new DocumentTimeline({ originTime: performance.now() });
+const cookie: CookieInit = { name: "a", value: "b", expires: Date.now() };
+expectTypeOf(cookie.expires).toEqualTypeOf<B.EpochMilliseconds | null | undefined>();
+new AnimationEvent("animationend", { elapsedTime: at });
+new TransitionEvent("transitionend", { elapsedTime: at });
+// @ts-expect-error TS2322: in Seconds
+new TransitionEvent("transitionend", { elapsedTime: 0.3 });
+new EncodedVideoChunk({ type: "key", timestamp: micros, duration: micros, data: chunkData });
+new EncodedAudioChunk({ type: "key", timestamp: micros, data: chunkData });
+new VideoFrame(canvas, { timestamp: micros, duration: micros });
+const frameInit: VideoFrameBufferInit = { format: "RGBA", codedWidth: 1, codedHeight: 1, timestamp: micros };
+expectTypeOf(frameInit.duration).toEqualTypeOf<B.Microseconds | undefined>();
+const audioInit: AudioDataInit = {
+	format: "f32",
+	sampleRate: 48000,
+	numberOfFrames: 1,
+	numberOfChannels: 1,
+	timestamp: micros,
+	data: chunkData,
+};
+expectTypeOf(audioInit.timestamp).toEqualTypeOf<B.Microseconds>();
+// @ts-expect-error TS2322: in Microseconds
+new EncodedAudioChunk({ type: "key", timestamp: 0, data: chunkData });
+const opus: OpusEncoderConfig = { frameDuration: micros };
+expectTypeOf(opus.frameDuration).toEqualTypeOf<B.Microseconds | undefined>();
