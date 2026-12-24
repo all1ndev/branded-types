@@ -2,6 +2,7 @@
 	"name": "test-node-dom",
 	"private": true,
 	"description": "The @types/node copy with the DOM lib's copy: the Node.js tests again, where the two declare the same globals.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

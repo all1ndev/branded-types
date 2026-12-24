@@ -1,10 +1,10 @@
-// The copies' version rule (packages-private/scripts/lib/versions.mts), case by case.
+// The copies' version rule (packages-private/scripts/lib/versions.ts), case by case.
 import assert from "node:assert/strict";
-import { copyVersion } from "../versions.mts";
+import { copyVersion } from "../versions.ts";
 
 // A copy whose package.json on main, and on the branch, is `released`.
 /**
- * @typedef {import("../versions.mts").Released} Released
+ * @typedef {import("../versions.ts").Released} Released
  * @param {Released} released @param {string} upstream @param {string} contentHash @param {Released} committed
  */
 const after = (released, upstream, contentHash, committed = released) =>

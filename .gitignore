@@ -1,10 +1,10 @@
 node_modules
 dist
-# packages-private/scripts/lib/checks/expect-errors.mjs compiles a copy of packages-private-test/ here, and packages-private/scripts/lib/checks/readmes.mjs the READMEs' examples:
+# packages-private/scripts/lib/checks/expect-errors.js compiles a copy of packages-private-test/ here, and packages-private/scripts/lib/checks/readmes.js the READMEs' examples:
 # each removes its folder.
 /.expect-errors
 /packages-private/scripts/.readmes
-# The generated packages: packages-private/scripts/lib/generate.mts builds the @types/node copy and the lib copies. Only
+# The generated packages: packages-private/scripts/lib/generate.ts builds the @types/node copy and the lib copies. Only
 # each copy's package.json, so the workspace can install it before the build, and the @types/node
 # copy's README are committed. Their hand-written files are in templates/.
 /packages-public-generated/node/*

@@ -2,6 +2,7 @@
 	"name": "test-ts-reset",
 	"private": true,
 	"description": "The copies with @total-typescript/ts-reset.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

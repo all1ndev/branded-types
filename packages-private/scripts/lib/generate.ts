@@ -3,9 +3,9 @@
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
 // rewrites them in place (see generateCopy). It also writes the tables of the brand package's API.md
-// and README (see packages-private/scripts/lib/docs.mts).
+// and README (see packages-private/scripts/lib/docs.ts).
 //
-// Usage: node packages-private/scripts/lib/generate.mts [--check] [--verify | --frozen] [--tables <folder>] [target...]
+// Usage: node packages-private/scripts/lib/generate.ts [--check] [--verify | --frozen] [--tables <folder>] [target...]
 //   --check    type-check each copy as an install loads it, and each branded signature against
 //              upstream
 //   --verify   write nothing; fail when a committed file differs from the output (the @types/node
@@ -13,7 +13,7 @@
 //              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
-//   --tables   a folder to read the tables from instead of @branded-types/tables, as packages-private/scripts/lib/checks/generator.mjs does
+//   --tables   a folder to read the tables from instead of @branded-types/tables, as packages-private/scripts/lib/checks/generator.js does
 //              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -25,12 +25,12 @@ import { SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API, formatDiagnostics, SymbolFlags, TypeFormatFlags } from "typescript/sync";
 import type { Checker, Program, Symbol as TsSymbol } from "typescript/sync";
-import type { Entry, Target as TargetName } from "@branded-types/tables/types.mts";
-import type { Declaration } from "./ast.mts";
-import { DocsError, generateDocs } from "./docs.mts";
-import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.mts";
-import { loadTable as loadTableFrom, tablePath } from "./tables.mts";
-import { copyVersion } from "./versions.mts";
+import type { Entry, Target as TargetName } from "@branded-types/tables/types.ts";
+import type { Declaration } from "./ast.ts";
+import { DocsError, generateDocs } from "./docs.ts";
+import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.ts";
+import { loadTable as loadTableFrom, tablePath } from "./tables.ts";
+import { copyVersion } from "./versions.ts";
 
 // A package.json, as far as the generator reads one.
 type Manifest = Record<string, unknown>;
@@ -133,7 +133,7 @@ const targets: Target[] = [
 const brandsFile = "packages-public/builtins/src/index.ts";
 // The brand types with their tags, for the lists of brands each file of a copy returns.
 const brandList = readBrandTypes(root);
-// A file of a copy with its list of the brands it returns appended (see packages-private/scripts/lib/shim.mts).
+// A file of a copy with its list of the brands it returns appended (see packages-private/scripts/lib/shim.ts).
 const withReturned = (text: string, names = namedBrands(text, brandList)) => text + returnedList(names, brandList);
 
 // Strict: a misspelled flag or target fails, rather than run as if it weren't there (`--frozn` would
@@ -175,6 +175,8 @@ const api = new API({ cwd: path.join(root, "packages-private/scripts") });
 // an empty one. It also serves as the location for looking up globals.
 const empty: string = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "generate-")), "empty.ts");
 fs.writeFileSync(empty, "");
+// The checks' files beside it are modules, as the repo's are.
+fs.writeFileSync(path.join(path.dirname(empty), "package.json"), '{ "type": "module" }\n');
 const createProject = (rootFiles: string[], options: CompilerOptions) => {
 	const project = api
 		.createSnapshot({ createPrograms: [{ rootFiles: [empty, ...rootFiles], compilerOptions: options }] })
@@ -1295,6 +1297,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		bugs: pkg.bugs,
 		repository: { ...pkg.repository, directory: target.out },
 		license: upstream.license,
+		// No "type": "module", as upstream: its modules' `export =` is CommonJS.
 		types: upstream.types,
 		dependencies: upstream.dependencies,
 		peerDependencies: { [brandsModule]: brandsRange(pkg.version), typescript: pkg.peerDependencies.typescript },
@@ -1330,7 +1333,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	const snapshot = {
 		file: `packages-private/tables/emitted/${target.name}.diff`,
 		text: `${[
-			`# What packages-private/scripts/lib/generate.mts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
+			`# What packages-private/scripts/lib/generate.ts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
 			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",
 			"# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.",
 			...generated.flatMap((g) => g.snapshotLines),
@@ -1421,6 +1424,7 @@ const libPackages = (
 			bugs: pkg.bugs,
 			repository: (({ directory, ...rest }) => rest)(pkg.repository),
 			license: "Apache-2.0",
+			// No "type": "module", as upstream's @typescript/lib-* packages.
 			...(names.includes("index.d.ts") ? { types: "index.d.ts" } : {}),
 			peerDependencies: {
 				[brandsModule]: brandsRange(pkg.version),
@@ -1475,6 +1479,7 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 		bugs: pkg.bugs,
 		repository: { ...pkg.repository, directory: `${target.out}/${folder}` },
 		license: pkg.license,
+		// No "type": "module", as the lib copies it installs.
 		dependencies,
 		// The lib packages' peers, which a package manager resolves from the project above the bundle.
 		peerDependencies: {
@@ -1486,7 +1491,7 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 	return manifest;
 };
 
-// Each package.json keeps the hash of what its version publishes (see packages-private/scripts/lib/versions.mts); for the
+// Each package.json keeps the hash of what its version publishes (see packages-private/scripts/lib/versions.ts); for the
 // lib packages, the bundle's does. The README stays out of the hash, since its install snippet names
 // every copy's version. Without main (a shallow CI checkout), the committed package.json is the
 // reference: CI only verifies it, or regenerates on main.
@@ -1570,7 +1575,7 @@ const withVersions = (text: string) => {
 // GitHub and npm don't show, and with its install snippet at the current versions.
 const generatedReadme = (source: string) =>
 	withVersions(
-		`<!-- Generated by packages-private/scripts/lib/generate.mts from ${source}. Do not edit. -->\n\n${fs.readFileSync(path.join(root, source), "utf8")}`,
+		`<!-- Generated by packages-private/scripts/lib/generate.ts from ${source}. Do not edit. -->\n\n${fs.readFileSync(path.join(root, source), "utf8")}`,
 	);
 const syncReadmes = () => {
 	let ok = true;
@@ -1586,7 +1591,7 @@ const syncReadmes = () => {
 	return ok;
 };
 
-// The tables of API.md and the brand package's README, which packages-private/scripts/lib/docs.mts writes from the brand
+// The tables of API.md and the brand package's README, which packages-private/scripts/lib/docs.ts writes from the brand
 // types and the brand tables. Each run rewrites them, and --verify fails on a stale one.
 const syncDocs = async () => {
 	let output;
@@ -1608,7 +1613,7 @@ const syncDocs = async () => {
 	return ok;
 };
 
-// The shim's types and the augment entry, which packages-private/scripts/lib/shim.mts writes from the brand types, and the
+// The shim's types and the augment entry, which packages-private/scripts/lib/shim.ts writes from the brand types, and the
 // shim's package.json: its version's major and minor are the brands package's, whose brands it lists,
 // and its patch counts its releases in that minor. Each run rewrites them, and --verify fails on a
 // stale one.
@@ -1632,6 +1637,7 @@ const syncShim = async () => {
 		bugs: pkg.bugs,
 		repository: { ...pkg.repository, directory: shimFolder },
 		license: pkg.license,
+		type: "module",
 		types: "./index.d.ts",
 		exports: { ".": { types: "./index.d.ts" } },
 		files: committed.files ?? ["index.d.ts"],
@@ -1789,7 +1795,7 @@ const checkPass = (
 	{ label, checks, parity, probes, originals, config }: Pass,
 	loaded: Set<string>,
 ) => {
-	const file = path.join(path.dirname(empty), "check.mts");
+	const file = path.join(path.dirname(empty), "check.ts");
 	const lines = [
 		"export {};",
 		...checks.flatMap(({ key, name, text, original }, i) => [
@@ -1924,7 +1930,7 @@ const checkPass = (
 		>();
 		const rest = [];
 		for (const block of report.split(/\n(?=\S)/)) {
-			const [, line, message = ""] = block.match(/check\.mts\((\d+),\d+\): error (TS\d+: [^]*)/) ?? [];
+			const [, line, message = ""] = block.match(/check\.ts\((\d+),\d+\): error (TS\d+: [^]*)/) ?? [];
 			const found = overloadLine.get(Number(line));
 			if (!found) {
 				rest.push(block);
@@ -1937,8 +1943,8 @@ const checkPass = (
 		}
 		ok = rest.length === 0;
 		if (rest.length) console.error(rest.join("\n"));
-		for (const [line, message] of parityLine) if (report.includes(`check.mts(${line},`)) console.error(message);
-		for (const [line, message] of wholeLine) if (report.includes(`check.mts(${line},`)) console.error(message);
+		for (const [line, message] of parityLine) if (report.includes(`check.ts(${line},`)) console.error(message);
+		for (const [line, message] of wholeLine) if (report.includes(`check.ts(${line},`)) console.error(message);
 		for (const { key, corrects, set, parts } of sets.values()) {
 			// A call upstream doesn't take is none it could type better.
 			if (parts.has("expected")) continue;
@@ -1971,7 +1977,7 @@ const checkSignatures = (target: Target, copy: Copy) =>
 	// Every pass, so each one's differences are reported.
 	copy.passes.map((pass) => checkPassSignatures(target, pass)).every(Boolean);
 const checkPassSignatures = (target: Target, { label, probes, config }: Pass) => {
-	const file = path.join(path.dirname(empty), "signatures.mts");
+	const file = path.join(path.dirname(empty), "signatures.ts");
 	const lines = [
 		"export {};",
 		...Array.from({ length: 8 }, (_, j) => `interface Some${j} { readonly some${j}: true }`),
@@ -2040,7 +2046,7 @@ const checkPassSignatures = (target: Target, { label, probes, config }: Pass) =>
 	const report = diagnostics.length ? formatDiagnostics(diagnostics, api) : "";
 	// The first error of each part of each probe.
 	const errors = new Map(checked.map((probe) => [probe, new Map<ProbePart, string>()]));
-	for (const [, line, message = ""] of report.matchAll(/signatures\.mts\((\d+),\d+\): error (TS\d+: .*)/g)) {
+	for (const [, line, message = ""] of report.matchAll(/signatures\.ts\((\d+),\d+\): error (TS\d+: .*)/g)) {
 		const found = at.get(Number(line));
 		const parts = found && errors.get(found.probe);
 		if (found && parts && !parts.has(found.part)) parts.set(found.part, message);

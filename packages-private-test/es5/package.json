@@ -2,6 +2,7 @@
 	"name": "test-es5",
 	"private": true,
 	"description": "The lib copies for es5.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

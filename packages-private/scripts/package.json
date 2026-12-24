@@ -5,8 +5,8 @@
 	"type": "module",
 	"bin": {
 		"branded-types-build": "./bin/build.sh",
-		"branded-types-candidates": "./bin/candidates.mts",
-		"branded-types-generate": "./bin/generate.mts",
+		"branded-types-candidates": "./bin/candidates.ts",
+		"branded-types-generate": "./bin/generate.ts",
 		"branded-types-publish": "./bin/publish.sh",
 		"branded-types-release-notes": "./bin/release-notes.sh",
 		"branded-types-test": "./bin/test.sh"

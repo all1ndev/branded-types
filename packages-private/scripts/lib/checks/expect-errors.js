@@ -36,7 +36,7 @@ try {
 			fs.symlinkSync(path.join(tests, entry.name, "node_modules"), path.join(copy, entry.name, "node_modules"));
 	// The code each directive expects, by the line it covers: the one after it.
 	const expected = new Map();
-	for (const file of find(copy, (name) => name.endsWith(".mts"))) {
+	for (const file of find(copy, (name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))) {
 		const lines = fs.readFileSync(file, "utf8").split("\n");
 		lines.forEach((line, i) => {
 			const match = line.match(directive);

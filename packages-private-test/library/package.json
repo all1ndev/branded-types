@@ -3,10 +3,10 @@
 	"private": true,
 	"description": "A published library, built with the copies, its API spelled with @branded-types/shim, for the packages-private-test/shim* projects. Never published.",
 	"type": "module",
-	"types": "./dist/index.d.mts",
+	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
-			"types": "./dist/index.d.mts"
+			"types": "./dist/index.d.ts"
 		}
 	},
 	"dependencies": {

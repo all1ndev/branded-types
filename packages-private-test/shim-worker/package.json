@@ -2,6 +2,7 @@
 	"name": "test-shim-worker",
 	"private": true,
 	"description": "The registration in a worker on es2024: only those lib files' brands are registered.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/shim": "workspace:*",

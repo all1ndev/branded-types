@@ -4,5 +4,5 @@
 		"types": [],
 		"libReplacement": true
 	},
-	"include": ["index.mts"]
+	"include": ["index.ts"]
 }

@@ -17,11 +17,11 @@ if grep -rl "@branded-types/builtins" packages-private-test/library/dist; then
 	echo "packages-private-test/library's declarations import @branded-types/builtins: write their types with @branded-types/shim's" >&2
 	exit 1
 fi
-node packages-private/scripts/lib/checks/expect-errors.mjs
-node packages-private/scripts/lib/checks/coverage.mjs
-node packages-private/scripts/lib/checks/readmes.mjs
-node packages-private/scripts/lib/checks/runtime.mjs
-node packages-private-test/brands/index.mts
-node packages-private/scripts/lib/checks/versions.mjs
-node packages-private/scripts/lib/checks/generator.mjs
-node packages-private/scripts/lib/checks/install.mjs
+node packages-private/scripts/lib/checks/expect-errors.js
+node packages-private/scripts/lib/checks/coverage.js
+node packages-private/scripts/lib/checks/readmes.js
+node packages-private/scripts/lib/checks/runtime.js
+node packages-private-test/brands/index.ts
+node packages-private/scripts/lib/checks/versions.js
+node packages-private/scripts/lib/checks/generator.js
+node packages-private/scripts/lib/checks/install.js

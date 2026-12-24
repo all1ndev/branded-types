@@ -2,6 +2,7 @@
 	"name": "test-declaration",
 	"private": true,
 	"description": "Declaration emit names the brands the copies infer.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

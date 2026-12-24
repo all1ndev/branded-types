@@ -1,4 +1,4 @@
-import type { Table } from "./types.mts";
+import type { Table } from "./types.ts";
 
 // APIs in TypeScript's "dom" lib, written into the lib copies.
 

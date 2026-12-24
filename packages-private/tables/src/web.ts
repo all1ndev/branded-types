@@ -1,7 +1,7 @@
-import type { Table } from "./types.mts";
+import type { Table } from "./types.ts";
 
 // Web APIs that both the DOM lib and @types/node declare, written into the lib copies and the
-// @types/node copy. Anything DOM-only belongs in dom.mts.
+// @types/node copy. Anything DOM-only belongs in dom.ts.
 
 export default {
 	"URL#toString": { signatures: ["(): AbsoluteUrl"] },

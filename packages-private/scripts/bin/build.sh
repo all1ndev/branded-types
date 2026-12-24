@@ -11,6 +11,6 @@ tsc -p packages-public/builtins/src
 # The @types/node copy in packages-public-generated/node and the lib copies in packages-public-generated/lib-*,
 # published as their own packages. --check also type-checks them, and that each property brand
 # narrows the type it replaces.
-node packages-private/scripts/lib/generate.mts --check "$@" types-node lib
+node packages-private/scripts/lib/generate.ts --check "$@" types-node lib
 # The shim tests' library, as its author builds it: with the copies just written.
 tsc -p packages-private-test/library

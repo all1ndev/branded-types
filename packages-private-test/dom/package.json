@@ -2,6 +2,7 @@
 	"name": "test-dom",
 	"private": true,
 	"description": "The lib copies for es2024 and the DOM.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",
