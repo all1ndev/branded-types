@@ -15,6 +15,7 @@ const readmes = [
 	"README.md",
 	"packages-public/builtins/README.md",
 	"packages-public/shim/README.md",
+	"packages-public/guards/README.md",
 	"templates/node/README.md",
 	"templates/lib/README.md",
 	"templates/lib-copies/README.md",

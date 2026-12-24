@@ -1,0 +1,65 @@
+<div align="center">
+
+# 🛡️ @branded-types/guards
+
+### Make a brand from a plain value, without `as`.
+
+**`Milliseconds(250)`, `Port.is(value)`, `AbsoluteUrl.assert(input)`.**<br>
+One guard per brand of [`@branded-types/builtins`](https://github.com/all1ndev/branded-types/tree/main/packages-public/builtins#readme), under the brand's own name.
+
+[![npm](https://img.shields.io/npm/v/@branded-types/guards?style=flat-square&color=cb3837&logo=npm)](https://www.npmjs.com/package/@branded-types/guards)
+[![license](https://img.shields.io/npm/l/@branded-types/guards?style=flat-square&color=blue)](https://github.com/all1ndev/branded-types/blob/main/packages-public/guards/LICENSE)
+
+</div>
+
+---
+
+## ✨ Why
+
+With the copies installed, built-in APIs return brands, and the ones that take a duration, a port or an index take the brand too. A value from outside (a literal, a config file, user input) is a plain `number` or `string` until something checks it. A guard is that check: it returns the value as the brand when the value fits, and throws a `TypeError` when it doesn't.
+
+```ts
+import { AbsoluteUrl, Port } from "@branded-types/guards";
+
+Port(8080); // Port
+
+function open(input: string, port: number) {
+	if (Port.is(port)) {
+		port; // Port
+	}
+	AbsoluteUrl.assert(input);
+	input; // AbsoluteUrl
+}
+```
+
+## 📦 Install
+
+```sh
+npm i @branded-types/guards
+```
+
+It depends on `@branded-types/builtins` for the brand types, and has no other dependency.
+
+## 📚 Usage
+
+Each export is both a brand's type and its guard:
+
+| Call                  | Does                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `Brand(value)`        | returns the value as the brand, or throws a `TypeError`       |
+| `Brand.is(value)`     | whether the value is the brand, narrowing it when it is       |
+| `Brand.assert(value)` | throws a `TypeError` unless the value is the brand, narrowing |
+
+`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well.
+
+The brands that need Node.js to check are in `@branded-types/guards/node`: `AbsolutePath` (the platform's path rules), `IPv4`, `IPv6` and `Cidr` (`node:net`'s parser). The guard of the `NaN` brand is `NotANumber`, so that importing it doesn't shadow the global.
+
+## 🔍 What a guard checks
+
+What a value can show, and nothing more:
+
+- **A format or a range** is checked in full: `Port` is an integer from 0 to 65535, `Origin` is what `new URL(value).origin` gives back, `LanguageTag` is its own canonical form, `UUID` is lowercase hex in 8-4-4-4-12.
+- **A unit** is checked only for being a number: nothing in `250` says milliseconds, so `Milliseconds(250)` is your statement that it is.
+- **An id the runtime hands out** (`Pid`, `FileDescriptor`, `TimerId`) is checked for its range: `Pid(1234)` doesn't ask the system whether that process exists.
+
+The repo's tests run every guard on the values the branded APIs return, so a guard never rejects what the runtime gives.

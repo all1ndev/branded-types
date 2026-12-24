@@ -1233,6 +1233,9 @@ importers:
       '@branded-types/builtins':
         specifier: workspace:*
         version: link:../../packages-public/builtins
+      '@branded-types/guards':
+        specifier: workspace:*
+        version: link:../../packages-public/guards
       '@branded-types/shim':
         specifier: workspace:*
         version: link:../../packages-public/shim
@@ -1345,6 +1348,19 @@ importers:
         version: 8.9.0
 
   packages-public/builtins: {}
+
+  packages-public/guards:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../builtins
+    devDependencies:
+      '@branded-types/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages-private/typescript-config
+      '@types/node':
+        specifier: workspace:@branded-types/node@*
+        version: link:../../packages-public-generated/node
 
   packages-public/shim: {}
 
