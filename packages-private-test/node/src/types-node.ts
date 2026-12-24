@@ -145,7 +145,7 @@ expectTypeOf(socket.timeout).not.toExtend<B.Milliseconds>();
 expectTypeOf(socket.remoteAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
 expectTypeOf(socket.localAddress).toEqualTypeOf<B.IPv4 | B.IPv6 | undefined>();
 expectTypeOf(socket.localPort).toEqualTypeOf<B.Port | undefined>();
-expectTypeOf(new net.SocketAddress({ address: "127.0.0.1", port: 80 }).port).toEqualTypeOf<B.Port>();
+expectTypeOf(new net.SocketAddress({ address: "127.0.0.1" }).port).toEqualTypeOf<B.Port>();
 declare const rinfo: dgram.RemoteInfo;
 expectTypeOf(rinfo.size).toEqualTypeOf<B.Bytes>();
 expectTypeOf(rinfo.port).toEqualTypeOf<B.Port>();

@@ -781,3 +781,85 @@ const socketOptions: net.SocketConstructorOpts = { fd: ownerFd };
 expectTypeOf(socketOptions.fd).toEqualTypeOf<B.FileDescriptor | undefined>();
 // @ts-expect-error TS2769: takes a FileDescriptor
 dgram.createSocket("udp4").bind({ fd: 3 });
+
+// Ports and durations the caller passes in.
+import { postMessageToThread } from "node:worker_threads";
+declare const delay: B.Milliseconds;
+declare const lifetime: B.Seconds;
+const tcpSocket = new net.Socket({ keepAliveInitialDelay: delay });
+tcpSocket.setTimeout(delay);
+tcpSocket.setKeepAlive(true, delay, delay);
+tcpSocket.setKeepAlive({ enable: true, initialDelay: delay });
+// @ts-expect-error TS2345: takes Milliseconds
+tcpSocket.setTimeout(1000);
+// @ts-expect-error TS2769: takes Milliseconds
+tcpSocket.setKeepAlive(true, 1000);
+net.createServer({ keepAliveInitialDelay: delay }).listen(port, "localhost");
+net.connect({ port, localPort: port, timeout: delay, autoSelectFamilyAttemptTimeout: delay });
+net.connect({ path: "/tmp/socket", timeout: delay });
+// @ts-expect-error TS2769: takes a Port
+net.connect({ port: 8080 });
+expectTypeOf(new net.SocketAddress({ port }).port).toEqualTypeOf<B.Port>();
+udp.bind(port, "0.0.0.0");
+udp.bind({ port });
+udp.connect(port, "localhost");
+udp.connectSync(port);
+udp.send("datagram", port, "localhost");
+udp.send(Buffer.alloc(8), 0, 8, port);
+// @ts-expect-error TS2769: takes a Port
+udp.bind(41234);
+// @ts-expect-error TS2769: takes a Port
+udp.send("datagram", 41234, "localhost");
+// @ts-expect-error TS2345: takes a Port
+udp.connectSync(41234);
+tls.connect(port, "localhost", { timeout: delay });
+tls.createServer({ handshakeTimeout: delay, sessionTimeout: lifetime });
+tls.createSecureContext({ sessionTimeout: lifetime });
+// @ts-expect-error TS2322: in seconds, not milliseconds
+tls.createSecureContext({ sessionTimeout: delay });
+// @ts-expect-error TS2769: takes a Port
+tls.connect(443, "localhost");
+dns.lookupService("127.0.0.1", port, () => {});
+expectTypeOf(dnsp.lookupService("127.0.0.1", port)).toEqualTypeOf<Promise<{ hostname: string; service: string }>>();
+// @ts-expect-error TS2345: takes a Port
+await dnsp.lookupService("127.0.0.1", 22);
+new dns.Resolver({ timeout: delay, maxTimeout: delay });
+inspector.open(port);
+// @ts-expect-error TS2345: takes a Port
+inspector.open(9229);
+new http.Agent({ timeout: delay, defaultPort: port });
+http.request({ timeout: delay, localPort: port });
+http.createServer({
+	headersTimeout: delay,
+	requestTimeout: delay,
+	keepAliveTimeout: delay,
+	connectionsCheckingInterval: delay,
+});
+// @ts-expect-error TS2322: takes Milliseconds
+http.request({ timeout: 5000 });
+clientRequest.setTimeout(delay);
+clientRequest.setSocketKeepAlive(true, delay);
+res.setTimeout(delay);
+declare const incoming: http.IncomingMessage;
+incoming.setTimeout(delay);
+// @ts-expect-error TS2345: takes Milliseconds
+clientRequest.setTimeout(5000);
+http2.createServer({ unknownProtocolTimeout: delay });
+childProcess.execFile("ls", { timeout: delay });
+childProcess.spawn("ls", { timeout: delay });
+// @ts-expect-error TS2769: takes Milliseconds
+childProcess.spawn("ls", { timeout: 1000 });
+fs.rmSync("/tmp/dir", { recursive: true, maxRetries: 3, retryDelay: delay });
+fs.watchFile("/tmp/file", { interval: delay }, () => {});
+readline.createInterface({ input: process.stdin, crlfDelay: delay, escapeCodeTimeout: delay });
+new DatabaseSync(":memory:", { timeout: delay });
+new vm.Script("1").runInThisContext({ timeout: delay });
+// @ts-expect-error TS2322: takes Milliseconds
+new vm.Script("1").runInThisContext({ timeout: 100 });
+await timersPromises.scheduler.wait(delay);
+// @ts-expect-error TS2345: takes Milliseconds
+await timersPromises.scheduler.wait(100);
+await postMessageToThread(1, "message", delay);
+import type * as quic from "node:quic";
+const endpointOptions: quic.EndpointOptions = { idleTimeout: lifetime };
+expectTypeOf(endpointOptions.idleTimeout).toEqualTypeOf<B.Seconds | undefined>();
