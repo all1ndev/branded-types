@@ -52,7 +52,7 @@ jobs:
             - id: pr
               env:
                   GH_TOKEN: ${{ github.token }}
-                  TITLE: Update TypeScript and @types/node
+                  TITLE: "fix(deps): update TypeScript and @types/node"
                   BODY: |
                       Moves `typescript` and `@types-upstream/node` to the newest versions their ranges allow, and regenerates the copies. Merging it publishes every copy whose version changed.
 

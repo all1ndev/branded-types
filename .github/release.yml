@@ -1,7 +1,0 @@
-# Sorts the pull requests in the notes that packages-private/scripts/src/bin/release-notes.sh has GitHub write.
-changelog:
-    categories:
-        - title: Breaking changes
-          labels: [breaking]
-        - title: Changes
-          labels: ["*"]

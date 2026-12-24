@@ -1,0 +1,37 @@
+name: PR title
+
+# Pull requests are squash-merged with the PR title as the commit subject, so the title must pass
+# commitlint (commitlint.config.ts): release-please reads those subjects on main to pick each package's
+# version and write its CHANGELOG.md. `edited` re-runs the check when only the title changes.
+on:
+    pull_request:
+        types: [opened, edited, reopened, synchronize]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    title:
+        name: Conventional Commit title
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            # The version in package.json's packageManager field.
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+            # Only the root's dev dependencies; --ignore-scripts skips husky's prepare.
+            - run: pnpm install --frozen-lockfile --ignore-scripts --filter .
+            # The binary directly: `pnpm exec` would refuse to run after a filtered install
+            # (verifyDepsBeforeRun). The title goes through an environment variable, never into the
+            # script text.
+            - run: printf '%s\n' "$PR_TITLE" | node_modules/.bin/commitlint --verbose
+              env:
+                  PR_TITLE: ${{ github.event.pull_request.title }}

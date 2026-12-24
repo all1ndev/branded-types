@@ -1,0 +1,105 @@
+{
+	"$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+	"release-type": "node",
+	"include-v-in-tag": false,
+	"tag-separator": "@",
+	"include-component-in-tag": true,
+	"separate-pull-requests": false,
+	"group-pull-request-title-pattern": "chore: release ${branch}",
+	"changelog-sections": [
+		{
+			"type": "feat",
+			"section": "Features"
+		},
+		{
+			"type": "fix",
+			"section": "Bug Fixes"
+		},
+		{
+			"type": "perf",
+			"section": "Performance"
+		},
+		{
+			"type": "revert",
+			"section": "Reverts"
+		},
+		{
+			"type": "deps",
+			"section": "Dependencies"
+		},
+		{
+			"type": "docs",
+			"section": "Documentation"
+		},
+		{
+			"type": "refactor",
+			"section": "Refactoring",
+			"hidden": true
+		},
+		{
+			"type": "test",
+			"section": "Tests",
+			"hidden": true
+		},
+		{
+			"type": "build",
+			"section": "Build",
+			"hidden": true
+		},
+		{
+			"type": "ci",
+			"section": "CI",
+			"hidden": true
+		},
+		{
+			"type": "style",
+			"section": "Style",
+			"hidden": true
+		},
+		{
+			"type": "chore",
+			"section": "Chores",
+			"hidden": true
+		}
+	],
+	"packages": {
+		"packages-public/builtins": {
+			"component": "builtins",
+			"bump-minor-pre-major": true,
+			"bump-patch-for-minor-pre-major": true
+		},
+		"packages-public/shim": {
+			"component": "shim",
+			"bump-minor-pre-major": true,
+			"bump-patch-for-minor-pre-major": true
+		},
+		"packages-public/guards": {
+			"component": "guards",
+			"bump-minor-pre-major": true,
+			"bump-patch-for-minor-pre-major": true
+		},
+		"packages-public-generated/node": {
+			"component": "node",
+			"versioning": "always-bump-patch"
+		},
+		"packages-public-generated/lib": {
+			"component": "lib",
+			"versioning": "always-bump-patch"
+		}
+	},
+	"plugins": [
+		{
+			"type": "node-workspace",
+			"updatePeerDependencies": true,
+			"merge": false
+		},
+		{
+			"type": "linked-versions",
+			"groupName": "builtins",
+			"components": [
+				"builtins",
+				"shim"
+			]
+		}
+	]
+}

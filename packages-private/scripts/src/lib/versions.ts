@@ -1,37 +1,29 @@
 // A copy's version, as DefinitelyTyped versions @types packages: the major and minor are upstream's,
-// and the patch counts the copy's releases in that minor. It goes up whenever what the copy publishes
-// changes (upstream's files, a brand, a dependency range), so a brand ships without waiting for an
-// upstream release. A copy of a prerelease (a TypeScript 7.2.0-rc) gets a plain version too: npm ranges
-// skip prereleases, and the install snippets name a range (`@7.1`). Its description and peer range
-// still name the prerelease.
+// and the patch counts the copy's releases in that minor. release-please (release-please-config.json)
+// owns the version: it bumps the patch (`always-bump-patch`) for each release, which a feat or fix
+// commit that changes what the copy publishes starts. The copy's package.json keeps a contentHash of
+// what it publishes, so such a change always touches the copy's folder, which is how release-please
+// tells which packages a commit releases.
+//
+// What this decides is the start of a minor: when upstream moves to a new major or minor, the copy's
+// next release is `<major>.<minor>.0`, which the generator writes into release-please-config.json as
+// the package's `release-as`, and removes again once the version is in that minor. A copy of a
+// prerelease (a TypeScript 7.2.0-rc) gets a plain version too: npm ranges skip prereleases, and the
+// install snippets name a range (`@7.1`). Its description and peer range still name the prerelease.
 //
 // - upstream: the version of what the copy copies.
-// - contentHash: the hash of what the copy publishes now.
-// - committed: the copy's package.json as it is, with the contentHash of what its version publishes.
-// - main: reads the copy's package.json on main, which merging releases, or returns undefined.
+// - committed: the copy's version in its package.json, if it has one.
 //
-// An unchanged copy keeps its committed version. A changed one moves one past its version on main, so
-// a branch that regenerates keeps one bump; without main, past the committed one.
-// What the rule reads of a copy's package.json.
-export type Released = { version?: string | undefined; contentHash?: string | undefined };
-export const copyVersion = ({
-	upstream,
-	contentHash,
-	committed = {},
-	main = () => undefined,
-}: {
-	upstream: string;
-	contentHash: string;
-	committed?: Released;
-	main?: () => Released | undefined;
-}) => {
+// Returns the version to keep in package.json (the committed one, or the new minor's first for a copy
+// with none) and the `release-as` to configure, if any.
+export const copyRelease = ({ upstream, committed }: { upstream: string; committed?: string | undefined }) => {
 	const [, major, minor] = upstream.match(/^(\d+)\.(\d+)\.\d+(-.+)?$/) ?? fail(`${upstream} is not a version`);
-	if (committed.version && committed.contentHash === contentHash) return committed.version;
-	const base = main() ?? committed;
-	const [, baseMajor, baseMinor, patch] = base.version?.match(/^(\d+)\.(\d+)\.(\d+)/) ?? [];
-	if (baseMajor !== major || baseMinor !== minor) return `${major}.${minor}.0`;
-	if (base.version && base.contentHash === contentHash) return base.version;
-	return `${major}.${minor}.${Number(patch) + 1}`;
+	const start = `${major}.${minor}.0`;
+	if (!committed) return { version: start, releaseAs: undefined };
+	const [, committedMajor, committedMinor] =
+		committed.match(/^(\d+)\.(\d+)\.\d+/) ?? fail(`${committed} is not a version`);
+	const releaseAs = committedMajor === major && committedMinor === minor ? undefined : start;
+	return { version: committed, releaseAs };
 };
 
 function fail(message: string): never {
