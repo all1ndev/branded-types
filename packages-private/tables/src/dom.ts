@@ -403,6 +403,11 @@ export default {
 		},
 	},
 	"IdleRequestOptions": { properties: { timeout: "Milliseconds" } },
+	"PerformanceMarkOptions": {
+		comment: "The same brands as Node's, so options fit both types.",
+		properties: { startTime: "PerformanceTimestamp | undefined" },
+	},
+	"PerformanceMeasureOptions": { properties: { duration: "Milliseconds | undefined" } },
 	"HTMLMarqueeElement": { properties: { scrollDelay: "Milliseconds" } },
 	"MediaPositionState": { properties: { duration: "Seconds" } },
 	"MediaSource": {

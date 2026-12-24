@@ -289,7 +289,8 @@ expectTypeOf(perf.measure("a", { start: 0 }).duration).toEqualTypeOf<B.Milliseco
 // a plain start time is the caller's number
 expectTypeOf(perf.measure("a", { start: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
 expectTypeOf(perf.mark("a", { startTime: perf.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
-expectTypeOf(perf.mark("a", { startTime: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+// @ts-expect-error TS2769: takes a PerformanceTimestamp
+perf.mark("a", { startTime: 0 });
 // a mark can carry a caller's start time
 expectTypeOf(perf.getEntries()[0]?.startTime).not.toExtend<B.PerformanceTimestamp | undefined>();
 expectTypeOf(perf.getEntriesByName(raw)[0]?.duration).toEqualTypeOf<B.Milliseconds | undefined>();
@@ -859,7 +860,32 @@ new vm.Script("1").runInThisContext({ timeout: 100 });
 await timersPromises.scheduler.wait(delay);
 // @ts-expect-error TS2345: takes Milliseconds
 await timersPromises.scheduler.wait(100);
-await postMessageToThread(1, "message", delay);
+await postMessageToThread(threadId, "message", delay);
 import type * as quic from "node:quic";
 const endpointOptions: quic.EndpointOptions = { idleTimeout: lifetime };
 expectTypeOf(endpointOptions.idleTimeout).toEqualTypeOf<B.Seconds | undefined>();
+
+// Timer, thread and stream ids, and performance options, the caller passes in.
+import { AsyncResource as Resource } from "node:async_hooks";
+declare const streamId: B.Http2StreamId;
+declare const h2session: http2.Http2Session;
+h2session.goaway(0, streamId);
+// @ts-expect-error TS2345: takes an Http2StreamId
+h2session.goaway(0, 1);
+declare const timers: import("node:test").MockTimers;
+timers.tick(delay);
+timers.setTime(Date.now());
+// @ts-expect-error TS2345: takes Milliseconds
+timers.tick(1000);
+declare const threadId: B.ThreadId;
+await postMessageToThread(threadId, "message");
+// @ts-expect-error TS2345: takes a ThreadId
+await postMessageToThread(1, "message");
+new Resource("job", { triggerAsyncId: executionAsyncId() });
+const workerOptions: import("node:cluster").WorkerOptions = {};
+expectTypeOf(workerOptions.id).toEqualTypeOf<B.ClusterWorkerId | undefined>();
+perf.measure("span", { start: perf.now(), duration: delay });
+const markOptions: import("node:perf_hooks").PerformanceMarkOptions = { startTime: perf.now() };
+expectTypeOf(markOptions.startTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+const measureOptions: import("node:perf_hooks").PerformanceMeasureOptions = { duration: delay };
+expectTypeOf(measureOptions.duration).toEqualTypeOf<B.Milliseconds | undefined>();

@@ -476,6 +476,18 @@
 -function isatty(fd: number): boolean;
 +function isatty(fd: import("@branded-types/builtins").FileDescriptor): boolean;
 
+@@ test.test.MockTimers#tick @@ test.d.ts
+-tick(milliseconds: number): void;
++tick(milliseconds: import("@branded-types/builtins").Milliseconds): void;
+
+@@ test.test.MockTimers#setTime @@ test.d.ts
+-setTime(milliseconds: number): void;
++setTime(milliseconds: import("@branded-types/builtins").EpochMilliseconds): void;
+
+@@ http2.Http2Session#goaway @@ http2.d.ts
+-goaway(code?: number, lastStreamID?: number, opaqueData?: NodeJS.ArrayBufferView): void;
++goaway(code?: number, lastStreamID?: import("@branded-types/builtins").Http2StreamId, opaqueData?: NodeJS.ArrayBufferView): void;
+
 @@ net.Socket#setTimeout @@ net.d.ts
 -setTimeout(timeout: number, callback?: () => void): this;
 +setTimeout(timeout: import("@branded-types/builtins").Milliseconds, callback?: () => void): this;
@@ -562,8 +574,8 @@
 
 @@ worker_threads.postMessageToThread @@ worker_threads.d.ts
 -function postMessageToThread(threadId: number, value: any, timeout?: number): Promise<void>;
-+function postMessageToThread(threadId: number, value: any, timeout?: import("@branded-types/builtins").Milliseconds): Promise<void>;
-+function postMessageToThread(threadId: number, value: any, transferList: readonly Transferable[], timeout?: import("@branded-types/builtins").Milliseconds): Promise<void>;
++function postMessageToThread(threadId: import("@branded-types/builtins").ThreadId, value: any, timeout?: import("@branded-types/builtins").Milliseconds): Promise<void>;
++function postMessageToThread(threadId: import("@branded-types/builtins").ThreadId, value: any, transferList: readonly Transferable[], timeout?: import("@branded-types/builtins").Milliseconds): Promise<void>;
 -function postMessageToThread( threadId: number, value: any, transferList: readonly Transferable[], timeout?: number, ): Promise<void>;
 
 @@ timers/promises.setTimeout @@ timers/promises.d.ts
@@ -1344,6 +1356,22 @@
 @@ vm.RunningScriptOptions @@ vm.d.ts
 -timeout: number | undefined
 +timeout: import("@branded-types/builtins").Milliseconds | undefined
+
+@@ perf_hooks.PerformanceMarkOptions @@ perf_hooks.d.ts
+-startTime: number
++startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
+
+@@ perf_hooks.PerformanceMeasureOptions @@ perf_hooks.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Milliseconds | undefined
+
+@@ async_hooks.AsyncResourceOptions @@ async_hooks.d.ts
+-triggerAsyncId: number | undefined
++triggerAsyncId: import("@branded-types/builtins").AsyncId | undefined
+
+@@ cluster.WorkerOptions @@ cluster.d.ts
+-id: number | undefined
++id: import("@branded-types/builtins").ClusterWorkerId | undefined
 
 @@ fs.Utf8StreamOptions @@ fs.d.ts
 -fd: number | undefined

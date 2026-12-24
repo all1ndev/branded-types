@@ -16,7 +16,8 @@ expectTypeOf(performance.measure("a", { start: 0 }).duration).toEqualTypeOf<B.Mi
 // a plain start time is the caller's number
 expectTypeOf(performance.measure("a", { start: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
 expectTypeOf(performance.mark("a", { startTime: performance.now() }).startTime).toEqualTypeOf<B.PerformanceTimestamp>();
-expectTypeOf(performance.mark("a", { startTime: 0 }).startTime).not.toExtend<B.PerformanceTimestamp>();
+// @ts-expect-error TS2769: takes a PerformanceTimestamp
+performance.mark("a", { startTime: 0 });
 expectTypeOf(new URLSearchParams({ a: raw }).toString()).toEqualTypeOf<B.FormUrlEncoded>();
 expectTypeOf(new URLSearchParams({ a: raw }).toString()).not.toExtend<B.EncodedUriComponent>();
 expectTypeOf(btoa(raw)).toEqualTypeOf<B.Base64>();
