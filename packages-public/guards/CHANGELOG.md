@@ -2,12 +2,11 @@
 
 ## [0.1.4](https://github.com/all1ndev/branded-types/compare/guards@0.1.3...guards@0.1.4) (2026-12-24)
 
-
 ### Dependencies
 
-* The following workspace dependencies were updated
-  * dependencies
-    * @branded-types/builtins bumped to 0.9.10
+- The following workspace dependencies were updated
+    - dependencies
+        - @branded-types/builtins bumped to 0.9.10
 
 ## [0.1.3](https://github.com/all1ndev/branded-types/compare/guards@0.1.2...guards@0.1.3) (2026-12-24)
 

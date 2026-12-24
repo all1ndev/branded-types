@@ -2,11 +2,10 @@
 
 ## [0.9.10](https://github.com/all1ndev/branded-types/compare/builtins@0.9.9...builtins@0.9.10) (2026-12-24)
 
-
 ### Features
 
-* **lib:** require Bytes for allocation sizes, DataView offsets and ArrayBuffer lengths ([#94](https://github.com/all1ndev/branded-types/issues/94)) ([a69c529](https://github.com/all1ndev/branded-types/commit/a69c529f4411d27afa2f6d042d56c07bcf65cf63))
-* **lib:** require time brands for the last time parameters, and brand every supportedLocalesOf ([#95](https://github.com/all1ndev/branded-types/issues/95)) ([0de0324](https://github.com/all1ndev/branded-types/commit/0de0324893ed9b0e38b16acb82faad3d1c4a1bff))
+- **lib:** require Bytes for allocation sizes, DataView offsets and ArrayBuffer lengths ([#94](https://github.com/all1ndev/branded-types/issues/94)) ([a69c529](https://github.com/all1ndev/branded-types/commit/a69c529f4411d27afa2f6d042d56c07bcf65cf63))
+- **lib:** require time brands for the last time parameters, and brand every supportedLocalesOf ([#95](https://github.com/all1ndev/branded-types/issues/95)) ([0de0324](https://github.com/all1ndev/branded-types/commit/0de0324893ed9b0e38b16acb82faad3d1c4a1bff))
 
 ## [0.9.9](https://github.com/all1ndev/branded-types/compare/builtins@0.9.8...builtins@0.9.9) (2026-12-24)
 
