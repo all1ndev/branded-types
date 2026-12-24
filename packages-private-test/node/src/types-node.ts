@@ -21,10 +21,12 @@ import type cluster from "node:cluster";
 import { EventEmitterAsyncResource } from "node:events";
 import type { QuicSession } from "node:quic";
 import type { Broadcast, Share, SyncShare } from "node:stream/iter";
-import type { EventData, SuiteContext, TestContext } from "node:test";
+import type { EventData, SuiteContext, TestContext, TestShard } from "node:test";
 import type { RealFSProvider } from "node:vfs";
 import { threadId, type Worker } from "node:worker_threads";
-import type { ZipEntry } from "node:zlib";
+import type { ZipEntry, ZipEntryCreateOptions } from "node:zlib";
+import type { ResolveFnOutput, ResolveHookContext } from "node:module";
+import type { UnderlyingByteSource, UnderlyingSource } from "node:stream/web";
 import type { StatementResultingChanges } from "node:sqlite";
 import type * as B from "@branded-types/builtins";
 import { expectTypeOf } from "expect-type";
@@ -98,6 +100,10 @@ expectTypeOf(process.geteuid?.()).toEqualTypeOf<B.Uid | undefined>();
 expectTypeOf(process.getgid?.()).toEqualTypeOf<B.Gid | undefined>();
 expectTypeOf(process.getegid?.()).toEqualTypeOf<B.Gid | undefined>();
 expectTypeOf(process.getgroups?.()).toEqualTypeOf<B.Gid[] | undefined>();
+expectTypeOf(process.debugPort).toEqualTypeOf<B.Port>();
+expectTypeOf(process.execPath).toEqualTypeOf<B.AbsolutePath>();
+// @ts-expect-error TS2322: takes a Port
+process.debugPort = 9229;
 // a pid isn't a port
 expectTypeOf(process.pid).not.toExtend<B.Port>();
 expectTypeOf(spawn("node").pid).toEqualTypeOf<B.Pid | undefined>();
@@ -303,3 +309,30 @@ declare const clusterWorker: cluster.Worker;
 expectTypeOf(clusterWorker.id).toEqualTypeOf<B.ClusterWorkerId>();
 expectTypeOf(clusterWorker.id).not.toExtend<B.ThreadId>();
 expectTypeOf(clusterWorker.process.pid).toEqualTypeOf<B.Pid | undefined>();
+
+declare const server: http.Server;
+expectTypeOf(server.timeout).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(server.headersTimeout).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(server.keepAliveTimeout).toEqualTypeOf<B.Milliseconds>();
+expectTypeOf(server.requestTimeout).toEqualTypeOf<B.Milliseconds>();
+// @ts-expect-error TS2322: takes Milliseconds
+server.keepAliveTimeout = 5000;
+expectTypeOf(Buffer.poolSize).toEqualTypeOf<B.Bytes>();
+
+declare const resolveContext: ResolveHookContext;
+expectTypeOf(resolveContext.parentURL).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+declare const resolved: ResolveFnOutput;
+expectTypeOf(resolved.url).toEqualTypeOf<B.AbsoluteUrl>();
+
+declare const byteSource: UnderlyingByteSource;
+expectTypeOf(byteSource.autoAllocateChunkSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const source: UnderlyingSource;
+expectTypeOf(source.autoAllocateChunkSize).toEqualTypeOf<B.Bytes | undefined>();
+
+declare const zipOptions: ZipEntryCreateOptions;
+expectTypeOf(zipOptions.mode).toEqualTypeOf<B.FileMode | undefined>();
+
+declare const shard: TestShard;
+expectTypeOf(shard.index).toEqualTypeOf<B.OneBased>();
+// the shard count isn't an index
+expectTypeOf(shard.total).not.toExtend<B.OneBased>();
