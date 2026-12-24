@@ -814,6 +814,30 @@
 +function hash(algorithm: string, data: BinaryLike): import("@branded-types/builtins").Hex;
 +function hash<E extends import("./branded.js").BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): import("./branded.js").Encoded<E>;
 
+@@ async_hooks.HookCallbacks#init @@ async_hooks.d.ts
+-init?(asyncId: number, type: string, triggerAsyncId: number, resource: object): void;
++init?(asyncId: import("@branded-types/builtins").AsyncId, type: string, triggerAsyncId: import("@branded-types/builtins").AsyncId, resource: object): void;
+
+@@ async_hooks.HookCallbacks#before @@ async_hooks.d.ts
+-before?(asyncId: number): void;
++before?(asyncId: import("@branded-types/builtins").AsyncId): void;
+
+@@ async_hooks.HookCallbacks#after @@ async_hooks.d.ts
+-after?(asyncId: number): void;
++after?(asyncId: import("@branded-types/builtins").AsyncId): void;
+
+@@ async_hooks.HookCallbacks#promiseResolve @@ async_hooks.d.ts
+-promiseResolve?(asyncId: number): void;
++promiseResolve?(asyncId: import("@branded-types/builtins").AsyncId): void;
+
+@@ async_hooks.HookCallbacks#destroy @@ async_hooks.d.ts
+-destroy?(asyncId: number): void;
++destroy?(asyncId: import("@branded-types/builtins").AsyncId): void;
+
+@@ net.OnReadOpts#callback @@ net.d.ts
+-callback(bytesWritten: number, buffer: Uint8Array): boolean;
++callback(bytesWritten: import("@branded-types/builtins").Bytes, buffer: Uint8Array): boolean;
+
 @@ crypto.randomBytes @@ crypto.d.ts
 -function randomBytes(size: number): NonSharedBuffer;
 +function randomBytes(size: import("@branded-types/builtins").Bytes): NonSharedBuffer;

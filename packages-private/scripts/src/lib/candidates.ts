@@ -281,8 +281,11 @@ for (const program of programs)
 		};
 		// The members of an interface, a class or an object type, keyed after `prefix`: `fs.Stats#size`,
 		// and for a nested object type its path, `TestCoverage#summary.files.path`. With `input`, the
-		// members of a type the caller fills in (`net.ListenOptions#port`), as "option"s; their methods are
-		// callbacks, left out.
+		// members of a type the caller fills in (`net.ListenOptions#port`), as "option"s. Its methods are
+		// callbacks, whose parameters are what the runtime passes, as "argument"s: TypeScript compares a
+		// method's parameters both ways, so a branded one still takes a hook typed with plain values
+		// (`async_hooks.HookCallbacks#init(asyncId)`). A property typed as a function is compared one
+		// way, and branding its parameters would take callbacks upstream refuses, so it's left out.
 		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[], input = false): void => {
 			for (const member of list) {
 				if (!input && is.isConstructorDeclaration(member)) {
@@ -299,7 +302,10 @@ for (const program of programs)
 					if ((is.isPropertySignatureDeclaration(member) || is.isPropertyDeclaration(member)) && !callback) {
 						add(key, owner, member, member.type, "option");
 						literals(key, member.type, true, true);
-					}
+					} else if (is.isMethodSignatureDeclaration(member))
+						for (const parameter of member.parameters ?? [])
+							if (is.isIdentifier(parameter.name) && parameter.name.text !== "this")
+								add(`${key}(${parameter.name.text})`, owner, parameter, parameter.type, "argument");
 				} else if (is.isMethodSignatureDeclaration(member) || is.isMethodDeclaration(member)) {
 					add(key, owner, member, member.type, "method");
 					parameters(key, owner, member);

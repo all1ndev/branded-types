@@ -950,3 +950,28 @@ expectTypeOf(Buffer.allocUnsafeSlow(size)).toEqualTypeOf<Buffer<ArrayBuffer>>();
 crypto.randomBytes(size, (_error, _bytes) => {});
 // @ts-expect-error TS2345: takes Bytes
 Buffer.alloc(8);
+
+// The ids the runtime passes async hooks.
+import { createHook } from "node:async_hooks";
+createHook({
+	init(asyncId, _type, triggerId) {
+		expectTypeOf(asyncId).toEqualTypeOf<B.AsyncId>();
+		expectTypeOf(triggerId).toEqualTypeOf<B.AsyncId>();
+	},
+	before: (asyncId) => expectTypeOf(asyncId).toEqualTypeOf<B.AsyncId>(),
+	after: (asyncId) => expectTypeOf(asyncId).toEqualTypeOf<B.AsyncId>(),
+	promiseResolve: (asyncId) => expectTypeOf(asyncId).toEqualTypeOf<B.AsyncId>(),
+	destroy: (asyncId) => expectTypeOf(asyncId).toEqualTypeOf<B.AsyncId>(),
+});
+// A hook typed with a plain number still fits, as it does upstream.
+createHook({ destroy: (_asyncId: number) => {} });
+net.connect({
+	port,
+	onread: {
+		buffer: new Uint8Array(16),
+		callback: (bytesWritten) => {
+			expectTypeOf(bytesWritten).toEqualTypeOf<B.Bytes>();
+			return true;
+		},
+	},
+});

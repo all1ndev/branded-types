@@ -811,7 +811,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const { block, namespaces } = placeOf(origin);
 		const upstream =
 			site.kind === "method"
-				? `(${ownerType(site.interface)})[${member}]`
+				? `NonNullable<(${ownerType(site.interface)})[${member}]>`
 				: site.kind === "call"
 					? ownerType(site.interface)
 					: `typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`;
@@ -1131,7 +1131,11 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		// (LocalesArgument), and a later lib's overloads come first in the merged interface.
 		const declareAt = (node: Declaration, s: string) => {
 			const source = node.getSourceFile();
-			const name = site.kind === "call" ? "" : node.name.getText(source);
+			// An optional method, like the hooks of async_hooks.HookCallbacks, stays optional.
+			const name =
+				site.kind === "call"
+					? ""
+					: `${node.name.getText(source)}${node.postfixToken?.kind === SyntaxKind.QuestionToken ? "?" : ""}`;
 			const prefix =
 				site.kind === "call" ? "" : source.text.slice(node.getStart(source), node.name.getStart(source));
 			return `${prefix}${name}${qualify(key, prepare(s), { at: node, wrap })};`;
