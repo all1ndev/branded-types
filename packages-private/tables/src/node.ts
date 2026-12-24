@@ -619,6 +619,22 @@ export default {
 			"<E extends BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): Encoded<E>",
 		],
 	},
+	"async_hooks.HookCallbacks#init": {
+		comment:
+			"The ids the runtime passes the hooks. The hooks are methods, which TypeScript compares bivariantly, so a hook typed with plain numbers still fits.",
+		signatures: ["(asyncId: AsyncId, type: string, triggerAsyncId: AsyncId, resource: object): void"],
+		strict: true,
+	},
+	"async_hooks.HookCallbacks#before": { signatures: ["(asyncId: AsyncId): void"], strict: true },
+	"async_hooks.HookCallbacks#after": { signatures: ["(asyncId: AsyncId): void"], strict: true },
+	"async_hooks.HookCallbacks#promiseResolve": { signatures: ["(asyncId: AsyncId): void"], strict: true },
+	"async_hooks.HookCallbacks#destroy": { signatures: ["(asyncId: AsyncId): void"], strict: true },
+	"net.OnReadOpts#callback": {
+		comment:
+			"The bytes the socket read into the buffer. A method, so a callback typed with a plain number still fits.",
+		signatures: ["(bytesWritten: Bytes, buffer: Uint8Array): boolean"],
+		strict: true,
+	},
 	"crypto.randomBytes": {
 		signatures: [
 			"(size: Bytes): NonSharedBuffer",
