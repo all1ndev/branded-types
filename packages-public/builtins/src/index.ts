@@ -185,6 +185,10 @@ export type Http2StreamId = Brand<number, "Http2StreamId">;
 export type TestId = Brand<number, "TestId">;
 /** A user interaction's id, which the event timing entries of one interaction share. */
 export type InteractionId = Brand<number, "InteractionId">;
+/** A pointer's id, as `PointerEvent#pointerId` gives it, for `Element#setPointerCapture()`. */
+export type PointerId = Brand<number, "PointerId">;
+/** A `Geolocation#watchPosition()` handle, for `clearWatch()`. */
+export type GeolocationWatchId = Brand<number, "GeolocationWatchId">;
 /** A native memory address, as `node:ffi` returns. */
 export type Pointer = Brand<bigint, "Pointer">;
 

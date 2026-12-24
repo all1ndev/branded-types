@@ -83,6 +83,10 @@ declare global {
 		Http2StreamId: BrandedTypesReturned extends { Http2StreamId: true } ? brands.Http2StreamId : number;
 		TestId: BrandedTypesReturned extends { TestId: true } ? brands.TestId : number;
 		InteractionId: BrandedTypesReturned extends { InteractionId: true } ? brands.InteractionId : number;
+		PointerId: BrandedTypesReturned extends { PointerId: true } ? brands.PointerId : number;
+		GeolocationWatchId: BrandedTypesReturned extends { GeolocationWatchId: true }
+			? brands.GeolocationWatchId
+			: number;
 		Pointer: BrandedTypesReturned extends { Pointer: true } ? brands.Pointer : bigint;
 		LanguageTag: BrandedTypesReturned extends { LanguageTag: true } ? brands.LanguageTag : string;
 		TimeZoneId: BrandedTypesReturned extends { TimeZoneId: true } ? brands.TimeZoneId : string;

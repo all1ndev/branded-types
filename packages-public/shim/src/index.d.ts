@@ -139,6 +139,10 @@ export type Http2StreamId = Resolve<"Http2StreamId", number>;
 export type TestId = Resolve<"TestId", number>;
 /** A user interaction's id, which the event timing entries of one interaction share. The plain `number` unless the program registers the brand. */
 export type InteractionId = Resolve<"InteractionId", number>;
+/** A pointer's id, as `PointerEvent#pointerId` gives it, for `Element#setPointerCapture()`. The plain `number` unless the program registers the brand. */
+export type PointerId = Resolve<"PointerId", number>;
+/** A `Geolocation#watchPosition()` handle, for `clearWatch()`. The plain `number` unless the program registers the brand. */
+export type GeolocationWatchId = Resolve<"GeolocationWatchId", number>;
 /** A native memory address, as `node:ffi` returns. The plain `bigint` unless the program registers the brand. */
 export type Pointer = Resolve<"Pointer", bigint>;
 /** A Unicode BCP 47 locale identifier, as `Intl.getCanonicalLocales()` returns. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */

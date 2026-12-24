@@ -243,6 +243,20 @@ export default {
 		},
 	},
 	"GeolocationPosition": { properties: { timestamp: "EpochMilliseconds" } },
+	"Geolocation#watchPosition": {
+		signatures: [
+			"(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): GeolocationWatchId",
+		],
+	},
+	"Geolocation#clearWatch": { signatures: ["(watchId: GeolocationWatchId): void"], strict: true },
+	"PointerEvent": {
+		comment: "-1 is for an event no pointing device made, such as a click from the keyboard.",
+		properties: { pointerId: "PointerId | -1" },
+	},
+	"PointerEventInit": { properties: { pointerId: "PointerId | -1 | undefined" } },
+	"Element#setPointerCapture": { signatures: ["(pointerId: PointerId): void"], strict: true },
+	"Element#releasePointerCapture": { signatures: ["(pointerId: PointerId): void"], strict: true },
+	"Element#hasPointerCapture": { signatures: ["(pointerId: PointerId): boolean"], strict: true },
 	"PerformanceEventTiming": {
 		comment: "interactionId is 0 for an event that is no part of an interaction.",
 		properties: {

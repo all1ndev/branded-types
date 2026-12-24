@@ -288,6 +288,8 @@ const absent = new Set<Name>([
 	"AnimationFrameId",
 	"IdleCallbackId",
 	"InteractionId",
+	"PointerId",
+	"GeolocationWatchId",
 	"Pointer",
 ]);
 if (!process.getuid) for (const name of ["Uid", "Gid"] as const) absent.add(name);

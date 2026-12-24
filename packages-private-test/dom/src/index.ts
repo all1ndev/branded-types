@@ -177,7 +177,7 @@ expectTypeOf(eventTiming.interactionId).toEqualTypeOf<B.InteractionId | 0>();
 // 0 for an event that is no part of an interaction
 expectTypeOf(eventTiming.interactionId).not.toExtend<B.InteractionId>();
 declare const pointerEvent: PointerEvent;
-// a script can construct the event with any id
+// a pointer id is no interaction id
 expectTypeOf(pointerEvent.pointerId).not.toExtend<B.InteractionId>();
 declare const playbackQuality: VideoPlaybackQuality;
 expectTypeOf(playbackQuality.creationTime).toEqualTypeOf<B.PerformanceTimestamp>();
@@ -708,3 +708,22 @@ declare const svgRoot: SVGSVGElement;
 svgRoot.setCurrentTime(curveSeconds);
 const channelInit: RTCDataChannelInit = { maxPacketLifeTime: timerDelay };
 expectTypeOf(channelInit.maxPacketLifeTime).toEqualTypeOf<B.Milliseconds | undefined>();
+
+// Pointer and geolocation watch ids.
+declare const capturedPointer: PointerEvent;
+declare const captureTarget: Element;
+expectTypeOf(capturedPointer.pointerId).toEqualTypeOf<B.PointerId | -1>();
+if (capturedPointer.pointerId !== -1) {
+	captureTarget.setPointerCapture(capturedPointer.pointerId);
+	expectTypeOf(captureTarget.hasPointerCapture(capturedPointer.pointerId)).toEqualTypeOf<boolean>();
+	captureTarget.releasePointerCapture(capturedPointer.pointerId);
+}
+// @ts-expect-error TS2345: takes a PointerId
+captureTarget.setPointerCapture(1);
+const pointerInit: PointerEventInit = { pointerId: -1 };
+expectTypeOf(pointerInit.pointerId).toEqualTypeOf<B.PointerId | -1 | undefined>();
+const watchId = navigator.geolocation.watchPosition(() => {});
+expectTypeOf(watchId).toEqualTypeOf<B.GeolocationWatchId>();
+navigator.geolocation.clearWatch(watchId);
+// @ts-expect-error TS2345: takes a GeolocationWatchId
+navigator.geolocation.clearWatch(1);
