@@ -1,5 +1,6 @@
 {
 	"name": "@branded-types/typescript-config",
+	"version": "0.0.0",
 	"private": true,
 	"description": "The compiler options every project in the repo extends, as @branded-types/typescript-config/base.",
 	"type": "module",

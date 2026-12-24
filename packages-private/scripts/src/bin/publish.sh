@@ -6,9 +6,9 @@ set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
 cd "$(dirname "$0")/../../../.."
 err=$(mktemp)
-# @branded-types/builtins first: the copies peer on its current version. The bundle last, after the
-# lib copies it depends on.
-for dir in packages-public/builtins packages-public/shim packages-public-generated/node packages-public-generated/lib-* packages-public-generated/lib; do
+# @branded-types/builtins first: the copies peer on its current version, and the guards depend on it.
+# The bundle last, after the lib copies it depends on.
+for dir in packages-public/builtins packages-public/guards packages-public/shim packages-public-generated/node packages-public-generated/lib-* packages-public-generated/lib; do
 	name=$(node -p "require('./$dir/package.json').name")
 	version=$(node -p "require('./$dir/package.json').version")
 	# npm view fails with E404 both for a missing version and a missing package; any other failure
@@ -35,6 +35,15 @@ for dir in packages-public/builtins packages-public/shim packages-public-generat
 		;;
 	*) tag=latest ;;
 	esac
+	# npm publishes workspace: ranges as written, so a package with one (the guards' dependency on
+	# @branded-types/builtins) goes through pnpm pack, which writes the versions in.
+	if grep -q '"workspace:' "$dir/package.json"; then
+		packed=$(mktemp -d)
+		(cd "$dir" && pnpm pack --pack-destination "$packed" >/dev/null)
+		npm publish "$packed"/*.tgz --tag "$tag" "$@"
+		rm -rf "$packed"
+		continue
+	fi
 	# The ./ keeps npm from reading packages-public-generated/node as a GitHub repo.
 	npm publish "./$dir" --tag "$tag" "$@"
 done
