@@ -1406,6 +1406,144 @@
 -timeout: number
 +timeout: import("@branded-types/builtins").Milliseconds
 
+@@ PositionOptions @@ lib.dom.d.ts
+-maximumAge: number
++maximumAge: import("@branded-types/builtins").Milliseconds
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+
+@@ PublicKeyCredentialCreationOptions @@ lib.dom.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+
+@@ PublicKeyCredentialRequestOptions @@ lib.dom.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+
+@@ SchedulerPostTaskOptions @@ lib.dom.d.ts
+-delay: number
++delay: import("@branded-types/builtins").Milliseconds
+
+@@ GamepadEffectParameters @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Milliseconds
+-startDelay: number
++startDelay: import("@branded-types/builtins").Milliseconds
+
+@@ DeviceMotionEventInit @@ lib.dom.d.ts
+-interval: number
++interval: import("@branded-types/builtins").Milliseconds
+
+@@ RTCDTMFSender#insertDTMF @@ lib.dom.d.ts
+-insertDTMF(tones: string, duration?: number, interToneGap?: number): void;
++insertDTMF(tones: string, duration?: import("@branded-types/builtins").Milliseconds, interToneGap?: import("@branded-types/builtins").Milliseconds): void;
+
+@@ RTCPeerConnectionIceErrorEventInit @@ lib.dom.d.ts
+-port: number | null
++port: import("@branded-types/builtins").Port | null
+
+@@ DocumentTimelineOptions @@ lib.dom.d.ts
+-originTime: DOMHighResTimeStamp
++originTime: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ CookieInit @@ lib.dom.d.ts
+-expires: DOMHighResTimeStamp | null
++expires: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ AnimationEventInit @@ lib.dom.d.ts
+-elapsedTime: number
++elapsedTime: import("@branded-types/builtins").Seconds
+
+@@ TransitionEventInit @@ lib.dom.d.ts
+-elapsedTime: number
++elapsedTime: import("@branded-types/builtins").Seconds
+
+@@ AudioParam#cancelAndHoldAtTime @@ lib.dom.d.ts
+-cancelAndHoldAtTime(cancelTime: number): AudioParam;
++cancelAndHoldAtTime(cancelTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#cancelScheduledValues @@ lib.dom.d.ts
+-cancelScheduledValues(cancelTime: number): AudioParam;
++cancelScheduledValues(cancelTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#exponentialRampToValueAtTime @@ lib.dom.d.ts
+-exponentialRampToValueAtTime(value: number, endTime: number): AudioParam;
++exponentialRampToValueAtTime(value: number, endTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#linearRampToValueAtTime @@ lib.dom.d.ts
+-linearRampToValueAtTime(value: number, endTime: number): AudioParam;
++linearRampToValueAtTime(value: number, endTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#setTargetAtTime @@ lib.dom.d.ts
+-setTargetAtTime(target: number, startTime: number, timeConstant: number): AudioParam;
++setTargetAtTime(target: number, startTime: import("@branded-types/builtins").Seconds, timeConstant: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioParam#setValueAtTime @@ lib.dom.d.ts
+-setValueAtTime(value: number, startTime: number): AudioParam;
++setValueAtTime(value: number, startTime: import("@branded-types/builtins").Seconds): AudioParam;
+
+@@ AudioScheduledSourceNode#start @@ lib.dom.d.ts
+-start(when?: number): void;
++start(when?: import("@branded-types/builtins").Seconds): void;
+
+@@ AudioScheduledSourceNode#stop @@ lib.dom.d.ts
+-stop(when?: number): void;
++stop(when?: import("@branded-types/builtins").Seconds): void;
+
+@@ AudioBufferSourceNode#start @@ lib.dom.d.ts
+-start(when?: number, offset?: number, duration?: number): void;
++start(when?: import("@branded-types/builtins").Seconds, offset?: import("@branded-types/builtins").Seconds, duration?: import("@branded-types/builtins").Seconds): void;
+
+@@ BaseAudioContext#createDelay @@ lib.dom.d.ts
+-createDelay(maxDelayTime?: number): DelayNode;
++createDelay(maxDelayTime?: import("@branded-types/builtins").Seconds): DelayNode;
+
+@@ DelayOptions @@ lib.dom.d.ts
+-delayTime: number
++delayTime: import("@branded-types/builtins").Seconds
+-maxDelayTime: number
++maxDelayTime: import("@branded-types/builtins").Seconds
+
+@@ OfflineAudioContext#suspend @@ lib.dom.d.ts
+-suspend(suspendTime: number): Promise<void>;
++suspend(suspendTime: import("@branded-types/builtins").Seconds): Promise<void>;
+
+@@ HTMLMediaElement#fastSeek @@ lib.dom.d.ts
+-fastSeek(time: number): void;
++fastSeek(time: import("@branded-types/builtins").Seconds): void;
+
+@@ EncodedAudioChunkInit @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ EncodedVideoChunkInit @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrameInit @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrameBufferInit @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ AudioDataInit @@ lib.dom.d.ts
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ OpusEncoderConfig @@ lib.dom.d.ts
+-frameDuration: number
++frameDuration: import("@branded-types/builtins").Microseconds
+
 @@ PerformanceMarkOptions @@ lib.dom.d.ts
 -startTime: DOMHighResTimeStamp
 +startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
@@ -2034,6 +2172,46 @@
 +mipLevelCount: import("@branded-types/builtins").SafeInteger
 -sampleCount: GPUSize32Out
 +sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ SchedulerPostTaskOptions @@ lib.webworker.d.ts
+-delay: number
++delay: import("@branded-types/builtins").Milliseconds
+
+@@ CookieInit @@ lib.webworker.d.ts
+-expires: DOMHighResTimeStamp | null
++expires: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ EncodedAudioChunkInit @@ lib.webworker.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ EncodedVideoChunkInit @@ lib.webworker.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrameInit @@ lib.webworker.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ VideoFrameBufferInit @@ lib.webworker.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Microseconds
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ AudioDataInit @@ lib.webworker.d.ts
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+
+@@ OpusEncoderConfig @@ lib.webworker.d.ts
+-frameDuration: number
++frameDuration: import("@branded-types/builtins").Microseconds
 
 @@ PerformanceMarkOptions @@ lib.webworker.d.ts
 -startTime: DOMHighResTimeStamp
