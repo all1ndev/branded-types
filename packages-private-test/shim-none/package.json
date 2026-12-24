@@ -2,6 +2,7 @@
 	"name": "test-shim-none",
 	"private": true,
 	"description": "The registration without the copies: nothing is registered.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/shim": "workspace:*",

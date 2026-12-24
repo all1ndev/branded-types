@@ -1,4 +1,4 @@
-import type { Table } from "./types.mts";
+import type { Table } from "./types.ts";
 
 // APIs in TypeScript's "es2024" lib and below, written into the lib copies.
 

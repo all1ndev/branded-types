@@ -2,6 +2,7 @@
 	"name": "test-webworker",
 	"private": true,
 	"description": "The lib copies for a worker.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

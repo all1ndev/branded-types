@@ -1,7 +1,7 @@
 // The format of a brand table. Each key names an API as code reaches it ("Math.floor",
-// "fs.readFileSync"); packages-private/scripts/lib/generate.mts finds where each supported version declares it.
+// "fs.readFileSync"); packages-private/scripts/lib/generate.ts finds where each supported version declares it.
 
-// The copies a table can be written into, as packages-private/scripts/lib/generate.mts names them in each target's `only`.
+// The copies a table can be written into, as packages-private/scripts/lib/generate.ts names them in each target's `only`.
 // "webworker" is the worker lib's copy, which the DOM and web tables are written into as well: an
 // entry that doesn't fit it lists the others in `only`.
 export type Target = "lib" | "node" | "webworker";

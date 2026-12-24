@@ -2,6 +2,7 @@
 	"name": "test-stock-node",
 	"private": true,
 	"description": "The lib copies with upstream's @types/node.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

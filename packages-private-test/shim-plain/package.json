@@ -2,6 +2,7 @@
 	"name": "test-shim-plain",
 	"private": true,
 	"description": "Both copies without the registration: the shim's types stay plain.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/shim": "workspace:*",

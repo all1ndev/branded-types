@@ -2,6 +2,7 @@
 	"name": "test-root",
 	"private": true,
 	"description": "Upstream's @types/node and lib files: importing the brand types alone leaves every API plain.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",

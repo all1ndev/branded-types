@@ -5,5 +5,5 @@
 		"lib": ["es2024", "dom"],
 		"libReplacement": true
 	},
-	"include": ["index.mts"]
+	"include": ["index.ts"]
 }

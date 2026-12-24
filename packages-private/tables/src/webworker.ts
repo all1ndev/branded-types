@@ -1,7 +1,7 @@
-import type { Table } from "./types.mts";
+import type { Table } from "./types.ts";
 
 // APIs only TypeScript's "webworker" lib declares, written into its copy. The worker lib also gets
-// every entry of dom.mts and web.mts whose API it has: it declares most of the DOM lib's types again.
+// every entry of dom.ts and web.ts whose API it has: it declares most of the DOM lib's types again.
 
 const bytes = (parameters: string) => ({ signatures: [`(${parameters}): Bytes`] });
 

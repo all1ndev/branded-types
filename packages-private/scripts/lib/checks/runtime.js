@@ -180,7 +180,7 @@ for (const info of Object.values(os.networkInterfaces()).flat()) {
 	if (info.cidr !== null) assert.match(info.cidr, /^[0-9a-f.:]+\/\d+$/);
 }
 assert.equal(new URLSearchParams({ a: "b c" }).toString(), "a=b+c");
-assert.ok(URL.canParse(import.meta.resolve("node:fs")) && URL.canParse(import.meta.resolve("./x.mjs")));
+assert.ok(URL.canParse(import.meta.resolve("node:fs")) && URL.canParse(import.meta.resolve("./x.js")));
 const unicodeUrl = new URL("https://例え.jp/a b");
 assert.equal(url.format(unicodeUrl), unicodeUrl.href);
 const response = new http.ServerResponse(new http.IncomingMessage(null));
@@ -500,7 +500,7 @@ for (let i = 0; i < 2_000; i++) {
 	server.close();
 
 	// The test runner: a context's file path, and where its events say a test is.
-	const testFile = path.join(tmp, `branded-${process.pid}.test.mjs`);
+	const testFile = path.join(tmp, `branded-${process.pid}.test.js`);
 	fs.writeFileSync(
 		testFile,
 		'import { test } from "node:test";\n  test("a", (t) => {\n\tglobalThis.brandedFilePath = t.filePath;\n});\n',

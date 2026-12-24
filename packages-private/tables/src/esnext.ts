@@ -1,4 +1,4 @@
-import type { Table } from "./types.mts";
+import type { Table } from "./types.ts";
 
 // APIs added in TypeScript's "esnext" lib, written into the lib copies.
 
@@ -24,7 +24,7 @@ export default {
 
 	"Temporal.PlainDate#toString": {
 		comment: "Options can drop the offset, time zone or seconds, so only the plain calls are branded.",
-		// Each original is restated last, as packages-private/tables/src/es2024.mts explains for Math.floor.
+		// Each original is restated last, as packages-private/tables/src/es2024.ts explains for Math.floor.
 		...iso("IsoDate"),
 	},
 	"Temporal.PlainDate#toJSON": iso("IsoDate"),

@@ -1,4 +1,4 @@
-// Checks that packages-private/scripts/lib/generate.mts refuses what it should, and says why. Each case breaks the tables
+// Checks that packages-private/scripts/lib/generate.ts refuses what it should, and says why. Each case breaks the tables
 // in one way, in a copy of the tables, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { tablePath, tablesFolder } from "../tables.mts";
+import { tablePath, tablesFolder } from "../tables.ts";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} text */
@@ -44,7 +44,7 @@ const cases = [
 		run: "types-node",
 		table: "node",
 		add: `"btoa": ${signature("(data: string): Base64")}`,
-		says: "types-node: btoa: is in both packages-private/tables/src/node.mts and packages-private/tables/src/web.mts",
+		says: "types-node: btoa: is in both packages-private/tables/src/node.ts and packages-private/tables/src/web.ts",
 	},
 	{
 		name: "two entries for one target",
@@ -60,7 +60,7 @@ const cases = [
 		table: "node",
 		replace: `"perf_hooks.Performance": { properties: { timeOrigin: "EpochMilliseconds" } }`,
 		add: `"perf_hooks.Performance": { properties: { timeOrigin: "Milliseconds" } }`,
-		says: "types-node: perf_hooks.Performance: brands timeOrigin as Milliseconds, but packages-private/tables/src/dom.mts brands Performance#timeOrigin as EpochMilliseconds",
+		says: "types-node: perf_hooks.Performance: brands timeOrigin as Milliseconds, but packages-private/tables/src/dom.ts brands Performance#timeOrigin as EpochMilliseconds",
 	},
 	{
 		name: "a property the other copy brands, left plain without a reason",
@@ -68,7 +68,7 @@ const cases = [
 		table: "node",
 		replace: `\t\tplain: { name: "performance.markResourceTiming() takes it from its caller, as any string." },\n`,
 		add: "",
-		says: "types-node: perf_hooks.PerformanceResourceTiming: packages-private/tables/src/dom.mts brands PerformanceResourceTiming#name as AbsoluteUrl: brand it here too, or say why not in `plain`",
+		says: "types-node: perf_hooks.PerformanceResourceTiming: packages-private/tables/src/dom.ts brands PerformanceResourceTiming#name as AbsoluteUrl: brand it here too, or say why not in `plain`",
 	},
 	{
 		name: "a `plain` no other table brands",
@@ -192,7 +192,7 @@ const run = async (name, list) => {
 	fs.cpSync(tablesFolder, tables, { recursive: true });
 	const problems = [];
 	for (const { name: what, table, add, replace } of list) {
-		const file = path.join(tables, `${table}.mts`);
+		const file = path.join(tables, `${table}.ts`);
 		const text = fs.readFileSync(file, "utf8");
 		// An entry is added before the table's first one, and a replaced one has to be there.
 		const start = "export default {\n";
@@ -204,7 +204,7 @@ const run = async (name, list) => {
 		execFile(
 			process.execPath,
 			[
-				path.join(root, "packages-private/scripts/bin/generate.mts"),
+				path.join(root, "packages-private/scripts/bin/generate.ts"),
 				"--verify",
 				"--tables",
 				tables,

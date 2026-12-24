@@ -1,10 +1,10 @@
 {
 	"name": "@branded-types/tables",
 	"private": true,
-	"description": "The brand tables: where each brand lands in the copies. packages-private/scripts/lib/generate.mts writes them in, and types.mts types them.",
+	"description": "The brand tables: where each brand lands in the copies. packages-private/scripts/lib/generate.ts writes them in, and types.ts types them.",
 	"type": "module",
 	"exports": {
-		"./*.mts": "./src/*.mts"
+		"./*.ts": "./src/*.ts"
 	},
 	"devDependencies": {
 		"@branded-types/typescript-config": "workspace:*"

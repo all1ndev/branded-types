@@ -3,7 +3,7 @@
 // It is a floor, not proof: it finds an API no test mentions, not a test that proves little.
 import fs from "node:fs";
 import path from "node:path";
-import { loadTable, tablePath } from "../tables.mts";
+import { loadTable, tablePath } from "../tables.ts";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
 /** @param {string} file */
@@ -15,7 +15,7 @@ const problems = [];
 const tests = (...folders) =>
 	folders
 		.flatMap((folder) => fs.readdirSync(path.join(root, folder)).map((name) => path.join(folder, name)))
-		.filter((file) => file.endsWith(".mts"))
+		.filter((file) => file.endsWith(".ts"))
 		.map(read)
 		.join("\n");
 const copies = [

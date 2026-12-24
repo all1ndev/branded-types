@@ -15,7 +15,7 @@
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
 //
-// Usage: node packages-private/scripts/lib/candidates.mts [--json] [--all | --update]
+// Usage: node packages-private/scripts/lib/candidates.ts [--json] [--all | --update]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,7 +23,7 @@ import { parseArgs } from "node:util";
 import { NodeFlags, SyntaxKind } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { API } from "typescript/sync";
-import type { Declaration } from "./ast.mts";
+import type { Declaration } from "./ast.ts";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 // Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.

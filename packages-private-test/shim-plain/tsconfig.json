@@ -4,5 +4,5 @@
 		"lib": ["esnext", "dom"],
 		"libReplacement": true
 	},
-	"include": ["index.mts"]
+	"include": ["index.ts"]
 }

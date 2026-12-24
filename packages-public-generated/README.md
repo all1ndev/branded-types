@@ -1,6 +1,6 @@
 # packages-public-generated
 
-The packages [`packages-private/scripts/lib/generate.mts`](../packages-private/scripts/lib/generate.mts) writes from the [brand tables](../packages-private/tables), published to npm. Never edit them: edit a table, or the hand-written files in [`templates/`](../templates), then run `pnpm generate`.
+The packages [`packages-private/scripts/lib/generate.ts`](../packages-private/scripts/lib/generate.ts) writes from the [brand tables](../packages-private/tables), published to npm. Never edit them: edit a table, or the hand-written files in [`templates/`](../templates), then run `pnpm generate`.
 
 | Folder          | Package                    | Committed                                                     |
 | --------------- | -------------------------- | ------------------------------------------------------------- |

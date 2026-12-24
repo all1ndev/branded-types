@@ -41,7 +41,7 @@ try {
 				noUnusedLocals: false,
 				noUnusedParameters: false,
 			},
-			include: ["*.mts"],
+			include: ["*.ts"],
 		}),
 	);
 	// Where each block came from, and the lines that have to be errors, by the block's file.
@@ -50,7 +50,7 @@ try {
 		const lines = fs.readFileSync(path.join(root, readme), "utf8").split("\n");
 		for (let start = lines.indexOf("```ts"); start >= 0; start = lines.indexOf("```ts", start + 1)) {
 			const end = lines.indexOf("```", start);
-			const file = `${readme.replace(/\W/g, "-")}-${start + 1}.mts`;
+			const file = `${readme.replace(/\W/g, "-")}-${start + 1}.ts`;
 			// The block keeps its line numbers, so an error's line is the README's.
 			const text = lines.map((line, i) => {
 				if (i <= start || i >= end) return "";

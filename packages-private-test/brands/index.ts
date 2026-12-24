@@ -1,6 +1,6 @@
 // A validator for every brand, run on values the branded APIs return.
 //
-// The type tests show that an API returns a brand, and packages-private/scripts/lib/checks/runtime.mjs checks facts about single
+// The type tests show that an API returns a brand, and packages-private/scripts/lib/checks/runtime.js checks facts about single
 // APIs. This file is what ties the two for every brand: `check("Hex", value)` compiles only if
 // `value` has the brand's type, and passes only if the value is what the brand says. It fails for a
 // brand without a validator, and for a validator that ran on no value, so a new brand needs both.
@@ -305,16 +305,16 @@ if (thread.threadId !== -1) check("ThreadId", thread.threadId);
 await once(thread, "exit");
 // A worker process that runs an empty script, and a test file with one test.
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "brands-"));
-const emptyScript = path.join(scratch, "empty.mjs");
+const emptyScript = path.join(scratch, "empty.js");
 fs.writeFileSync(emptyScript, "");
 cluster.setupPrimary({ exec: emptyScript, silent: true });
 const clusterWorker = cluster.fork();
 check("ClusterWorkerId", clusterWorker.id);
 clusterWorker.kill();
 await once(clusterWorker, "exit");
-const testFile = path.join(scratch, "a.test.mjs");
-fs.writeFileSync(path.join(scratch, "a.mjs"), "export const a = (x) => {\n\tif (x) return 1;\n\treturn 2;\n};\n");
-fs.writeFileSync(testFile, 'import { test } from "node:test";\nimport { a } from "./a.mjs";\ntest("a", () => a(1));\n');
+const testFile = path.join(scratch, "a.test.js");
+fs.writeFileSync(path.join(scratch, "a.js"), "export const a = (x) => {\n\tif (x) return 1;\n\treturn 2;\n};\n");
+fs.writeFileSync(testFile, 'import { test } from "node:test";\nimport { a } from "./a.js";\ntest("a", () => a(1));\n');
 // The stream's own type yields any, so the events are given the type reporters take.
 const testEvents: AsyncIterable<TestEvent> = run({ files: [testFile], isolation: "none", coverage: true });
 for await (const event of testEvents) {

@@ -2,6 +2,7 @@
 	"name": "test-esnext",
 	"private": true,
 	"description": "The lib copies for esnext.",
+	"type": "module",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/typescript-config": "workspace:*",
