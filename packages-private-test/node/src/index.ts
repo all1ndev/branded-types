@@ -736,3 +736,48 @@ os.setPriority(pid, 0);
 os.setPriority(0);
 // @ts-expect-error TS2769: takes a Pid
 os.setPriority(1234, 0);
+
+// File descriptors, user ids and group ids the caller passes in.
+import cluster from "node:cluster";
+declare const ownerFd: B.FileDescriptor;
+fs.fstat(ownerFd, (_err, stats) => expectTypeOf(stats).toEqualTypeOf<fs.Stats>());
+const readInto = new Uint8Array(8);
+fs.read(ownerFd, readInto, 0, 8, null, (_err, _bytesRead, buffer) => expectTypeOf(buffer).toEqualTypeOf(readInto));
+fs.write(ownerFd, "text", (_err, _written, str) => expectTypeOf(str).toEqualTypeOf<string>());
+fs.fsync(ownerFd, () => {});
+fs.fdatasync(ownerFd, () => {});
+fs.ftruncate(ownerFd, () => {});
+fs.fchmod(ownerFd, 0o644, () => {});
+fs.futimes(ownerFd, 0, 0, () => {});
+fs.futimesSync(ownerFd, 0, 0);
+fs.readv(ownerFd, [readInto], () => {});
+fs.writev(ownerFd, [readInto], () => {});
+// @ts-expect-error TS2345: takes a FileDescriptor
+fs.ftruncate(3, () => {});
+fs.fchmodSync(ownerFd, 0o644);
+expectTypeOf(tty.isatty(ownerFd)).toEqualTypeOf<boolean>();
+// @ts-expect-error TS2345: takes a FileDescriptor
+fs.fstat(3, () => {});
+// @ts-expect-error TS2769: takes a FileDescriptor
+fs.write(3, "text", () => {});
+// @ts-expect-error TS2345: takes a FileDescriptor
+tty.isatty(1);
+fs.fchownSync(ownerFd, user.uid, user.gid);
+fs.chownSync(raw, user.uid, user.gid);
+fs.lchownSync(raw, user.uid, user.gid);
+fs.fchown(ownerFd, user.uid, user.gid, () => {});
+await fsp.chown(raw, user.uid, user.gid);
+// @ts-expect-error TS2345: takes a Uid
+fs.chownSync(raw, 1000, user.gid);
+// @ts-expect-error TS2345: takes a Gid, not a Uid
+fs.chownSync(raw, user.uid, user.uid);
+// @ts-expect-error TS2345: takes a Uid
+await fsp.lchown(raw, 1000, 1000);
+childProcess.spawn("id", { uid: user.uid, gid: user.gid });
+// @ts-expect-error TS2769: takes a Uid
+childProcess.spawn("id", { uid: 1000 });
+cluster.setupPrimary({ uid: user.uid });
+const socketOptions: net.SocketConstructorOpts = { fd: ownerFd };
+expectTypeOf(socketOptions.fd).toEqualTypeOf<B.FileDescriptor | undefined>();
+// @ts-expect-error TS2769: takes a FileDescriptor
+dgram.createSocket("udp4").bind({ fd: 3 });

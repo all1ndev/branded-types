@@ -354,6 +354,128 @@
 -function ftruncateSync(fd: number, len?: number): void;
 +function ftruncateSync(fd: import("@branded-types/builtins").FileDescriptor, len?: number): void;
 
+@@ fs.ftruncate @@ fs.d.ts
+-function ftruncate(fd: number, len: number | undefined, callback: NoParamCallback): void;
++function ftruncate(fd: import("@branded-types/builtins").FileDescriptor, len: number | undefined, callback: NoParamCallback): void;
++function ftruncate(fd: import("@branded-types/builtins").FileDescriptor, callback: NoParamCallback): void;
+-function ftruncate(fd: number, callback: NoParamCallback): void;
+
+@@ fs.fsync @@ fs.d.ts
+-function fsync(fd: number, callback: NoParamCallback): void;
++function fsync(fd: import("@branded-types/builtins").FileDescriptor, callback: NoParamCallback): void;
+
+@@ fs.fdatasync @@ fs.d.ts
+-function fdatasync(fd: number, callback: NoParamCallback): void;
++function fdatasync(fd: import("@branded-types/builtins").FileDescriptor, callback: NoParamCallback): void;
+
+@@ fs.fchmod @@ fs.d.ts
+-function fchmod(fd: number, mode: Mode, callback: NoParamCallback): void;
++function fchmod(fd: import("@branded-types/builtins").FileDescriptor, mode: Mode, callback: NoParamCallback): void;
+
+@@ fs.fchmodSync @@ fs.d.ts
+-function fchmodSync(fd: number, mode: Mode): void;
++function fchmodSync(fd: import("@branded-types/builtins").FileDescriptor, mode: Mode): void;
+
+@@ fs.futimes @@ fs.d.ts
+-function futimes(fd: number, atime: TimeLike, mtime: TimeLike, callback: NoParamCallback): void;
++function futimes(fd: import("@branded-types/builtins").FileDescriptor, atime: TimeLike, mtime: TimeLike, callback: NoParamCallback): void;
+
+@@ fs.futimesSync @@ fs.d.ts
+-function futimesSync(fd: number, atime: TimeLike, mtime: TimeLike): void;
++function futimesSync(fd: import("@branded-types/builtins").FileDescriptor, atime: TimeLike, mtime: TimeLike): void;
+
+@@ fs.fstat @@ fs.d.ts
+-function fstat(fd: number, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void): void;
++function fstat(fd: import("@branded-types/builtins").FileDescriptor, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void): void;
++function fstat(fd: import("@branded-types/builtins").FileDescriptor, options: (StatOptions & { bigint?: false | undefined }) | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void): void;
++function fstat(fd: import("@branded-types/builtins").FileDescriptor, options: StatOptions & { bigint: true }, callback: (err: NodeJS.ErrnoException | null, stats: BigIntStats) => void): void;
++function fstat(fd: import("@branded-types/builtins").FileDescriptor, options: StatOptions | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats | BigIntStats) => void): void;
+-function fstat( fd: number, options: | (StatOptions & { bigint?: false | undefined; }) | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void, ): void;
+-function fstat( fd: number, options: StatOptions & { bigint: true; }, callback: (err: NodeJS.ErrnoException | null, stats: BigIntStats) => void, ): void;
+-function fstat( fd: number, options: StatOptions | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats | BigIntStats) => void, ): void;
+
+@@ fs.read @@ fs.d.ts
+-function read<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, offset: number, length: number, position: ReadPosition | null, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void, ): void;
++function read<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, offset: number, length: number, position: ReadPosition | null, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void;
++function read<TBuffer extends NodeJS.ArrayBufferView = NonSharedBuffer>(fd: import("@branded-types/builtins").FileDescriptor, options: ReadOptionsWithBuffer<TBuffer>, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void;
++function read<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, options: ReadOptions, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void;
++function read<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void;
++function read(fd: import("@branded-types/builtins").FileDescriptor, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: NonSharedBuffer) => void): void;
+-function read<TBuffer extends NodeJS.ArrayBufferView = NonSharedBuffer>( fd: number, options: ReadOptionsWithBuffer<TBuffer>, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void, ): void;
+-function read<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, options: ReadOptions, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void, ): void;
+-function read<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void, ): void;
+-function read( fd: number, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: NonSharedBuffer) => void, ): void;
+
+@@ fs.write @@ fs.d.ts
+-function write<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void, ): void;
++function write<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void;
++function write<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void;
++function write<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, offset: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void;
++function write<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void;
++function write<TBuffer extends NodeJS.ArrayBufferView>(fd: import("@branded-types/builtins").FileDescriptor, buffer: TBuffer, options: WriteOptions, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void;
++function write(fd: import("@branded-types/builtins").FileDescriptor, string: string, position: number | undefined | null, encoding: BufferEncoding | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void;
++function write(fd: import("@branded-types/builtins").FileDescriptor, string: string, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void;
++function write(fd: import("@branded-types/builtins").FileDescriptor, string: string, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void;
+-function write<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void, ): void;
+-function write<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, offset: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void, ): void;
+-function write<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void, ): void;
+-function write<TBuffer extends NodeJS.ArrayBufferView>( fd: number, buffer: TBuffer, options: WriteOptions, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void, ): void;
+-function write( fd: number, string: string, position: number | undefined | null, encoding: BufferEncoding | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void, ): void;
+-function write( fd: number, string: string, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void, ): void;
+-function write( fd: number, string: string, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void, ): void;
+
+@@ fs.readv @@ fs.d.ts
+-function readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>( fd: number, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void, ): void;
++function readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: import("@branded-types/builtins").FileDescriptor, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void): void;
++function readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: import("@branded-types/builtins").FileDescriptor, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void): void;
+-function readv<TBuffers extends readonly NodeJS.ArrayBufferView[]>( fd: number, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void, ): void;
+
+@@ fs.writev @@ fs.d.ts
+-function writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>( fd: number, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void, ): void;
++function writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: import("@branded-types/builtins").FileDescriptor, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void): void;
++function writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: import("@branded-types/builtins").FileDescriptor, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void): void;
+-function writev<TBuffers extends readonly NodeJS.ArrayBufferView[]>( fd: number, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void, ): void;
+
+@@ fs.chown @@ fs.d.ts
+-function chown(path: PathLike, uid: number, gid: number, callback: NoParamCallback): void;
++function chown(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid, callback: NoParamCallback): void;
+
+@@ fs.chownSync @@ fs.d.ts
+-function chownSync(path: PathLike, uid: number, gid: number): void;
++function chownSync(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): void;
+
+@@ fs.lchown @@ fs.d.ts
+-function lchown(path: PathLike, uid: number, gid: number, callback: NoParamCallback): void;
++function lchown(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid, callback: NoParamCallback): void;
+
+@@ fs.lchownSync @@ fs.d.ts
+-function lchownSync(path: PathLike, uid: number, gid: number): void;
++function lchownSync(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): void;
+
+@@ fs.fchown @@ fs.d.ts
+-function fchown(fd: number, uid: number, gid: number, callback: NoParamCallback): void;
++function fchown(fd: import("@branded-types/builtins").FileDescriptor, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid, callback: NoParamCallback): void;
+
+@@ fs.fchownSync @@ fs.d.ts
+-function fchownSync(fd: number, uid: number, gid: number): void;
++function fchownSync(fd: import("@branded-types/builtins").FileDescriptor, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): void;
+
+@@ fs/promises.chown @@ fs/promises.d.ts
+-function chown(path: PathLike, uid: number, gid: number): Promise<void>;
++function chown(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): Promise<void>;
+
+@@ fs/promises.lchown @@ fs/promises.d.ts
+-function lchown(path: PathLike, uid: number, gid: number): Promise<void>;
++function lchown(path: PathLike, uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): Promise<void>;
+
+@@ fs/promises.FileHandle#chown @@ fs/promises.d.ts
+-chown(uid: number, gid: number): Promise<void>;
++chown(uid: import("@branded-types/builtins").Uid, gid: import("@branded-types/builtins").Gid): Promise<void>;
+
+@@ tty.isatty @@ tty.d.ts
+-function isatty(fd: number): boolean;
++function isatty(fd: import("@branded-types/builtins").FileDescriptor): boolean;
+
 @@ timers/promises.setTimeout @@ timers/promises.d.ts
 -function setTimeout<T = void>(delay?: number, value?: T, options?: TimerOptions): Promise<T>;
 +function setTimeout<T = void>(delay?: import("@branded-types/builtins").Milliseconds, value?: T, options?: TimerOptions): Promise<T>;
@@ -980,6 +1102,30 @@
 @@ net.BoundSocketOptions @@ net.d.ts
 -port: number | undefined
 +port: import("@branded-types/builtins").Port
+
+@@ net.SocketConstructorOpts @@ net.d.ts
+-fd: number | undefined
++fd: import("@branded-types/builtins").FileDescriptor | undefined
+
+@@ dgram.BindOptions @@ dgram.d.ts
+-fd: number | undefined
++fd: import("@branded-types/builtins").FileDescriptor | undefined
+
+@@ fs.Utf8StreamOptions @@ fs.d.ts
+-fd: number | undefined
++fd: import("@branded-types/builtins").FileDescriptor | undefined
+
+@@ child_process.ProcessEnvOptions @@ child_process.d.ts
+-uid: number | undefined
++uid: import("@branded-types/builtins").Uid | undefined
+-gid: number | undefined
++gid: import("@branded-types/builtins").Gid | undefined
+
+@@ cluster.ClusterSettings @@ cluster.d.ts
+-uid: number | undefined
++uid: import("@branded-types/builtins").Uid | undefined
+-gid: number | undefined
++gid: import("@branded-types/builtins").Gid | undefined
 
 @@ net.connect @@ net.d.ts
 +function connect(port: import("@branded-types/builtins").Port, host?: string, connectionListener?: () => void): Socket;
