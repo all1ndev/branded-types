@@ -238,6 +238,89 @@ export default {
 	"fs.fsyncSync": { signatures: ["(fd: FileDescriptor): void"], strict: true },
 	"fs.fdatasyncSync": { signatures: ["(fd: FileDescriptor): void"], strict: true },
 	"fs.ftruncateSync": { signatures: ["(fd: FileDescriptor, len?: number): void"], strict: true },
+	"fs.ftruncate": {
+		signatures: [
+			"(fd: FileDescriptor, len: number | undefined, callback: NoParamCallback): void",
+			"(fd: FileDescriptor, callback: NoParamCallback): void",
+		],
+		strict: true,
+	},
+	"fs.fsync": { signatures: ["(fd: FileDescriptor, callback: NoParamCallback): void"], strict: true },
+	"fs.fdatasync": { signatures: ["(fd: FileDescriptor, callback: NoParamCallback): void"], strict: true },
+	"fs.fchmod": { signatures: ["(fd: FileDescriptor, mode: Mode, callback: NoParamCallback): void"], strict: true },
+	"fs.fchmodSync": { signatures: ["(fd: FileDescriptor, mode: Mode): void"], strict: true },
+	"fs.futimes": {
+		signatures: ["(fd: FileDescriptor, atime: TimeLike, mtime: TimeLike, callback: NoParamCallback): void"],
+		strict: true,
+	},
+	"fs.futimesSync": { signatures: ["(fd: FileDescriptor, atime: TimeLike, mtime: TimeLike): void"], strict: true },
+	"fs.fstat": {
+		signatures: [
+			"(fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void): void",
+			"(fd: FileDescriptor, options: (StatOptions & { bigint?: false | undefined }) | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void): void",
+			"(fd: FileDescriptor, options: StatOptions & { bigint: true }, callback: (err: NodeJS.ErrnoException | null, stats: BigIntStats) => void): void",
+			"(fd: FileDescriptor, options: StatOptions | undefined, callback: (err: NodeJS.ErrnoException | null, stats: Stats | BigIntStats) => void): void",
+		],
+		strict: true,
+	},
+	"fs.read": {
+		signatures: [
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, offset: number, length: number, position: ReadPosition | null, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView = NonSharedBuffer>(fd: FileDescriptor, options: ReadOptionsWithBuffer<TBuffer>, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, options: ReadOptions, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: TBuffer) => void): void",
+			"(fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null, bytesRead: number, buffer: NonSharedBuffer) => void): void",
+		],
+		strict: true,
+	},
+	"fs.write": {
+		signatures: [
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, offset: number | undefined | null, length: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, offset: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void",
+			"<TBuffer extends NodeJS.ArrayBufferView>(fd: FileDescriptor, buffer: TBuffer, options: WriteOptions, callback: (err: NodeJS.ErrnoException | null, written: number, buffer: TBuffer) => void): void",
+			"(fd: FileDescriptor, string: string, position: number | undefined | null, encoding: BufferEncoding | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void",
+			"(fd: FileDescriptor, string: string, position: number | undefined | null, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void",
+			"(fd: FileDescriptor, string: string, callback: (err: NodeJS.ErrnoException | null, written: number, str: string) => void): void",
+		],
+		strict: true,
+	},
+	"fs.readv": {
+		signatures: [
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: FileDescriptor, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void): void",
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: FileDescriptor, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesRead: number, buffers: TBuffers) => void): void",
+		],
+		strict: true,
+	},
+	"fs.writev": {
+		signatures: [
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: FileDescriptor, buffers: TBuffers, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void): void",
+			"<TBuffers extends readonly NodeJS.ArrayBufferView[]>(fd: FileDescriptor, buffers: TBuffers, position: number | null, cb: (err: NodeJS.ErrnoException | null, bytesWritten: number, buffers: TBuffers) => void): void",
+		],
+		strict: true,
+	},
+	"fs.chown": {
+		comment:
+			"A user or group id comes from process.getuid(), process.getgid(), os.userInfo() or Stats#uid and #gid.",
+		signatures: ["(path: PathLike, uid: Uid, gid: Gid, callback: NoParamCallback): void"],
+		strict: true,
+	},
+	"fs.chownSync": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): void"], strict: true },
+	"fs.lchown": {
+		signatures: ["(path: PathLike, uid: Uid, gid: Gid, callback: NoParamCallback): void"],
+		strict: true,
+	},
+	"fs.lchownSync": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): void"], strict: true },
+	"fs.fchown": {
+		signatures: ["(fd: FileDescriptor, uid: Uid, gid: Gid, callback: NoParamCallback): void"],
+		strict: true,
+	},
+	"fs.fchownSync": { signatures: ["(fd: FileDescriptor, uid: Uid, gid: Gid): void"], strict: true },
+	"fs/promises.chown": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): Promise<void>"], strict: true },
+	"fs/promises.lchown": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): Promise<void>"], strict: true },
+	"fs/promises.FileHandle#chown": { signatures: ["(uid: Uid, gid: Gid): Promise<void>"], strict: true },
+	"tty.isatty": { signatures: ["(fd: FileDescriptor): boolean"], strict: true },
 	"timers/promises.setTimeout": {
 		signatures: ["<T = void>(delay?: Milliseconds, value?: T, options?: TimerOptions): Promise<T>"],
 		strict: true,
@@ -689,6 +772,11 @@ export default {
 	// Ports and process ids the caller passes in: the copies are strict, so they take the brand.
 	"net.ListenOptions": { comment: "0 asks the system for a free port.", properties: { port: "Port" } },
 	"net.BoundSocketOptions": { properties: { port: "Port" } },
+	"net.SocketConstructorOpts": { properties: { fd: "FileDescriptor | undefined" } },
+	"dgram.BindOptions": { properties: { fd: "FileDescriptor | undefined" } },
+	"fs.Utf8StreamOptions": { properties: { fd: "FileDescriptor | undefined" } },
+	"child_process.ProcessEnvOptions": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },
+	"cluster.ClusterSettings": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },
 	"net.connect": {
 		signatures: ["(port: Port, host?: string, connectionListener?: () => void): Socket"],
 		strict: true,
