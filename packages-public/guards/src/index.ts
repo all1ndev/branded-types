@@ -136,9 +136,17 @@ export const NotANumber: Guard<number, B.NaN> = number("NaN", Number.isNaN);
 export type Hex = B.Hex;
 export const Hex: Guard<string, B.Hex> = string("Hex", matches("([0-9a-f]{2})*"));
 export type Base64 = B.Base64;
-export const Base64: Guard<string, B.Base64> = string("Base64", matches("[A-Za-z0-9+/]*={0,2}"));
+// Padded to a multiple of 4, as btoa() and Buffer give it.
+export const Base64: Guard<string, B.Base64> = string(
+	"Base64",
+	matches("([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"),
+);
 export type Base64Url = B.Base64Url;
-export const Base64Url: Guard<string, B.Base64Url> = string("Base64Url", matches("[A-Za-z0-9_-]*={0,2}"));
+// Padded (Uint8Array#toBase64 by default) or not (Buffer's "base64url"), but never a lone last character.
+export const Base64Url: Guard<string, B.Base64Url> = string(
+	"Base64Url",
+	matches("([A-Za-z0-9_-]{4})*([A-Za-z0-9_-]{2}(==)?|[A-Za-z0-9_-]{3}=?)?"),
+);
 export type Json = B.Json;
 export const Json: Guard<string, B.Json> = string("Json", (value) => parses(() => JSON.parse(value)));
 export type Pem = B.Pem;
@@ -253,9 +261,13 @@ export const RegExpSource: Guard<string, B.RegExpSource> = string("RegExpSource"
 	parses(() => new RegExp(value)),
 );
 export type CssIdentifier = B.CssIdentifier;
+// CSS Syntax's ident-token, as CSS.escape() writes one: an escape is a backslash and up to six hex
+// digits (with one whitespace after them), or a backslash and any other character but a newline.
+const cssEscape = String.raw`\\([0-9A-Fa-f]{1,6}[ \t\n]?|[^\n\r\f0-9A-Fa-f])`;
+const cssName = String.raw`([A-Za-z0-9_-]|[^\x00-\x7F]|${cssEscape})`;
 export const CssIdentifier: Guard<string, B.CssIdentifier> = string(
 	"CssIdentifier",
-	(value) => value.length > 0 && !/\s/.test(value),
+	matches(String.raw`(--|-?([A-Za-z_]|[^\x00-\x7F]|${cssEscape}))${cssName}*`),
 );
 
 // ## Identity

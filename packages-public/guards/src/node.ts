@@ -19,8 +19,9 @@ export const IPv4: Guard<string, B.IPv4> = guard("IPv4", "string", (value: strin
 export type IPv6 = B.IPv6;
 export const IPv6: Guard<string, B.IPv6> = guard("IPv6", "string", (value: string) => net.isIPv6(value));
 export type Cidr = B.Cidr;
-export const Cidr: Guard<string, B.Cidr> = guard(
-	"Cidr",
-	"string",
-	(value: string) => /^[^/]+\/\d{1,3}$/.test(value) && net.isIP(value.slice(0, value.indexOf("/"))) > 0,
-);
+// An address and a prefix length that fits it: at most 32 bits for IPv4, 128 for IPv6.
+export const Cidr: Guard<string, B.Cidr> = guard("Cidr", "string", (value: string) => {
+	const [, address = "", prefix = ""] = /^([^/]+)\/(0|[1-9]\d{0,2})$/.exec(value) ?? [];
+	const version = net.isIP(address);
+	return version > 0 && Number(prefix) <= (version === 4 ? 32 : 128);
+});

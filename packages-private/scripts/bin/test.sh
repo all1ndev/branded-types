@@ -22,6 +22,8 @@ node packages-private/scripts/lib/checks/coverage.js
 node packages-private/scripts/lib/checks/readmes.js
 node packages-private/scripts/lib/checks/runtime.js
 node packages-private-test/brands/index.ts
+# Every guard's own cases. The dot reporter keeps the two thousand passing ones to a few lines.
+node --test-reporter=dot packages-private-test/guards/src/index.ts
 node packages-private/scripts/lib/checks/versions.js
 node packages-private/scripts/lib/checks/generator.js
 node packages-private/scripts/lib/checks/install.js
