@@ -1054,6 +1054,40 @@
 -decodedBodySize: number
 +decodedBodySize: import("@branded-types/builtins").Bytes
 
+@@ perf_hooks.FetchTimingInfo @@ perf_hooks.d.ts
+-startTime: number
++startTime: import("@branded-types/builtins").PerformanceTimestamp
+-redirectStartTime: number
++redirectStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-redirectEndTime: number
++redirectEndTime: import("@branded-types/builtins").PerformanceTimestamp
+-postRedirectStartTime: number
++postRedirectStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-finalServiceWorkerStartTime: number
++finalServiceWorkerStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-finalNetworkRequestStartTime: number
++finalNetworkRequestStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-finalNetworkResponseStartTime: number
++finalNetworkResponseStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-endTime: number
++endTime: import("@branded-types/builtins").PerformanceTimestamp
+-encodedBodySize: number
++encodedBodySize: import("@branded-types/builtins").Bytes
+-decodedBodySize: number
++decodedBodySize: import("@branded-types/builtins").Bytes
+
+@@ perf_hooks.ConnectionTimingInfo @@ perf_hooks.d.ts
+-domainLookupStartTime: number
++domainLookupStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-domainLookupEndTime: number
++domainLookupEndTime: import("@branded-types/builtins").PerformanceTimestamp
+-connectionStartTime: number
++connectionStartTime: import("@branded-types/builtins").PerformanceTimestamp
+-connectionEndTime: number
++connectionEndTime: import("@branded-types/builtins").PerformanceTimestamp
+-secureConnectionStartTime: number
++secureConnectionStartTime: import("@branded-types/builtins").PerformanceTimestamp
+
 @@ perf_hooks.EventLoopUtilization @@ perf_hooks.d.ts
 -idle: number
 +idle: import("@branded-types/builtins").Milliseconds

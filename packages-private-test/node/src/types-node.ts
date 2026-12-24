@@ -14,6 +14,8 @@ import {
 	createHistogram,
 	monitorEventLoopDelay,
 	performance,
+	type ConnectionTimingInfo,
+	type FetchTimingInfo,
 	type PerformanceEntry,
 	type PerformanceResourceTiming,
 } from "node:perf_hooks";
@@ -370,3 +372,33 @@ expectTypeOf(consoleMessage.column).toEqualTypeOf<B.OneBased | undefined>();
 declare const tick: Profiler.PositionTickInfo;
 expectTypeOf(tick.line).toEqualTypeOf<B.OneBased>();
 expectTypeOf(tick.line).not.toExtend<B.ZeroBased>();
+
+// What performance.markResourceTiming() copies into the PerformanceResourceTiming it returns.
+declare const fetchTiming: FetchTimingInfo;
+expectTypeOf(fetchTiming.startTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.redirectStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.redirectEndTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.postRedirectStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.finalServiceWorkerStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.finalNetworkRequestStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.finalNetworkResponseStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.endTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(fetchTiming.encodedBodySize).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fetchTiming.decodedBodySize).toEqualTypeOf<B.Bytes>();
+declare const connectionTiming: ConnectionTimingInfo;
+expectTypeOf(connectionTiming.domainLookupStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(connectionTiming.domainLookupEndTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(connectionTiming.connectionStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(connectionTiming.connectionEndTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(connectionTiming.secureConnectionStartTime).toEqualTypeOf<B.PerformanceTimestamp>();
+expectTypeOf(connectionTiming.ALPNNegotiatedProtocol).toEqualTypeOf<string>();
+performance.markResourceTiming(
+	// @ts-expect-error TS2322: takes PerformanceTimestamps
+	{ ...fetchTiming, startTime: 1 },
+	"https://example.test/",
+	"fetch",
+	globalThis,
+	"",
+	{},
+	200,
+);

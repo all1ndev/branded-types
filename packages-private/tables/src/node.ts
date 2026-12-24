@@ -731,6 +731,32 @@ export default {
 			decodedBodySize: "Bytes",
 		},
 	},
+	"perf_hooks.FetchTimingInfo": {
+		comment:
+			"undici reads each from performance.now(), and performance.markResourceTiming() copies them into the PerformanceResourceTiming it returns. A time is 0 for a step that didn't happen (no redirect).",
+		properties: {
+			startTime: "PerformanceTimestamp",
+			redirectStartTime: "PerformanceTimestamp",
+			redirectEndTime: "PerformanceTimestamp",
+			postRedirectStartTime: "PerformanceTimestamp",
+			finalServiceWorkerStartTime: "PerformanceTimestamp",
+			finalNetworkRequestStartTime: "PerformanceTimestamp",
+			finalNetworkResponseStartTime: "PerformanceTimestamp",
+			endTime: "PerformanceTimestamp",
+			encodedBodySize: "Bytes",
+			decodedBodySize: "Bytes",
+		},
+	},
+	"perf_hooks.ConnectionTimingInfo": {
+		comment: "undici leaves these at the fetch's postRedirectStartTime.",
+		properties: {
+			domainLookupStartTime: "PerformanceTimestamp",
+			domainLookupEndTime: "PerformanceTimestamp",
+			connectionStartTime: "PerformanceTimestamp",
+			connectionEndTime: "PerformanceTimestamp",
+			secureConnectionStartTime: "PerformanceTimestamp",
+		},
+	},
 	"perf_hooks.EventLoopUtilization": { properties: { idle: "Milliseconds", active: "Milliseconds" } },
 	"dns.SoaRecord": {
 		comment: "RFC 1035 counts SOA timers in seconds.",
