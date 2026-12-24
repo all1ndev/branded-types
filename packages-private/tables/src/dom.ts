@@ -445,6 +445,15 @@ export default {
 		strict: true,
 	},
 	"AudioParam#setValueAtTime": { signatures: ["(value: number, startTime: Seconds): AudioParam"], strict: true },
+	"AudioParam#setValueCurveAtTime": {
+		signatures: [
+			"(values: number[] | Float32Array, startTime: Seconds, duration: Seconds): AudioParam",
+			"(values: Iterable<number>, startTime: Seconds, duration: Seconds): AudioParam",
+		],
+		strict: true,
+	},
+	"SVGSVGElement#setCurrentTime": { signatures: ["(seconds: Seconds): void"], strict: true },
+	"RTCDataChannelInit": { properties: { maxPacketLifeTime: "Milliseconds" } },
 	"AudioScheduledSourceNode#start": { signatures: ["(when?: Seconds): void"], strict: true },
 	"AudioScheduledSourceNode#stop": { signatures: ["(when?: Seconds): void"], strict: true },
 	"AudioBufferSourceNode#start": {

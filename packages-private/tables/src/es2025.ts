@@ -13,6 +13,11 @@ export default {
 	"Float16Array#findLastIndex": {
 		signatures: ["(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): SafeInteger"],
 	},
+	"Intl.DurationFormat.supportedLocalesOf": {
+		signatures: [
+			"(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): LanguageTag[]",
+		],
+	},
 	"Intl.DurationFormat#resolvedOptions": {
 		signatures: ["(): ResolvedDurationFormatOptions & { locale: LanguageTag }"],
 	},

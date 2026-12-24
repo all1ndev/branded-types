@@ -81,4 +81,12 @@ export default {
 		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
 		strict: true,
 	},
+	"Temporal.Instant.fromEpochMilliseconds": {
+		signatures: ["(epochMilliseconds: EpochMilliseconds): Instant"],
+		strict: true,
+	},
+	"Temporal.Instant.fromEpochNanoseconds": {
+		signatures: ["(epochNanoseconds: EpochNanoseconds): Instant"],
+		strict: true,
+	},
 } satisfies Table;

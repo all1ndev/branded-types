@@ -697,3 +697,14 @@ declare const midiOutput: MIDIOutput;
 midiOutput.send([0x90, 60, 127], performance.now());
 // @ts-expect-error TS2769: takes a PerformanceTimestamp
 midiOutput.send([0x90, 60, 127], 0);
+
+declare const curveSeconds: B.Seconds;
+declare const curveParam: AudioParam;
+curveParam.setValueCurveAtTime([0, 1], curveSeconds, curveSeconds);
+curveParam.setValueCurveAtTime(new Set([0, 1]), curveSeconds, curveSeconds);
+// @ts-expect-error TS2769: takes Seconds
+curveParam.setValueCurveAtTime([0, 1], 0, 1);
+declare const svgRoot: SVGSVGElement;
+svgRoot.setCurrentTime(curveSeconds);
+const channelInit: RTCDataChannelInit = { maxPacketLifeTime: timerDelay };
+expectTypeOf(channelInit.maxPacketLifeTime).toEqualTypeOf<B.Milliseconds | undefined>();

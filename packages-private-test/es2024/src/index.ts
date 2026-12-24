@@ -175,6 +175,10 @@ expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.Langua
 expectTypeOf(Intl.Collator.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
 expectTypeOf(Intl.NumberFormat.supportedLocalesOf(raw, { style: "currency" })).toEqualTypeOf<B.LanguageTag[]>();
 expectTypeOf(Intl.PluralRules.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.RelativeTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.DisplayNames.supportedLocalesOf()).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.ListFormat.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.Segmenter.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
 // es2020's overload, which es5's copy can't declare: LocalesArgument is es2020's.
 expectTypeOf(Intl.Collator.supportedLocalesOf(new Intl.Locale(raw))).toEqualTypeOf<B.LanguageTag[]>();
 expectTypeOf(Intl.PluralRules.supportedLocalesOf([new Intl.Locale(raw)])).toEqualTypeOf<B.LanguageTag[]>();
@@ -297,3 +301,12 @@ expectTypeOf(new DataView(new ArrayBuffer(8)).byteOffset).toEqualTypeOf<B.Bytes>
 declare const anyView: ArrayBufferView;
 expectTypeOf(anyView.byteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new Uint8Array(8).length).not.toExtend<B.Bytes>();
+
+declare const waitTimeout: B.Milliseconds;
+const cells = new Int32Array(new SharedArrayBuffer(16));
+expectTypeOf(Atomics.wait(cells, 0, 0, waitTimeout)).toEqualTypeOf<"ok" | "not-equal" | "timed-out">();
+Atomics.wait(new BigInt64Array(new SharedArrayBuffer(16)), 0, 0n, waitTimeout);
+Atomics.waitAsync(cells, 0, 0, waitTimeout);
+Atomics.waitAsync(new BigInt64Array(new SharedArrayBuffer(16)), 0, 0n);
+// @ts-expect-error TS2769: takes Milliseconds
+Atomics.wait(cells, 0, 0, 100);
