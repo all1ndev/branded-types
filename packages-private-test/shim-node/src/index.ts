@@ -82,6 +82,8 @@ expectTypeOf<shim.ClusterWorkerId>().toEqualTypeOf<brands.ClusterWorkerId>();
 expectTypeOf<shim.Http2StreamId>().toEqualTypeOf<brands.Http2StreamId>();
 expectTypeOf<shim.TestId>().toEqualTypeOf<brands.TestId>();
 expectTypeOf<shim.InteractionId>().toEqualTypeOf<number>();
+expectTypeOf<shim.PointerId>().toEqualTypeOf<number>();
+expectTypeOf<shim.GeolocationWatchId>().toEqualTypeOf<number>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<brands.Pointer>();
 expectTypeOf<shim.LanguageTag>().toEqualTypeOf<brands.LanguageTag>();
 expectTypeOf<shim.TimeZoneId>().toEqualTypeOf<string>();

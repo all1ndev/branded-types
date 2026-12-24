@@ -298,6 +298,10 @@ export type TestId = B.TestId;
 export const TestId: Guard<number, B.TestId> = number("TestId", count);
 export type InteractionId = B.InteractionId;
 export const InteractionId: Guard<number, B.InteractionId> = number("InteractionId", positive);
+export type PointerId = B.PointerId;
+export const PointerId: Guard<number, B.PointerId> = number("PointerId", count);
+export type GeolocationWatchId = B.GeolocationWatchId;
+export const GeolocationWatchId: Guard<number, B.GeolocationWatchId> = number("GeolocationWatchId", positive);
 export type Pointer = B.Pointer;
 export const Pointer: Guard<bigint, B.Pointer> = bigint("Pointer");
 

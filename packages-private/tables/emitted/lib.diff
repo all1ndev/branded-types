@@ -1236,6 +1236,34 @@
 -timestamp: EpochTimeStamp
 +timestamp: import("@branded-types/builtins").EpochMilliseconds
 
+@@ Geolocation#watchPosition @@ lib.dom.d.ts
+-watchPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): number;
++watchPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): import("@branded-types/builtins").GeolocationWatchId;
+
+@@ Geolocation#clearWatch @@ lib.dom.d.ts
+-clearWatch(watchId: number): void;
++clearWatch(watchId: import("@branded-types/builtins").GeolocationWatchId): void;
+
+@@ PointerEvent @@ lib.dom.d.ts
+-pointerId: number
++pointerId: import("@branded-types/builtins").PointerId | -1
+
+@@ PointerEventInit @@ lib.dom.d.ts
+-pointerId: number
++pointerId: import("@branded-types/builtins").PointerId | -1 | undefined
+
+@@ Element#setPointerCapture @@ lib.dom.d.ts
+-setPointerCapture(pointerId: number): void;
++setPointerCapture(pointerId: import("@branded-types/builtins").PointerId): void;
+
+@@ Element#releasePointerCapture @@ lib.dom.d.ts
+-releasePointerCapture(pointerId: number): void;
++releasePointerCapture(pointerId: import("@branded-types/builtins").PointerId): void;
+
+@@ Element#hasPointerCapture @@ lib.dom.d.ts
+-hasPointerCapture(pointerId: number): boolean;
++hasPointerCapture(pointerId: import("@branded-types/builtins").PointerId): boolean;
+
 @@ PerformanceEventTiming @@ lib.dom.d.ts
 -processingStart: DOMHighResTimeStamp
 +processingStart: import("@branded-types/builtins").PerformanceTimestamp

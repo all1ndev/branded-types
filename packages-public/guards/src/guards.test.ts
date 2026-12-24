@@ -319,6 +319,8 @@ const cases: { [K in Name]: Cases } = {
 	Http2StreamId: upTo(2 ** 31 - 1),
 	TestId: count,
 	InteractionId: positive,
+	PointerId: count,
+	GeolocationWatchId: positive,
 	Pointer: anyBigInt,
 
 	// Locales
