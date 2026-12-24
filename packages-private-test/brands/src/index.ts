@@ -237,7 +237,7 @@ for await (const event of testEvents) {
 	}
 }
 fs.rmSync(scratch, { recursive: true });
-const h2Server = http2.createServer().listen(0, "127.0.0.1");
+const h2Server = http2.createServer().listen(core.Port(0), "127.0.0.1");
 h2Server.on("stream", (stream: http2.ServerHttp2Stream) => {
 	stream.respond();
 	stream.end();
@@ -265,7 +265,7 @@ for (const currency of Intl.supportedValuesOf("currency")) check("CurrencyCode",
 const [v4, v6]: [string, string] = ["127.0.0.1", "::1"];
 if (net.isIPv4(v4)) check("IPv4", v4);
 if (net.isIPv6(v6)) check("IPv6", v6);
-check("Port", new net.SocketAddress({ address: v4, port: 8080 }).port);
+check("Port", new net.SocketAddress({ address: v4, port: core.Port(8080) }).port);
 for (const info of Object.values(os.networkInterfaces()).flat()) {
 	if (!info) continue;
 	check("MacAddress", info.mac);

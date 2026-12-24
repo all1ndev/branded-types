@@ -321,6 +321,93 @@ export default {
 	"fs/promises.lchown": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"fs/promises.FileHandle#chown": { signatures: ["(uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"tty.isatty": { signatures: ["(fd: FileDescriptor): boolean"], strict: true },
+	"net.Socket#setTimeout": {
+		signatures: ["(timeout: Milliseconds, callback?: () => void): this"],
+		strict: true,
+	},
+	"net.Socket#setKeepAlive": {
+		signatures: ["(enable?: boolean, initialDelay?: Milliseconds, interval?: Milliseconds, count?: number): this"],
+		strict: true,
+	},
+	"net.Server#listen": {
+		comment: "0 asks the system for a free port.",
+		signatures: [
+			"(port?: Port, hostname?: string, backlog?: number, listeningListener?: () => void): this",
+			"(port?: Port, hostname?: string, listeningListener?: () => void): this",
+			"(port?: Port, backlog?: number, listeningListener?: () => void): this",
+			"(port?: Port, listeningListener?: () => void): this",
+		],
+		strict: true,
+	},
+	"dgram.Socket#bind": {
+		signatures: [
+			"(port?: Port, address?: string, callback?: () => void): this",
+			"(port: Port, callback: () => void): this",
+		],
+		strict: true,
+	},
+	"dgram.Socket#connect": {
+		signatures: [
+			"(port: Port, address?: string, callback?: () => void): void",
+			"(port: Port, callback: () => void): void",
+		],
+		strict: true,
+	},
+	"dgram.Socket#connectSync": { signatures: ["(port: Port, address?: string): void"], strict: true },
+	"dgram.Socket#send": {
+		signatures: [
+			"(msg: string | NodeJS.ArrayBufferView | readonly any[], port?: Port, address?: string, callback?: (error: Error | null, bytes: number) => void): void",
+			"(msg: string | NodeJS.ArrayBufferView | readonly any[], port?: Port, callback?: (error: Error | null, bytes: number) => void): void",
+			"(msg: string | NodeJS.ArrayBufferView, offset: number, length: number, port?: Port, address?: string, callback?: (error: Error | null, bytes: number) => void): void",
+			"(msg: string | NodeJS.ArrayBufferView, offset: number, length: number, port?: Port, callback?: (error: Error | null, bytes: number) => void): void",
+		],
+		strict: true,
+	},
+	"tls.connect": {
+		signatures: [
+			"(port: Port, host?: string, options?: ConnectionOptions, secureConnectListener?: () => void): TLSSocket",
+			"(port: Port, options?: ConnectionOptions, secureConnectListener?: () => void): TLSSocket",
+		],
+		strict: true,
+	},
+	"dns.lookupService": {
+		signatures: [
+			"(address: string, port: Port, callback: (err: NodeJS.ErrnoException | null, hostname: string, service: string) => void): void",
+		],
+		strict: true,
+	},
+	"dns/promises.lookupService": {
+		signatures: ["(address: string, port: Port): Promise<{ hostname: string; service: string }>"],
+		strict: true,
+	},
+	"inspector.open": { signatures: ["(port?: Port, host?: string, wait?: boolean): Disposable"], strict: true },
+	"http.ClientRequest#setTimeout": {
+		signatures: ["(timeout: Milliseconds, callback?: () => void): this"],
+		strict: true,
+	},
+	"http.ClientRequest#setSocketKeepAlive": {
+		signatures: ["(enable?: boolean, initialDelay?: Milliseconds): void"],
+		strict: true,
+	},
+	"http.OutgoingMessage#setTimeout": {
+		signatures: ["(msecs: Milliseconds, callback?: () => void): this"],
+		strict: true,
+	},
+	"http.IncomingMessage#setTimeout": {
+		signatures: ["(msecs: Milliseconds, callback?: () => void): this"],
+		strict: true,
+	},
+	"timers/promises.Scheduler#wait": {
+		signatures: ["(delay: Milliseconds, options?: { signal?: AbortSignal }): Promise<void>"],
+		strict: true,
+	},
+	"worker_threads.postMessageToThread": {
+		signatures: [
+			"(threadId: number, value: any, timeout?: Milliseconds): Promise<void>",
+			"(threadId: number, value: any, transferList: readonly Transferable[], timeout?: Milliseconds): Promise<void>",
+		],
+		strict: true,
+	},
 	"timers/promises.setTimeout": {
 		signatures: ["<T = void>(delay?: Milliseconds, value?: T, options?: TimerOptions): Promise<T>"],
 		strict: true,
@@ -772,8 +859,64 @@ export default {
 	// Ports and process ids the caller passes in: the copies are strict, so they take the brand.
 	"net.ListenOptions": { comment: "0 asks the system for a free port.", properties: { port: "Port" } },
 	"net.BoundSocketOptions": { properties: { port: "Port" } },
-	"net.SocketConstructorOpts": { properties: { fd: "FileDescriptor | undefined" } },
-	"dgram.BindOptions": { properties: { fd: "FileDescriptor | undefined" } },
+	"net.SocketConstructorOpts": {
+		properties: { fd: "FileDescriptor | undefined", keepAliveInitialDelay: "Milliseconds | undefined" },
+	},
+	"dgram.BindOptions": { properties: { port: "Port | undefined", fd: "FileDescriptor | undefined" } },
+	"dgram.BindSyncOptions": { properties: { port: "Port | undefined" } },
+	"net.TcpSocketConnectOpts": {
+		properties: {
+			port: "Port",
+			localPort: "Port | undefined",
+			autoSelectFamilyAttemptTimeout: "Milliseconds | undefined",
+		},
+	},
+	"net.TcpNetConnectOpts": { properties: { timeout: "Milliseconds | undefined" } },
+	"net.IpcNetConnectOpts": { properties: { timeout: "Milliseconds | undefined" } },
+	"net.ServerOpts": { properties: { keepAliveInitialDelay: "Milliseconds | undefined" } },
+	"net.SetKeepAliveOptions": {
+		properties: { initialDelay: "Milliseconds | undefined", interval: "Milliseconds | undefined" },
+	},
+	"net.SocketAddressInitOptions": { properties: { port: "Port | undefined" } },
+	"tls.ConnectionOptions": { properties: { port: "Port | undefined", timeout: "Milliseconds | undefined" } },
+	"tls.TlsOptions": {
+		comment: "sessionTimeout is in seconds, handshakeTimeout in milliseconds.",
+		properties: { handshakeTimeout: "Milliseconds | undefined", sessionTimeout: "Seconds | undefined" },
+	},
+	"tls.SecureContextOptions": { properties: { sessionTimeout: "Seconds | undefined" } },
+	"http.AgentOptions": { properties: { timeout: "Milliseconds | undefined", defaultPort: "Port | undefined" } },
+	"http.ClientRequestArgs": { properties: { timeout: "Milliseconds | undefined", localPort: "Port | undefined" } },
+	"http.ServerOptions": {
+		properties: {
+			connectionsCheckingInterval: "Milliseconds | undefined",
+			headersTimeout: "Milliseconds | undefined",
+			keepAliveInitialDelay: "Milliseconds | undefined",
+			keepAliveTimeout: "Milliseconds | undefined",
+			requestTimeout: "Milliseconds | undefined",
+		},
+	},
+	"http2.Http1Options": { properties: { keepAliveTimeout: "Milliseconds | undefined" } },
+	"http2.SessionOptions": { properties: { unknownProtocolTimeout: "Milliseconds | undefined" } },
+	"quic.EndpointOptions": { comment: "In seconds.", properties: { idleTimeout: "Seconds | undefined" } },
+	"child_process.CommonOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"child_process.MessagingOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"dns.ResolverOptions": {
+		comment: "timeout is -1 for the default.",
+		properties: { timeout: "Milliseconds | undefined", maxTimeout: "Milliseconds | undefined" },
+	},
+	"fs.RmOptions": { properties: { retryDelay: "Milliseconds | undefined" } },
+	"fs.WatchFileOptions": { properties: { interval: "Milliseconds | undefined" } },
+	"readline.ReadLineOptions": {
+		properties: { crlfDelay: "Milliseconds | undefined", escapeCodeTimeout: "Milliseconds | undefined" },
+	},
+	"sqlite.DatabaseSyncOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"test.test.TestOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"test.test.HookOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"test.test.RunOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"test.test.TestContextWaitForOptions": {
+		properties: { interval: "Milliseconds | undefined", timeout: "Milliseconds | undefined" },
+	},
+	"vm.RunningScriptOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"fs.Utf8StreamOptions": { properties: { fd: "FileDescriptor | undefined" } },
 	"child_process.ProcessEnvOptions": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },
 	"cluster.ClusterSettings": { properties: { uid: "Uid | undefined", gid: "Gid | undefined" } },
