@@ -1105,6 +1105,10 @@
 +pid: import("@branded-types/builtins").Pid
 -ppid: number
 +ppid: import("@branded-types/builtins").Pid
+-debugPort: number
++debugPort: import("@branded-types/builtins").Port
+-execPath: string
++execPath: import("@branded-types/builtins").AbsolutePath
 
 @@ child_process.ChildProcess @@ child_process.d.ts
 -pid: number | undefined
@@ -1203,6 +1207,44 @@
 @@ vfs.RealFSProvider @@ vfs.d.ts
 -rootPath: string
 +rootPath: import("@branded-types/builtins").AbsolutePath
+
+@@ http.Server @@ http.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+-headersTimeout: number
++headersTimeout: import("@branded-types/builtins").Milliseconds
+-keepAliveTimeout: number
++keepAliveTimeout: import("@branded-types/builtins").Milliseconds
+-requestTimeout: number
++requestTimeout: import("@branded-types/builtins").Milliseconds
+
+@@ BufferConstructor @@ buffer.d.ts
+-poolSize: number
++poolSize: import("@branded-types/builtins").Bytes
+
+@@ module.Module.ResolveHookContext @@ module.d.ts
+-parentURL: string | undefined
++parentURL: import("@branded-types/builtins").AbsoluteUrl | undefined
+
+@@ module.Module.ResolveFnOutput @@ module.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl
+
+@@ stream/web.UnderlyingByteSource @@ stream/web.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ stream/web.UnderlyingSource @@ stream/web.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ zlib.ZipEntryCreateOptionsBase @@ zlib.d.ts
+-mode: number | undefined
++mode: import("@branded-types/builtins").FileMode
+
+@@ test.test.TestShard @@ test.d.ts
+-index: number
++index: import("@branded-types/builtins").OneBased
 
 @@ stream/iter.Broadcast @@ stream/iter.d.ts
 -consumerCount: number

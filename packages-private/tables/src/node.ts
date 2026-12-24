@@ -757,6 +757,8 @@ export default {
 			getgroups: "() => Gid[]",
 			pid: "Pid",
 			ppid: "Pid",
+			debugPort: "Port",
+			execPath: "AbsolutePath",
 		},
 	},
 	"child_process.ChildProcess": {
@@ -828,6 +830,28 @@ export default {
 		comment: "The constructor resolves the root it is given.",
 		properties: { rootPath: "AbsolutePath" },
 	},
+	"http.Server": {
+		comment: "Node.js reads each as milliseconds, whatever was assigned; timeout is 0 for none.",
+		properties: {
+			timeout: "Milliseconds",
+			headersTimeout: "Milliseconds",
+			keepAliveTimeout: "Milliseconds",
+			requestTimeout: "Milliseconds",
+		},
+	},
+	"BufferConstructor": { properties: { poolSize: "Bytes" } },
+	"module.Module.ResolveHookContext": {
+		comment: "Undefined for the entry point.",
+		properties: { parentURL: "AbsoluteUrl | undefined" },
+	},
+	"module.Module.ResolveFnOutput": { properties: { url: "AbsoluteUrl" } },
+	"stream/web.UnderlyingByteSource": {
+		comment: "The same brand as the DOM lib's, so a source fits both types.",
+		properties: { autoAllocateChunkSize: "Bytes" },
+	},
+	"stream/web.UnderlyingSource": { properties: { autoAllocateChunkSize: "Bytes" } },
+	"zlib.ZipEntryCreateOptionsBase": { properties: { mode: "FileMode" } },
+	"test.test.TestShard": { properties: { index: "OneBased" } },
 	"stream/iter.Broadcast": { properties: { consumerCount: "Integer" } },
 	"stream/iter.Share": { properties: { consumerCount: "Integer" } },
 	"stream/iter.SyncShare": { properties: { consumerCount: "Integer" } },
