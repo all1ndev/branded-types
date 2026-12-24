@@ -2,11 +2,11 @@
 	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
 		// Node's types for node.ts and for the URL global index.ts uses, which every runtime has.
-		"rootDir": ".",
-		"outDir": "../dist",
+		"rootDir": "src",
+		"outDir": "dist",
 		"noEmit": false,
 		"declaration": true,
 		"isolatedDeclarations": true
 	},
-	"include": ["index.ts", "node.ts"]
+	"include": ["src/index.ts", "src/node.ts"]
 }

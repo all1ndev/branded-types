@@ -37,3 +37,5 @@ jobs:
             - run: node packages-private/scripts/lib/checks/runtime.js
             # Node runs the guards and their test with their types stripped, so they need no install either.
             - run: node packages-private-test/brands/index.ts
+            # The guards' cases, AbsolutePath's with Windows' path rules.
+            - run: node --test-reporter=dot packages-private-test/guards/src/index.ts
