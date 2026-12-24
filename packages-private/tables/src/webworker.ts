@@ -31,4 +31,5 @@ export default {
 	},
 	"FileSystemSyncAccessHandle#read": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
 	"FileSystemSyncAccessHandle#write": bytes("buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions"),
+	"FileSystemSyncAccessHandle#truncate": { signatures: ["(newSize: Bytes): void"], strict: true },
 } satisfies Table;

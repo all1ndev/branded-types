@@ -669,3 +669,15 @@ expectTypeOf(audioInit.timestamp).toEqualTypeOf<B.Microseconds>();
 new EncodedAudioChunk({ type: "key", timestamp: 0, data: chunkData });
 const opus: OpusEncoderConfig = { frameDuration: micros };
 expectTypeOf(opus.frameDuration).toEqualTypeOf<B.Microseconds | undefined>();
+
+// Sizes the caller passes in.
+declare const byteCount: B.Bytes;
+declare const byobRequest: ReadableStreamBYOBRequest;
+byobRequest.respond(byteCount);
+// @ts-expect-error TS2345: takes Bytes
+byobRequest.respond(8);
+declare const writable: FileSystemWritableFileStream;
+await writable.truncate(byteCount);
+await writable.write({ type: "truncate", size: byteCount });
+const serial: SerialOptions = { baudRate: 9600, bufferSize: byteCount };
+expectTypeOf(serial.bufferSize).toEqualTypeOf<B.Bytes | undefined>();

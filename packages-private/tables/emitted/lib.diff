@@ -1544,6 +1544,22 @@
 -frameDuration: number
 +frameDuration: import("@branded-types/builtins").Microseconds
 
+@@ ReadableStreamBYOBRequest#respond @@ lib.dom.d.ts
+-respond(bytesWritten: number): void;
++respond(bytesWritten: import("@branded-types/builtins").Bytes): void;
+
+@@ FileSystemWritableFileStream#truncate @@ lib.dom.d.ts
+-truncate(size: number): Promise<void>;
++truncate(size: import("@branded-types/builtins").Bytes): Promise<void>;
+
+@@ WriteParams @@ lib.dom.d.ts
+-size: number | null
++size: import("@branded-types/builtins").Bytes | null
+
+@@ SerialOptions @@ lib.dom.d.ts
+-bufferSize: number
++bufferSize: import("@branded-types/builtins").Bytes
+
 @@ PerformanceMarkOptions @@ lib.dom.d.ts
 -startTime: DOMHighResTimeStamp
 +startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
@@ -2213,6 +2229,22 @@
 -frameDuration: number
 +frameDuration: import("@branded-types/builtins").Microseconds
 
+@@ ReadableStreamBYOBRequest#respond @@ lib.webworker.d.ts
+-respond(bytesWritten: number): void;
++respond(bytesWritten: import("@branded-types/builtins").Bytes): void;
+
+@@ FileSystemWritableFileStream#truncate @@ lib.webworker.d.ts
+-truncate(size: number): Promise<void>;
++truncate(size: import("@branded-types/builtins").Bytes): Promise<void>;
+
+@@ WriteParams @@ lib.webworker.d.ts
+-size: number | null
++size: import("@branded-types/builtins").Bytes | null
+
+@@ SerialOptions @@ lib.webworker.d.ts
+-bufferSize: number
++bufferSize: import("@branded-types/builtins").Bytes
+
 @@ PerformanceMarkOptions @@ lib.webworker.d.ts
 -startTime: DOMHighResTimeStamp
 +startTime: import("@branded-types/builtins").PerformanceTimestamp | undefined
@@ -2362,6 +2394,10 @@
 @@ FileSystemSyncAccessHandle#write @@ lib.webworker.d.ts
 -write(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): number;
 +write(buffer: AllowSharedBufferSource, options?: FileSystemReadWriteOptions): import("@branded-types/builtins").Bytes;
+
+@@ FileSystemSyncAccessHandle#truncate @@ lib.webworker.d.ts
+-truncate(newSize: number): void;
++truncate(newSize: import("@branded-types/builtins").Bytes): void;
 
 @@ PerformanceResourceTiming @@ lib.webworker.d.ts
 +PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;

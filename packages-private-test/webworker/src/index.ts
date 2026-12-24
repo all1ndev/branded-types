@@ -139,3 +139,10 @@ const workerMark: PerformanceMarkOptions = { startTime: performance.now() };
 expectTypeOf(workerMark.startTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
 // @ts-expect-error TS2322: in Microseconds
 new EncodedAudioChunk({ type: "key", timestamp: 0, data: new Uint8Array(8) });
+declare const workerBytes: B.Bytes;
+declare const accessHandle: FileSystemSyncAccessHandle;
+accessHandle.truncate(workerBytes);
+// @ts-expect-error TS2345: takes Bytes
+accessHandle.truncate(0);
+declare const workerByob: ReadableStreamBYOBRequest;
+workerByob.respond(workerBytes);

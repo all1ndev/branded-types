@@ -889,3 +889,48 @@ const markOptions: import("node:perf_hooks").PerformanceMarkOptions = { startTim
 expectTypeOf(markOptions.startTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
 const measureOptions: import("node:perf_hooks").PerformanceMeasureOptions = { duration: delay };
 expectTypeOf(measureOptions.duration).toEqualTypeOf<B.Milliseconds | undefined>();
+
+// Sizes the caller passes in.
+import zlibIter from "node:zlib/iter";
+declare const size: B.Bytes;
+dgram.createSocket({ type: "udp4", recvBufferSize: size, sendBufferSize: size });
+udp.setRecvBufferSize(size);
+udp.setSendBufferSize(size);
+// @ts-expect-error TS2345: takes Bytes
+udp.setRecvBufferSize(65536);
+fs.createReadStream("/tmp/file", { highWaterMark: size });
+declare const handle: fsp.FileHandle;
+handle.createReadStream({ highWaterMark: size });
+handle.createWriteStream({ highWaterMark: size });
+const pullOptions: import("node:fs/promises").PullOptions = { chunkSize: size };
+expectTypeOf(pullOptions.chunkSize).toEqualTypeOf<B.Bytes | undefined>();
+const writerOptions: import("node:fs/promises").WriterOptions = { chunkSize: size };
+expectTypeOf(writerOptions.chunkSize).toEqualTypeOf<B.Bytes | undefined>();
+// @ts-expect-error TS2322: takes Bytes
+fs.createReadStream("/tmp/file", { highWaterMark: 1024 });
+http.request({ maxHeaderSize: size });
+http.createServer({ maxHeaderSize: size, highWaterMark: size });
+net.createServer({ highWaterMark: size });
+h2session.settings({ initialWindowSize: size, maxFrameSize: size, headerTableSize: size, maxHeaderListSize: size });
+expectTypeOf(h2session.localSettings.initialWindowSize).toEqualTypeOf<B.Bytes | undefined>();
+h2session.setLocalWindowSize(size);
+// @ts-expect-error TS2345: takes Bytes
+h2session.setLocalWindowSize(65535);
+http2.connect("https://localhost", { maxDeflateDynamicTableSize: size });
+const udpBuffers: quic.EndpointOptions = { udpReceiveBufferSize: size, udpSendBufferSize: size };
+expectTypeOf(udpBuffers.udpSendBufferSize).toEqualTypeOf<B.Bytes | undefined>();
+tlsSocket.setMaxSendFragment(size);
+zlib.createGzip({ chunkSize: size });
+zlib.createBrotliCompress({ chunkSize: size });
+zlib.createZstdCompress({ chunkSize: size, pledgedSrcSize: size });
+zlib.setMaxZipContentSize(size);
+// @ts-expect-error TS2345: takes Bytes
+zlib.setMaxZipContentSize(1024);
+const iterOptions: zlibIter.ZlibOptions = { chunkSize: size };
+expectTypeOf(iterOptions.chunkSize).toEqualTypeOf<B.Bytes | undefined>();
+const zipContent: zlib.ZipEntryContentOptions = { maxSize: size };
+expectTypeOf(zipContent.maxSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const byob: import("node:stream/web").ReadableStreamBYOBRequest;
+byob.respond(size);
+// @ts-expect-error TS2345: takes Bytes
+byob.respond(8);
