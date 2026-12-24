@@ -14,7 +14,7 @@ Mix them up, and it's a compile error — with zero runtime code.
 [![runtime](https://img.shields.io/badge/runtime-0%20bytes-2ea44f?style=flat-square)](#-how-it-works)
 [![license](https://img.shields.io/npm/l/@branded-types/builtins?style=flat-square&color=blue)](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/LICENSE)
 
-[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Brands](#%EF%B8%8F-brands) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
+[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Brands](#%EF%B8%8F-brands) · [Passing values in](#-passing-values-in) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
 
 </div>
 
@@ -198,6 +198,38 @@ A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the s
 
 </div>
 
+## 📥 Passing values in
+
+The copies are strict. Where an API takes a duration, a size, a port or an id, it takes the brand, so a plain `number` no longer compiles:
+
+| This stops compiling                            | Because it takes | Write                                                    |
+| ----------------------------------------------- | ---------------- | -------------------------------------------------------- |
+| `setTimeout(retry, 1000)`                       | `Milliseconds`   | `setTimeout(retry, Milliseconds(1000))`                  |
+| `AbortSignal.timeout(5000)`                     | `Milliseconds`   | `AbortSignal.timeout(Milliseconds(5000))`                |
+| `server.listen(3000)`                           | `Port`           | `server.listen(Port(3000))`                              |
+| `Buffer.alloc(8)`                               | `Bytes`          | `Buffer.alloc(Bytes(8))`                                 |
+| `gain.setValueAtTime(1, ctx.currentTime + 0.5)` | `Seconds`        | `gain.setValueAtTime(1, Seconds(ctx.currentTime + 0.5))` |
+| `fs.fstatSync(3)`                               | `FileDescriptor` | the `fd` that `fs.openSync()` returned                   |
+
+```ts
+import { Bytes, Milliseconds } from "@branded-types/guards";
+
+setTimeout(() => {}, 1000); // ❌ takes Milliseconds
+setTimeout(() => {}, Milliseconds(1000));
+const retryDelay = Milliseconds(1000);
+AbortSignal.timeout(retryDelay);
+Buffer.alloc(8); // ❌ takes Bytes
+Buffer.alloc(Bytes(8));
+```
+
+There are three ways to get a branded value:
+
+1. **Pass on a value an API returned.** It already carries the brand: the `fd` from `fs.openSync()`, the id from `setTimeout()`, the port from `server.address()`.
+2. **Make one with a guard from [`@branded-types/guards`](https://github.com/all1ndev/branded-types/tree/main/packages-public/guards#readme).** A guard checks what it can, such as a port's range, and returns the value as the brand. Name constants once, as in `const retryDelay = Milliseconds(1000)`, rather than guarding each literal at the call.
+3. **Check input from outside** with `is` or `assert`: `Port.assert(Number(process.env.PORT))`.
+
+Arithmetic drops brands, so wrap a computed value in its guard: `Milliseconds(deadline - Date.now())`. Each API's parameters are in [API.md](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md).
+
 ## 🔧 How it works
 
 The brands are written into copies of the declarations TypeScript already loads: its lib files for the ES and DOM brands, and `@types/node` for the Node ones.
@@ -232,7 +264,7 @@ The brands are written into copies of the declarations TypeScript already loads:
 - **`AbsolutePath` is absolute in the path flavor that made it.** `path.win32` on POSIX, or `path.posix` on Windows, gives paths the host's `path.isAbsolute()` rejects.
 - **Replacing a branded method takes the brand.** A stub, override or polyfill must return the branded type, `Date.now = () => 1234 as EpochMilliseconds`, and so must a mock typed from the method: `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
 - **Type predicates narrow through `every()` and `filter()`.** After `ids.every(Number.isInteger)`, `ids` is an `Integer[]` and won't take a plain number. An assertion such as `http.validateHeaderName()` must be called through a name with an explicit type, as TypeScript requires for every assertion function.
-- **Values you pass in need brands too.** The copies are strict: a parameter or writable property that takes a duration, a port or an index takes the brand, so a plain `number` doesn't compile. Make one with [`@branded-types/guards`](https://github.com/all1ndev/branded-types/tree/main/packages-public/guards#readme), which checks the value: `Milliseconds(250)`, `Port.assert(value)`.
+- **Values you pass in need brands too.** A parameter or writable property that takes a duration, a port or an index takes the brand: see [Passing values in](#-passing-values-in).
 - **Code that builds platform objects needs branded values.** Properties of objects the runtime creates are branded on the types themselves, such as `Blob#size`, `performance.timeOrigin`, `fs.Stats#size` and `process.pid`. A hand-made fake of one, such as a test's `fs.Stats` or `Event`, needs branded values, from the guards or a cast.
 - **One TypeScript minor per lib copy.** Lib files change between TypeScript minors, so update the `@branded-types/lib-*` aliases with TypeScript.
 - **One `@types/node` per program.** A dependency that pins another `@types/node` gets its own copy unless the override above replaces it, and two copies in one program clash.
