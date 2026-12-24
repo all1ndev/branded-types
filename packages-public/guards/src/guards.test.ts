@@ -4,16 +4,16 @@
 // and the call returns the same value or throws. Every guard also refuses every value of another
 // type, boxed primitives included.
 //
-// packages-private-test/brands runs the guards on what the branded APIs return; this file is where
-// a guard's own rules are pinned down. Node runs it with its types stripped, so it imports the
-// source, and the Windows job runs it with Windows' path rules.
+// packages-private-test/brands runs the guards on what the branded APIs return; this file, beside
+// them, is where a guard's own rules are pinned down. Node runs it with its types stripped and
+// node:test, with no install, and the Windows job runs it with Windows' path rules.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import * as core from "../../../packages-public/guards/src/index.ts";
-import type { Guard } from "../../../packages-public/guards/src/index.ts";
-import * as node from "../../../packages-public/guards/src/node.ts";
+import * as core from "./index.ts";
+import type { Guard } from "./index.ts";
+import * as node from "./node.ts";
 
 const { guard: makeGuard, ...anywhere } = core;
 const guards = { ...anywhere, ...node };
@@ -408,10 +408,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 		assert.deepEqual(Object.keys(cases).toSorted(), Object.keys(guards).toSorted());
 	});
 	it("names a guard after each brand type", () => {
-		const source = fs.readFileSync(
-			path.join(import.meta.dirname, "../../../packages-public/builtins/src/index.ts"),
-			"utf8",
-		);
+		const source = fs.readFileSync(path.join(import.meta.dirname, "../../builtins/src/index.ts"), "utf8");
 		const brands = [...source.matchAll(/^export type (\w+) = Brand</gm)].map((match) => match[1]);
 		assert.deepEqual(Object.keys(guards).map(brandName).toSorted(), brands.toSorted());
 	});

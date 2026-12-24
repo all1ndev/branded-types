@@ -39,7 +39,8 @@
 	},
 	"devDependencies": {
 		"@branded-types/typescript-config": "workspace:*",
-		"@types/node": "workspace:@branded-types/node@*"
+		"@types/node": "workspace:@branded-types/node@*",
+		"expect-type": "^1.4.0"
 	},
 	"peerDependencies": {
 		"typescript": ">=7.1.2"

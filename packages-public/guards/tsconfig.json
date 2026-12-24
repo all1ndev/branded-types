@@ -1,12 +1,12 @@
 {
 	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
-		// Node's types for node.ts and for the URL global index.ts uses, which every runtime has.
+		// Node's types for node.ts and the tests, and for the URL global index.ts uses, which every
+		// runtime has. This one type-checks the guards and their tests; tsconfig.build.json emits dist.
 		"rootDir": "src",
 		"outDir": "dist",
-		"noEmit": false,
 		"declaration": true,
 		"isolatedDeclarations": true
 	},
-	"include": ["src/index.ts", "src/node.ts"]
+	"include": ["src"]
 }

@@ -1,5 +1,0 @@
-{
-	"extends": "@branded-types/typescript-config/base",
-	// src/index.ts runs in Node, with its types stripped; src/types.ts is only type-checked.
-	"include": ["src"]
-}

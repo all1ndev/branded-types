@@ -573,27 +573,6 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
-  packages-private-test/guards:
-    devDependencies:
-      '@branded-types/builtins':
-        specifier: workspace:*
-        version: link:../../packages-public/builtins
-      '@branded-types/guards':
-        specifier: workspace:*
-        version: link:../../packages-public/guards
-      '@branded-types/typescript-config':
-        specifier: workspace:*
-        version: link:../../packages-private/typescript-config
-      '@types/node':
-        specifier: workspace:@branded-types/node@*
-        version: link:../../packages-public-generated/node
-      expect-type:
-        specifier: ^1.4.0
-        version: 1.4.0
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-
   packages-private-test/library:
     dependencies:
       '@branded-types/shim':
@@ -1382,6 +1361,9 @@ importers:
       '@types/node':
         specifier: workspace:@branded-types/node@*
         version: link:../../packages-public-generated/node
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
 
   packages-public/shim: {}
 
