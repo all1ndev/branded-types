@@ -1240,11 +1240,67 @@
 
 @@ zlib.ZipEntryCreateOptionsBase @@ zlib.d.ts
 -mode: number | undefined
-+mode: import("@branded-types/builtins").FileMode
++mode: import("@branded-types/builtins").FileMode | undefined
 
 @@ test.test.TestShard @@ test.d.ts
 -index: number
 +index: import("@branded-types/builtins").OneBased
+
+@@ inspector.Runtime.ExceptionDetails @@ inspector.generated.d.ts
+-lineNumber: number
++lineNumber: import("@branded-types/builtins").ZeroBased
+-columnNumber: number
++columnNumber: import("@branded-types/builtins").ZeroBased
+
+@@ inspector.Runtime.CallFrame @@ inspector.generated.d.ts
+-lineNumber: number
++lineNumber: import("@branded-types/builtins").ZeroBased
+-columnNumber: number
++columnNumber: import("@branded-types/builtins").ZeroBased
+
+@@ inspector.Debugger.Location @@ inspector.generated.d.ts
+-lineNumber: number
++lineNumber: import("@branded-types/builtins").ZeroBased
+-columnNumber: number | undefined
++columnNumber: import("@branded-types/builtins").ZeroBased | undefined
+
+@@ inspector.Debugger.BreakLocation @@ inspector.generated.d.ts
+-lineNumber: number
++lineNumber: import("@branded-types/builtins").ZeroBased
+-columnNumber: number | undefined
++columnNumber: import("@branded-types/builtins").ZeroBased | undefined
+
+@@ inspector.Network.Initiator @@ inspector.generated.d.ts
+-lineNumber: number | undefined
++lineNumber: import("@branded-types/builtins").ZeroBased | undefined
+-columnNumber: number | undefined
++columnNumber: import("@branded-types/builtins").ZeroBased | undefined
+
+@@ inspector.Debugger.ScriptParsedEventDataType @@ inspector.generated.d.ts
+-startLine: number
++startLine: import("@branded-types/builtins").ZeroBased
+-startColumn: number
++startColumn: import("@branded-types/builtins").ZeroBased
+-endLine: number
++endLine: import("@branded-types/builtins").ZeroBased
+
+@@ inspector.Debugger.ScriptFailedToParseEventDataType @@ inspector.generated.d.ts
+-startLine: number
++startLine: import("@branded-types/builtins").ZeroBased
+-startColumn: number
++startColumn: import("@branded-types/builtins").ZeroBased
+-endLine: number
++endLine: import("@branded-types/builtins").ZeroBased
+
+@@ inspector.Console.ConsoleMessage @@ inspector.generated.d.ts
+-line: number | undefined
++line: import("@branded-types/builtins").OneBased | undefined
+-column: number | undefined
++column: import("@branded-types/builtins").OneBased | undefined
+
+@@ inspector.Profiler.PositionTickInfo @@ inspector.generated.d.ts
+-line: number
++line: import("@branded-types/builtins").OneBased
 
 @@ stream/iter.Broadcast @@ stream/iter.d.ts
 -consumerCount: number

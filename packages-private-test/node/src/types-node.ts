@@ -25,6 +25,7 @@ import type { EventData, SuiteContext, TestContext, TestShard } from "node:test"
 import type { RealFSProvider } from "node:vfs";
 import { threadId, type Worker } from "node:worker_threads";
 import type { ZipEntry, ZipEntryCreateOptions } from "node:zlib";
+import type { Console, Debugger, Network, Profiler, Runtime } from "node:inspector";
 import type { ResolveFnOutput, ResolveHookContext } from "node:module";
 import type { UnderlyingByteSource, UnderlyingSource } from "node:stream/web";
 import type { StatementResultingChanges } from "node:sqlite";
@@ -336,3 +337,36 @@ declare const shard: TestShard;
 expectTypeOf(shard.index).toEqualTypeOf<B.OneBased>();
 // the shard count isn't an index
 expectTypeOf(shard.total).not.toExtend<B.OneBased>();
+
+// The inspector protocol counts script lines and columns from 0, a console message's and a profile tick's from 1.
+declare const callFrame: Runtime.CallFrame;
+expectTypeOf(callFrame.lineNumber).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(callFrame.columnNumber).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(callFrame.lineNumber).not.toExtend<B.OneBased>();
+declare const exceptionDetails: Runtime.ExceptionDetails;
+expectTypeOf(exceptionDetails.lineNumber).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(exceptionDetails.columnNumber).toEqualTypeOf<B.ZeroBased>();
+declare const location: Debugger.Location;
+expectTypeOf(location.lineNumber).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(location.columnNumber).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const breakLocation: Debugger.BreakLocation;
+expectTypeOf(breakLocation.lineNumber).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(breakLocation.columnNumber).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const initiator: Network.Initiator;
+expectTypeOf(initiator.lineNumber).toEqualTypeOf<B.ZeroBased | undefined>();
+expectTypeOf(initiator.columnNumber).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const scriptParsed: Debugger.ScriptParsedEventDataType;
+expectTypeOf(scriptParsed.startLine).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(scriptParsed.startColumn).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(scriptParsed.endLine).toEqualTypeOf<B.ZeroBased>();
+// the last line's length
+expectTypeOf(scriptParsed.endColumn).toEqualTypeOf<number>();
+declare const scriptFailed: Debugger.ScriptFailedToParseEventDataType;
+expectTypeOf(scriptFailed.startLine).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(scriptFailed.endLine).toEqualTypeOf<B.ZeroBased>();
+declare const consoleMessage: Console.ConsoleMessage;
+expectTypeOf(consoleMessage.line).toEqualTypeOf<B.OneBased | undefined>();
+expectTypeOf(consoleMessage.column).toEqualTypeOf<B.OneBased | undefined>();
+declare const tick: Profiler.PositionTickInfo;
+expectTypeOf(tick.line).toEqualTypeOf<B.OneBased>();
+expectTypeOf(tick.line).not.toExtend<B.ZeroBased>();

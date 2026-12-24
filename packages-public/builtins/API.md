@@ -637,9 +637,18 @@ The [`@types/node` copy](../node/README.md) has these brands written in place, f
 
 ### `node:inspector`
 
-| API               | Type                       | Notes                                      |
-| ----------------- | -------------------------- | ------------------------------------------ |
-| `inspector.url()` | `AbsoluteUrl \| undefined` | Undefined while the inspector is inactive. |
+| API                                                                                                        | Type                       | Notes                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `inspector.url()`                                                                                          | `AbsoluteUrl \| undefined` | Undefined while the inspector is inactive.                                                                |
+| `inspector.Runtime.ExceptionDetails#lineNumber`, `#columnNumber`                                           | `ZeroBased`                | The protocol counts script lines and columns from 0, and a console message's and a profile tick's from 1. |
+| `inspector.Runtime.CallFrame#lineNumber`, `#columnNumber`, `inspector.Debugger.Location#lineNumber`        | `ZeroBased`                |                                                                                                           |
+| `inspector.Debugger.Location#columnNumber`                                                                 | `ZeroBased \| undefined`   |                                                                                                           |
+| `inspector.Debugger.BreakLocation#lineNumber`                                                              | `ZeroBased`                |                                                                                                           |
+| `inspector.Debugger.BreakLocation#columnNumber`, `inspector.Network.Initiator#lineNumber`, `#columnNumber` | `ZeroBased \| undefined`   |                                                                                                           |
+| `inspector.Debugger.ScriptParsedEventDataType#startLine`, `#startColumn`, `#endLine`                       | `ZeroBased`                | endColumn is the last line's length, so it stays plain.                                                   |
+| `inspector.Debugger.ScriptFailedToParseEventDataType#startLine`, `#startColumn`, `#endLine`                | `ZeroBased`                |                                                                                                           |
+| `inspector.Console.ConsoleMessage#line`, `#column`                                                         | `OneBased \| undefined`    |                                                                                                           |
+| `inspector.Profiler.PositionTickInfo#line`                                                                 | `OneBased`                 |                                                                                                           |
 
 ### `node:module`
 
@@ -875,14 +884,14 @@ The [`@types/node` copy](../node/README.md) has these brands written in place, f
 
 ### `node:zlib`
 
-| API                                     | Type       | Notes                                                                                         |
-| --------------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
-| `zlib.crc32()`                          | `Uint32`   |                                                                                               |
-| `zlib.getMaxZipContentSize()`           | `Bytes`    |                                                                                               |
-| `zlib.Zlib#bytesWritten`                | `Bytes`    |                                                                                               |
-| `zlib.ZipEntry#size`, `#compressedSize` | `Bytes`    | mode has the permission bits only, and is 0 for an archive not written on a Unix-like system. |
-| `zlib.ZipEntry#mode`                    | `FileMode` |                                                                                               |
-| `zlib.ZipEntryCreateOptionsBase#mode`   | `FileMode` |                                                                                               |
+| API                                     | Type                    | Notes                                                                                         |
+| --------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| `zlib.crc32()`                          | `Uint32`                |                                                                                               |
+| `zlib.getMaxZipContentSize()`           | `Bytes`                 |                                                                                               |
+| `zlib.Zlib#bytesWritten`                | `Bytes`                 |                                                                                               |
+| `zlib.ZipEntry#size`, `#compressedSize` | `Bytes`                 | mode has the permission bits only, and is 0 for an archive not written on a Unix-like system. |
+| `zlib.ZipEntry#mode`                    | `FileMode`              |                                                                                               |
+| `zlib.ZipEntryCreateOptionsBase#mode`   | `FileMode \| undefined` |                                                                                               |
 
 <!-- /generated -->
 

@@ -850,8 +850,32 @@ export default {
 		properties: { autoAllocateChunkSize: "Bytes" },
 	},
 	"stream/web.UnderlyingSource": { properties: { autoAllocateChunkSize: "Bytes" } },
-	"zlib.ZipEntryCreateOptionsBase": { properties: { mode: "FileMode" } },
+	"zlib.ZipEntryCreateOptionsBase": { properties: { mode: "FileMode | undefined" } },
 	"test.test.TestShard": { properties: { index: "OneBased" } },
+	"inspector.Runtime.ExceptionDetails": {
+		comment:
+			"The protocol counts script lines and columns from 0, and a console message's and a profile tick's from 1.",
+		properties: { lineNumber: "ZeroBased", columnNumber: "ZeroBased" },
+	},
+	"inspector.Runtime.CallFrame": { properties: { lineNumber: "ZeroBased", columnNumber: "ZeroBased" } },
+	"inspector.Debugger.Location": { properties: { lineNumber: "ZeroBased", columnNumber: "ZeroBased | undefined" } },
+	"inspector.Debugger.BreakLocation": {
+		properties: { lineNumber: "ZeroBased", columnNumber: "ZeroBased | undefined" },
+	},
+	"inspector.Network.Initiator": {
+		properties: { lineNumber: "ZeroBased | undefined", columnNumber: "ZeroBased | undefined" },
+	},
+	"inspector.Debugger.ScriptParsedEventDataType": {
+		comment: "endColumn is the last line's length, so it stays plain.",
+		properties: { startLine: "ZeroBased", startColumn: "ZeroBased", endLine: "ZeroBased" },
+	},
+	"inspector.Debugger.ScriptFailedToParseEventDataType": {
+		properties: { startLine: "ZeroBased", startColumn: "ZeroBased", endLine: "ZeroBased" },
+	},
+	"inspector.Console.ConsoleMessage": {
+		properties: { line: "OneBased | undefined", column: "OneBased | undefined" },
+	},
+	"inspector.Profiler.PositionTickInfo": { properties: { line: "OneBased" } },
 	"stream/iter.Broadcast": { properties: { consumerCount: "Integer" } },
 	"stream/iter.Share": { properties: { consumerCount: "Integer" } },
 	"stream/iter.SyncShare": { properties: { consumerCount: "Integer" } },
