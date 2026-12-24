@@ -635,6 +635,15 @@ export default {
 		signatures: ["(bytesWritten: Bytes, buffer: Uint8Array): boolean"],
 		strict: true,
 	},
+	"http.Server#setTimeout": {
+		signatures: ["(msecs?: Milliseconds, callback?: (socket: net.Socket) => void): this"],
+		strict: true,
+	},
+	"tty.ReadStream#constructor": {
+		signatures: ["(fd: FileDescriptor, options?: net.SocketConstructorOpts): ReadStream"],
+		strict: true,
+	},
+	"tty.WriteStream#constructor": { signatures: ["(fd: FileDescriptor): WriteStream"], strict: true },
 	"crypto.randomBytes": {
 		signatures: [
 			"(size: Bytes): NonSharedBuffer",

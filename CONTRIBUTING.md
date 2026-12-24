@@ -51,12 +51,13 @@ The copies aren't committed, so [`packages-private/tables/emitted/`](packages-pr
 
 Each key names an API as code reaches it:
 
-| Key                                                      | Brands                                                      |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| `encodeURI`, `fs.readFileSync`, `Intl.supportedValuesOf` | a global, module or namespace function                      |
-| `Math.floor`, `Intl.DateTimeFormat.supportedLocalesOf`   | a method of the interface a value is typed as               |
-| `Array#includes`, `crypto.Hash#digest`                   | a method of the interface or class named before `#`         |
-| `fs.statSync`, `globalThis.process.hrtime`               | the call signatures of a constant's or property's interface |
+| Key                                                      | Brands                                                        |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| `encodeURI`, `fs.readFileSync`, `Intl.supportedValuesOf` | a global, module or namespace function                        |
+| `Math.floor`, `Intl.DateTimeFormat.supportedLocalesOf`   | a method of the interface or type literal a value is typed as |
+| `Array#includes`, `crypto.Hash#digest`                   | a method of the interface or class named before `#`           |
+| `fs.statSync`, `globalThis.process.hrtime`               | the call signatures of a constant's or property's interface   |
+| `tty.ReadStream#constructor`                             | the constructors of the class named before `#`                |
 
 A key starts at the module with that name (`fs` finds `"fs"` or `"node:fs"`), else at the global; `globalThis.` skips modules, for a global like `process` that is also a module.
 

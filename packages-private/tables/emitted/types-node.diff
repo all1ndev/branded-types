@@ -838,6 +838,18 @@
 -callback(bytesWritten: number, buffer: Uint8Array): boolean;
 +callback(bytesWritten: import("@branded-types/builtins").Bytes, buffer: Uint8Array): boolean;
 
+@@ http.Server#setTimeout @@ http.d.ts
+-setTimeout(msecs?: number, callback?: (socket: net.Socket) => void): this;
++setTimeout(msecs?: import("@branded-types/builtins").Milliseconds, callback?: (socket: net.Socket) => void): this;
+
+@@ tty.ReadStream#constructor @@ tty.d.ts
+-constructor(fd: number, options?: net.SocketConstructorOpts);
++constructor(fd: import("@branded-types/builtins").FileDescriptor, options?: net.SocketConstructorOpts);
+
+@@ tty.WriteStream#constructor @@ tty.d.ts
+-constructor(fd: number);
++constructor(fd: import("@branded-types/builtins").FileDescriptor);
+
 @@ crypto.randomBytes @@ crypto.d.ts
 -function randomBytes(size: number): NonSharedBuffer;
 +function randomBytes(size: import("@branded-types/builtins").Bytes): NonSharedBuffer;
