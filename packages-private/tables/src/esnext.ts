@@ -76,4 +76,9 @@ export default {
 			timeZoneId: "TimeZoneId",
 		},
 	},
+	"DataView#getFloat16": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): number"], strict: true },
+	"DataView#setFloat16": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
 } satisfies Table;

@@ -135,7 +135,7 @@ declare const x509: crypto.X509Certificate;
 expectTypeOf(x509.fingerprint).toEqualTypeOf<B.ColonHexFingerprint>();
 expectTypeOf(x509.fingerprint256).toEqualTypeOf<B.ColonHexFingerprint>();
 expectTypeOf(x509.fingerprint512).toEqualTypeOf<B.ColonHexFingerprint>();
-expectTypeOf(crypto.createSecretKey(Buffer.alloc(32)).symmetricKeySize).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(crypto.createSecretKey(new Uint8Array(32)).symmetricKeySize).toEqualTypeOf<B.Bytes | undefined>();
 declare const socket: net.Socket;
 expectTypeOf(socket.bytesRead).toEqualTypeOf<B.Bytes>();
 expectTypeOf(socket.remotePort).toEqualTypeOf<B.Port | undefined>();

@@ -180,12 +180,54 @@ export default {
 	},
 	"Math.imul": safeInteger("x: number, y: number"),
 
-	"DataView#getInt8": safeInteger("byteOffset: number"),
-	"DataView#getInt16": safeInteger("byteOffset: number, littleEndian?: boolean"),
-	"DataView#getInt32": safeInteger("byteOffset: number, littleEndian?: boolean"),
-	"DataView#getUint8": safeInteger("byteOffset: number"),
-	"DataView#getUint16": safeInteger("byteOffset: number, littleEndian?: boolean"),
-	"DataView#getUint32": safeInteger("byteOffset: number, littleEndian?: boolean"),
+	"DataView#getInt8": { signatures: ["(byteOffset: Bytes): SafeInteger"], strict: true },
+	"DataView#getInt16": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): SafeInteger"], strict: true },
+	"DataView#getInt32": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): SafeInteger"], strict: true },
+	"DataView#getUint8": { signatures: ["(byteOffset: Bytes): SafeInteger"], strict: true },
+	"DataView#getUint16": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): SafeInteger"], strict: true },
+	"DataView#getUint32": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): SafeInteger"], strict: true },
+	"DataView#getFloat32": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): number"], strict: true },
+	"DataView#getFloat64": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): number"], strict: true },
+	"DataView#getBigInt64": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): bigint"], strict: true },
+	"DataView#getBigUint64": { signatures: ["(byteOffset: Bytes, littleEndian?: boolean): bigint"], strict: true },
+	"DataView#setInt8": { signatures: ["(byteOffset: Bytes, value: number): void"], strict: true },
+	"DataView#setInt16": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setInt32": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setUint8": { signatures: ["(byteOffset: Bytes, value: number): void"], strict: true },
+	"DataView#setUint16": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setUint32": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setFloat32": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setFloat64": {
+		signatures: ["(byteOffset: Bytes, value: number, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setBigInt64": {
+		signatures: ["(byteOffset: Bytes, value: bigint, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"DataView#setBigUint64": {
+		signatures: ["(byteOffset: Bytes, value: bigint, littleEndian?: boolean): void"],
+		strict: true,
+	},
+	"ArrayBuffer#resize": { signatures: ["(newByteLength?: Bytes): void"], strict: true },
+	"ArrayBuffer#transfer": { signatures: ["(newByteLength?: Bytes): ArrayBuffer"], strict: true },
+	"ArrayBuffer#transferToFixedLength": { signatures: ["(newByteLength?: Bytes): ArrayBuffer"], strict: true },
+	"SharedArrayBuffer#grow": { signatures: ["(newByteLength?: Bytes): void"], strict: true },
 
 	"Intl.getCanonicalLocales": { signatures: ["(locale?: string | readonly string[]): LanguageTag[]"] },
 	"Intl.supportedValuesOf": {

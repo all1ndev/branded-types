@@ -82,3 +82,10 @@ expectTypeOf(
 	new Float16Array(8).findLastIndex((item, _index, array) => item > array.length),
 ).toEqualTypeOf<B.SafeInteger>();
 expectTypeOf(JSON.rawJSON(raw).rawJSON).toEqualTypeOf<B.Json>();
+
+declare const float16View: DataView;
+declare const float16At: B.Bytes;
+expectTypeOf(float16View.getFloat16(float16At, true)).toEqualTypeOf<number>();
+float16View.setFloat16(float16At, 1.5);
+// @ts-expect-error TS2345: takes Bytes
+float16View.getFloat16(0);

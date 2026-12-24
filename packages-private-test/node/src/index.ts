@@ -101,10 +101,11 @@ expectTypeOf(fs.fstatSync(fd, statOptions)).toEqualTypeOf<fs.Stats | fs.BigIntSt
 // @ts-expect-error TS2345: takes a FileDescriptor
 fs.closeSync(3);
 // @ts-expect-error TS2345: takes a FileDescriptor
-fs.readSync(3, Buffer.alloc(8));
+fs.readSync(3, Buffer.alloc(eight));
 // @ts-expect-error TS2769: takes a FileDescriptor
 fs.fstatSync(3);
 declare const waitFor: B.Milliseconds;
+declare const eight: B.Bytes;
 expectTypeOf(timersPromises.setTimeout(waitFor, "done")).toEqualTypeOf<Promise<string>>();
 expectTypeOf(timersPromises.setInterval(waitFor)).toEqualTypeOf<NodeJS.AsyncIterator<void>>();
 // @ts-expect-error TS2345: the delay is Milliseconds
@@ -121,7 +122,8 @@ expectTypeOf(buf.copy(new Uint8Array(4))).toEqualTypeOf<B.Bytes>();
 expectTypeOf(buf.toString("hex")).toEqualTypeOf<B.Hex>();
 expectTypeOf(buf.toString("base64")).toEqualTypeOf<B.Base64>();
 expectTypeOf(buf.toString("base64url")).toEqualTypeOf<B.Base64Url>();
-expectTypeOf(crypto.randomBytes(16).toString("hex")).toEqualTypeOf<B.Hex>();
+declare const randomSize: B.Bytes;
+expectTypeOf(crypto.randomBytes(randomSize).toString("hex")).toEqualTypeOf<B.Hex>();
 expectTypeOf(buf.toString("utf8")).not.toExtend<B.Hex>();
 expectTypeOf(buf.toString("hex")).not.toExtend<B.Base64>();
 expectTypeOf(crypto.createHash("sha256").update(raw).digest("hex")).toEqualTypeOf<B.Hex>();
@@ -254,16 +256,16 @@ expectTypeOf(st.mtimeMs).not.toExtend<B.PerformanceTimestamp>();
 	const fh = await fsp.open(raw, "r");
 	expectTypeOf(fh.fd).toEqualTypeOf<B.FileDescriptor>();
 	expectTypeOf((await fh.stat()).size).toEqualTypeOf<B.Bytes>();
-	expectTypeOf((await fh.read(Buffer.alloc(8), 0, 8, 0)).bytesRead).toEqualTypeOf<B.Bytes>();
-	expectTypeOf((await fh.read({ buffer: Buffer.alloc(8) })).bytesRead).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.read(Buffer.alloc(eight), 0, 8, 0)).bytesRead).toEqualTypeOf<B.Bytes>();
+	expectTypeOf((await fh.read({ buffer: Buffer.alloc(eight) })).bytesRead).toEqualTypeOf<B.Bytes>();
 	expectTypeOf((await fh.read()).buffer).toExtend<Buffer>();
 	expectTypeOf((await fh.write(Buffer.from(raw))).bytesWritten).toEqualTypeOf<B.Bytes>();
 	expectTypeOf((await fh.write(raw)).bytesWritten).toEqualTypeOf<B.Bytes>();
 })();
 
 // Byte counts
-expectTypeOf(fs.readSync(fd, Buffer.alloc(8), 0, 8, null)).toEqualTypeOf<B.Bytes>();
-expectTypeOf(fs.readSync(fd, Buffer.alloc(8))).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.readSync(fd, Buffer.alloc(eight), 0, 8, null)).toEqualTypeOf<B.Bytes>();
+expectTypeOf(fs.readSync(fd, Buffer.alloc(eight))).toEqualTypeOf<B.Bytes>();
 expectTypeOf(fs.writeSync(fd, Buffer.from(raw))).toEqualTypeOf<B.Bytes>();
 expectTypeOf(fs.writeSync(fd, raw)).toEqualTypeOf<B.Bytes>();
 expectTypeOf(Buffer.byteLength(raw)).toEqualTypeOf<B.Bytes>();
@@ -806,7 +808,7 @@ udp.bind({ port });
 udp.connect(port, "localhost");
 udp.connectSync(port);
 udp.send("datagram", port, "localhost");
-udp.send(Buffer.alloc(8), 0, 8, port);
+udp.send(Buffer.alloc(eight), 0, 8, port);
 // @ts-expect-error TS2769: takes a Port
 udp.bind(41234);
 // @ts-expect-error TS2769: takes a Port
@@ -940,3 +942,11 @@ expectTypeOf(setTimeout((_a: string) => {}, waitFor, "a")).toEqualTypeOf<NodeJS.
 await new Promise<void>((resolve) => setTimeout(resolve, waitFor));
 clearInterval(setInterval(() => {}, waitFor));
 // The plain delays are in node-dom, where these globals have the DOM's overloads too.
+
+// Allocation sizes.
+expectTypeOf(Buffer.alloc(size, 0)).toEqualTypeOf<Buffer<ArrayBuffer>>();
+expectTypeOf(Buffer.allocUnsafe(size)).toEqualTypeOf<Buffer<ArrayBuffer>>();
+expectTypeOf(Buffer.allocUnsafeSlow(size)).toEqualTypeOf<Buffer<ArrayBuffer>>();
+crypto.randomBytes(size, (_error, _bytes) => {});
+// @ts-expect-error TS2345: takes Bytes
+Buffer.alloc(8);

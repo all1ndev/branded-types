@@ -119,14 +119,41 @@ expectTypeOf(date.toString()).not.toExtend<B.HttpDate>();
 expectTypeOf(Math.clz32(num)).toEqualTypeOf<B.SafeInteger>();
 expectTypeOf(Math.imul(num, num)).toEqualTypeOf<B.SafeInteger>();
 declare const view: DataView;
-expectTypeOf(view.getInt8(0)).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(view.getInt16(0)).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(view.getInt32(0, true)).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(view.getUint8(0)).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(view.getUint16(0, true)).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(view.getUint32(0)).toEqualTypeOf<B.SafeInteger>();
+// Offsets and lengths in bytes.
+declare const at: B.Bytes;
+expectTypeOf(view.getInt8(at)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getInt16(at)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getInt32(at, true)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint8(at)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint16(at, true)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(view.getUint32(at)).toEqualTypeOf<B.SafeInteger>();
 // getFloat64 can return NaN
-expectTypeOf(view.getFloat64(0)).not.toExtend<B.Finite>();
+expectTypeOf(view.getFloat64(at)).not.toExtend<B.Finite>();
+expectTypeOf(view.getFloat32(at, true)).toEqualTypeOf<number>();
+expectTypeOf(view.getBigInt64(at)).toEqualTypeOf<bigint>();
+expectTypeOf(view.getBigUint64(at, true)).toEqualTypeOf<bigint>();
+view.setInt8(at, 1);
+view.setInt16(at, 1, true);
+view.setInt32(at, 1);
+view.setUint8(at, 1);
+view.setUint16(at, 1);
+view.setUint32(at, 1, true);
+view.setFloat32(at, 1.5);
+view.setFloat64(at, 1.5, true);
+view.setBigInt64(at, 1n);
+view.setBigUint64(at, 1n, true);
+// @ts-expect-error TS2345: takes Bytes
+view.getInt8(0);
+// @ts-expect-error TS2345: takes Bytes
+view.setUint8(0, 1);
+declare const growable: ArrayBuffer;
+growable.resize(at);
+expectTypeOf(growable.transfer(at)).toEqualTypeOf<ArrayBuffer>();
+expectTypeOf(growable.transferToFixedLength()).toEqualTypeOf<ArrayBuffer>();
+// @ts-expect-error TS2345: takes Bytes
+growable.resize(1024);
+declare const shared: SharedArrayBuffer;
+shared.grow(at);
 
 expectTypeOf(Intl.getCanonicalLocales(raw)).toEqualTypeOf<B.LanguageTag[]>();
 expectTypeOf(Intl.getCanonicalLocales()).toEqualTypeOf<B.LanguageTag[]>();
