@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/shim",
-	"version": "0.9.9",
+	"version": "0.9.10",
 	"description": "The brand types of @branded-types/builtins, for a published library's API: each is the brand where the program opts in with @branded-types/builtins/augment, and the plain type everywhere else.",
 	"keywords": [
 		"typescript",

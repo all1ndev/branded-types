@@ -1,7 +1,7 @@
 {
-	"packages-public/builtins": "0.9.9",
-	"packages-public/shim": "0.9.9",
-	"packages-public/guards": "0.1.3",
-	"packages-public-generated/node": "26.6.33",
-	"packages-public-generated/lib": "7.1.27"
+	"packages-public/builtins": "0.9.10",
+	"packages-public/shim": "0.9.10",
+	"packages-public/guards": "0.1.4",
+	"packages-public-generated/node": "26.6.34",
+	"packages-public-generated/lib": "7.1.28"
 }
