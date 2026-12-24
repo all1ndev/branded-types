@@ -850,8 +850,6 @@
 	"tls.EphemeralKeyInfo#size",
 	"tls.Server#listenerCount",
 	"tls.TLSSocket#listenerCount",
-	"tty.ReadStream#constructor(fd)",
-	"tty.WriteStream#constructor(fd)",
 	"tty.WriteStream#hasColors(count)",
 	"tty.WriteStream#listenerCount",
 	"url.URL#createObjectURL",

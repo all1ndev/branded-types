@@ -975,3 +975,15 @@ net.connect({
 		},
 	},
 });
+
+// Constructors.
+declare const ttyFd: B.FileDescriptor;
+expectTypeOf(new tty.ReadStream(ttyFd, { readable: true })).toEqualTypeOf<tty.ReadStream>();
+expectTypeOf(new tty.WriteStream(ttyFd)).toEqualTypeOf<tty.WriteStream>();
+// @ts-expect-error TS2345: takes a FileDescriptor
+new tty.WriteStream(1);
+declare const httpServer: http.Server;
+httpServer.setTimeout(waitFor, (_socket) => {});
+httpServer.setTimeout((_socket) => {});
+// @ts-expect-error TS2769: takes Milliseconds
+httpServer.setTimeout(1000);

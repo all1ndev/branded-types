@@ -320,6 +320,7 @@ const ambientModule = (checker: Checker, name: string) => {
 };
 
 const isSignature = (node: Declaration) =>
+	is.isConstructorDeclaration(node) ||
 	is.isFunctionDeclaration(node) ||
 	is.isMethodSignatureDeclaration(node) ||
 	is.isMethodDeclaration(node) ||
@@ -350,7 +351,12 @@ const signatureText = (
 	const typeParameters = decl.typeParameters ? `<${decl.typeParameters.map(text).join(", ")}>` : "";
 	const parameters = decl.parameters.map(text);
 	if (thisNever) parameters.unshift("this: never");
-	return `${typeParameters}(${parameters.join(", ")}): ${text(decl.type)}`;
+	// A constructor gives an instance of its class, which the tables' signatures write as its type.
+	const returned =
+		!decl.type && is.isConstructorDeclaration(decl)
+			? (decl.parent as { name?: { text: string } }).name?.text
+			: text(decl.type);
+	return `${typeParameters}(${parameters.join(", ")}): ${returned}`;
 };
 
 const isUndefined = (n: Declaration) =>
@@ -402,6 +408,8 @@ type Probe = { key: string; signature: string; corrects: string | undefined } & 
 			returns: string;
 			// The signature as an interface can declare it, with what `this` means written out.
 			member: string;
+			// A class's constructor, which the check calls with `new`.
+			construct?: true;
 	  }
 );
 type CheckedProbe = Exclude<Probe, { skipped: string }>;
@@ -440,7 +448,7 @@ type Generated = {
 type FamilyMember = { folder: string; manifest: Manifest; published: Map<string, string> };
 // Where an API is: its declarations, the symbol code calls, and for a member the type it is of.
 type Site = { name: string; declarations: Declaration[]; symbol: TsSymbol } & (
-	{ kind: "method" | "call"; interface: TsSymbol } | { kind: "function"; interface?: undefined }
+	{ kind: "method" | "call" | "construct"; interface: TsSymbol } | { kind: "function"; interface?: undefined }
 );
 // The type literal of a global declared with one, like the DOM's `declare var AbortSignal: { … }`,
 // by the symbol locate() gives it, for the type of its members.
@@ -537,6 +545,14 @@ function locate(
 		for (const segment of segments)
 			current = exportOf(current, segment) ?? missing(key, target, `no type named ${path}`);
 		if (!isType(current)) fail(key, target, `${path} is not an interface or class`);
+		// `tty.ReadStream#constructor`: the class's constructors.
+		if (instanceMember === "constructor") {
+			const declarations = declarationsOf(current).flatMap((d: Declaration) =>
+				(d.members ?? []).filter(is.isConstructorDeclaration),
+			);
+			if (!declarations.length) return missing(key, target, `${path} declares no constructor`);
+			return { kind: "construct", interface: current, name: "constructor", declarations, symbol: current };
+		}
 		return instanceMember === undefined ? { interface: current } : method(current, instanceMember);
 	}
 	let owner;
@@ -704,6 +720,12 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				const here = origin === at ? meant : resolveAt(at);
 				const declaration = declarationsOf(meant)[0];
 				if (here && sameNode(declarationsOf(here)[0], declaration)) continue;
+				// A module that a file imports whole, like tty.d.ts's `import * as net from "node:net"`, is
+				// named by its specifier anywhere else.
+				if (is.isModuleDeclaration(declaration) && is.isStringLiteral(declaration.name)) {
+					edits.push([start, start + name.length, `import("${declaration.name.text}")`]);
+					continue;
+				}
 				// Named from outside: by its module, and by the namespaces around it, as `CpuUsage` inside
 				// `NodeJS` is `NodeJS.CpuUsage` anywhere else.
 				const { block, namespaces } = placeOf(declaration);
@@ -809,12 +831,19 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const ownerType = (owner: TsSymbol) => typeText(ownTypeOf(checker, owner));
 		const member = site.name.startsWith("[") ? `typeof ${site.name.slice(1, -1)}` : JSON.stringify(site.name);
 		const { block, namespaces } = placeOf(origin);
+		const constructed = [
+			...(block === "global" ? [] : [`import("${block}")`]),
+			...namespaces,
+			site.interface?.name,
+		].join(".");
 		const upstream =
-			site.kind === "method"
-				? `NonNullable<(${ownerType(site.interface)})[${member}]>`
-				: site.kind === "call"
-					? ownerType(site.interface)
-					: `typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`;
+			site.kind === "construct"
+				? `typeof ${constructed}`
+				: site.kind === "method"
+					? `NonNullable<(${ownerType(site.interface)})[${member}]>`
+					: site.kind === "call"
+						? ownerType(site.interface)
+						: `typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`;
 		// `this` in a method's signature is the type that has the method (the typed arrays pass it to
 		// findIndex()'s predicate), and the check writes the signature's types outside of that type.
 		const self = site.kind === "method" && site.interface ? ownerType(site.interface) : undefined;
@@ -863,6 +892,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			// Tried when upstream doesn't take the unions whole.
 			split: combinations.length > 1 && combinations.length <= 32 ? combinations : [],
 			returns: predicate ? (predicate.assertsModifier ? "void" : "boolean") : returned,
+			...(site.kind === "construct" ? { construct: true as const } : {}),
 			member: `${own.length ? `<${own.map((p) => p.text).join(", ")}>` : ""}(${declaration.parameters
 				.map(
 					(p, j) =>
@@ -1131,6 +1161,15 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		// (LocalesArgument), and a later lib's overloads come first in the merged interface.
 		const declareAt = (node: Declaration, s: string) => {
 			const source = node.getSourceFile();
+			// A constructor declares no return type, and its modifiers stay.
+			if (site.kind === "construct") {
+				const qualified = functionOf(qualify(key, prepare(s), { at: node, wrap }));
+				const prefix = source.text.slice(
+					node.getStart(source),
+					source.text.indexOf("constructor", node.getStart(source)),
+				);
+				return `${prefix}constructor(${qualified.parameters.map((p) => p.getText()).join(", ")});`;
+			}
 			// An optional method, like the hooks of async_hooks.HookCallbacks, stays optional.
 			const name =
 				site.kind === "call"
@@ -1956,7 +1995,8 @@ const checkPass = (
 		lines.push(`interface Copy${i}${list(ownerDeclared)} { f: ${first.upstream}; }`);
 		lines.push(`declare const copy${i}: Copy${i}${list(ownerGiven)}["f"];`);
 		lines.push(`interface Like${i}${list(ownerDeclared)} {`);
-		for (const overload of overloads) lines.push(`\tf${overload.member};`);
+		const newed = first.construct ? "new " : "";
+		for (const overload of overloads) lines.push(`\t${first.construct ? "new" : "f"}${overload.member};`);
 		lines.push(`}`, `declare const like${i}: Like${i}${list(ownerGiven)};`);
 		let n = 0;
 		for (const probe of [...overloads, ...(branded.get(key) ?? [])]) {
@@ -1967,11 +2007,17 @@ const checkPass = (
 				const said = { key, corrects: probe.corrects, set: `(${set.join(", ")})` };
 				lines.push(`type Set${id}${list(declared)} = [${set.join(", ")}];`);
 				lines.push(`declare const set${id}: Set${id}${list(given)};`);
-				overloadLine.set(lines.push(`const expected${id} = like${i}.f(...set${id});`), {
+				overloadLine.set(
+					lines.push(`const expected${id} = ${newed}like${i}${newed ? "" : ".f"}(...set${id});`),
+					{
+						...said,
+						part: "expected",
+					},
+				);
+				overloadLine.set(lines.push(`const got${id} = ${newed}copy${i}(...set${id});`), {
 					...said,
-					part: "expected",
+					part: "call",
 				});
-				overloadLine.set(lines.push(`const got${id} = copy${i}(...set${id});`), { ...said, part: "call" });
 				overloadLine.set(lines.push(`export const fits${id}: typeof expected${id} = got${id};`), {
 					...said,
 					part: "fits",
@@ -2104,12 +2150,13 @@ const checkPassSignatures = (target: Target, { label, probes, config }: Pass) =>
 		mark(probe, "types", `type Returns${i}${all} = ${returns};`);
 		mark(probe, "types", `type Arguments${i}${all} = [${parameters.join(", ")}];`);
 		mark(probe, "types", `declare const arguments${i}: Arguments${i}${given};`);
-		mark(probe, "call", `const result${i} = upstream${i}(...arguments${i});`);
+		const callee = probe.construct ? `new upstream${i}` : `upstream${i}`;
+		mark(probe, "call", `const result${i} = ${callee}(...arguments${i});`);
 		mark(probe, "returns", `export const returns${i}: typeof result${i} = null! as Returns${i}${given};`);
 		split.forEach((members, j) => {
 			mark(probe, "types", `type Arguments${i}_${j}${all} = [${members.join(", ")}];`);
 			mark(probe, "types", `declare const arguments${i}_${j}: Arguments${i}_${j}${given};`);
-			mark(probe, "split call", `const result${i}_${j} = upstream${i}(...arguments${i}_${j});`);
+			mark(probe, "split call", `const result${i}_${j} = ${callee}(...arguments${i}_${j});`);
 		});
 		if (split.length) {
 			const results = split.map((_, j) => `typeof result${i}_${j}`).join(" | ");

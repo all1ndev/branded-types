@@ -48,14 +48,20 @@ for (const { tables, text } of copies)
 				if (!text.includes(reached)) problems.push(`${file}: no type test has "${reached}", for ${key}`);
 				continue;
 			}
-			const member = (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");
+			// A constructor is named by `new` and its class: `new tty.ReadStream(`, `new ReadStream(`.
+			const constructed = key.endsWith("#constructor") && key.slice(0, -"#constructor".length).split(".").at(-1);
+			const member = constructed
+				? `new (?:[\\w$]+\\.)*${constructed}`
+				: (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");
 			const names = [value]
 				.flat()
 				.flatMap((entry) =>
 					entry.properties ? Object.keys({ ...entry.properties, ...entry.getters }) : [member],
 				);
 			for (const name of new Set(names))
-				if (!new RegExp(`(?<![\\w$])${name.replace(/[.$]/g, "\\$&")}(?![\\w$])`).test(text))
+				if (
+					!new RegExp(`(?<![\\w$])${constructed ? name : name.replace(/[.$]/g, "\\$&")}(?![\\w$])`).test(text)
+				)
 					problems.push(`${file}: no type test names ${name}, for ${key}`);
 		}
 	}
