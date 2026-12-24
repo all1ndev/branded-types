@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.11](https://github.com/all1ndev/branded-types/compare/builtins@0.9.10...builtins@0.9.11) (2026-12-24)
+
+
+### Features
+
+* **builtins:** add PointerId and GeolocationWatchId ([#99](https://github.com/all1ndev/branded-types/issues/99)) ([c1abc7e](https://github.com/all1ndev/branded-types/commit/c1abc7efac646387c6b394119dabf55cff10fa51))
+* **node:** pass async hooks and onread callbacks branded values ([#100](https://github.com/all1ndev/branded-types/issues/100)) ([c73b8eb](https://github.com/all1ndev/branded-types/commit/c73b8eb40913bcc5d7e5e146bd728660c46da375))
+
+
+### Documentation
+
+* **builtins:** show how to pass branded values to the strict copies ([#98](https://github.com/all1ndev/branded-types/issues/98)) ([cee66ef](https://github.com/all1ndev/branded-types/commit/cee66ef951d8dcabb67bd7315b60392c6b6d74b8))
+
 ## [0.9.10](https://github.com/all1ndev/branded-types/compare/builtins@0.9.9...builtins@0.9.10) (2026-12-24)
 
 ### Features
