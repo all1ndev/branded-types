@@ -2,10 +2,9 @@
 
 ## [0.9.9](https://github.com/all1ndev/branded-types/compare/shim@0.9.8...shim@0.9.9) (2026-12-24)
 
-
 ### Chores
 
-* **shim:** Synchronize builtins versions
+- **shim:** Synchronize builtins versions
 
 ## [0.9.8](https://github.com/all1ndev/branded-types/compare/shim@0.9.7...shim@0.9.8) (2026-12-24)
 

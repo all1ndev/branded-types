@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2021",
-	"version": "7.1.26",
+	"version": "7.1.27",
 	"description": "TypeScript 7.1.2's \"es2021\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2021.",
 	"keywords": [
 		"typescript",
@@ -18,11 +18,11 @@
 	},
 	"license": "Apache-2.0",
 	"peerDependencies": {
-		"@branded-types/builtins": "^0.9.8",
+		"@branded-types/builtins": "^0.9.9",
 		"typescript": ">=7.1.2 <7.2.0-0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "d60a7138acd27394dec2bf9f3bad347910f900a677972ba6f8e1605193ac8815"
+	"contentHash": "a5a4dc42cdd7d7ac4ba5f74f4c6521737082abe0aa2fbf5565815571dbb66281"
 }
