@@ -973,6 +973,41 @@
 -port: number
 +port: import("@branded-types/builtins").Port
 
+@@ net.ListenOptions @@ net.d.ts
+-port: number | undefined
++port: import("@branded-types/builtins").Port
+
+@@ net.BoundSocketOptions @@ net.d.ts
+-port: number | undefined
++port: import("@branded-types/builtins").Port
+
+@@ net.connect @@ net.d.ts
++function connect(port: import("@branded-types/builtins").Port, host?: string, connectionListener?: () => void): Socket;
+-function connect(port: number, host?: string, connectionListener?: () => void): Socket;
+
+@@ net.createConnection @@ net.d.ts
++function createConnection(port: import("@branded-types/builtins").Port, host?: string, connectionListener?: () => void): Socket;
+-function createConnection(port: number, host?: string, connectionListener?: () => void): Socket;
+
+@@ net.Socket#connect @@ net.d.ts
++connect(port: import("@branded-types/builtins").Port, host: string, connectionListener?: () => void): this;
++connect(port: import("@branded-types/builtins").Port, connectionListener?: () => void): this;
+-connect(port: number, host: string, connectionListener?: () => void): this;
+-connect(port: number, connectionListener?: () => void): this;
+
+@@ NodeJS.Process#kill @@ process.d.ts
+-kill(pid: number, signal?: string | number): true;
++kill(pid: import("@branded-types/builtins").Pid, signal?: string | number): true;
+
+@@ os.getPriority @@ os.d.ts
+-function getPriority(pid?: number): number;
++function getPriority(pid?: import("@branded-types/builtins").Pid): number;
+
+@@ os.setPriority @@ os.d.ts
++function setPriority(pid: import("@branded-types/builtins").Pid, priority: number): void;
+-function setPriority(pid: number, priority: number): void;
++function setPriority(pid: import("@branded-types/builtins").Pid, priority: number): void;
+
 @@ ImportMeta @@ web-globals/importmeta.d.ts
 -dirname: string
 +dirname: import("@branded-types/builtins").AbsolutePath

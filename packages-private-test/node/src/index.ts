@@ -706,3 +706,33 @@ expectTypeOf(util.getCallSites({ sourceMap: true })[0]?.columnNumber).toEqualTyp
 expectTypeOf(util.getCallSites()[0]?.lineNumber).not.toExtend<B.ZeroBased | undefined>();
 expectTypeOf(querystring.escape(raw)).toEqualTypeOf<B.EncodedUriComponent>();
 expectTypeOf(querystring.stringify({ a: raw })).not.toExtend<B.EncodedUriComponent>();
+
+// Ports and process ids the caller passes in.
+declare const port: B.Port;
+declare const pid: B.Pid;
+const listenOptions: net.ListenOptions = { port };
+expectTypeOf(listenOptions.port).toEqualTypeOf<B.Port | undefined>();
+declare const boundOptions: net.BoundSocketOptions;
+expectTypeOf(boundOptions.port).toEqualTypeOf<B.Port | undefined>();
+// @ts-expect-error TS2322: takes a Port
+listenOptions.port = 8080;
+// listen() also has upstream's handle: any overloads, which take anything
+net.createServer().listen({ port: 8080 });
+net.connect(port, "localhost");
+net.createConnection(port);
+new net.Socket().connect(port, "localhost");
+new net.Socket().connect(port);
+// @ts-expect-error TS2769: takes a Port
+net.connect(8080);
+// @ts-expect-error TS2769: takes a Port
+new net.Socket().connect(8080);
+process.kill(pid, "SIGTERM");
+expectTypeOf(process.kill(process.pid)).toEqualTypeOf<true>();
+// @ts-expect-error TS2345: takes a Pid
+process.kill(1234);
+expectTypeOf(os.getPriority(pid)).toEqualTypeOf<number>();
+os.getPriority();
+os.setPriority(pid, 0);
+os.setPriority(0);
+// @ts-expect-error TS2769: takes a Pid
+os.setPriority(1234, 0);

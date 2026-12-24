@@ -686,6 +686,27 @@ export default {
 	},
 	"fs.StatsFs": { properties: { bsize: "Bytes", frsize: "Bytes" } },
 	"net.AddressInfo": { properties: { address: "IPv4 | IPv6", port: "Port" } },
+	// Ports and process ids the caller passes in: the copies are strict, so they take the brand.
+	"net.ListenOptions": { comment: "0 asks the system for a free port.", properties: { port: "Port" } },
+	"net.BoundSocketOptions": { properties: { port: "Port" } },
+	"net.connect": {
+		signatures: ["(port: Port, host?: string, connectionListener?: () => void): Socket"],
+		strict: true,
+	},
+	"net.createConnection": {
+		signatures: ["(port: Port, host?: string, connectionListener?: () => void): Socket"],
+		strict: true,
+	},
+	"net.Socket#connect": {
+		signatures: [
+			"(port: Port, host: string, connectionListener?: () => void): this",
+			"(port: Port, connectionListener?: () => void): this",
+		],
+		strict: true,
+	},
+	"NodeJS.Process#kill": { signatures: ["(pid: Pid, signal?: string | number): true"], strict: true },
+	"os.getPriority": { signatures: ["(pid?: Pid): number"], strict: true },
+	"os.setPriority": { signatures: ["(pid: Pid, priority: number): void"], strict: true },
 	"ImportMeta": { properties: { dirname: "AbsolutePath", filename: "AbsolutePath" } },
 	"perf_hooks.Performance": { properties: { timeOrigin: "EpochMilliseconds" } },
 	"perf_hooks.PerformanceEntry": { properties: { duration: "Milliseconds" } },
