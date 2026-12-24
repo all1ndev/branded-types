@@ -32,13 +32,6 @@ jobs:
               with:
                   config-file: release-please-config.json
                   manifest-file: .release-please-manifest.json
-            # GitHub marks the release created last as the repository's latest, and release-please has no
-            # option for it: keep it on @branded-types/builtins, the package the others build on.
-            - if: steps.release.outputs['packages-public/builtins--release_created'] == 'true'
-              run: gh release edit "$TAG" --latest
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  TAG: ${{ steps.release.outputs['packages-public/builtins--tag_name'] }}
 
     # release-please only edits versions and changelogs. The generator derives the rest from them: the
     # lib packages' versions from the bundle's, the copies' peer on @branded-types/builtins, the

@@ -3,6 +3,7 @@
 	"release-type": "node",
 	"include-v-in-tag": false,
 	"include-v-in-release-name": false,
+	"make-latest": false,
 	"tag-separator": "@",
 	"include-component-in-tag": true,
 	"separate-pull-requests": false,
@@ -67,7 +68,8 @@
 		"packages-public/builtins": {
 			"component": "builtins",
 			"bump-minor-pre-major": true,
-			"bump-patch-for-minor-pre-major": true
+			"bump-patch-for-minor-pre-major": true,
+			"make-latest": true
 		},
 		"packages-public/shim": {
 			"component": "shim",
