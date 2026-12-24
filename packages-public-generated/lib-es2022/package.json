@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-es2022",
-	"version": "7.1.20",
+	"version": "7.1.21",
 	"description": "TypeScript 7.1.2's \"es2022\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-es2022.",
 	"keywords": [
 		"typescript",
@@ -18,11 +18,11 @@
 	},
 	"license": "Apache-2.0",
 	"peerDependencies": {
-		"@branded-types/builtins": "^0.9.5",
+		"@branded-types/builtins": "^0.9.6",
 		"typescript": ">=7.1.2 <7.2.0-0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "7138d24861cf44087c24649cfe0e0dce8b52ecd48c676788ad2eaa14e7737862"
+	"contentHash": "87a6055b1589403df18112ba00e8b091809c551156cb9709ba79e04b37bbb29a"
 }
