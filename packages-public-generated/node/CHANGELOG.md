@@ -1,5 +1,20 @@
 # Changelog
 
+## [26.6.35](https://github.com/all1ndev/branded-types/compare/node@26.6.34...node@26.6.35) (2026-12-24)
+
+
+### Features
+
+* **node:** pass async hooks and onread callbacks branded values ([#100](https://github.com/all1ndev/branded-types/issues/100)) ([c73b8eb](https://github.com/all1ndev/branded-types/commit/c73b8eb40913bcc5d7e5e146bd728660c46da375))
+* **node:** require a FileDescriptor for the tty streams and Milliseconds for http.Server#setTimeout ([#101](https://github.com/all1ndev/branded-types/issues/101)) ([efa1b46](https://github.com/all1ndev/branded-types/commit/efa1b469607f17729c8998cb088071ca22bcabdf))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @branded-types/builtins bumped from ^0.9.10 to ^0.9.11
+
 ## [26.6.34](https://github.com/all1ndev/branded-types/compare/node@26.6.33...node@26.6.34) (2026-12-24)
 
 

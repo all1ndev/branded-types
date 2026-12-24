@@ -1,5 +1,19 @@
 # Changelog
 
+## [7.1.29](https://github.com/all1ndev/branded-types/compare/lib@7.1.28...lib@7.1.29) (2026-12-24)
+
+
+### Features
+
+* **builtins:** add PointerId and GeolocationWatchId ([#99](https://github.com/all1ndev/branded-types/issues/99)) ([c1abc7e](https://github.com/all1ndev/branded-types/commit/c1abc7efac646387c6b394119dabf55cff10fa51))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @branded-types/builtins bumped from ^0.9.10 to ^0.9.11
+
 ## [7.1.28](https://github.com/all1ndev/branded-types/compare/lib@7.1.27...lib@7.1.28) (2026-12-24)
 
 
