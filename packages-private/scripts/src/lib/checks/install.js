@@ -15,18 +15,23 @@ const run = (command, args, cwd) =>
 /** @param {string} dir */
 const pack = (dir) => {
 	// --ignore-scripts: no package installs or packs with a script of its own.
-	const [{ filename }] = JSON.parse(
-		run("npm", ["pack", dir, "--json", "--ignore-scripts", "--pack-destination", tmp], root),
+	const [{ filename }] = /** @type {[{ filename: string }]} */ (
+		JSON.parse(run("npm", ["pack", dir, "--json", "--ignore-scripts", "--pack-destination", tmp], root))
 	);
 	return path.join(tmp, filename);
 };
 
 try {
-	const bundle = JSON.parse(fs.readFileSync(path.join(root, "packages-public-generated/lib/package.json"), "utf8"));
+	const bundle = /** @type {{ version: string; dependencies: Record<string, string> }} */ (
+		JSON.parse(fs.readFileSync(path.join(root, "packages-public-generated/lib/package.json"), "utf8"))
+	);
 	const copies = Object.entries(bundle.dependencies).map(([name, spec]) => {
-		const [, packageName] = spec.match(/^npm:(.+)@[^@]+$/);
+		const packageName = spec.match(/^npm:(.+)@[^@]+$/)?.[1];
+		if (!packageName) throw new Error(`${name}: ${spec} is not an npm: alias`);
 		const folder = `packages-public-generated/${packageName.slice("@branded-types/".length)}`;
-		const { version } = JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8"));
+		const { version } = /** @type {{ version: string }} */ (
+			JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8"))
+		);
 		// The lib copies and the bundle release in lockstep, so each names the bundle's own version.
 		if (!spec.endsWith(`@${version}`)) throw new Error(`${spec} doesn't name ${folder}'s version ${version}`);
 		if (version !== bundle.version)

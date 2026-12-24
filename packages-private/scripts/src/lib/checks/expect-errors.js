@@ -55,7 +55,10 @@ try {
 			promisify(execFile)(process.execPath, [tsc, "-p", config, "--pretty", "false"], { cwd: copy }).then(
 				({ stdout }) => stdout,
 				// tsc exits with 2 when it reports errors, which is every project with a directive.
-				(error) => error.stdout ?? Promise.reject(error),
+				(error) =>
+					error instanceof Error && "stdout" in error && typeof error.stdout === "string"
+						? error.stdout
+						: Promise.reject(error),
 			),
 		),
 	);
@@ -67,7 +70,7 @@ try {
 				if (/^\S/.test(line)) throw new Error(`unexpected output from tsc: ${line}`);
 				continue;
 			}
-			const [, file, row, column, code] = match;
+			const [, file = "", row, column, code] = match;
 			const where = `${path.relative(copy, path.resolve(copy, file))}:${row}`;
 			const errors = found.get(where) ?? found.set(where, new Set()).get(where);
 			errors.add(`${code} at column ${column}`);

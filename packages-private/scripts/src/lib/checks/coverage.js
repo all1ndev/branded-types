@@ -37,6 +37,8 @@ const copies = [
 /** @type {Record<string, string>} */
 const unnamed = {
 	"Headers#[Symbol.iterator]": "for (const [name] of headers)",
+	// An index signature has no name to look for.
+	"Storage": 'localStorage["theme"]',
 };
 for (const { tables, text } of copies)
 	for (const table of tables) {
@@ -48,8 +50,15 @@ for (const { tables, text } of copies)
 				if (!text.includes(reached)) problems.push(`${file}: no type test has "${reached}", for ${key}`);
 				continue;
 			}
-			// A constructor is named by `new` and its class: `new tty.ReadStream(`, `new ReadStream(`.
-			const constructed = key.endsWith("#constructor") && key.slice(0, -"#constructor".length).split(".").at(-1);
+			// A constructor is named by `new` and its class: `new tty.ReadStream(`, `new ReadStream(`. An
+			// interface's construct signatures by the global typed with it: `new Map(` for MapConstructor.
+			const constructed =
+				key.endsWith("#constructor") &&
+				key
+					.slice(0, -"#constructor".length)
+					.split(".")
+					.at(-1)
+					?.replace(/(?<=.)Constructor$/, "");
 			const member = constructed
 				? `new (?:[\\w$]+\\.)*${constructed}`
 				: (key.split(/[.#]/).at(-1) ?? "").replace(/^\[(.+)\]$/, "$1");

@@ -35,13 +35,22 @@ import { copyRelease } from "./versions.ts";
 // A package.json, as far as the generator reads one.
 type Manifest = Record<string, unknown>;
 type PackageJson = {
+	name?: string;
 	version: string;
 	homepage: string;
 	bugs: unknown;
 	repository: Record<string, string>;
 	license: string;
+	types?: string;
+	files?: string[];
+	dependencies?: Record<string, string>;
+	devDependencies?: Record<string, string>;
 	peerDependencies: Record<string, string>;
 };
+// The copies' JSON.parse returns `unknown`, so a reader says what the file holds: a package.json of
+// the workspace's or of upstream's, which have the fields the generator reads.
+const readJson = <T>(file: string) => JSON.parse(fs.readFileSync(file, "utf8")) as T;
+const brandsManifest = () => readJson<PackageJson>(path.join(root, "packages-public/builtins/package.json"));
 // What the generator does for a copy: where its tables and upstream are, and where it goes. The
 // two copies are told apart by name: the @types/node copy is one package from a folder of upstream's,
 // and the lib copies are a package per lib, from the lib folder of the installed TypeScript.
@@ -448,7 +457,7 @@ type Generated = {
 type FamilyMember = { folder: string; manifest: Manifest; published: Map<string, string> };
 // Where an API is: its declarations, the symbol code calls, and for a member the type it is of.
 type Site = { name: string; declarations: Declaration[]; symbol: TsSymbol } & (
-	{ kind: "method" | "call" | "construct"; interface: TsSymbol } | { kind: "function"; interface?: undefined }
+	{ kind: "method" | "call" | "construct" | "new"; interface: TsSymbol } | { kind: "function"; interface?: undefined }
 );
 // The type literal of a global declared with one, like the DOM's `declare var AbortSignal: { … }`,
 // by the symbol locate() gives it, for the type of its members.
@@ -545,13 +554,22 @@ function locate(
 		for (const segment of segments)
 			current = exportOf(current, segment) ?? missing(key, target, `no type named ${path}`);
 		if (!isType(current)) fail(key, target, `${path} is not an interface or class`);
-		// `tty.ReadStream#constructor`: the class's constructors.
+		// `tty.ReadStream#constructor`: the class's constructors. `MapConstructor#constructor`: the
+		// construct signatures of an interface a global constant is typed as (`new (): Map<any, any>`).
 		if (instanceMember === "constructor") {
-			const declarations = declarationsOf(current).flatMap((d: Declaration) =>
-				(d.members ?? []).filter(is.isConstructorDeclaration),
-			);
-			if (!declarations.length) return missing(key, target, `${path} declares no constructor`);
-			return { kind: "construct", interface: current, name: "constructor", declarations, symbol: current };
+			const members = declarationsOf(current).flatMap((d: Declaration) => d.members ?? []);
+			const constructors = members.filter(is.isConstructorDeclaration);
+			if (constructors.length)
+				return {
+					kind: "construct",
+					interface: current,
+					name: "constructor",
+					declarations: constructors,
+					symbol: current,
+				};
+			const signatures = members.filter(is.isConstructSignatureDeclaration);
+			if (!signatures.length) return missing(key, target, `${path} declares no constructor`);
+			return { kind: "new", interface: current, name: "constructor", declarations: signatures, symbol: current };
 		}
 		return instanceMember === undefined ? { interface: current } : method(current, instanceMember);
 	}
@@ -841,7 +859,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				? `typeof ${constructed}`
 				: site.kind === "method"
 					? `NonNullable<(${ownerType(site.interface)})[${member}]>`
-					: site.kind === "call"
+					: site.kind === "call" || site.kind === "new"
 						? ownerType(site.interface)
 						: `typeof ${[...(block === "global" ? [] : [`import("${block}")`]), ...namespaces, site.name].join(".")}`;
 		// `this` in a method's signature is the type that has the method (the typed arrays pass it to
@@ -877,6 +895,15 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				const element = (t: string) => (p.dotDotDotToken ? `...${t}` : p.questionToken ? `(${t})?` : t);
 				return { whole: element(spelled(p.type)), members: members.map(element) };
 			});
+		// The member below names parameters by position, so a predicate on one (`arg is unknown[]`)
+		// names it by position too.
+		const renamedPredicate = (written: string) => {
+			const named = predicate?.parameterName.getText();
+			const j = declaration.parameters.findIndex((p) => p.name.getText() === named);
+			return j < 0 || named === "this"
+				? written
+				: written.replace(new RegExp(`^(asserts\\s+)?${named}\\b`), `$1p${j}`);
+		};
 		const combinations = parameters.reduce((all, p) => all.flatMap((list) => p.members.map((m) => [...list, m])), [
 			[],
 		] as string[][]);
@@ -892,14 +919,14 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			// Tried when upstream doesn't take the unions whole.
 			split: combinations.length > 1 && combinations.length <= 32 ? combinations : [],
 			returns: predicate ? (predicate.assertsModifier ? "void" : "boolean") : returned,
-			...(site.kind === "construct" ? { construct: true as const } : {}),
+			...(site.kind === "construct" || site.kind === "new" ? { construct: true as const } : {}),
 			member: `${own.length ? `<${own.map((p) => p.text).join(", ")}>` : ""}(${declaration.parameters
 				.map(
 					(p, j) =>
 						// By position, but for `this`: upstream names a parameter `arguments`, which a module can't.
 						`${p.dotDotDotToken ? "..." : ""}${p.name.getText() === "this" ? "this" : `p${j}`}${p.questionToken ? "?" : ""}: ${p.type ? spelled(p.type) : "any"}`,
 				)
-				.join(", ")}): ${predicate ? text(declaration.type) : returned}`,
+				.join(", ")}): ${predicate ? renamedPredicate(text(declaration.type)) : returned}`,
 		});
 	};
 
@@ -945,6 +972,32 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			if (!elsewhere.has(name)) fail(key, label, `\`plain\` lists ${name}, which no other table brands`);
 		}
 		for (const [name, branded] of Object.entries(brands)) {
+			// An index signature, named by its key's type: `[string]` is `[name: string]: any`.
+			const indexKey = name.match(/^\[(string|number|symbol)\]$/)?.[1];
+			if (indexKey) {
+				if (Object.hasOwn(getters, name)) fail(key, label, `${name} is an index signature, not a getter`);
+				const isKeyed = (m: Declaration) =>
+					is.isIndexSignatureDeclaration(m) && m.parameters[0]?.type?.getText() === indexKey;
+				// The type's own, else one it inherits, edited where it's declared: @types/node's global
+				// Storage extends a Storage its storage.d.ts keeps to itself, which a key can't name.
+				const ownSignatures = own.flatMap((o: Declaration) => o.members.filter(isKeyed));
+				const signatures = ownSignatures.length
+					? ownSignatures
+					: checker
+							.getIndexInfosOfType(declared)
+							.flatMap((info) => (info.declaration ? [info.declaration.resolve()] : []))
+							.filter(isKeyed);
+				if (!signatures.length) fail(key, label, `${site.interface.name} has no ${name} index signature`);
+				if (!signatures.every(ours)) fail(key, label, `${name} is declared outside ${upstreamName}`);
+				const text = qualify(key, branded);
+				for (const d of signatures) {
+					const source = d.getSourceFile();
+					const original = source.text.slice(d.type.getStart(source), d.type.end);
+					checks.push({ key, name, text, original });
+					addEdit(d, { start: d.type.getStart(source), end: d.type.end, text, label: `${name}: ` });
+				}
+				continue;
+			}
 			const property = checker.getPropertyOfType(declared, name);
 			if (!property) {
 				if (lenient) continue;
@@ -1174,9 +1227,13 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			const name =
 				site.kind === "call"
 					? ""
-					: `${node.name.getText(source)}${node.postfixToken?.kind === SyntaxKind.QuestionToken ? "?" : ""}`;
+					: site.kind === "new"
+						? "new "
+						: `${node.name.getText(source)}${node.postfixToken?.kind === SyntaxKind.QuestionToken ? "?" : ""}`;
 			const prefix =
-				site.kind === "call" ? "" : source.text.slice(node.getStart(source), node.name.getStart(source));
+				site.kind === "call" || site.kind === "new"
+					? ""
+					: source.text.slice(node.getStart(source), node.name.getStart(source));
 			return `${prefix}${name}${qualify(key, prepare(s), { at: node, wrap })};`;
 		};
 		const elsewhere = new Map(
@@ -1371,12 +1428,12 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 	const pass = { label, checks, parity, probes, originals: upstreamOverloads, config };
 	if (target.name === "lib") return { pass, snapshotLines, lib: { edits, edited } };
 	// The brands package, which the copy peers on.
-	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages-public/builtins/package.json"), "utf8"));
+	const pkg = brandsManifest();
 
 	// Every upstream file but its package.json and README, and the folders for TypeScript 5.6 and 5.7,
 	// which this package doesn't support.
 	const skip = new Set(["package.json", "README.md", "ts5.6", "ts5.7"]);
-	const files = new Map();
+	const files = new Map<string, string>();
 	const walk = (dir: string) => {
 		for (const dirent of fs.readdirSync(dir, { withFileTypes: true })) {
 			const file = path.join(dir, dirent.name);
@@ -1389,10 +1446,12 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 	if (files.has(target.helpers)) throw new Error(`${target.from} has its own ${target.helpers}`);
 	for (const file of edits.keys()) {
 		const relative = path.relative(from, fs.realpathSync(file));
-		files.set(relative, edited(file, files.get(relative)));
+		const text = files.get(relative);
+		if (text === undefined) throw new Error(`${target.from} has no ${relative} to edit`);
+		files.set(relative, edited(file, text));
 	}
 
-	const upstream = JSON.parse(fs.readFileSync(path.join(from, "package.json"), "utf8"));
+	const upstream = readJson<PackageJson>(path.join(from, "package.json"));
 	const manifest = {
 		name: target.packageName,
 		description: `@types/node ${upstream.version} with branded property types from ${brandsModule}. Install it as an npm alias of @types/node.`,
@@ -1404,7 +1463,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		// No "type": "module", as upstream: its modules' `export =` is CommonJS.
 		types: upstream.types,
 		dependencies: upstream.dependencies,
-		peerDependencies: { [brandsModule]: brandsRange(pkg.version), typescript: pkg.peerDependencies.typescript },
+		peerDependencies: { [brandsModule]: brandsRange(pkg.version), typescript: pkg.peerDependencies["typescript"] },
 		// Scoped packages are private by default.
 		publishConfig: { access: "public" },
 	};
@@ -1413,7 +1472,9 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 	// The copy loads whole, so its entry lists every brand any of its files returns, helpers included.
 	const types = upstream.types ?? "index.d.ts";
 	const returned = new Set([...files.values()].flatMap((text) => [...namedBrands(text, brandList)]));
-	files.set(types, withReturned(files.get(types), returned));
+	const entry = files.get(types);
+	if (entry === undefined) throw new Error(`${target.from} has no ${types}`);
+	files.set(types, withReturned(entry, returned));
 	files.set("package.json", versioned(target.out, manifest, upstream.version, files));
 	files.set("README.md", generatedReadme(path.join(target.templates, "README.md")));
 	return { pass, snapshotLines, files };
@@ -1463,7 +1524,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	}
 	const edited = (file: string, text: string) => (editedBy.get(file) ?? ((_: string, t: string) => t))(file, text);
 	// The brands package, which the copies peer on.
-	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages-public/builtins/package.json"), "utf8"));
+	const pkg = brandsManifest();
 	return { outFile, files: libPackages(target, edits, edited, pkg), snapshot, passes };
 };
 
@@ -1487,9 +1548,14 @@ const libPackageFile = (file: string) => {
 	return { lib, file: `${rest.length ? rest.join("-") : "index"}.d.ts` };
 };
 const typescriptVersion = () =>
-	JSON.parse(
-		fs.readFileSync(path.join(root, "packages-private/scripts/node_modules/typescript/package.json"), "utf8"),
-	).version;
+	readJson<PackageJson>(path.join(root, "packages-private/scripts/node_modules/typescript/package.json")).version;
+// The TypeScript versions a lib copy serves: lib files change between minors, so one minor's.
+const typescriptRange = () => {
+	const version = typescriptVersion();
+	const [major, minor] = version.split(".").map(Number);
+	if (major === undefined || minor === undefined) throw new Error(`TypeScript's version ${version} has no minor`);
+	return `>=${version} <${major}.${minor + 1}.0-0`;
+};
 const libPackages = (
 	target: LibTarget,
 	edits: Map<string, Edit[]>,
@@ -1497,23 +1563,22 @@ const libPackages = (
 	pkg: PackageJson,
 ) => {
 	const version = typescriptVersion();
-	const [major, minor] = version.split(".").map(Number);
 	const source = fs.readFileSync(path.join(root, target.readme), "utf8");
 	// TypeScript's license and notice, which Apache-2.0 asks copies to keep.
-	const legal = ["LICENSE", "NOTICE.txt"].map((f) => [
+	const legal = ["LICENSE", "NOTICE.txt"].map((f): [string, string] => [
 		f,
 		fs.readFileSync(path.join(root, "packages-private/scripts/node_modules/typescript", f), "utf8"),
 	]);
-	const files = new Map();
-	const libs = new Map();
+	const files = new Map<string, string>();
+	const libs = new Map<string, string[]>();
 	for (const file of edits.keys()) {
 		const { lib, file: name } = libPackageFile(file);
 		// Each lib file loads on its own, so each lists the brands it returns.
 		files.set(`${target.folderPrefix}${lib}/${name}`, withReturned(edited(file, fs.readFileSync(file, "utf8"))));
-		(libs.get(lib) ?? libs.set(lib, []).get(lib)).push(name);
+		libs.set(lib, [...(libs.get(lib) ?? []), name]);
 	}
 	// Every lib package and the bundle release together, at one version (see familyVersion).
-	const family = [];
+	const family: FamilyMember[] = [];
 	for (const [lib, names] of [...libs].sort(([a], [b]) => a.localeCompare(b))) {
 		if (!source.includes(`\`${target.packagePrefix}${lib}\``))
 			throw new EntryError(`${target.name}: ${target.readme} doesn't list ${target.packagePrefix}${lib}`);
@@ -1532,8 +1597,7 @@ const libPackages = (
 			...(names.includes("index.d.ts") ? { types: "index.d.ts" } : {}),
 			peerDependencies: {
 				[brandsModule]: brandsRange(pkg.version),
-				// Lib files change between minors, so each copy serves one.
-				typescript: `>=${version} <${major}.${minor + 1}.0-0`,
+				typescript: typescriptRange(),
 			},
 			// Scoped packages are private by default.
 			publishConfig: { access: "public" },
@@ -1574,7 +1638,6 @@ const libPackages = (
 // works where the package manager hoists them there.
 const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: PackageJson) => (release: string) => {
 	const version = typescriptVersion();
-	const [major, minor] = version.split(".").map(Number);
 	const dependencies = Object.fromEntries(
 		[...libs.keys()]
 			.sort()
@@ -1594,7 +1657,7 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 		// The lib packages' peers, which a package manager resolves from the project above the bundle.
 		peerDependencies: {
 			[brandsModule]: brandsRange(pkg.version),
-			typescript: `>=${version} <${major}.${minor + 1}.0-0`,
+			typescript: typescriptRange(),
 		},
 		publishConfig: { access: "public" },
 	};
@@ -1617,7 +1680,7 @@ const hashOf = (manifest: Manifest, published: Map<string, string>) => {
 };
 const committedManifest = (folder: string) => {
 	const file = path.join(root, folder, "package.json");
-	return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined;
+	return fs.existsSync(file) ? readJson<Partial<PackageJson>>(file) : undefined;
 };
 const withVersion = (manifest: Manifest, version: string, contentHash: string) => {
 	const { name, ...rest } = manifest;
@@ -1650,7 +1713,7 @@ const familyVersion = (family: FamilyMember[], upstream: string, reference: stri
 const releaseConfigFile = path.join(root, "release-please-config.json");
 const syncReleaseConfig = () => {
 	const text = fs.readFileSync(releaseConfigFile, "utf8");
-	const config = JSON.parse(text);
+	const config = JSON.parse(text) as { packages: Record<string, Record<string, unknown> | undefined> };
 	for (const [folder, version] of releaseAs) {
 		const entry = config.packages[folder];
 		if (!entry) {
@@ -1685,8 +1748,7 @@ const versionedReadmes = [
 	"templates/lib-copies/README.md",
 ];
 const withVersions = (text: string) => {
-	const read = (folder: string) =>
-		JSON.parse(fs.readFileSync(path.join(root, folder, "package.json"), "utf8")).version;
+	const read = (folder: string) => readJson<PackageJson>(path.join(root, folder, "package.json")).version;
 	const upstreamNode = targets.flatMap((t) => (t.name === "types-node" ? [t.from] : []))[0];
 	if (!upstreamNode) throw new Error("no target copies @types/node");
 	const [node] = read(upstreamNode).split(".");
@@ -1753,7 +1815,7 @@ const syncShim = async () => {
 		console.error(error.message);
 		return false;
 	}
-	const pkg = JSON.parse(fs.readFileSync(path.join(root, "packages-public/builtins/package.json"), "utf8"));
+	const pkg = brandsManifest();
 	const committed = committedManifest(shimFolder) ?? {};
 	const manifest = {
 		name: "@branded-types/shim",
@@ -1807,7 +1869,7 @@ const workspaceManifests = () =>
 			)
 			.filter((file) => fs.existsSync(file))
 			.map((file) => {
-				const { name, version, dependencies = {} } = JSON.parse(fs.readFileSync(file, "utf8"));
+				const { name, version, dependencies = {} } = readJson<PackageJson>(file);
 				return [file, name, version, dependencies];
 			}),
 	);
@@ -1873,7 +1935,7 @@ const verifyCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => 
 		);
 		const libOf = (folder: string) => folder.slice(target.folderPrefix.length);
 		for (const dir of libConsumers()) {
-			const { devDependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, dir, "package.json"), "utf8"));
+			const { devDependencies = {} } = readJson<PackageJson>(path.join(root, dir, "package.json"));
 			const names = Object.keys(devDependencies).filter((name) => name.startsWith("@typescript/lib-"));
 			if (dir !== "packages-private/scripts" && names.length === 0) continue;
 			const spec = (folder: string) => `workspace:${target.packagePrefix}${libOf(folder)}@*`;
@@ -1922,6 +1984,25 @@ const checkCopy = (target: Target, copy: Copy) => {
 	}
 	return ok;
 };
+// The type each type parameter is checked with: its constraint, or a type of its own when it has
+// none (as `unknown`, it would take whatever a signature puts in its place). A constraint that names
+// an earlier parameter (`filter<S extends T>`) names what that one is given, since the parameter
+// itself isn't in scope where the arguments are.
+const givenTypes = (parameters: { name: string; constraint?: string | undefined }[]) => {
+	const given: string[] = [];
+	parameters.forEach((p, j) => {
+		let type = p.constraint ?? `Some${j}`;
+		parameters.slice(0, j).forEach((earlier, k) => {
+			type = type.replace(
+				new RegExp(`(?<![\\w$.])${earlier.name.replace(/\$/g, "\\$")}(?![\\w$])`, "g"),
+				`(${given[k]})`,
+			);
+		});
+		given.push(type);
+	});
+	return given;
+};
+
 const checkPass = (
 	target: Target,
 	{ outFile: out }: Copy,
@@ -1943,6 +2024,7 @@ const checkPass = (
 	// properties it lacks, as a path, up to a few levels deep.
 	lines.push(
 		'type Missing<O, B, Depth extends unknown[] = []> = Depth["length"] extends 6 ? never',
+		"\t: 0 extends 1 & O ? never",
 		"\t: O extends (...args: never[]) => unknown ? never",
 		"\t: O extends object",
 		"\t\t? | Exclude<keyof O, keyof NonNullable<B>>",
@@ -1990,7 +2072,7 @@ const checkPass = (
 		const ownerDeclared = first.ownerParameters.map(
 			(p) => p.name + (p.constraint ? ` extends ${p.constraint}` : ""),
 		);
-		const ownerGiven = first.ownerParameters.map((p, j) => p.constraint ?? `Some${j}`);
+		const ownerGiven = givenTypes(first.ownerParameters);
 		lines.push(`// ${key}`);
 		lines.push(`interface Copy${i}${list(ownerDeclared)} { f: ${first.upstream}; }`);
 		lines.push(`declare const copy${i}: Copy${i}${list(ownerGiven)}["f"];`);
@@ -2001,7 +2083,7 @@ const checkPass = (
 		let n = 0;
 		for (const probe of [...overloads, ...(branded.get(key) ?? [])]) {
 			const declared = [...ownerDeclared, ...probe.own.map((p) => p.text)];
-			const given = [...first.ownerParameters, ...probe.own].map((p, j) => p.constraint ?? `Some${j}`);
+			const given = givenTypes([...first.ownerParameters, ...probe.own]);
 			for (const set of [probe.parameters, ...probe.split]) {
 				const id = `${i}_${n++}`;
 				const said = { key, corrects: probe.corrects, set: `(${set.join(", ")})` };
@@ -2139,9 +2221,7 @@ const checkPassSignatures = (target: Target, { label, probes, config }: Pass) =>
 			(p: Declaration) => p.name + (p.constraint ? ` extends ${p.constraint}` : ""),
 		);
 		const all = list([...ownerDeclared, ...own.map((p: Declaration) => p.text)]);
-		// A type parameter is given its constraint, or a type of its own when it has none: as
-		// `unknown`, it would take whatever a signature puts in its place.
-		const some = [...ownerParameters, ...own].map((p, j) => p.constraint ?? `Some${j}`);
+		const some = givenTypes([...ownerParameters, ...own]);
 		const ownerGiven = some.slice(0, ownerParameters.length);
 		const given = list(some);
 		// In an interface, where upstream's type can say `this`.

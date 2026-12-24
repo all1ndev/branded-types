@@ -153,3 +153,6 @@ setInterval(() => {}, workerDelay);
 // @ts-expect-error TS2345: takes Milliseconds
 setTimeout(() => {}, 1000);
 expectTypeOf(AbortSignal.timeout(workerDelay)).toEqualTypeOf<AbortSignal>();
+
+declare const response: Response;
+expectTypeOf(response.json()).toEqualTypeOf<Promise<unknown>>();

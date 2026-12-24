@@ -43,6 +43,14 @@ const timeValue = (parameters: string) => ({
 	signatures: [`(${parameters}): ValidEpochMilliseconds | NaN`],
 });
 
+// What ts-reset's filter-boolean does: Boolean as the predicate keeps only the truthy values.
+const filterBoolean = {
+	comment: '`filter(Boolean)` leaves out the falsy types: `false`, `0`, `0n`, `""`, `null` and `undefined`.',
+	signatures: [
+		'(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | 0 | 0n | "" | null | undefined>[]',
+	],
+};
+
 export default {
 	"Date.now": {
 		comment: "Always a valid time value: an integer within ±8.64e15, so a safe one.",
@@ -295,6 +303,15 @@ export default {
 		signatures: ['(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): LanguageTag[]'],
 	},
 
+	"JSON.parse": {
+		comment: "`unknown` rather than `any`: check the parsed value before using it.",
+		// es2026 declares its own overload, whose reviver also gets the source text.
+		signatures: [
+			"(text: string, reviver?: (this: any, key: string, value: any) => any): unknown",
+			"(text: string, reviver?: (this: any, key: string, value: any, context: { source?: string }) => any): unknown",
+		],
+		inPlace: true,
+	},
 	"JSON.stringify": {
 		signatures: [
 			"(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): Json",
@@ -306,6 +323,29 @@ export default {
 	"encodeURI": { signatures: ["(uri: string): EncodedUri"] },
 
 	"Math.sign": integerIfFinite,
+	"Array.isArray": {
+		comment: "Narrows to `unknown[]` rather than `any[]`; a union with an array type still narrows to that type.",
+		signatures: ["(arg: any): arg is unknown[]"],
+	},
+	"MapConstructor#constructor": {
+		comment:
+			"`new Map()` without type arguments or entries is a `Map<unknown, unknown>` rather than a `Map<any, any>`.",
+		signatures: ["(): Map<unknown, unknown>"],
+	},
+	"Promise#then": {
+		comment: "The reason a rejection handler gets is `unknown` rather than `any`, as a `catch` clause's is.",
+		signatures: [
+			"<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>",
+		],
+	},
+	"Promise#catch": {
+		comment: "The reason a rejection handler gets is `unknown` rather than `any`, as a `catch` clause's is.",
+		signatures: [
+			"<TResult = never>(onrejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>",
+		],
+	},
+	"Array#filter": filterBoolean,
+	"ReadonlyArray#filter": filterBoolean,
 	"Array#keys": { signatures: ["(): ArrayIterator<SafeInteger>"] },
 	"Array#entries": { signatures: ["(): ArrayIterator<[SafeInteger, T]>"] },
 	"ReadonlyArray#keys": { signatures: ["(): ArrayIterator<SafeInteger>"] },

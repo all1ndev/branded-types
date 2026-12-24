@@ -727,3 +727,10 @@ expectTypeOf(watchId).toEqualTypeOf<B.GeolocationWatchId>();
 navigator.geolocation.clearWatch(watchId);
 // @ts-expect-error TS2345: takes a GeolocationWatchId
 navigator.geolocation.clearWatch(1);
+
+// `unknown` where upstream says `any`, as @total-typescript/ts-reset does.
+declare const response: Response;
+expectTypeOf(response.json()).toEqualTypeOf<Promise<unknown>>();
+expectTypeOf(localStorage["theme"]).toEqualTypeOf<unknown>();
+expectTypeOf(localStorage.getItem("theme")).toEqualTypeOf<string | null>();
+localStorage["theme"] = "dark";

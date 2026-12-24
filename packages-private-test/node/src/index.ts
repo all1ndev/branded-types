@@ -987,3 +987,9 @@ httpServer.setTimeout(waitFor, (_socket) => {});
 httpServer.setTimeout((_socket) => {});
 // @ts-expect-error TS2769: takes Milliseconds
 httpServer.setTimeout(1000);
+
+// `unknown` where upstream says `any`, as in the DOM lib copy. undici types Response#json() so itself.
+expectTypeOf(localStorage["theme"]).toEqualTypeOf<unknown>();
+expectTypeOf(localStorage.getItem("theme")).toEqualTypeOf<string | null>();
+declare const fetched: Response;
+expectTypeOf(fetched.json()).toEqualTypeOf<Promise<unknown>>();
