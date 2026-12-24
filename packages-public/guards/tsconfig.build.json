@@ -1,0 +1,9 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false
+	},
+	// The guards, without their tests: guards.test.ts runs with node:test, and guards.test-d.ts is only
+	// type-checked.
+	"include": ["src/index.ts", "src/node.ts"]
+}

@@ -38,4 +38,4 @@ jobs:
             # Node runs the guards and their test with their types stripped, so they need no install either.
             - run: node packages-private-test/brands/src/index.ts
             # The guards' cases, AbsolutePath's with Windows' path rules.
-            - run: node --test-reporter=dot packages-private-test/guards/src/index.ts
+            - run: node --test-reporter=dot packages-public/guards/src/guards.test.ts

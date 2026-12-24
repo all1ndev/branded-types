@@ -15,6 +15,6 @@ tsc -p packages-public/builtins
 node packages-private/scripts/src/lib/generate.ts --check "$@" types-node lib
 # The guards, which type-check against the @types/node copy just written.
 rm -rf packages-public/guards/dist
-tsc -p packages-public/guards
+tsc -p packages-public/guards/tsconfig.build.json
 # The shim tests' library, as its author builds it: with the copies just written.
 tsc -p packages-private-test/library
