@@ -86,6 +86,40 @@ declare const messageEvent: ExtendableMessageEvent;
 // a script can construct the event with any origin
 expectTypeOf(messageEvent.origin).not.toExtend<B.Origin>();
 
+// The DOM's writable properties and dictionaries that a worker has too.
+declare const workerFrame: RTCEncodedFrameMetadata;
+expectTypeOf(workerFrame.rtpTimestamp).toEqualTypeOf<B.Uint32 | undefined>();
+declare const workerVideoFrame: RTCEncodedVideoFrameMetadata;
+expectTypeOf(workerVideoFrame.spatialIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const workerConnection: WebTransportConnectionStats;
+expectTypeOf(workerConnection.smoothedRtt).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const workerReceive: WebTransportReceiveStreamStats;
+expectTypeOf(workerReceive.bytesRead).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerSend: WebTransportSendStreamStats;
+expectTypeOf(workerSend.bytesWritten).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerBinding: GPUBufferBinding;
+expectTypeOf(workerBinding.size).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerBindingLayout: GPUBufferBindingLayout;
+expectTypeOf(workerBindingLayout.minBindingSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerCopyLayout: GPUTexelCopyBufferLayout;
+expectTypeOf(workerCopyLayout.bytesPerRow).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerMultisample: GPUMultisampleState;
+expectTypeOf(workerMultisample.count).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const workerPassLayout: GPURenderPassLayout;
+expectTypeOf(workerPassLayout.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const workerComputeWrites: GPUComputePassTimestampWrites;
+expectTypeOf(workerComputeWrites.endOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const workerRenderWrites: GPURenderPassTimestampWrites;
+expectTypeOf(workerRenderWrites.beginningOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const workerByteSource: UnderlyingByteSource;
+expectTypeOf(workerByteSource.autoAllocateChunkSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const workerSubscription: PushSubscriptionJSON;
+expectTypeOf(workerSubscription.expirationTime).toEqualTypeOf<B.EpochMilliseconds | null | undefined>();
+declare const workerReport: Report;
+expectTypeOf(workerReport.url).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+declare const workerRequest: XMLHttpRequest;
+expectTypeOf(workerRequest.timeout).toEqualTypeOf<B.Milliseconds>();
+
 // What a page has and a worker doesn't isn't declared here.
 // @ts-expect-error TS2584: no document in a worker
 document;

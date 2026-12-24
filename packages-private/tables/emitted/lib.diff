@@ -539,19 +539,31 @@
 
 @@ RegExp#exec @@ lib.es5.d.ts
 -exec(string: string): RegExpExecArray | null;
-+exec(string: string): (RegExpExecArray & { index: import("@branded-types/builtins").SafeInteger }) | null;
++exec(string: string): (RegExpExecArray & { index: import("@branded-types/builtins").ZeroBased }) | null;
 
 @@ String#match @@ lib.es5.d.ts
 -match(regexp: string | RegExp): RegExpMatchArray | null;
-+match(regexp: string | RegExp): (RegExpMatchArray & { index?: import("@branded-types/builtins").SafeInteger }) | null;
++match(regexp: string | RegExp): (RegExpMatchArray & { index?: import("@branded-types/builtins").ZeroBased }) | null;
 
 @@ String#matchAll @@ lib.es2020.string.d.ts
 -matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>;
-+matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: import("@branded-types/builtins").SafeInteger }>;
++matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: import("@branded-types/builtins").ZeroBased }>;
 
 @@ RegExp @@ lib.es5.d.ts
 -lastIndex: number
 +lastIndex: import("@branded-types/builtins").ZeroBased
+
+@@ RegExpExecArray @@ lib.es5.d.ts
+-index: number
++index: import("@branded-types/builtins").ZeroBased
+
+@@ Intl.SegmentData @@ lib.es2022.intl.d.ts
+-index: number
++index: import("@branded-types/builtins").ZeroBased
+
+@@ Intl.Locale @@ lib.es2020.intl.d.ts
+-language: string
++language: import("@branded-types/builtins").LanguageTag
 
 @@ ArrayBuffer @@ lib.es5.d.ts
 -byteLength: number
@@ -1195,6 +1207,8 @@
 @@ XMLHttpRequest @@ lib.dom.d.ts
 -responseURL: string
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
 
 @@ StyleSheet @@ lib.dom.d.ts
 -href: string | null
@@ -1261,6 +1275,8 @@
 +duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
 -currentSrc: string
 +currentSrc: import("@branded-types/builtins").AbsoluteUrl | ""
+-currentTime: number
++currentTime: import("@branded-types/builtins").Seconds
 
 @@ NavigatorLanguage @@ lib.dom.d.ts
 -language: string
@@ -1271,6 +1287,8 @@
 @@ AnalyserNode @@ lib.dom.d.ts
 -frequencyBinCount: number
 +frequencyBinCount: import("@branded-types/builtins").SafeInteger
+-fftSize: number
++fftSize: import("@branded-types/builtins").SafeInteger
 
 @@ AudioDestinationNode @@ lib.dom.d.ts
 -maxChannelCount: number
@@ -1333,6 +1351,308 @@
 @@ SpeechSynthesisEvent @@ lib.dom.d.ts
 -charIndex: number
 +charIndex: import("@branded-types/builtins").SafeInteger
+
+@@ EffectTiming @@ lib.dom.d.ts
+-delay: number
++delay: import("@branded-types/builtins").Milliseconds
+-endDelay: number
++endDelay: import("@branded-types/builtins").Milliseconds
+
+@@ OptionalEffectTiming @@ lib.dom.d.ts
+-delay: number
++delay: import("@branded-types/builtins").Milliseconds
+-endDelay: number
++endDelay: import("@branded-types/builtins").Milliseconds
+
+@@ HTMLMarqueeElement @@ lib.dom.d.ts
+-scrollDelay: number
++scrollDelay: import("@branded-types/builtins").Milliseconds
+
+@@ MediaPositionState @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Seconds
+
+@@ MediaSource @@ lib.dom.d.ts
+-duration: number
++duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
+
+@@ PublicKeyCredentialCreationOptionsJSON @@ lib.dom.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+
+@@ PublicKeyCredentialRequestOptionsJSON @@ lib.dom.d.ts
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
+
+@@ AuthenticatorAssertionResponseJSON @@ lib.dom.d.ts
+-clientDataJSON: Base64URLString
++clientDataJSON: import("@branded-types/builtins").Base64Url
+
+@@ AuthenticatorAttestationResponseJSON @@ lib.dom.d.ts
+-clientDataJSON: Base64URLString
++clientDataJSON: import("@branded-types/builtins").Base64Url
+
+@@ RTCStats @@ lib.dom.d.ts
+-timestamp: DOMHighResTimeStamp
++timestamp: import("@branded-types/builtins").EpochMilliseconds
+
+@@ RTCInboundRtpStreamStats @@ lib.dom.d.ts
+-jitterBufferDelay: number
++jitterBufferDelay: import("@branded-types/builtins").Seconds
+-jitterBufferMinimumDelay: number
++jitterBufferMinimumDelay: import("@branded-types/builtins").Seconds
+-jitterBufferTargetDelay: number
++jitterBufferTargetDelay: import("@branded-types/builtins").Seconds
+-totalFreezesDuration: number
++totalFreezesDuration: import("@branded-types/builtins").Seconds
+-totalInterFrameDelay: number
++totalInterFrameDelay: import("@branded-types/builtins").Seconds
+-totalPausesDuration: number
++totalPausesDuration: import("@branded-types/builtins").Seconds
+-totalProcessingDelay: number
++totalProcessingDelay: import("@branded-types/builtins").Seconds
+-totalSamplesDuration: number
++totalSamplesDuration: import("@branded-types/builtins").Seconds
+-totalAssemblyTime: number
++totalAssemblyTime: import("@branded-types/builtins").Seconds
+-totalDecodeTime: number
++totalDecodeTime: import("@branded-types/builtins").Seconds
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+-fecBytesReceived: number
++fecBytesReceived: import("@branded-types/builtins").Bytes
+-headerBytesReceived: number
++headerBytesReceived: import("@branded-types/builtins").Bytes
+-retransmittedBytesReceived: number
++retransmittedBytesReceived: import("@branded-types/builtins").Bytes
+-firCount: number
++firCount: import("@branded-types/builtins").SafeInteger
+-freezeCount: number
++freezeCount: import("@branded-types/builtins").SafeInteger
+-jitterBufferEmittedCount: number
++jitterBufferEmittedCount: import("@branded-types/builtins").SafeInteger
+-nackCount: number
++nackCount: import("@branded-types/builtins").SafeInteger
+-pauseCount: number
++pauseCount: import("@branded-types/builtins").SafeInteger
+-pliCount: number
++pliCount: import("@branded-types/builtins").SafeInteger
+
+@@ RTCOutboundRtpStreamStats @@ lib.dom.d.ts
+-totalPacketSendDelay: number
++totalPacketSendDelay: import("@branded-types/builtins").Seconds
+-totalEncodeTime: number
++totalEncodeTime: import("@branded-types/builtins").Seconds
+-headerBytesSent: number
++headerBytesSent: import("@branded-types/builtins").Bytes
+-retransmittedBytesSent: number
++retransmittedBytesSent: import("@branded-types/builtins").Bytes
+-totalEncodedBytesTarget: number
++totalEncodedBytesTarget: import("@branded-types/builtins").Bytes
+-firCount: number
++firCount: import("@branded-types/builtins").SafeInteger
+-nackCount: number
++nackCount: import("@branded-types/builtins").SafeInteger
+-pliCount: number
++pliCount: import("@branded-types/builtins").SafeInteger
+
+@@ RTCSentRtpStreamStats @@ lib.dom.d.ts
+-bytesSent: number
++bytesSent: import("@branded-types/builtins").Bytes
+
+@@ RTCTransportStats @@ lib.dom.d.ts
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+-bytesSent: number
++bytesSent: import("@branded-types/builtins").Bytes
+
+@@ RTCIceCandidatePairStats @@ lib.dom.d.ts
+-bytesDiscardedOnSend: number
++bytesDiscardedOnSend: import("@branded-types/builtins").Bytes
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+-bytesSent: number
++bytesSent: import("@branded-types/builtins").Bytes
+-currentRoundTripTime: number
++currentRoundTripTime: import("@branded-types/builtins").Seconds
+-totalRoundTripTime: number
++totalRoundTripTime: import("@branded-types/builtins").Seconds
+
+@@ RTCRtpReceiver @@ lib.dom.d.ts
+-jitterBufferTarget: DOMHighResTimeStamp | null
++jitterBufferTarget: import("@branded-types/builtins").Milliseconds | null
+
+@@ RTCRtpContributingSource @@ lib.dom.d.ts
+-rtpTimestamp: number
++rtpTimestamp: import("@branded-types/builtins").Uint32
+
+@@ RTCEncodedFrameMetadata @@ lib.dom.d.ts
+-rtpTimestamp: number
++rtpTimestamp: import("@branded-types/builtins").Uint32
+
+@@ RTCEncodedVideoFrameMetadata @@ lib.dom.d.ts
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+-spatialIndex: number
++spatialIndex: import("@branded-types/builtins").ZeroBased
+-temporalIndex: number
++temporalIndex: import("@branded-types/builtins").ZeroBased
+
+@@ RTCRtpHeaderExtensionCapability @@ lib.dom.d.ts
+-uri: string
++uri: import("@branded-types/builtins").AbsoluteUrl
+
+@@ VideoFrameCallbackMetadata @@ lib.dom.d.ts
+-captureTime: DOMHighResTimeStamp
++captureTime: import("@branded-types/builtins").PerformanceTimestamp
+-expectedDisplayTime: DOMHighResTimeStamp
++expectedDisplayTime: import("@branded-types/builtins").PerformanceTimestamp
+-presentationTime: DOMHighResTimeStamp
++presentationTime: import("@branded-types/builtins").PerformanceTimestamp
+-receiveTime: DOMHighResTimeStamp
++receiveTime: import("@branded-types/builtins").PerformanceTimestamp
+-mediaTime: number
++mediaTime: import("@branded-types/builtins").Seconds
+-processingDuration: number
++processingDuration: import("@branded-types/builtins").Seconds
+-rtpTimestamp: number
++rtpTimestamp: import("@branded-types/builtins").Uint32
+
+@@ WebTransportConnectionStats @@ lib.dom.d.ts
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+-minRtt: DOMHighResTimeStamp
++minRtt: import("@branded-types/builtins").Milliseconds
+-rttVariation: DOMHighResTimeStamp
++rttVariation: import("@branded-types/builtins").Milliseconds
+-smoothedRtt: DOMHighResTimeStamp
++smoothedRtt: import("@branded-types/builtins").Milliseconds
+
+@@ WebTransportReceiveStreamStats @@ lib.dom.d.ts
+-bytesRead: number
++bytesRead: import("@branded-types/builtins").Bytes
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+
+@@ WebTransportSendStreamStats @@ lib.dom.d.ts
+-bytesAcknowledged: number
++bytesAcknowledged: import("@branded-types/builtins").Bytes
+-bytesSent: number
++bytesSent: import("@branded-types/builtins").Bytes
+-bytesWritten: number
++bytesWritten: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferBinding @@ lib.dom.d.ts
+-size: GPUSize64
++size: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferBindingLayout @@ lib.dom.d.ts
+-minBindingSize: GPUSize64
++minBindingSize: import("@branded-types/builtins").Bytes
+
+@@ GPUTexelCopyBufferLayout @@ lib.dom.d.ts
+-bytesPerRow: GPUSize32
++bytesPerRow: import("@branded-types/builtins").Bytes
+
+@@ GPUMultisampleState @@ lib.dom.d.ts
+-count: GPUSize32
++count: import("@branded-types/builtins").SafeInteger
+
+@@ GPURenderPassLayout @@ lib.dom.d.ts
+-sampleCount: GPUSize32
++sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUComputePassTimestampWrites @@ lib.dom.d.ts
+-beginningOfPassWriteIndex: GPUSize32
++beginningOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+-endOfPassWriteIndex: GPUSize32
++endOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+
+@@ GPURenderPassTimestampWrites @@ lib.dom.d.ts
+-beginningOfPassWriteIndex: GPUSize32
++beginningOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+-endOfPassWriteIndex: GPUSize32
++endOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+
+@@ UnderlyingByteSource @@ lib.dom.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ UnderlyingSource @@ lib.dom.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ PaymentCurrencyAmount @@ lib.dom.d.ts
+-currency: string
++currency: import("@branded-types/builtins").CurrencyCode
+
+@@ PushSubscriptionJSON @@ lib.dom.d.ts
+-expirationTime: EpochTimeStamp | null
++expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ Report @@ lib.dom.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl
+
+@@ AudioNode @@ lib.dom.d.ts
+-channelCount: number
++channelCount: import("@branded-types/builtins").SafeInteger
+
+@@ AudioBufferSourceNode @@ lib.dom.d.ts
+-loopStart: number
++loopStart: import("@branded-types/builtins").Seconds
+-loopEnd: number
++loopEnd: import("@branded-types/builtins").Seconds
+
+@@ AudioTimestamp @@ lib.dom.d.ts
+-contextTime: number
++contextTime: import("@branded-types/builtins").Seconds
+-performanceTime: DOMHighResTimeStamp
++performanceTime: import("@branded-types/builtins").PerformanceTimestamp
+
+@@ MediaSessionActionDetails @@ lib.dom.d.ts
+-seekTime: number
++seekTime: import("@branded-types/builtins").Seconds
+
+@@ SourceBuffer @@ lib.dom.d.ts
+-appendWindowStart: number
++appendWindowStart: import("@branded-types/builtins").Seconds
+-appendWindowEnd: number
++appendWindowEnd: import("@branded-types/builtins").Seconds
+
+@@ TextTrackCue @@ lib.dom.d.ts
+-startTime: number
++startTime: import("@branded-types/builtins").Seconds
+-endTime: number
++endTime: import("@branded-types/builtins").Seconds
+
+@@ HTMLOListElement @@ lib.dom.d.ts
+-start: number
++start: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLInputElement @@ lib.dom.d.ts
+-selectionStart: number | null
++selectionStart: import("@branded-types/builtins").ZeroBased | null
+-selectionEnd: number | null
++selectionEnd: import("@branded-types/builtins").ZeroBased | null
+
+@@ HTMLTextAreaElement @@ lib.dom.d.ts
+-selectionStart: number
++selectionStart: import("@branded-types/builtins").ZeroBased
+-selectionEnd: number
++selectionEnd: import("@branded-types/builtins").ZeroBased
+
+@@ HTMLSelectElement @@ lib.dom.d.ts
+-selectedIndex: number
++selectedIndex: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLOptionsCollection @@ lib.dom.d.ts
+-selectedIndex: number
++selectedIndex: import("@branded-types/builtins").SafeInteger
+
+@@ HTMLOrSVGOrMathMLElement @@ lib.dom.d.ts
+-tabIndex: number
++tabIndex: import("@branded-types/builtins").SafeInteger
 
 @@ URL#toString @@ lib.dom.d.ts
 -toString(): string;
@@ -1595,6 +1915,8 @@
 @@ XMLHttpRequest @@ lib.webworker.d.ts
 -responseURL: string
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
+-timeout: number
++timeout: import("@branded-types/builtins").Milliseconds
 
 @@ URL @@ lib.webworker.d.ts
 -origin: string
@@ -1638,6 +1960,90 @@
 +mipLevelCount: import("@branded-types/builtins").SafeInteger
 -sampleCount: GPUSize32Out
 +sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ RTCEncodedFrameMetadata @@ lib.webworker.d.ts
+-rtpTimestamp: number
++rtpTimestamp: import("@branded-types/builtins").Uint32
+
+@@ RTCEncodedVideoFrameMetadata @@ lib.webworker.d.ts
+-timestamp: number
++timestamp: import("@branded-types/builtins").Microseconds
+-spatialIndex: number
++spatialIndex: import("@branded-types/builtins").ZeroBased
+-temporalIndex: number
++temporalIndex: import("@branded-types/builtins").ZeroBased
+
+@@ WebTransportConnectionStats @@ lib.webworker.d.ts
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+-minRtt: DOMHighResTimeStamp
++minRtt: import("@branded-types/builtins").Milliseconds
+-rttVariation: DOMHighResTimeStamp
++rttVariation: import("@branded-types/builtins").Milliseconds
+-smoothedRtt: DOMHighResTimeStamp
++smoothedRtt: import("@branded-types/builtins").Milliseconds
+
+@@ WebTransportReceiveStreamStats @@ lib.webworker.d.ts
+-bytesRead: number
++bytesRead: import("@branded-types/builtins").Bytes
+-bytesReceived: number
++bytesReceived: import("@branded-types/builtins").Bytes
+
+@@ WebTransportSendStreamStats @@ lib.webworker.d.ts
+-bytesAcknowledged: number
++bytesAcknowledged: import("@branded-types/builtins").Bytes
+-bytesSent: number
++bytesSent: import("@branded-types/builtins").Bytes
+-bytesWritten: number
++bytesWritten: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferBinding @@ lib.webworker.d.ts
+-size: GPUSize64
++size: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferBindingLayout @@ lib.webworker.d.ts
+-minBindingSize: GPUSize64
++minBindingSize: import("@branded-types/builtins").Bytes
+
+@@ GPUTexelCopyBufferLayout @@ lib.webworker.d.ts
+-bytesPerRow: GPUSize32
++bytesPerRow: import("@branded-types/builtins").Bytes
+
+@@ GPUMultisampleState @@ lib.webworker.d.ts
+-count: GPUSize32
++count: import("@branded-types/builtins").SafeInteger
+
+@@ GPURenderPassLayout @@ lib.webworker.d.ts
+-sampleCount: GPUSize32
++sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUComputePassTimestampWrites @@ lib.webworker.d.ts
+-beginningOfPassWriteIndex: GPUSize32
++beginningOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+-endOfPassWriteIndex: GPUSize32
++endOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+
+@@ GPURenderPassTimestampWrites @@ lib.webworker.d.ts
+-beginningOfPassWriteIndex: GPUSize32
++beginningOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+-endOfPassWriteIndex: GPUSize32
++endOfPassWriteIndex: import("@branded-types/builtins").ZeroBased
+
+@@ UnderlyingByteSource @@ lib.webworker.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ UnderlyingSource @@ lib.webworker.d.ts
+-autoAllocateChunkSize: number
++autoAllocateChunkSize: import("@branded-types/builtins").Bytes
+
+@@ PushSubscriptionJSON @@ lib.webworker.d.ts
+-expirationTime: EpochTimeStamp | null
++expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
+
+@@ Report @@ lib.webworker.d.ts
+-url: string
++url: import("@branded-types/builtins").AbsoluteUrl
 
 @@ URL#toString @@ lib.webworker.d.ts
 -toString(): string;

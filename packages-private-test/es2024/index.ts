@@ -245,9 +245,9 @@ expectTypeOf(Math.sign(1 as B.Finite)).toEqualTypeOf<B.Integer>();
 expectTypeOf(Math.sign(0)).not.toExtend<B.Integer>();
 for (const index of ["a"].keys()) expectTypeOf(index).toEqualTypeOf<B.SafeInteger>();
 for (const [index] of (["a"] as readonly string[]).entries()) expectTypeOf(index).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(/a/.exec(raw)?.index).toEqualTypeOf<B.SafeInteger | undefined>();
-expectTypeOf(raw.match(/a/)?.index).toEqualTypeOf<B.SafeInteger | undefined>();
-for (const match of raw.matchAll(/a/g)) expectTypeOf(match.index).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(/a/.exec(raw)?.index).toEqualTypeOf<B.ZeroBased | undefined>();
+expectTypeOf(raw.match(/a/)?.index).toEqualTypeOf<B.ZeroBased | undefined>();
+for (const match of raw.matchAll(/a/g)) expectTypeOf(match.index).toEqualTypeOf<B.ZeroBased>();
 declare const matcher: { [Symbol.match](string: string): RegExpMatchArray | null };
 // a custom matcher can return anything
 expectTypeOf(raw.match(matcher)?.index).not.toExtend<B.SafeInteger | undefined>();
@@ -257,6 +257,10 @@ expectTypeOf(sticky.lastIndex).toEqualTypeOf<B.ZeroBased>();
 sticky.lastIndex = sticky.lastIndex;
 // @ts-expect-error TS2322: assigning a writable branded property takes the brand
 sticky.lastIndex = -1;
+declare const execArray: RegExpExecArray;
+expectTypeOf(execArray.index).toEqualTypeOf<B.ZeroBased>();
+for (const segment of new Intl.Segmenter().segment(raw)) expectTypeOf(segment.index).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(new Intl.Locale(raw).language).toEqualTypeOf<B.LanguageTag>();
 expectTypeOf(new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new SharedArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new Uint8Array(8).byteLength).toEqualTypeOf<B.Bytes>();
