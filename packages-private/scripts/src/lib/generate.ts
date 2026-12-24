@@ -30,7 +30,7 @@ import type { Declaration } from "./ast.ts";
 import { DocsError, generateDocs } from "./docs.ts";
 import { generateShim, namedBrands, readBrandTypes, returnedList, ShimError, shimFile } from "./shim.ts";
 import { loadTable as loadTableFrom, tablePath } from "./tables.ts";
-import { copyVersion } from "./versions.ts";
+import { copyRelease } from "./versions.ts";
 
 // A package.json, as far as the generator reads one.
 type Manifest = Record<string, unknown>;
@@ -1469,6 +1469,12 @@ const libPackages = (
 	files.set(`${target.bundle.folder}/package.json`, withVersion(bundle(release), release, contentHash));
 	// After every package has its version, since each README's install snippet names them all.
 	for (const lib of libs.keys()) files.set(`${target.folderPrefix}${lib}/README.md`, generatedReadme(target.readme));
+	// release-please writes the family's changelog in the bundle's folder, the only one it releases;
+	// each lib package publishes a copy of it.
+	const changelog = path.join(root, target.out, target.bundle.folder, "CHANGELOG.md");
+	if (fs.existsSync(changelog))
+		for (const lib of libs.keys())
+			files.set(`${target.folderPrefix}${lib}/CHANGELOG.md`, fs.readFileSync(changelog, "utf8"));
 	files.set(`${target.bundle.folder}/README.md`, generatedReadme(target.bundle.readme));
 	return files;
 };
@@ -1505,23 +1511,17 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 	return manifest;
 };
 
-// Each package.json keeps the hash of what its version publishes (see packages-private/scripts/src/lib/versions.ts); for the
-// lib packages, the bundle's does. The README stays out of the hash, since its install snippet names
-// every copy's version. Without main (a shallow CI checkout), the committed package.json is the
-// reference: CI only verifies it, or regenerates on main.
-const onMain = (file: string) => {
-	try {
-		const text = execFileSync("git", ["show", `origin/main:${path.relative(root, file)}`], {
-			cwd: root,
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "ignore"],
-		});
-		return JSON.parse(text);
-	} catch {}
-};
+// Each package.json keeps the hash of what it publishes (see packages-private/scripts/src/lib/versions.ts); for the lib
+// packages, the bundle's does. A change to what a copy publishes changes its package.json, so the
+// commit touches the copy's folder and release-please releases it. The README and CHANGELOG.md stay
+// out of the hash: the README's install snippet names every copy's version, and release-please writes
+// the changelog with each release.
+const unhashed = new Set(["README.md", "CHANGELOG.md"]);
 const hashOf = (manifest: Manifest, published: Map<string, string>) => {
 	const hash = crypto.createHash("sha256").update(JSON.stringify(manifest));
-	for (const [file, text] of [...published].filter(([f]) => f !== "README.md").sort(([a], [b]) => (a < b ? -1 : 1)))
+	for (const [file, text] of [...published]
+		.filter(([f]) => !unhashed.has(path.basename(f)))
+		.sort(([a], [b]) => (a < b ? -1 : 1)))
 		hash.update(`\0${file}\0${text}`);
 	return hash.digest("hex");
 };
@@ -1533,30 +1533,51 @@ const withVersion = (manifest: Manifest, version: string, contentHash: string) =
 	const { name, ...rest } = manifest;
 	return `${JSON.stringify({ name, version, ...rest, contentHash }, null, "\t")}\n`;
 };
+// The `release-as` each copy's folder needs in release-please-config.json, which syncReleaseConfig
+// writes: set when upstream moved to a new minor, absent otherwise.
+const releaseAs = new Map<string, string | undefined>();
 const versioned = (folder: string, manifest: Manifest, upstream: string, published: Map<string, string>) => {
 	const contentHash = hashOf(manifest, published);
-	const version = copyVersion({
-		upstream,
-		contentHash,
-		committed: committedManifest(folder) ?? {},
-		main: () => onMain(path.join(root, folder, "package.json")),
-	});
-	return withVersion(manifest, version, contentHash);
+	const release = copyRelease({ upstream, committed: committedManifest(folder)?.version });
+	releaseAs.set(folder, release.releaseAs);
+	return withVersion(manifest, release.version, contentHash);
 };
 // One version for packages that release together: a change to any of them moves them all, so each
-// version of the bundle installs lib packages of that same version. Only one of them is committed, in
-// the folder `reference`, with the version and contentHash of them all.
+// version of the bundle installs lib packages of that same version. Only the bundle, in the folder
+// `reference`, is a release-please package; the generator gives its version to the rest.
 const familyVersion = (family: FamilyMember[], upstream: string, reference: string) => {
 	const hash = crypto.createHash("sha256");
 	for (const { folder, manifest, published } of family) hash.update(`\0${folder}\0${hashOf(manifest, published)}`);
 	const contentHash = hash.digest("hex");
-	const version = copyVersion({
-		upstream,
-		contentHash,
-		committed: committedManifest(reference) ?? {},
-		main: () => onMain(path.join(root, reference, "package.json")),
-	});
-	return { version, contentHash };
+	const release = copyRelease({ upstream, committed: committedManifest(reference)?.version });
+	releaseAs.set(reference, release.releaseAs);
+	return { version: release.version, contentHash };
+};
+
+// Writes each copy's `release-as` into release-please-config.json, or takes it out, so a new upstream
+// minor starts the copy's next release at `<major>.<minor>.0`. In the release PR, which moves the
+// version there, regenerating takes it out again. --verify fails on a stale one.
+const releaseConfigFile = path.join(root, "release-please-config.json");
+const syncReleaseConfig = () => {
+	const text = fs.readFileSync(releaseConfigFile, "utf8");
+	const config = JSON.parse(text);
+	for (const [folder, version] of releaseAs) {
+		const entry = config.packages[folder];
+		if (!entry) {
+			console.error(`release-please-config.json has no package ${folder}`);
+			return false;
+		}
+		if (version) entry["release-as"] = version;
+		else delete entry["release-as"];
+	}
+	const next = `${JSON.stringify(config, null, "\t")}\n`;
+	if (next === text) return true;
+	if (verifying) {
+		console.error("release-please-config.json is out of date: run pnpm generate");
+		return false;
+	}
+	fs.writeFileSync(releaseConfigFile, next);
+	return true;
 };
 
 // The versions of the brands package a copy accepts: a caret range. In 0.x a minor can rename or
@@ -1628,9 +1649,8 @@ const syncDocs = async () => {
 };
 
 // The shim's types and the augment entry, which packages-private/scripts/src/lib/shim.ts writes from the brand types, and the
-// shim's package.json: its version's major and minor are the brands package's, whose brands it lists,
-// and its patch counts its releases in that minor. Each run rewrites them, and --verify fails on a
-// stale one.
+// shim's package.json, whose version release-please keeps at the brands package's. Each run rewrites
+// them, and --verify fails on a stale one.
 // The package's folder, which keeps its types in src/.
 const shimFolder = path.dirname(path.dirname(shimFile));
 const shimTypes = path.relative(shimFolder, shimFile);
@@ -1656,13 +1676,19 @@ const syncShim = async () => {
 		type: "module",
 		types: `./${shimTypes}`,
 		exports: { ".": { types: `./${shimTypes}` } },
-		files: committed.files ?? [shimTypes],
+		files: committed.files ?? [shimTypes, "CHANGELOG.md"],
 		// No TypeScript peer: a library's users install it with their own TypeScript, of any version
 		// that reads conditional types, and a peer they don't meet would fail their install.
 		publishConfig: { access: "public" },
 	};
 	const published = new Map([[shimTypes, output.get(shimFile) ?? ""]]);
-	output.set(path.join(shimFolder, "package.json"), versioned(shimFolder, manifest, pkg.version, published));
+	// release-please releases the shim with the brands package, at the same version (a linked-versions
+	// group in release-please-config.json), so its version is the committed one.
+	const contentHash = hashOf(manifest, published);
+	output.set(
+		path.join(shimFolder, "package.json"),
+		withVersion(manifest, committed.version ?? pkg.version, contentHash),
+	);
 	let ok = true;
 	for (const [file, text] of output) {
 		const current = fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), "utf8") : "";
@@ -1716,9 +1742,10 @@ const isCommitted = (target: Target, file: string) =>
 		? path.dirname(file) === target.bundle.folder || path.basename(file) === "package.json"
 		: ["package.json", "README.md"].includes(file);
 // What a copy generates in its folder: all of packages-public-generated/node but the node_modules pnpm links its
-// dependencies into, or every packages-public-generated/lib-* folder. Their hand-written files are in templates/.
+// dependencies into and the CHANGELOG.md release-please writes, or every packages-public-generated/lib-* folder.
+// Their hand-written files are in templates/.
 const isGenerated = (target: Target, name: string) =>
-	target.name === "lib" ? name.startsWith(target.folderPrefix) : name !== "node_modules";
+	target.name === "lib" ? name.startsWith(target.folderPrefix) : !["node_modules", "CHANGELOG.md"].includes(name);
 
 // The helpers' module, as text that lands in `folder` (relative to the copy's root) imports it.
 const helpersPlaceholder = "\0helpers";
@@ -2134,6 +2161,8 @@ async function main() {
 	if (!syncReadmes()) ok = false;
 	if (!(await syncDocs())) ok = false;
 	if (!(await syncShim())) ok = false;
+	// After the copies, which say which need a release-as.
+	if (!syncReleaseConfig()) ok = false;
 	for (const [target, result] of results) {
 		// Against upstream, so it needs no copy written, and --verify runs it too.
 		if (flags.check && !checkSignatures(target, result)) ok = false;

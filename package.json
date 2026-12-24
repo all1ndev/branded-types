@@ -13,13 +13,17 @@
 		"test": "branded-types-build --frozen && branded-types-test",
 		"check": "pnpm test && pnpm format:check",
 		"format": "prettier --write --ignore-unknown .",
-		"format:check": "prettier --check --ignore-unknown ."
+		"format:check": "prettier --check --ignore-unknown .",
+		"prepare": "husky"
 	},
 	"prettier": "@branded-types/prettier-config",
 	"devDependencies": {
 		"@branded-types/builtins": "workspace:*",
 		"@branded-types/prettier-config": "workspace:*",
 		"@branded-types/scripts": "workspace:*",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
+		"husky": "^9.1.7",
 		"prettier": "catalog:",
 		"typescript": "catalog:"
 	}

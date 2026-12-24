@@ -3,3 +3,5 @@ pnpm-lock.yaml
 /packages-public-generated/node/
 /packages-public-generated/lib-*/
 /packages-public-generated/lib/
+# Rewritten by packages-private/scripts/src/lib/generate.ts, which sets each copy's release-as.
+/release-please-config.json

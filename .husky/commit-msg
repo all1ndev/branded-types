@@ -1,0 +1,2 @@
+# Checks the message against commitlint.config.ts: release-please reads the types and scopes on main.
+pnpm exec commitlint --edit "$1"

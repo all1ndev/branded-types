@@ -1,27 +1,90 @@
 name: release
 
-# Publishes every package whose version isn't on npm yet, then creates its GitHub release. A release
-# changes a version in a committed package.json: a bumped @branded-types/builtins, or regenerated copies.
+# release-please (release-please-config.json) keeps a release PR open with each package's next version
+# and CHANGELOG.md, from the Conventional Commits merged since its last release. Merging that PR tags
+# each package (`builtins@0.9.7`, `node@26.6.31`), creates its GitHub release with the same notes, and
+# publishes every package whose version isn't on npm yet.
 on:
     push:
         branches: [main]
-        paths: ["packages-public/*/package.json", "packages-public-generated/*/package.json"]
     workflow_dispatch:
 
-# One run publishes at a time; a second one waits instead of cancelling a run midway.
+# One run at a time; a second one waits instead of cancelling a run midway.
 concurrency:
     group: release
     cancel-in-progress: false
 
 jobs:
-    publish:
-        # A run started from the Actions tab can name any branch, and npm trusts this workflow file
-        # whichever one it runs on: only main publishes.
+    release-please:
+        # A run started from the Actions tab can name any branch: only main releases.
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         permissions:
-            # To create the GitHub releases.
             contents: write
+            pull-requests: write
+            issues: write
+        outputs:
+            releases_created: ${{ steps.release.outputs.releases_created }}
+            pr: ${{ steps.release.outputs.pr }}
+        steps:
+            - id: release
+              uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+              with:
+                  config-file: release-please-config.json
+                  manifest-file: .release-please-manifest.json
+
+    # release-please only edits versions and changelogs. The generator derives the rest from them: the
+    # lib packages' versions from the bundle's, the copies' peer on @branded-types/builtins, the
+    # contentHashes, the lockfile, and the release-as it no longer needs. Each run of release-please
+    # rewrites its branch, and this commits on top again.
+    regenerate:
+        needs: release-please
+        if: needs.release-please.outputs.pr != ''
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            # To start the tests on the PR's branch (see below).
+            actions: write
+        env:
+            BRANCH: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+            # The bot's commit needs no commit-msg hook.
+            HUSKY: "0"
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.BRANCH }}
+            # The version in package.json's packageManager field.
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+            # Not frozen: the @types/node copy's version, which release-please moved, is in the lockfile.
+            - run: pnpm install --no-frozen-lockfile
+            - run: pnpm generate
+            # release-please's changelogs and JSON in the repo's formatting.
+            - run: pnpm format
+            - run: |
+                  git add --all
+                  if git diff --cached --quiet; then
+                      exit 0
+                  fi
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit --quiet --message "chore(release): regenerate the copies for the release"
+                  git push --quiet origin "HEAD:$BRANCH"
+            # A PR or push made with GITHUB_TOKEN doesn't start other workflows, but a dispatch does, and
+            # its checks show on the PR's commit.
+            - run: gh workflow run test.yml --ref "$BRANCH"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+    publish:
+        needs: release-please
+        # A rerun from the Actions tab publishes what an earlier run failed to.
+        if: needs.release-please.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
             # npm trusted publishing: pnpm publish trades the job's OIDC token for a publish token, so
             # no NPM_TOKEN secret, and publish.sh asks for provenance.
             id-token: write
@@ -34,9 +97,7 @@ jobs:
               with:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
-            # Builds the copies, which publish needs, and checks them.
+            # Builds the copies, which publish needs, with each lib package's copy of the bundle's
+            # CHANGELOG.md, and checks them.
             - run: pnpm test
             - run: pnpm exec branded-types-publish
-            - run: pnpm exec branded-types-release-notes
-              env:
-                  GH_TOKEN: ${{ github.token }}

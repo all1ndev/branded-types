@@ -8,7 +8,6 @@
 		"branded-types-candidates": "./src/bin/candidates.ts",
 		"branded-types-generate": "./src/bin/generate.ts",
 		"branded-types-publish": "./src/bin/publish.sh",
-		"branded-types-release-notes": "./src/bin/release-notes.sh",
 		"branded-types-test": "./src/bin/test.sh"
 	},
 	"devDependencies": {

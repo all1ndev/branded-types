@@ -312,11 +312,11 @@ function readPost(file: AbsolutePath) {}
 
 Stricter types are the point of these packages, so code that relied on a plain type may need an annotation after an upgrade (see [Caveats](#%EF%B8%8F-caveats)). What each release can change:
 
-| Package                                                | Scheme                                                                                       | A patch                                                     | A minor                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
-| **`@branded-types/builtins`**                          | [`0.x` semver](https://semver.org/#spec-item-4): its API isn't stable yet                    | adds brand types and fixes, renames or removes none         | can rename or remove brand types             |
-| **The copies** (`@branded-types/node`, `lib`, `lib-*`) | DefinitelyTyped's: major and minor are upstream's, the patch counts the copy's releases      | can brand more APIs, which can make code that compiled fail | follows upstream                             |
-| **`@branded-types/shim`**                              | major and minor are `@branded-types/builtins`'s, the patch counts its releases in that minor | adds the types of new brands                                | follows a builtins minor, and can rename too |
+| Package                                                | Scheme                                                                                  | A patch                                                     | A minor                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| **`@branded-types/builtins`**                          | [`0.x` semver](https://semver.org/#spec-item-4): its API isn't stable yet               | adds brand types and fixes, renames or removes none         | can rename or remove brand types             |
+| **The copies** (`@branded-types/node`, `lib`, `lib-*`) | DefinitelyTyped's: major and minor are upstream's, the patch counts the copy's releases | can brand more APIs, which can make code that compiled fail | follows upstream                             |
+| **`@branded-types/shim`**                              | `@branded-types/builtins`'s version: the two release together                           | adds the types of new brands                                | follows a builtins minor, and can rename too |
 
 - **`@branded-types/builtins`**: npm's default range, `^0.9.4`, takes only `0.9.x`, so it keeps out a release that can rename a brand. From 1.0, renaming or removing a brand type will take a major release.
 - **The copies**: a patch comes with a new upstream release or a brand change. npm's `^` and `~` ranges both take a patch. Each copy peers on the `@branded-types/builtins` minor it was built against (`^0.9.4`), so it doesn't install with a minor that renamed a brand it names.
@@ -326,7 +326,7 @@ So:
 
 1. **Commit your lockfile.** A copy's release then arrives only when you update, not on a fresh install.
 2. **Pin exact versions** (`npm i -D -E`) if you want every upgrade to be one you make on purpose, or depend on `~0.9.4` for `@branded-types/builtins`, which takes only its patches.
-3. **Read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading.** Each package has its own GitHub releases, listing the pull requests in it, with renamed or removed brands under "Breaking changes" and their migration in the pull request.
+3. **Read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading.** Each package has its own GitHub releases, and the same notes in the `CHANGELOG.md` it publishes, with renamed or removed brands under "⚠ BREAKING CHANGES" with what to write instead.
 
 ## 📖 Further reading
 

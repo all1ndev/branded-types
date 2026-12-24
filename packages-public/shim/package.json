@@ -26,10 +26,11 @@
 		}
 	},
 	"files": [
-		"src/index.d.ts"
+		"src/index.d.ts",
+		"CHANGELOG.md"
 	],
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "f069086f74baef52c7658f509fe339c9cb69af6dbe423a05075069fb8e362a09"
+	"contentHash": "9cdca6adf564f5ffbcb2512414a58bbfa970905cd64b03db0792129338a8fc71"
 }
