@@ -14,7 +14,7 @@ Mix them up, and it's a compile error — with zero runtime code.
 [![runtime](https://img.shields.io/badge/runtime-0%20bytes-2ea44f?style=flat-square)](#-how-it-works)
 [![license](https://img.shields.io/npm/l/@branded-types/builtins?style=flat-square&color=blue)](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/LICENSE)
 
-[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Brands](#%EF%B8%8F-brands) · [Passing values in](#-passing-values-in) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
+[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Brands](#%EF%B8%8F-brands) · [Passing values in](#-passing-values-in) · [`unknown` for `any`](#%EF%B8%8F-unknown-instead-of-any) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
 
 </div>
 
@@ -57,7 +57,7 @@ Types only. Brands are erased at compile time, and nothing ships to your bundle.
 <td width="33%" valign="top">
 
 **🛡️ Never less typed**<br>
-Whatever the originals accept, the copies accept, with a result at least as exact. The build checks every branded API.
+The copies never diverge from the originals: a type only gets stricter. The build checks every branded API.
 
 </td>
 </tr>
@@ -230,6 +230,22 @@ There are three ways to get a branded value:
 
 Arithmetic drops brands, so wrap a computed value in its guard: `Milliseconds(deadline - Date.now())`. Each API's parameters are in [API.md](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md).
 
+## 🛡️ `unknown` instead of `any`
+
+The copies also give `unknown` where TypeScript's own lib files give `any`, as [`@total-typescript/ts-reset`](https://github.com/total-typescript/ts-reset) does, so a value from outside is checked before it's used:
+
+| API                                       | Upstream gives            | The copies give                                |
+| ----------------------------------------- | ------------------------- | ---------------------------------------------- |
+| `JSON.parse(text)`                        | `any`                     | `unknown`                                      |
+| `response.json()`                         | `Promise<any>`            | `Promise<unknown>`                             |
+| `Array.isArray(value)`                    | `value is any[]`          | `value is unknown[]`                           |
+| `new Map()`                               | `Map<any, any>`           | `Map<unknown, unknown>`                        |
+| `promise.catch((reason) => …)`, `.then()` | `reason: any`             | `reason: unknown`                              |
+| `localStorage["key"]`                     | `any`                     | `unknown` (`getItem()` gives `string \| null`) |
+| `[1, undefined].filter(Boolean)`          | `(number \| undefined)[]` | `number[]`                                     |
+
+A handler that names the reason's type, `.catch((error: Error) => …)`, still compiles, and so does `new Map<string, number>()`. Check a parsed value with a guard or a schema library before reading it. ts-reset can still be loaded beside the copies; its `includes`, `indexOf` and `has` rules, which widen what a call takes, are left to it. The `@types/node` copy gives the same `localStorage`, and undici already types Node's `response.json()` as `Promise<unknown>`.
+
 ## 🔧 How it works
 
 The brands are written into copies of the declarations TypeScript already loads: its lib files for the ES and DOM brands, and `@types/node` for the Node ones.
@@ -243,7 +259,7 @@ The brands are written into copies of the declarations TypeScript already loads:
 
 - **Branded overloads go first.** A branded overload goes before the originals, so calls try it first (see [Caveats](#%EF%B8%8F-caveats) for one exception), and replaces the original with the same parameters.
 - **Every other original signature stays**, so plain arguments still type-check.
-- **Never less typed.** The copies never type a call less than the originals do: whatever the originals accept, the copies accept, with a result at least as exact, and the build checks that for every branded API.
+- **Never less typed.** The copies don't diverge from the originals: a type can only get stricter. A parameter can take a brand where the original takes a plain value, and a result can be a brand of the original's type or `unknown` for its `any`, but no call the originals refuse compiles, and no result falls outside the original's. The build checks that for every branded API.
 - **Properties too.** In the `@types/node` copy, properties such as `fs.Stats#size` and `import.meta.dirname` are branded.
 - **Erased at compile time.** No runtime code, ever.
 

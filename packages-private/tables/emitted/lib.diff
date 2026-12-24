@@ -592,6 +592,14 @@
 -supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[];
 +supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): import("@branded-types/builtins").LanguageTag[];
 
+@@ JSON.parse @@ lib.es5.d.ts
+-parse(text: string, reviver?: (this: any, key: string, value: any) => any): any;
++parse(text: string, reviver?: (this: any, key: string, value: any) => any): unknown;
+
+@@ JSON.parse @@ lib.es2026.json.d.ts
+-parse(text: string, reviver?: (this: any, key: string, value: any, context: { source?: string; }) => any): any;
++parse(text: string, reviver?: (this: any, key: string, value: any, context: { source?: string }) => any): unknown;
+
 @@ JSON.stringify @@ lib.es5.d.ts
 -stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): string;
 +stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): import("@branded-types/builtins").Json;
@@ -608,6 +616,29 @@
 
 @@ Math.sign @@ lib.es2015.core.d.ts
 +sign<B0 extends import("@branded-types/builtins").Finite>(x: B0 & (0 extends 1 & B0 ? never : unknown)): import("@branded-types/builtins").Integer;
+
+@@ Array.isArray @@ lib.es5.d.ts
+-isArray(arg: any): arg is any[];
++isArray(arg: any): arg is unknown[];
+
+@@ MapConstructor#constructor @@ lib.es2015.collection.d.ts
+-new (): Map<any, any>;
++new (): Map<unknown, unknown>;
+
+@@ MapConstructor#constructor @@ lib.es2015.iterable.d.ts
+-new (): Map<any, any>;
+
+@@ Promise#then @@ lib.es5.d.ts
++then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>;
+
+@@ Promise#catch @@ lib.es5.d.ts
++catch<TResult = never>(onrejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>;
+
+@@ Array#filter @@ lib.es5.d.ts
++filter(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | 0 | 0n | "" | null | undefined>[];
+
+@@ ReadonlyArray#filter @@ lib.es5.d.ts
++filter(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | 0 | 0n | "" | null | undefined>[];
 
 @@ Array#keys @@ lib.es2015.iterable.d.ts
 -keys(): ArrayIterator<number>;
@@ -1075,6 +1106,10 @@
 @@ Body#text @@ lib.dom.d.ts
 -text(): Promise<string>;
 +text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Body#json @@ lib.dom.d.ts
+-json(): Promise<any>;
++json(): Promise<unknown>;
 
 @@ Location#toString @@ lib.dom.d.ts
 -toString(): string;
@@ -2052,6 +2087,10 @@
 -declare function atob(data: string): string;
 +declare function atob(data: string): import("@branded-types/builtins").WellFormedString;
 
+@@ Storage @@ lib.dom.d.ts
+-[string]: any
++[string]: unknown
+
 @@ RawJSON @@ lib.es2026.json.d.ts
 +RawJSON { readonly rawJSON: import("@branded-types/builtins").Json;
 
@@ -2175,6 +2214,10 @@
 @@ Body#text @@ lib.webworker.d.ts
 -text(): Promise<string>;
 +text(): Promise<import("@branded-types/builtins").WellFormedString>;
+
+@@ Body#json @@ lib.webworker.d.ts
+-json(): Promise<any>;
++json(): Promise<unknown>;
 
 @@ Headers#[Symbol.iterator] @@ lib.webworker.d.ts
 -[Symbol.iterator](): HeadersIterator<[string, string]>;

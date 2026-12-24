@@ -310,3 +310,25 @@ Atomics.waitAsync(cells, 0, 0, waitTimeout);
 Atomics.waitAsync(new BigInt64Array(new SharedArrayBuffer(16)), 0, 0n);
 // @ts-expect-error TS2769: takes Milliseconds
 Atomics.wait(cells, 0, 0, 100);
+
+// `unknown` where upstream says `any`, as @total-typescript/ts-reset does.
+declare const text: string;
+expectTypeOf(JSON.parse(text)).toEqualTypeOf<unknown>();
+// @ts-expect-error TS2571: JSON.parse returns unknown
+JSON.parse(text).anything;
+declare const oneOrMany: string | string[];
+if (Array.isArray(oneOrMany)) expectTypeOf(oneOrMany).toEqualTypeOf<string[]>();
+declare const anything: unknown;
+if (Array.isArray(anything)) expectTypeOf(anything).toEqualTypeOf<unknown[]>();
+expectTypeOf(new Map()).toEqualTypeOf<Map<unknown, unknown>>();
+expectTypeOf(new Map<string, number>()).toEqualTypeOf<Map<string, number>>();
+expectTypeOf(new Map([["a", 1]])).toEqualTypeOf<Map<string, number>>();
+declare const pending: Promise<number>;
+pending.catch((reason) => expectTypeOf(reason).toEqualTypeOf<unknown>());
+pending.then(undefined, (reason) => expectTypeOf(reason).toEqualTypeOf<unknown>());
+// Upstream's overloads stay, so a handler that names the reason's type still compiles.
+pending.catch((error: Error) => error.message);
+expectTypeOf([1, undefined, null].filter(Boolean)).toEqualTypeOf<number[]>();
+declare const words: readonly (string | false)[];
+expectTypeOf(words.filter(Boolean)).toEqualTypeOf<string[]>();
+expectTypeOf([1, 2].filter((n) => n > 1)).toEqualTypeOf<number[]>();

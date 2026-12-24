@@ -12,4 +12,9 @@ export default {
 		comment: "Every code unit is at most 0xFF, so there are no lone surrogates.",
 		signatures: ["(data: string): WellFormedString"],
 	},
+	"Storage": {
+		comment:
+			"A key read as a property (`localStorage.theme`) is `unknown` rather than `any`; `getItem()` gives `string | null`.",
+		properties: { "[string]": "unknown" },
+	},
 } satisfies Table;

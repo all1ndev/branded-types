@@ -2117,6 +2117,10 @@
 -function atob(data: string): string;
 +function atob(data: string): import("@branded-types/builtins").WellFormedString;
 
+@@ Storage @@ web-globals/storage.d.ts
+-[string]: any
++[string]: unknown
+
 @@ TextDecoder#decode @@ web-globals/encoding.d.ts
 +TextDecoder { decode(input?: NodeJS.AllowSharedBufferSource, options?: import("node:util").TextDecodeOptions): import("@branded-types/builtins").WellFormedString;
 

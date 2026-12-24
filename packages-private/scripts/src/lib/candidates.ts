@@ -17,7 +17,13 @@
 // what a table change or an upstream release added since. --all prints every candidate, and --update
 // rewrites the baseline to the current list, after the new ones are branded or judged plain.
 //
-// Usage: node packages-private/scripts/src/lib/candidates.ts [--json] [--all | --update]
+// --any lists instead every `any` the copies still give a caller: what a function or method returns,
+// a property, a getter, an index signature or a variable reads, a parameter of a callback the runtime
+// calls (`on("data", (chunk: any) => void)`) and of a method of a type the caller fills in. Each is a
+// candidate for `unknown` (CONTRIBUTING.md#unknown-for-any). An `any` the caller passes in isn't listed:
+// as a parameter it takes what `unknown` takes. It has no baseline: the list is what is left to do.
+//
+// Usage: node packages-private/scripts/src/lib/candidates.ts [--json] [--all | --update | --any]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,8 +36,15 @@ import type { Declaration } from "./ast.ts";
 const root = path.resolve(import.meta.dirname, "../../../..");
 // Strict: a misspelled flag fails, rather than print the default list as if it had been asked for.
 const {
-	values: { json, all, update },
-} = parseArgs({ options: { json: { type: "boolean" }, all: { type: "boolean" }, update: { type: "boolean" } } });
+	values: { json, all, update, any: anyMode },
+} = parseArgs({
+	options: {
+		json: { type: "boolean" },
+		all: { type: "boolean" },
+		update: { type: "boolean" },
+		any: { type: "boolean" },
+	},
+});
 const baselineFile = path.join(import.meta.dirname, "candidates-baseline.json");
 
 // Each rule matches the words of a member's name (`mtimeNs` → mtime, ns) and the primitive it
@@ -217,7 +230,40 @@ type Member = {
 	owner: string;
 	name: string;
 	kind: string;
-	declarations: { where: string; type: string; branded: boolean; readonly: boolean }[];
+	declarations: { where: string; type: string; branded: boolean; readonly: boolean; givesAny: boolean }[];
+};
+
+// Whether reading a type gives an `any`, with `out` false for a type the reader writes (a parameter):
+// `any` itself, in a function's result, a property, an element or a type argument, and in a
+// callback's parameters, which flip twice. Not in a conditional type's condition
+// (`typeof globalThis extends { onmessage: any }`), nor a type parameter's default or constraint.
+const givesAny = (node: Declaration, out: boolean): boolean => {
+	if (!node) return false;
+	if (node.kind === SyntaxKind.AnyKeyword) return out;
+	if (is.isFunctionOrConstructorTypeNode(node) || is.isSignatureDeclaration(node))
+		return (
+			(node.parameters ?? []).some(
+				(p: Declaration) => !(is.isIdentifier(p.name) && p.name.text === "this") && givesAny(p.type, !out),
+			) || givesAny(node.type, out)
+		);
+	if (is.isConditionalTypeNode(node)) return givesAny(node.trueType, out) || givesAny(node.falseType, out);
+	if (is.isUnionOrIntersectionTypeNode(node)) return node.types.some((t: Declaration) => givesAny(t, out));
+	if (is.isTupleTypeNode(node)) return node.elements.some((t: Declaration) => givesAny(t, out));
+	if (is.isTypeReferenceNode(node)) return (node.typeArguments ?? []).some((t: Declaration) => givesAny(t, out));
+	if (is.isArrayTypeNode(node)) return givesAny(node.elementType, out);
+	if (is.isTypeLiteralNode(node)) return node.members.some((m: Declaration) => givesAny(m, out));
+	if (is.isPropertySignatureDeclaration(node) || is.isIndexSignatureDeclaration(node))
+		return givesAny(node.type, out);
+	if (
+		is.isParenthesizedTypeNode(node) ||
+		is.isTypeOperatorNode(node) ||
+		is.isNamedTupleMember(node) ||
+		is.isRestTypeNode(node) ||
+		is.isOptionalTypeNode(node) ||
+		is.isMappedTypeNode(node)
+	)
+		return givesAny(node.type, out);
+	return false;
 };
 const members = new Map<string, Member>();
 
@@ -255,16 +301,20 @@ for (const program of programs)
 			typeNode: Declaration,
 			kind: string,
 			isConst = false,
+			name: string = node.name.text,
 		) => {
 			if (!typeNode) return;
 			const typeText = textOf(typeNode);
-			const entry: Member = members.get(key) ?? { key, owner, name: node.name.text, kind, declarations: [] };
+			const entry: Member = members.get(key) ?? { key, owner, name, kind, declarations: [] };
 			members.set(key, entry);
 			entry.declarations.push({
 				where: `${where}:${lineOf(node)}`,
 				type: typeText,
 				branded: branded(typeText),
 				readonly: kind === "getter" || isConst || hasModifier(node, SyntaxKind.ReadonlyKeyword),
+				// What the caller passes in reads the other way round. A method's parameters are entries
+				// of their own, so its type here is its result.
+				givesAny: givesAny(typeNode, kind !== "parameter" && kind !== "option"),
 			});
 		};
 
@@ -288,6 +338,20 @@ for (const program of programs)
 		// way, and branding its parameters would take callbacks upstream refuses, so it's left out.
 		const visitMembers = (owner: string, prefix: string, list: readonly Declaration[], input = false): void => {
 			for (const member of list) {
+				if (anyMode && !input && is.isIndexSignatureDeclaration(member)) {
+					const index = member.parameters[0]?.type;
+					if (index)
+						add(
+							`${prefix}[${textOf(index)}]`,
+							owner,
+							member,
+							member.type,
+							"index",
+							false,
+							`[${textOf(index)}]`,
+						);
+					continue;
+				}
 				if (!input && is.isConstructorDeclaration(member)) {
 					parameters(`${prefix}constructor`, owner, member);
 					continue;
@@ -406,6 +470,41 @@ for (const entry of members.values())
 	if (entry.declarations.some((d) => d.branded))
 		brandedNames.set(entry.name, [...(brandedNames.get(entry.name) ?? []), entry.key]);
 
+// Every `any` a caller still gets, by kind.
+if (anyMode) {
+	// A parameter that gives an `any` does so through a callback it takes.
+	const kinds: Record<string, string> = { parameter: "callback argument", option: "callback argument in options" };
+	const found = [...members.values()]
+		.flatMap((entry) => {
+			const declaration = entry.declarations.find((d) => d.givesAny);
+			return declaration
+				? [
+						{
+							key: entry.key,
+							kind: kinds[entry.kind] ?? entry.kind,
+							type: declaration.type.replace(/\s+/g, " "),
+							where: declaration.where,
+						},
+					]
+				: [];
+		})
+		.sort((a, b) => a.kind.localeCompare(b.kind) || a.key.localeCompare(b.key));
+	if (json) console.log(JSON.stringify(found, null, "\t"));
+	else {
+		const byKind = Map.groupBy(found, (c) => c.kind);
+		console.log(
+			`# \`any\` a caller gets\n\n${found.length} APIs: ${[...byKind].map(([kind, list]) => `${list.length} ${kind}`).join(", ")}.\n`,
+		);
+		for (const [kind, list] of byKind) {
+			console.log(`## ${kind} (${list.length})\n`);
+			console.log("| API | Type | Declared |\n| --- | --- | --- |");
+			for (const c of list) console.log(`| \`${c.key}\` | \`${c.type.replace(/\|/g, "\\|")}\` | ${c.where} |`);
+			console.log();
+		}
+	}
+	process.exit();
+}
+
 const candidates = [];
 for (const entry of members.values()) {
 	if (entry.declarations.some((d) => d.branded)) continue;
@@ -440,7 +539,7 @@ if (update) {
 	process.exit();
 }
 
-const baseline = new Set<string>(JSON.parse(fs.readFileSync(baselineFile, "utf8")));
+const baseline = new Set(JSON.parse(fs.readFileSync(baselineFile, "utf8")) as string[]);
 const current = new Set(candidates.map((c) => c.key));
 // Baseline keys that are no longer candidates: branded since, or gone upstream.
 const gone = [...baseline].filter((key) => !current.has(key));

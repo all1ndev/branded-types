@@ -100,6 +100,13 @@ const cases = [
 		says: "lib: Array#nope: Array has no member named nope",
 	},
 	{
+		name: "an index signature its type doesn't declare",
+		run: "lib",
+		table: "es2024",
+		add: `"Atomics": { properties: { "[string]": "unknown" } }`,
+		says: "lib: Atomics: Atomics has no [string] index signature",
+	},
+	{
 		name: "a type name that means nothing",
 		run: "lib",
 		table: "es2024",

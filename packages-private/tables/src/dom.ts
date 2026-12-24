@@ -137,6 +137,10 @@ export default {
 	},
 	"Blob#text": wellFormedText,
 	"Body#text": wellFormedText,
+	"Body#json": {
+		comment: "`unknown` rather than `any`: check the parsed body before using it.",
+		signatures: ["(): Promise<unknown>"],
+	},
 
 	"Location#toString": { signatures: ["(): AbsoluteUrl"] },
 	"HTMLCanvasElement#toDataURL": {
