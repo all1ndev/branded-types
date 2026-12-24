@@ -212,8 +212,10 @@ expectTypeOf(media.duration).toEqualTypeOf<B.Seconds | B.NaN>();
 expectTypeOf(media.duration).not.toExtend<B.Seconds>();
 const duration = media.duration;
 if (!Number.isNaN(duration)) expectTypeOf(duration).toEqualTypeOf<B.Seconds>();
-// writable, so it stays plain
-expectTypeOf(media.currentTime).not.toExtend<B.Seconds>();
+expectTypeOf(media.currentTime).toEqualTypeOf<B.Seconds>();
+media.currentTime = media.currentTime;
+// @ts-expect-error TS2322: assigning takes the brand
+media.currentTime = 1;
 declare const audioData: AudioData;
 expectTypeOf(audioData.duration).toEqualTypeOf<B.Microseconds>();
 expectTypeOf(frame.duration).toEqualTypeOf<B.Microseconds | null>();
@@ -233,7 +235,7 @@ expectTypeOf(frame.timestamp).not.toExtend<B.Seconds>();
 expectTypeOf(media.currentSrc).toEqualTypeOf<B.AbsoluteUrl | "">();
 // empty before a source is chosen
 expectTypeOf(media.currentSrc).not.toExtend<B.AbsoluteUrl>();
-// writable, so it stays plain
+// empty without a src attribute, and the attribute itself when it isn't a valid URL
 expectTypeOf(media.src).not.toExtend<B.AbsoluteUrl>();
 declare const motion: DeviceMotionEvent;
 expectTypeOf(motion.interval).toEqualTypeOf<B.Milliseconds>();
@@ -332,7 +334,7 @@ expectTypeOf(new Notification(raw).lang).not.toExtend<B.LanguageTag>();
 
 declare const datagrams: WebTransportDatagramDuplexStream;
 expectTypeOf(datagrams.maxDatagramSize).toEqualTypeOf<B.Bytes>();
-// writable, and a count of datagrams
+// a count of datagrams
 expectTypeOf(datagrams.incomingHighWaterMark).not.toExtend<B.Bytes>();
 declare const sctp: RTCSctpTransport;
 // Infinity when the peer takes a message of any size
@@ -366,8 +368,7 @@ expectTypeOf(utterance.elapsedTime).not.toExtend<B.Seconds>();
 // Counts and indexes that Web IDL makes integers.
 declare const analyser: AnalyserNode;
 expectTypeOf(analyser.frequencyBinCount).toEqualTypeOf<B.SafeInteger>();
-// writable, so it stays plain
-expectTypeOf(analyser.fftSize).not.toExtend<B.SafeInteger>();
+expectTypeOf(analyser.fftSize).toEqualTypeOf<B.SafeInteger>();
 expectTypeOf(audioContext.destination.maxChannelCount).toEqualTypeOf<B.SafeInteger>();
 declare const imageTrack: ImageTrack;
 expectTypeOf(imageTrack.frameCount).toEqualTypeOf<B.SafeInteger>();
@@ -407,5 +408,165 @@ expectTypeOf(row.sectionRowIndex).toEqualTypeOf<B.SafeInteger>();
 declare const recognition: SpeechRecognitionEvent;
 expectTypeOf(recognition.resultIndex).toEqualTypeOf<B.SafeInteger>();
 declare const select: HTMLSelectElement;
-// writable, so it stays plain
-expectTypeOf(select.selectedIndex).not.toExtend<B.SafeInteger>();
+// -1 when nothing is selected
+expectTypeOf(select.selectedIndex).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(select.options.selectedIndex).toEqualTypeOf<B.SafeInteger>();
+
+// Writable properties and dictionaries: the brand types reading and assigning.
+declare const effect: EffectTiming;
+expectTypeOf(effect.delay).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(effect.endDelay).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const optionalEffect: OptionalEffectTiming;
+expectTypeOf(optionalEffect.delay).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const ms: B.Milliseconds;
+document.body.animate([], { delay: ms, endDelay: ms });
+// @ts-expect-error TS2322: a plain number isn't Milliseconds
+document.body.animate([], { delay: 100 });
+declare const marquee: HTMLMarqueeElement;
+expectTypeOf(marquee.scrollDelay).toEqualTypeOf<B.Milliseconds>();
+declare const mediaPosition: MediaPositionState;
+expectTypeOf(mediaPosition.duration).toEqualTypeOf<B.Seconds | undefined>();
+declare const source: MediaSource;
+expectTypeOf(source.duration).toEqualTypeOf<B.Seconds | B.NaN>();
+declare const creationJson: PublicKeyCredentialCreationOptionsJSON;
+expectTypeOf(creationJson.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const requestJson: PublicKeyCredentialRequestOptionsJSON;
+expectTypeOf(requestJson.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const assertionJson: AuthenticatorAssertionResponseJSON;
+expectTypeOf(assertionJson.clientDataJSON).toEqualTypeOf<B.Base64Url>();
+declare const attestationJson: AuthenticatorAttestationResponseJSON;
+expectTypeOf(attestationJson.clientDataJSON).toEqualTypeOf<B.Base64Url>();
+declare const stats: RTCStats;
+expectTypeOf(stats.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
+declare const inbound: RTCInboundRtpStreamStats;
+expectTypeOf(inbound.jitterBufferDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.jitterBufferMinimumDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.jitterBufferTargetDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalFreezesDuration).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalInterFrameDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalPausesDuration).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalProcessingDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalSamplesDuration).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalAssemblyTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.totalDecodeTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(inbound.bytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(inbound.fecBytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(inbound.headerBytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(inbound.retransmittedBytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(inbound.firCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(inbound.freezeCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(inbound.jitterBufferEmittedCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(inbound.nackCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(inbound.pauseCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(inbound.pliCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const outbound: RTCOutboundRtpStreamStats;
+expectTypeOf(outbound.totalPacketSendDelay).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(outbound.totalEncodeTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(outbound.headerBytesSent).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(outbound.retransmittedBytesSent).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(outbound.totalEncodedBytesTarget).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(outbound.firCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(outbound.nackCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(outbound.pliCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(outbound.bytesSent).toEqualTypeOf<B.Bytes | undefined>();
+declare const transportStats: RTCTransportStats;
+expectTypeOf(transportStats.bytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(transportStats.bytesSent).toEqualTypeOf<B.Bytes | undefined>();
+declare const pair: RTCIceCandidatePairStats;
+expectTypeOf(pair.bytesDiscardedOnSend).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(pair.bytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(pair.bytesSent).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(pair.currentRoundTripTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(pair.totalRoundTripTime).toEqualTypeOf<B.Seconds | undefined>();
+declare const receiver: RTCRtpReceiver;
+expectTypeOf(receiver.jitterBufferTarget).toEqualTypeOf<B.Milliseconds | null>();
+for (const contributor of receiver.getContributingSources())
+	expectTypeOf(contributor.rtpTimestamp).toEqualTypeOf<B.Uint32>();
+declare const frameMetadata: RTCEncodedFrameMetadata;
+expectTypeOf(frameMetadata.rtpTimestamp).toEqualTypeOf<B.Uint32 | undefined>();
+declare const videoFrameMetadata: RTCEncodedVideoFrameMetadata;
+expectTypeOf(videoFrameMetadata.timestamp).toEqualTypeOf<B.Microseconds | undefined>();
+expectTypeOf(videoFrameMetadata.spatialIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+expectTypeOf(videoFrameMetadata.temporalIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+for (const extension of RTCRtpSender.getCapabilities("video")?.headerExtensions ?? [])
+	expectTypeOf(extension.uri).toEqualTypeOf<B.AbsoluteUrl>();
+declare const frameVideo: HTMLVideoElement;
+frameVideo.requestVideoFrameCallback((_now, metadata) => {
+	expectTypeOf(metadata.captureTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+	expectTypeOf(metadata.expectedDisplayTime).toEqualTypeOf<B.PerformanceTimestamp>();
+	expectTypeOf(metadata.presentationTime).toEqualTypeOf<B.PerformanceTimestamp>();
+	expectTypeOf(metadata.receiveTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+	expectTypeOf(metadata.mediaTime).toEqualTypeOf<B.Seconds>();
+	expectTypeOf(metadata.processingDuration).toEqualTypeOf<B.Seconds | undefined>();
+	expectTypeOf(metadata.rtpTimestamp).toEqualTypeOf<B.Uint32 | undefined>();
+});
+declare const transportConnection: WebTransportConnectionStats;
+expectTypeOf(transportConnection.bytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(transportConnection.minRtt).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(transportConnection.rttVariation).toEqualTypeOf<B.Milliseconds | undefined>();
+expectTypeOf(transportConnection.smoothedRtt).toEqualTypeOf<B.Milliseconds | undefined>();
+declare const receiveStream: WebTransportReceiveStreamStats;
+expectTypeOf(receiveStream.bytesRead).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(receiveStream.bytesReceived).toEqualTypeOf<B.Bytes | undefined>();
+declare const sendStream: WebTransportSendStreamStats;
+expectTypeOf(sendStream.bytesAcknowledged).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(sendStream.bytesSent).toEqualTypeOf<B.Bytes | undefined>();
+expectTypeOf(sendStream.bytesWritten).toEqualTypeOf<B.Bytes | undefined>();
+declare const bufferBinding: GPUBufferBinding;
+expectTypeOf(bufferBinding.size).toEqualTypeOf<B.Bytes | undefined>();
+declare const bindingLayout: GPUBufferBindingLayout;
+expectTypeOf(bindingLayout.minBindingSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const copyLayout: GPUTexelCopyBufferLayout;
+expectTypeOf(copyLayout.bytesPerRow).toEqualTypeOf<B.Bytes | undefined>();
+declare const multisample: GPUMultisampleState;
+expectTypeOf(multisample.count).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const passLayout: GPURenderPassLayout;
+expectTypeOf(passLayout.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const computeWrites: GPUComputePassTimestampWrites;
+expectTypeOf(computeWrites.beginningOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+expectTypeOf(computeWrites.endOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const renderWrites: GPURenderPassTimestampWrites;
+expectTypeOf(renderWrites.beginningOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+expectTypeOf(renderWrites.endOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
+declare const byteSource: UnderlyingByteSource;
+expectTypeOf(byteSource.autoAllocateChunkSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const underlying: UnderlyingSource;
+expectTypeOf(underlying.autoAllocateChunkSize).toEqualTypeOf<B.Bytes | undefined>();
+declare const amount: PaymentCurrencyAmount;
+expectTypeOf(amount.currency).toEqualTypeOf<B.CurrencyCode>();
+declare const subscriptionJson: PushSubscriptionJSON;
+expectTypeOf(subscriptionJson.expirationTime).toEqualTypeOf<B.EpochMilliseconds | null | undefined>();
+declare const report: Report;
+expectTypeOf(report.url).toEqualTypeOf<B.AbsoluteUrl | undefined>();
+// DOM and @types/node merge ImportMeta, so its url stays plain
+declare const meta: ImportMeta;
+expectTypeOf(meta.url).toEqualTypeOf<string>();
+declare const audioNode: AudioNode;
+expectTypeOf(audioNode.channelCount).toEqualTypeOf<B.SafeInteger>();
+declare const bufferSource: AudioBufferSourceNode;
+expectTypeOf(bufferSource.loopStart).toEqualTypeOf<B.Seconds>();
+expectTypeOf(bufferSource.loopEnd).toEqualTypeOf<B.Seconds>();
+declare const audioTimestamp: AudioTimestamp;
+expectTypeOf(audioTimestamp.contextTime).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(audioTimestamp.performanceTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
+declare const sessionAction: MediaSessionActionDetails;
+expectTypeOf(sessionAction.seekTime).toEqualTypeOf<B.Seconds | undefined>();
+declare const sourceBuffer: SourceBuffer;
+expectTypeOf(sourceBuffer.appendWindowStart).toEqualTypeOf<B.Seconds>();
+expectTypeOf(sourceBuffer.appendWindowEnd).toEqualTypeOf<B.Seconds>();
+declare const cue: TextTrackCue;
+expectTypeOf(cue.startTime).toEqualTypeOf<B.Seconds>();
+expectTypeOf(cue.endTime).toEqualTypeOf<B.Seconds>();
+declare const orderedList: HTMLOListElement;
+expectTypeOf(orderedList.start).toEqualTypeOf<B.SafeInteger>();
+declare const textInput: HTMLInputElement;
+expectTypeOf(textInput.selectionStart).toEqualTypeOf<B.ZeroBased | null>();
+expectTypeOf(textInput.selectionEnd).toEqualTypeOf<B.ZeroBased | null>();
+declare const textArea: HTMLTextAreaElement;
+expectTypeOf(textArea.selectionStart).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(textArea.selectionEnd).toEqualTypeOf<B.ZeroBased>();
+expectTypeOf(document.body.tabIndex).toEqualTypeOf<B.SafeInteger>();
+declare const timedRequest: XMLHttpRequest;
+expectTypeOf(timedRequest.timeout).toEqualTypeOf<B.Milliseconds>();
+// @ts-expect-error TS2322: assigning takes the brand
+timedRequest.timeout = 5000;

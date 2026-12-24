@@ -280,8 +280,8 @@ export default {
 	},
 	"NavigationHistoryEntry": { properties: { url: "AbsoluteUrl | null", index: "SafeInteger" } },
 	"XMLHttpRequest": {
-		comment: "Empty until a response arrives, and after a network error.",
-		properties: { responseURL: 'AbsoluteUrl | ""' },
+		comment: "responseURL is empty until a response arrives, and after a network error. timeout is 0 for none.",
+		properties: { responseURL: 'AbsoluteUrl | ""', timeout: "Milliseconds" },
 	},
 	"StyleSheet": {
 		comment: "null for an inline or a constructed sheet.",
@@ -325,7 +325,7 @@ export default {
 			"duration is NaN before the metadata loads, and Infinity for a live stream, which no type can rule out.",
 			"currentSrc is empty before a source is chosen, and for a srcObject.",
 		].join("\n"),
-		properties: { duration: "Seconds | NaN", currentSrc: 'AbsoluteUrl | ""' },
+		properties: { duration: "Seconds | NaN", currentSrc: 'AbsoluteUrl | ""', currentTime: "Seconds" },
 	},
 	"NavigatorLanguage": {
 		comment:
@@ -336,7 +336,7 @@ export default {
 	// Counts and indexes: Web IDL declares them as integers, and converts a caller's number to one.
 	"AnalyserNode": {
 		comment: "The DOM's counts and indexes are integers. An index with no place (a row outside a table) is -1.",
-		properties: { frequencyBinCount: "SafeInteger" },
+		properties: { frequencyBinCount: "SafeInteger", fftSize: "SafeInteger" },
 	},
 	"AudioDestinationNode": { properties: { maxChannelCount: "SafeInteger" } },
 	"ImageTrack": {
@@ -358,4 +358,144 @@ export default {
 	"HTMLTableRowElement": { properties: { rowIndex: "SafeInteger", sectionRowIndex: "SafeInteger" } },
 	"SpeechRecognitionEvent": { properties: { resultIndex: "SafeInteger" } },
 	"SpeechSynthesisEvent": { properties: { charIndex: "SafeInteger" } },
+	// ImportMeta#url stays plain: DOM and @types/node merge the interface, so a branded copy of one
+	// conflicts with a stock copy of the other.
+	// Writable properties and the dictionaries callers fill in: the brand types assigning too, so a
+	// value from outside goes through @branded-types/guards. Each brand holds on every value, whoever
+	// wrote it.
+	"EffectTiming": { properties: { delay: "Milliseconds", endDelay: "Milliseconds" } },
+	"OptionalEffectTiming": { properties: { delay: "Milliseconds", endDelay: "Milliseconds" } },
+	"HTMLMarqueeElement": { properties: { scrollDelay: "Milliseconds" } },
+	"MediaPositionState": { properties: { duration: "Seconds" } },
+	"MediaSource": {
+		comment: "NaN while the source isn't open.",
+		properties: { duration: "Seconds | NaN" },
+	},
+	"PublicKeyCredentialCreationOptionsJSON": { properties: { timeout: "Milliseconds" } },
+	"PublicKeyCredentialRequestOptionsJSON": { properties: { timeout: "Milliseconds" } },
+	"AuthenticatorAssertionResponseJSON": { properties: { clientDataJSON: "Base64Url" } },
+	"AuthenticatorAttestationResponseJSON": { properties: { clientDataJSON: "Base64Url" } },
+	"RTCStats": {
+		comment: "WebRTC's statistics count time from the Unix epoch, and their durations in seconds.",
+		properties: { timestamp: "EpochMilliseconds" },
+	},
+	"RTCInboundRtpStreamStats": {
+		properties: {
+			jitterBufferDelay: "Seconds",
+			jitterBufferMinimumDelay: "Seconds",
+			jitterBufferTargetDelay: "Seconds",
+			totalFreezesDuration: "Seconds",
+			totalInterFrameDelay: "Seconds",
+			totalPausesDuration: "Seconds",
+			totalProcessingDelay: "Seconds",
+			totalSamplesDuration: "Seconds",
+			totalAssemblyTime: "Seconds",
+			totalDecodeTime: "Seconds",
+			bytesReceived: "Bytes",
+			fecBytesReceived: "Bytes",
+			headerBytesReceived: "Bytes",
+			retransmittedBytesReceived: "Bytes",
+			firCount: "SafeInteger",
+			freezeCount: "SafeInteger",
+			jitterBufferEmittedCount: "SafeInteger",
+			nackCount: "SafeInteger",
+			pauseCount: "SafeInteger",
+			pliCount: "SafeInteger",
+		},
+	},
+	"RTCOutboundRtpStreamStats": {
+		properties: {
+			totalPacketSendDelay: "Seconds",
+			totalEncodeTime: "Seconds",
+			headerBytesSent: "Bytes",
+			retransmittedBytesSent: "Bytes",
+			totalEncodedBytesTarget: "Bytes",
+			firCount: "SafeInteger",
+			nackCount: "SafeInteger",
+			pliCount: "SafeInteger",
+		},
+	},
+	"RTCSentRtpStreamStats": { properties: { bytesSent: "Bytes" } },
+	"RTCTransportStats": { properties: { bytesReceived: "Bytes", bytesSent: "Bytes" } },
+	"RTCIceCandidatePairStats": {
+		properties: {
+			bytesDiscardedOnSend: "Bytes",
+			bytesReceived: "Bytes",
+			bytesSent: "Bytes",
+			currentRoundTripTime: "Seconds",
+			totalRoundTripTime: "Seconds",
+		},
+	},
+	"RTCRtpReceiver": {
+		comment: "null until the application sets a target.",
+		properties: { jitterBufferTarget: "Milliseconds | null" },
+	},
+	"RTCRtpContributingSource": { properties: { rtpTimestamp: "Uint32" } },
+	"RTCEncodedFrameMetadata": { properties: { rtpTimestamp: "Uint32" } },
+	"RTCEncodedVideoFrameMetadata": {
+		comment: "timestamp is the frame's presentation time, in microseconds like a VideoFrame's.",
+		properties: { timestamp: "Microseconds", spatialIndex: "ZeroBased", temporalIndex: "ZeroBased" },
+	},
+	"RTCRtpHeaderExtensionCapability": { properties: { uri: "AbsoluteUrl" } },
+	"VideoFrameCallbackMetadata": {
+		comment: "The times are on performance.now()'s clock, a remote capture time converted to it.",
+		properties: {
+			captureTime: "PerformanceTimestamp",
+			expectedDisplayTime: "PerformanceTimestamp",
+			presentationTime: "PerformanceTimestamp",
+			receiveTime: "PerformanceTimestamp",
+			mediaTime: "Seconds",
+			processingDuration: "Seconds",
+			rtpTimestamp: "Uint32",
+		},
+	},
+	"WebTransportConnectionStats": {
+		properties: {
+			bytesReceived: "Bytes",
+			minRtt: "Milliseconds",
+			rttVariation: "Milliseconds",
+			smoothedRtt: "Milliseconds",
+		},
+	},
+	"WebTransportReceiveStreamStats": { properties: { bytesRead: "Bytes", bytesReceived: "Bytes" } },
+	"WebTransportSendStreamStats": {
+		properties: { bytesAcknowledged: "Bytes", bytesSent: "Bytes", bytesWritten: "Bytes" },
+	},
+	"GPUBufferBinding": { properties: { size: "Bytes" } },
+	"GPUBufferBindingLayout": { properties: { minBindingSize: "Bytes" } },
+	"GPUTexelCopyBufferLayout": { properties: { bytesPerRow: "Bytes" } },
+	"GPUMultisampleState": { properties: { count: "SafeInteger" } },
+	"GPURenderPassLayout": { properties: { sampleCount: "SafeInteger" } },
+	"GPUComputePassTimestampWrites": {
+		properties: { beginningOfPassWriteIndex: "ZeroBased", endOfPassWriteIndex: "ZeroBased" },
+	},
+	"GPURenderPassTimestampWrites": {
+		properties: { beginningOfPassWriteIndex: "ZeroBased", endOfPassWriteIndex: "ZeroBased" },
+	},
+	"UnderlyingByteSource": { properties: { autoAllocateChunkSize: "Bytes" } },
+	"UnderlyingSource": { properties: { autoAllocateChunkSize: "Bytes" } },
+	"PaymentCurrencyAmount": { properties: { currency: "CurrencyCode" } },
+	"PushSubscriptionJSON": { properties: { expirationTime: "EpochMilliseconds | null" } },
+	"Report": { properties: { url: "AbsoluteUrl" } },
+	"AudioNode": { properties: { channelCount: "SafeInteger" } },
+	"AudioBufferSourceNode": { properties: { loopStart: "Seconds", loopEnd: "Seconds" } },
+	"AudioTimestamp": { properties: { contextTime: "Seconds", performanceTime: "PerformanceTimestamp" } },
+	"MediaSessionActionDetails": { properties: { seekTime: "Seconds" } },
+	"SourceBuffer": { properties: { appendWindowStart: "Seconds", appendWindowEnd: "Seconds" } },
+	"TextTrackCue": { properties: { startTime: "Seconds", endTime: "Seconds" } },
+	"HTMLOListElement": { properties: { start: "SafeInteger" } },
+	"HTMLInputElement": {
+		comment: "null for an input type that has no selection.",
+		properties: { selectionStart: "ZeroBased | null", selectionEnd: "ZeroBased | null" },
+	},
+	"HTMLTextAreaElement": { properties: { selectionStart: "ZeroBased", selectionEnd: "ZeroBased" } },
+	"HTMLSelectElement": {
+		comment: "-1 when no option is selected.",
+		properties: { selectedIndex: "SafeInteger" },
+	},
+	"HTMLOptionsCollection": { properties: { selectedIndex: "SafeInteger" } },
+	"HTMLOrSVGOrMathMLElement": {
+		comment: "-1 or less takes an element out of sequential focus.",
+		properties: { tabIndex: "SafeInteger" },
+	},
 } satisfies Table;

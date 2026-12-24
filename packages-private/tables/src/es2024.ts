@@ -257,20 +257,23 @@ export default {
 	"ReadonlyArray#entries": { signatures: ["(): ArrayIterator<[SafeInteger, T]>"] },
 	"RegExp#exec": {
 		comment: "A match's index is a position in the input string.",
-		signatures: ["(string: string): (RegExpExecArray & { index: SafeInteger }) | null"],
+		signatures: ["(string: string): (RegExpExecArray & { index: ZeroBased }) | null"],
 	},
 	"String#match": {
 		comment: "Only strings and RegExps: a custom matcher can return anything. A global match has no index.",
-		signatures: ["(regexp: string | RegExp): (RegExpMatchArray & { index?: SafeInteger }) | null"],
+		signatures: ["(regexp: string | RegExp): (RegExpMatchArray & { index?: ZeroBased }) | null"],
 	},
 	"String#matchAll": {
-		signatures: ["(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: SafeInteger }>"],
+		signatures: ["(regexp: RegExp): RegExpStringIterator<RegExpExecArray & { index: ZeroBased }>"],
 	},
 	"RegExp": {
 		comment:
 			"Where the next match starts: the runtime only ever sets it to 0 or a match's end, and assigning it takes a ZeroBased.",
 		properties: { lastIndex: "ZeroBased" },
 	},
+	"RegExpExecArray": { properties: { index: "ZeroBased" } },
+	"Intl.SegmentData": { properties: { index: "ZeroBased" } },
+	"Intl.Locale": { comment: "The language subtag, itself a language tag.", properties: { language: "LanguageTag" } },
 
 	// Properties of objects only the runtime creates.
 	"ArrayBuffer": { properties: { byteLength: "Bytes", maxByteLength: "Bytes" } },
