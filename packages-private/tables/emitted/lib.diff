@@ -720,6 +720,20 @@
 -get?(target: T, p: string | symbol, receiver: any): any;
 +get?(target: T, p: string | symbol, receiver: any): unknown;
 
+@@ Array @@ lib.es5.d.ts
+-(arrayLength?: number): any[];
++(arrayLength?: number): unknown[];
+
+@@ ArrayConstructor#constructor @@ lib.es5.d.ts
+-new (arrayLength?: number): any[];
++new (arrayLength?: number): unknown[];
+
+@@ Object @@ lib.es5.d.ts
+-(): any;
++(): unknown;
+-(value: any): any;
++(value: any): unknown;
+
 @@ ArrayConstructor @@ lib.es5.d.ts
 -prototype: any[]
 +prototype: unknown[]

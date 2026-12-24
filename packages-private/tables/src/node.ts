@@ -1379,10 +1379,18 @@ export default {
 		properties: { language: "LanguageTag", languages: "readonly LanguageTag[]" },
 	},
 
-	// `unknown` where upstream says `any`, each replacing upstream's overload where it is. require()
-	// and module.exports stay for now; so do the values an event passes its listener, which a
-	// listener that names their type would no longer fit, and Readable#read(), which has to fit
-	// NodeJS.ReadableStream's.
+	// `unknown` where upstream says `any`, each replacing upstream's overload where it is. The values
+	// an event passes its listener stay, which a listener that names their type would no longer fit,
+	// and so does Readable#read(), which has to fit NodeJS.ReadableStream's. require() gives
+	// `unknown` too: the copies are for ES module code, where TypeScript types an import itself.
+	"globalThis.require": {
+		comment:
+			'`unknown` rather than `any`, from `require()` and a `createRequire()` function alike: import the module, or say its type (`require(id) as typeof import("id")`).',
+		inPlace: true,
+		signatures: ["(id: string): unknown"],
+	},
+	"NodeJS.Module#require": { comment: check, inPlace: true, signatures: ["(id: string): unknown"] },
+	"NodeJS.Module": { comment: check, properties: { exports: "unknown" } },
 	"v8.deserialize": {
 		comment: check,
 		inPlace: true,

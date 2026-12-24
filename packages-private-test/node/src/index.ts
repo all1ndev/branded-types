@@ -1033,3 +1033,10 @@ expectTypeOf(secure.context).toEqualTypeOf<unknown>();
 declare const wasi: WASI;
 expectTypeOf(wasi.wasiImport).toEqualTypeOf<NodeJS.Dict<unknown>>();
 expectTypeOf(Error.prepareStackTrace(new Error(), [])).toEqualTypeOf<unknown>();
+import { createRequire } from "node:module";
+// The copies are for ES module code: require() gives unknown, and an import is typed.
+expectTypeOf(createRequire(import.meta.url)("./package.json")).toEqualTypeOf<unknown>();
+expectTypeOf(require("node:path")).toEqualTypeOf<unknown>();
+expectTypeOf(module.require("node:path")).toEqualTypeOf<unknown>();
+expectTypeOf(module.exports).toEqualTypeOf<unknown>();
+module.exports = {};

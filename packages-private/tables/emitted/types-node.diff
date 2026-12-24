@@ -2109,6 +2109,18 @@
 +get href(): import("@branded-types/builtins").AbsoluteUrl;
 +set href(value: string);
 
+@@ globalThis.require @@ module.d.ts
+-(id: string): any;
++(id: string): unknown;
+
+@@ NodeJS.Module#require @@ module.d.ts
+-require(id: string): any;
++require(id: string): unknown;
+
+@@ NodeJS.Module @@ module.d.ts
+-exports: any
++exports: unknown
+
 @@ v8.deserialize @@ v8.d.ts
 -function deserialize(buffer: NodeJS.ArrayBufferView): any;
 +function deserialize(buffer: NodeJS.ArrayBufferView): unknown;

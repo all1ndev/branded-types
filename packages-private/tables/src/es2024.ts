@@ -397,6 +397,13 @@ export default {
 		comment: implemented,
 		signatures: ["(target: T, p: string | symbol, receiver: any): unknown"],
 	},
+	"Array": {
+		comment:
+			"`Array(n)` and `new Array(n)` without a type argument are `unknown[]` rather than `any[]`, as `new Map()` is a `Map<unknown, unknown>`.",
+		signatures: ["(arrayLength?: number): unknown[]"],
+	},
+	"ArrayConstructor#constructor": { signatures: ["(arrayLength?: number): unknown[]"] },
+	"Object": { comment: check, inPlace: true, signatures: ["(): unknown", "(value: any): unknown"] },
 	"ArrayConstructor": { comment: check, properties: { prototype: "unknown[]" } },
 	"MapConstructor": { comment: check, properties: { prototype: "Map<unknown, unknown>" } },
 	"SetConstructor": { comment: check, properties: { prototype: "Set<unknown>" } },
