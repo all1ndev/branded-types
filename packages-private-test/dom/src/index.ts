@@ -100,13 +100,42 @@ expectTypeOf(performance.getEntriesByType("resource")[0]?.responseStatus).not.to
 declare const audioContext: AudioContext;
 expectTypeOf(audioContext.getOutputTimestamp().contextTime).toEqualTypeOf<B.Seconds | undefined>();
 expectTypeOf(audioContext.getOutputTimestamp().performanceTime).toEqualTypeOf<B.PerformanceTimestamp | undefined>();
-expectTypeOf(window.setTimeout(() => {}, 1)).toEqualTypeOf<B.TimerId>();
-expectTypeOf(self.setInterval(() => {}, 1)).toEqualTypeOf<B.TimerId>();
+declare const delay: B.Milliseconds;
+const timer = window.setTimeout(() => {}, delay);
+expectTypeOf(timer).toEqualTypeOf<B.TimerId>();
+expectTypeOf(self.setInterval(() => {}, delay)).toEqualTypeOf<B.TimerId>();
+expectTypeOf(window.setTimeout(() => {})).toEqualTypeOf<B.TimerId>();
+// @ts-expect-error TS2769: the delay is Milliseconds
+window.setTimeout(() => {}, 100);
+// @ts-expect-error TS2345: the delay is Milliseconds
+setInterval(() => {}, 100);
+expectTypeOf(setTimeout(() => {}, delay)).toEqualTypeOf<number>();
+window.clearTimeout(timer);
+window.clearInterval(undefined);
+// window is also globalThis, whose clearTimeout() stays plain, so the method's own type shows it
+declare const scope: WindowOrWorkerGlobalScope;
+// @ts-expect-error TS2345: takes what setTimeout() returned
+scope.clearTimeout(1);
 expectTypeOf(requestAnimationFrame(() => {})).toEqualTypeOf<B.AnimationFrameId>();
 expectTypeOf(window.requestAnimationFrame(() => {})).toEqualTypeOf<B.AnimationFrameId>();
 expectTypeOf(requestIdleCallback(() => {})).toEqualTypeOf<B.IdleCallbackId>();
 expectTypeOf(window.requestIdleCallback(() => {})).toEqualTypeOf<B.IdleCallbackId>();
 expectTypeOf(requestAnimationFrame(() => {})).not.toExtend<B.TimerId>();
+cancelAnimationFrame(requestAnimationFrame(() => {}));
+window.cancelAnimationFrame(window.requestAnimationFrame(() => {}));
+// @ts-expect-error TS2345: takes what requestAnimationFrame() returned
+cancelAnimationFrame(1);
+cancelIdleCallback(requestIdleCallback(() => {}));
+window.cancelIdleCallback(window.requestIdleCallback(() => {}, { timeout: delay }));
+// @ts-expect-error TS2345: takes what requestIdleCallback() returned
+window.cancelIdleCallback(1);
+declare const idleOptions: IdleRequestOptions;
+expectTypeOf(idleOptions.timeout).toEqualTypeOf<B.Milliseconds | undefined>();
+document.body.animate([], delay);
+// @ts-expect-error TS2345: a number of options is a duration in Milliseconds
+document.body.animate([], 300);
+declare const optionalTiming: OptionalEffectTiming;
+expectTypeOf(optionalTiming.duration).toEqualTypeOf<B.Milliseconds | string | undefined>();
 declare const headers: Headers;
 for (const [name] of headers) expectTypeOf(name).toEqualTypeOf<B.LowercaseHeaderName>();
 expectTypeOf([...headers.keys()]).toExtend<B.HeaderName[]>();

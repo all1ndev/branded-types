@@ -7,7 +7,8 @@ expectTypeOf(performance.mark("a").startTime).toEqualTypeOf<B.PerformanceTimesta
 expectTypeOf(performance.measure("a", "b").duration).toEqualTypeOf<B.Milliseconds>();
 // Node's global setTimeout still returns a Timeout object.
 expectTypeOf(setTimeout(() => {}, 1)).toEqualTypeOf<NodeJS.Timeout>();
-expectTypeOf(window.setTimeout(() => {}, 1)).toEqualTypeOf<B.TimerId>();
+declare const delay: B.Milliseconds;
+expectTypeOf(window.setTimeout(() => {}, delay)).toEqualTypeOf<B.TimerId>();
 
 // Node's Blob and URL carry the same brands as the DOM's. (Node's Blob already differs from the DOM's
 // in its stream() types upstream, so only URL is checked for assignability.)

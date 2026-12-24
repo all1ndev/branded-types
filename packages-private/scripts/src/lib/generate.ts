@@ -225,6 +225,17 @@ type TypeRoot = NonNullable<CompilerOptions["typeRoots"]>[number];
 // B of the brand, typed `B & (0 extends 1 & B ? never : unknown)`: an `any` argument makes that
 // `never`, which nothing fits, and the call goes on to upstream's own overload.
 const brandTypes = exportedNames(brandsFile);
+// Each brand's primitive, for a `strict` entry's signatures: a branded parameter read as its primitive
+// names the original it replaces.
+const brandPrimitives = new Map(
+	[
+		...fs
+			.readFileSync(path.join(root, brandsFile), "utf8")
+			.matchAll(/^export type (\w+) = Brand<(number|string|bigint|`[^`]*`),/gm),
+	].map(([, name = "", primitive = ""]) => [name, primitive.startsWith("`") ? "string" : primitive]),
+);
+const unbrandedKey = (signature: string) =>
+	parametersKey(signature).replace(/\b[A-Z]\w*\b/g, (name) => brandPrimitives.get(name) ?? name);
 const withoutAny = (signature: string) => {
 	const declaration = functionOf(signature);
 	const taken = new Set((declaration.typeParameters ?? []).map((p) => p.name.text));
@@ -1023,6 +1034,10 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		}
 
 		for (const signature of entry.signatures) addProbe(key, entry, signature, site, originals[0], probes);
+		// A `strict` entry's signatures replace the originals that take their brands' primitives, and keep
+		// their branded parameters as written, so even an `any` argument has to fit them.
+		const keyFor = entry.strict ? unbrandedKey : parametersKey;
+		const prepare = entry.strict ? (signature: string) => signature : withoutAny;
 		// Upstream's overloads in the order TypeScript tries them: a later declaration of an interface
 		// puts its overloads before an earlier one's.
 		const blocks = [...new Set(originals.map((d: Declaration) => d.parent))].reverse();
@@ -1038,19 +1053,27 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			if (!own.length) fail(key, label, `${upstreamName} doesn't declare ${site.interface.name}`);
 			const last = originals.at(-1);
 			const listed = [...entry.signatures];
-			if (parametersKey(listed.at(-1) ?? "") !== parametersKey(signatureText(last)))
+			if (keyFor(listed.at(-1) ?? "") !== parametersKey(signatureText(last)))
 				listed.push(signatureText(last, { thisNever: originals.length > 1 }));
 			let addition = additions.find((a) => sameNode(a.home, own[0]));
 			if (!addition) additions.push((addition = { home: own[0], members: [] }));
 			for (const line of listed)
 				addition.members.push({
 					key,
-					text: `${site.name}${qualify(key, withoutAny(line), { at: own[0], origin: originals[0], wrap })};`,
+					text: `${site.name}${qualify(key, prepare(line), { at: own[0], origin: originals[0], wrap })};`,
 				});
 			return;
 		}
 		const branded = entry.signatures;
-		const keyOf = new Map(branded.map((s: string) => [parametersKey(s), s]));
+		const keyOf = new Map(branded.map((s: string) => [keyFor(s), s]));
+		if (entry.strict)
+			for (const [k, s] of keyOf)
+				if (!originals.some((d: Declaration) => parametersKey(signatureText(d)) === k))
+					fail(
+						key,
+						label,
+						`${s} is strict, but replaces no original: its brands read as their primitives give (${k})`,
+					);
 		const dropped = originals.filter((d: Declaration) => keyOf.has(parametersKey(signatureText(d))));
 		const kept = originals.filter((d: Declaration) => !dropped.includes(d));
 		const lastKey = parametersKey(signatureText(originals.at(-1)));
@@ -1063,7 +1086,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			const name = site.kind === "call" ? "" : node.name.getText(source);
 			const prefix =
 				site.kind === "call" ? "" : source.text.slice(node.getStart(source), node.name.getStart(source));
-			return `${prefix}${name}${qualify(key, withoutAny(s), { at: node, wrap })};`;
+			return `${prefix}${name}${qualify(key, prepare(s), { at: node, wrap })};`;
 		};
 		const elsewhere = new Map(
 			dropped
@@ -1074,7 +1097,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const source = at.getSourceFile();
 		const indent = lineIndent(at);
 		const block = branded
-			.filter((s: string) => !elsewhere.has(parametersKey(s)))
+			.filter((s: string) => !elsewhere.has(keyFor(s)))
 			.map(declare)
 			.join(`\n${indent}`);
 		// The block goes after the first original's comment, which then documents it. A kept original
@@ -1097,7 +1120,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		if (
 			keyOf.has(lastKey) &&
 			!elsewhere.has(lastKey) &&
-			(kept.length || parametersKey(branded.at(-1) ?? "") !== lastKey)
+			(kept.length || keyFor(branded.at(-1) ?? "") !== lastKey)
 		) {
 			const after = kept.at(-1) ?? at;
 			addEdit(after, {

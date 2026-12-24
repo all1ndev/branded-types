@@ -62,10 +62,39 @@ export default {
 			"Only the Window and worker methods: in a project that also loads @types/node, the global",
 			"setTimeout() may be Node's, which returns a Timeout object.",
 		].join("\n"),
-		signatures: ["(handler: TimerHandler, timeout?: number, ...arguments: any[]): TimerId"],
+		signatures: ["(handler: TimerHandler, timeout?: Milliseconds, ...arguments: any[]): TimerId"],
+		strict: true,
 	},
 	"WindowOrWorkerGlobalScope#setInterval": {
-		signatures: ["(handler: TimerHandler, timeout?: number, ...arguments: any[]): TimerId"],
+		signatures: ["(handler: TimerHandler, timeout?: Milliseconds, ...arguments: any[]): TimerId"],
+		strict: true,
+	},
+	"WindowOrWorkerGlobalScope#clearTimeout": {
+		comment: "Takes what the Window and worker methods return.",
+		signatures: ["(id: TimerId | undefined): void"],
+		strict: true,
+	},
+	"WindowOrWorkerGlobalScope#clearInterval": { signatures: ["(id: TimerId | undefined): void"], strict: true },
+	// The global functions keep returning a plain number, which may be Node's Timeout, so the global
+	// clearTimeout() and clearInterval() stay plain; the delay is milliseconds either way.
+	"setTimeout": {
+		signatures: ["(handler: TimerHandler, timeout?: Milliseconds, ...arguments: any[]): number"],
+		strict: true,
+	},
+	"setInterval": {
+		signatures: ["(handler: TimerHandler, timeout?: Milliseconds, ...arguments: any[]): number"],
+		strict: true,
+	},
+	"AnimationFrameProvider#cancelAnimationFrame": { signatures: ["(handle: AnimationFrameId): void"], strict: true },
+	"cancelAnimationFrame": { signatures: ["(handle: AnimationFrameId): void"], strict: true },
+	"Window#cancelIdleCallback": { signatures: ["(handle: IdleCallbackId): void"], strict: true },
+	"cancelIdleCallback": { signatures: ["(handle: IdleCallbackId): void"], strict: true },
+	"Animatable#animate": {
+		comment: "A number for options is the duration, in milliseconds.",
+		signatures: [
+			"(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: Milliseconds | KeyframeAnimationOptions): Animation",
+		],
+		strict: true,
 	},
 	"AnimationFrameProvider#requestAnimationFrame": {
 		signatures: ["(callback: FrameRequestCallback): AnimationFrameId"],
@@ -363,8 +392,17 @@ export default {
 	// Writable properties and the dictionaries callers fill in: the brand types assigning too, so a
 	// value from outside goes through @branded-types/guards. Each brand holds on every value, whoever
 	// wrote it.
+	// EffectTiming's duration can be a CSSNumericValue, which the check can't compare inside a union.
 	"EffectTiming": { properties: { delay: "Milliseconds", endDelay: "Milliseconds" } },
-	"OptionalEffectTiming": { properties: { delay: "Milliseconds", endDelay: "Milliseconds" } },
+	"OptionalEffectTiming": {
+		comment: 'A duration is milliseconds, or "auto".',
+		properties: {
+			delay: "Milliseconds",
+			endDelay: "Milliseconds",
+			duration: "Milliseconds | string",
+		},
+	},
+	"IdleRequestOptions": { properties: { timeout: "Milliseconds" } },
 	"HTMLMarqueeElement": { properties: { scrollDelay: "Milliseconds" } },
 	"MediaPositionState": { properties: { duration: "Seconds" } },
 	"MediaSource": {

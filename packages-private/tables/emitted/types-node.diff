@@ -308,31 +308,59 @@
 
 @@ fs.readSync @@ fs.d.ts
 -function readSync( fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null, ): number;
-+function readSync(fd: number, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): import("@branded-types/builtins").Bytes;
-+function readSync(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): import("@branded-types/builtins").Bytes;
++function readSync(fd: import("@branded-types/builtins").FileDescriptor, buffer: NodeJS.ArrayBufferView, offset: number, length: number, position: ReadPosition | null): import("@branded-types/builtins").Bytes;
++function readSync(fd: import("@branded-types/builtins").FileDescriptor, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): import("@branded-types/builtins").Bytes;
 -function readSync(fd: number, buffer: NodeJS.ArrayBufferView, opts?: ReadOptions): number;
 
 @@ fs.writeSync @@ fs.d.ts
 -function writeSync( fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null, ): number;
-+function writeSync(fd: number, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): import("@branded-types/builtins").Bytes;
-+function writeSync(fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null): import("@branded-types/builtins").Bytes;
++function writeSync(fd: import("@branded-types/builtins").FileDescriptor, buffer: NodeJS.ArrayBufferView, offset?: number | null, length?: number | null, position?: number | null): import("@branded-types/builtins").Bytes;
++function writeSync(fd: import("@branded-types/builtins").FileDescriptor, string: string, position?: number | null, encoding?: BufferEncoding | null): import("@branded-types/builtins").Bytes;
 -function writeSync( fd: number, string: string, position?: number | null, encoding?: BufferEncoding | null, ): number;
 
 @@ fs.readvSync @@ fs.d.ts
 -function readvSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): number;
-+function readvSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
++function readvSync(fd: import("@branded-types/builtins").FileDescriptor, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
 
 @@ fs.writevSync @@ fs.d.ts
 -function writevSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): number;
-+function writevSync(fd: number, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
++function writevSync(fd: import("@branded-types/builtins").FileDescriptor, buffers: readonly NodeJS.ArrayBufferView[], position?: number): import("@branded-types/builtins").Bytes;
 
 @@ fs.fstatSync @@ fs.d.ts
 -function fstatSync( fd: number, options?: StatOptions & { bigint?: false | undefined; }, ): Stats;
-+function fstatSync(fd: number, options?: StatOptions & { bigint?: false | undefined }): import("./branded.js").BrandedStats;
++function fstatSync(fd: import("@branded-types/builtins").FileDescriptor, options?: StatOptions & { bigint?: false | undefined }): import("./branded.js").BrandedStats;
++function fstatSync(fd: import("@branded-types/builtins").FileDescriptor, options: StatOptions & { bigint: true }): BigIntStats;
++function fstatSync(fd: import("@branded-types/builtins").FileDescriptor, options?: StatOptions): Stats | BigIntStats;
+-function fstatSync( fd: number, options: StatOptions & { bigint: true; }, ): BigIntStats;
+-function fstatSync(fd: number, options?: StatOptions): Stats | BigIntStats;
 
-@@ fs.statfsSync @@ fs.d.ts
--function statfsSync( path: PathLike, options?: StatFsOptions & { bigint?: false | undefined; }, ): StatsFs;
-+function statfsSync(path: PathLike, options?: StatFsOptions & { bigint?: false | undefined }): import("./branded.js").BrandedStatsFs;
+@@ fs.closeSync @@ fs.d.ts
+-function closeSync(fd: number): void;
++function closeSync(fd: import("@branded-types/builtins").FileDescriptor): void;
+
+@@ fs.close @@ fs.d.ts
+-function close(fd: number, callback?: NoParamCallback): void;
++function close(fd: import("@branded-types/builtins").FileDescriptor, callback?: NoParamCallback): void;
+
+@@ fs.fsyncSync @@ fs.d.ts
+-function fsyncSync(fd: number): void;
++function fsyncSync(fd: import("@branded-types/builtins").FileDescriptor): void;
+
+@@ fs.fdatasyncSync @@ fs.d.ts
+-function fdatasyncSync(fd: number): void;
++function fdatasyncSync(fd: import("@branded-types/builtins").FileDescriptor): void;
+
+@@ fs.ftruncateSync @@ fs.d.ts
+-function ftruncateSync(fd: number, len?: number): void;
++function ftruncateSync(fd: import("@branded-types/builtins").FileDescriptor, len?: number): void;
+
+@@ timers/promises.setTimeout @@ timers/promises.d.ts
+-function setTimeout<T = void>(delay?: number, value?: T, options?: TimerOptions): Promise<T>;
++function setTimeout<T = void>(delay?: import("@branded-types/builtins").Milliseconds, value?: T, options?: TimerOptions): Promise<T>;
+
+@@ timers/promises.setInterval @@ timers/promises.d.ts
+-function setInterval<T = void>(delay?: number, value?: T, options?: TimerOptions): NodeJS.AsyncIterator<T>;
++function setInterval<T = void>(delay?: import("@branded-types/builtins").Milliseconds, value?: T, options?: TimerOptions): NodeJS.AsyncIterator<T>;
 
 @@ fs/promises.realpath @@ fs/promises.d.ts
 +function realpath(path: PathLike, options?: import("../branded.js").PathEncodingOption): Promise<import("@branded-types/builtins").AbsolutePath>;

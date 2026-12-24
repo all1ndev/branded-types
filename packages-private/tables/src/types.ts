@@ -15,6 +15,11 @@ type Kinds = {
 		// Each overload that replaces an original in a later lib's file goes there instead, for one
 		// that names a type only that lib declares. A lower lib then doesn't load it.
 		inPlace?: true;
+		// The signatures' branded parameters are required: each signature replaces the original whose
+		// parameters are its own with every brand read as its primitive, so a plain value no longer
+		// compiles. Without it, a branded signature goes before the plain original, which still takes
+		// a plain value (`path.join(AbsolutePath)` returns a brand, `path.join(string)` a string).
+		strict?: true;
 		// What the signatures say on purpose that upstream's types don't: they take an argument
 		// upstream doesn't, or return a type its result doesn't include, as Date#toJSON returns null.
 		// Without it the generator's check fails on the difference, and with it on an entry that has

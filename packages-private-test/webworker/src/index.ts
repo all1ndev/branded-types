@@ -20,10 +20,15 @@ declare const resource: PerformanceResourceTiming;
 expectTypeOf(resource.name).toEqualTypeOf<B.AbsoluteUrl>();
 expectTypeOf(resource.fetchStart).toEqualTypeOf<B.PerformanceTimestamp>();
 expectTypeOf(resource.encodedBodySize).toEqualTypeOf<B.Bytes>();
-expectTypeOf(self.setTimeout(() => {}, 1)).toEqualTypeOf<B.TimerId>();
-expectTypeOf(self.setInterval(() => {}, 1)).toEqualTypeOf<B.TimerId>();
+declare const delay: B.Milliseconds;
+const timer = self.setTimeout(() => {}, delay);
+expectTypeOf(timer).toEqualTypeOf<B.TimerId>();
+expectTypeOf(self.setInterval(() => {}, delay)).toEqualTypeOf<B.TimerId>();
+self.clearTimeout(timer);
+// @ts-expect-error TS2769: the delay is Milliseconds
+self.setTimeout(() => {}, 1);
 // a timer's id isn't a frame's
-expectTypeOf(self.setTimeout(() => {}, 1)).not.toExtend<B.AnimationFrameId>();
+expectTypeOf(self.setTimeout(() => {}, delay)).not.toExtend<B.AnimationFrameId>();
 expectTypeOf(new URL(raw).toString()).toEqualTypeOf<B.AbsoluteUrl>();
 expectTypeOf(new URL(raw).toJSON()).toEqualTypeOf<B.AbsoluteUrl>();
 expectTypeOf(new URL(raw).href).toEqualTypeOf<B.AbsoluteUrl>();
