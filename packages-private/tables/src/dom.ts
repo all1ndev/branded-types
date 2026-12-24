@@ -455,6 +455,14 @@ export default {
 	"VideoFrameBufferInit": { properties: { duration: "Microseconds", timestamp: "Microseconds" } },
 	"AudioDataInit": { properties: { timestamp: "Microseconds" } },
 	"OpusEncoderConfig": { properties: { frameDuration: "Microseconds" } },
+	"ReadableStreamBYOBRequest#respond": {
+		comment: "The same brand as Node's.",
+		signatures: ["(bytesWritten: Bytes): void"],
+		strict: true,
+	},
+	"FileSystemWritableFileStream#truncate": { signatures: ["(size: Bytes): Promise<void>"], strict: true },
+	"WriteParams": { properties: { size: "Bytes | null" } },
+	"SerialOptions": { properties: { bufferSize: "Bytes" } },
 	"PerformanceMarkOptions": {
 		comment: "The same brands as Node's, so options fit both types.",
 		properties: { startTime: "PerformanceTimestamp | undefined" },

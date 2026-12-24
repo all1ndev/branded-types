@@ -321,6 +321,11 @@ export default {
 	"fs/promises.lchown": { signatures: ["(path: PathLike, uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"fs/promises.FileHandle#chown": { signatures: ["(uid: Uid, gid: Gid): Promise<void>"], strict: true },
 	"tty.isatty": { signatures: ["(fd: FileDescriptor): boolean"], strict: true },
+	"dgram.Socket#setRecvBufferSize": { signatures: ["(size: Bytes): void"], strict: true },
+	"dgram.Socket#setSendBufferSize": { signatures: ["(size: Bytes): void"], strict: true },
+	"http2.Http2Session#setLocalWindowSize": { signatures: ["(windowSize: Bytes): void"], strict: true },
+	"tls.TLSSocket#setMaxSendFragment": { signatures: ["(size: Bytes): boolean"], strict: true },
+	"zlib.setMaxZipContentSize": { signatures: ["(size: Bytes): void"], strict: true },
 	"test.test.MockTimers#tick": { signatures: ["(milliseconds: Milliseconds): void"], strict: true },
 	"test.test.MockTimers#setTime": {
 		comment: "The mocked Date.now().",
@@ -883,7 +888,9 @@ export default {
 	},
 	"net.TcpNetConnectOpts": { properties: { timeout: "Milliseconds | undefined" } },
 	"net.IpcNetConnectOpts": { properties: { timeout: "Milliseconds | undefined" } },
-	"net.ServerOpts": { properties: { keepAliveInitialDelay: "Milliseconds | undefined" } },
+	"net.ServerOpts": {
+		properties: { keepAliveInitialDelay: "Milliseconds | undefined", highWaterMark: "Bytes | undefined" },
+	},
 	"net.SetKeepAliveOptions": {
 		properties: { initialDelay: "Milliseconds | undefined", interval: "Milliseconds | undefined" },
 	},
@@ -895,7 +902,13 @@ export default {
 	},
 	"tls.SecureContextOptions": { properties: { sessionTimeout: "Seconds | undefined" } },
 	"http.AgentOptions": { properties: { timeout: "Milliseconds | undefined", defaultPort: "Port | undefined" } },
-	"http.ClientRequestArgs": { properties: { timeout: "Milliseconds | undefined", localPort: "Port | undefined" } },
+	"http.ClientRequestArgs": {
+		properties: {
+			timeout: "Milliseconds | undefined",
+			localPort: "Port | undefined",
+			maxHeaderSize: "Bytes | undefined",
+		},
+	},
 	"http.ServerOptions": {
 		properties: {
 			connectionsCheckingInterval: "Milliseconds | undefined",
@@ -903,11 +916,25 @@ export default {
 			keepAliveInitialDelay: "Milliseconds | undefined",
 			keepAliveTimeout: "Milliseconds | undefined",
 			requestTimeout: "Milliseconds | undefined",
+			highWaterMark: "Bytes | undefined",
+			maxHeaderSize: "Bytes | undefined",
 		},
 	},
 	"http2.Http1Options": { properties: { keepAliveTimeout: "Milliseconds | undefined" } },
-	"http2.SessionOptions": { properties: { unknownProtocolTimeout: "Milliseconds | undefined" } },
-	"quic.EndpointOptions": { comment: "In seconds.", properties: { idleTimeout: "Seconds | undefined" } },
+	"http2.SessionOptions": {
+		properties: {
+			unknownProtocolTimeout: "Milliseconds | undefined",
+			maxDeflateDynamicTableSize: "Bytes | undefined",
+		},
+	},
+	"quic.EndpointOptions": {
+		comment: "idleTimeout is in seconds.",
+		properties: {
+			idleTimeout: "Seconds | undefined",
+			udpReceiveBufferSize: "Bytes | undefined",
+			udpSendBufferSize: "Bytes | undefined",
+		},
+	},
 	"child_process.CommonOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"child_process.MessagingOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"dns.ResolverOptions": {
@@ -927,6 +954,36 @@ export default {
 		properties: { interval: "Milliseconds | undefined", timeout: "Milliseconds | undefined" },
 	},
 	"vm.RunningScriptOptions": { properties: { timeout: "Milliseconds | undefined" } },
+	"dgram.SocketOptions": { properties: { recvBufferSize: "Bytes | undefined", sendBufferSize: "Bytes | undefined" } },
+	"fs.StreamOptions": {
+		comment: "A file stream is never in object mode, so its high-water mark is a size.",
+		properties: { highWaterMark: "Bytes | undefined" },
+	},
+	"fs/promises.CreateReadStreamOptions": { properties: { highWaterMark: "Bytes | undefined" } },
+	"fs/promises.CreateWriteStreamOptions": { properties: { highWaterMark: "Bytes | undefined" } },
+	"fs/promises.PullOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"fs/promises.WriterOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"http2.Settings": {
+		properties: {
+			headerTableSize: "Bytes | undefined",
+			initialWindowSize: "Bytes | undefined",
+			maxFrameSize: "Bytes | undefined",
+			maxHeaderListSize: "Bytes | undefined",
+		},
+	},
+	"zlib.ZlibOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"zlib.BrotliOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"zlib.ZstdOptions": { properties: { chunkSize: "Bytes | undefined", pledgedSrcSize: "Bytes | undefined" } },
+	"zlib.ZipEntryContentOptions": { properties: { maxSize: "Bytes | undefined" } },
+	"zlib.ZipEntryContentIterOptions": { properties: { maxSize: "Bytes | undefined" } },
+	"zlib/iter.ZlibOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"zlib/iter.BrotliOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"zlib/iter.ZstdOptions": { properties: { chunkSize: "Bytes | undefined" } },
+	"zlib/iter.ZstdCompressionOptions": { properties: { pledgedSrcSize: "Bytes | undefined" } },
+	"stream/web.ReadableStreamBYOBRequest#respond": {
+		signatures: ["(bytesWritten: Bytes): void"],
+		strict: true,
+	},
 	"perf_hooks.PerformanceMarkOptions": { properties: { startTime: "PerformanceTimestamp | undefined" } },
 	"perf_hooks.PerformanceMeasureOptions": { properties: { duration: "Milliseconds | undefined" } },
 	"async_hooks.AsyncResourceOptions": { properties: { triggerAsyncId: "AsyncId | undefined" } },

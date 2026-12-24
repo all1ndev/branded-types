@@ -476,6 +476,26 @@
 -function isatty(fd: number): boolean;
 +function isatty(fd: import("@branded-types/builtins").FileDescriptor): boolean;
 
+@@ dgram.Socket#setRecvBufferSize @@ dgram.d.ts
+-setRecvBufferSize(size: number): void;
++setRecvBufferSize(size: import("@branded-types/builtins").Bytes): void;
+
+@@ dgram.Socket#setSendBufferSize @@ dgram.d.ts
+-setSendBufferSize(size: number): void;
++setSendBufferSize(size: import("@branded-types/builtins").Bytes): void;
+
+@@ http2.Http2Session#setLocalWindowSize @@ http2.d.ts
+-setLocalWindowSize(windowSize: number): void;
++setLocalWindowSize(windowSize: import("@branded-types/builtins").Bytes): void;
+
+@@ tls.TLSSocket#setMaxSendFragment @@ tls.d.ts
+-setMaxSendFragment(size: number): boolean;
++setMaxSendFragment(size: import("@branded-types/builtins").Bytes): boolean;
+
+@@ zlib.setMaxZipContentSize @@ zlib.d.ts
+-function setMaxZipContentSize(size: number): void;
++function setMaxZipContentSize(size: import("@branded-types/builtins").Bytes): void;
+
 @@ test.test.MockTimers#tick @@ test.d.ts
 -tick(milliseconds: number): void;
 +tick(milliseconds: import("@branded-types/builtins").Milliseconds): void;
@@ -1240,6 +1260,8 @@
 @@ net.ServerOpts @@ net.d.ts
 -keepAliveInitialDelay: number | undefined
 +keepAliveInitialDelay: import("@branded-types/builtins").Milliseconds | undefined
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
 
 @@ net.SetKeepAliveOptions @@ net.d.ts
 -initialDelay: number | undefined
@@ -1278,6 +1300,8 @@
 +timeout: import("@branded-types/builtins").Milliseconds | undefined
 -localPort: number | undefined
 +localPort: import("@branded-types/builtins").Port | undefined
+-maxHeaderSize: number | undefined
++maxHeaderSize: import("@branded-types/builtins").Bytes | undefined
 
 @@ http.ServerOptions @@ http.d.ts
 -connectionsCheckingInterval: number | undefined
@@ -1290,6 +1314,10 @@
 +keepAliveTimeout: import("@branded-types/builtins").Milliseconds | undefined
 -requestTimeout: number | undefined
 +requestTimeout: import("@branded-types/builtins").Milliseconds | undefined
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+-maxHeaderSize: number | undefined
++maxHeaderSize: import("@branded-types/builtins").Bytes | undefined
 
 @@ http2.Http1Options @@ http2.d.ts
 -keepAliveTimeout: number | undefined
@@ -1298,10 +1326,16 @@
 @@ http2.SessionOptions @@ http2.d.ts
 -unknownProtocolTimeout: number | undefined
 +unknownProtocolTimeout: import("@branded-types/builtins").Milliseconds | undefined
+-maxDeflateDynamicTableSize: number | undefined
++maxDeflateDynamicTableSize: import("@branded-types/builtins").Bytes | undefined
 
 @@ quic.EndpointOptions @@ quic.d.ts
 -idleTimeout: number | undefined
 +idleTimeout: import("@branded-types/builtins").Seconds | undefined
+-udpReceiveBufferSize: number | undefined
++udpReceiveBufferSize: import("@branded-types/builtins").Bytes | undefined
+-udpSendBufferSize: number | undefined
++udpSendBufferSize: import("@branded-types/builtins").Bytes | undefined
 
 @@ child_process.CommonOptions @@ child_process.d.ts
 -timeout: number | undefined
@@ -1356,6 +1390,84 @@
 @@ vm.RunningScriptOptions @@ vm.d.ts
 -timeout: number | undefined
 +timeout: import("@branded-types/builtins").Milliseconds | undefined
+
+@@ dgram.SocketOptions @@ dgram.d.ts
+-recvBufferSize: number | undefined
++recvBufferSize: import("@branded-types/builtins").Bytes | undefined
+-sendBufferSize: number | undefined
++sendBufferSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ fs.StreamOptions @@ fs.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ fs/promises.CreateReadStreamOptions @@ fs/promises.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ fs/promises.CreateWriteStreamOptions @@ fs/promises.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ fs/promises.PullOptions @@ fs/promises.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ fs/promises.WriterOptions @@ fs/promises.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ http2.Settings @@ http2.d.ts
+-headerTableSize: number | undefined
++headerTableSize: import("@branded-types/builtins").Bytes | undefined
+-initialWindowSize: number | undefined
++initialWindowSize: import("@branded-types/builtins").Bytes | undefined
+-maxFrameSize: number | undefined
++maxFrameSize: import("@branded-types/builtins").Bytes | undefined
+-maxHeaderListSize: number | undefined
++maxHeaderListSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib.ZlibOptions @@ zlib.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib.BrotliOptions @@ zlib.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib.ZstdOptions @@ zlib.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+-pledgedSrcSize: number | undefined
++pledgedSrcSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib.ZipEntryContentOptions @@ zlib.d.ts
+-maxSize: number | undefined
++maxSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib.ZipEntryContentIterOptions @@ zlib.d.ts
+-maxSize: number | undefined
++maxSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib/iter.ZlibOptions @@ zlib/iter.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib/iter.BrotliOptions @@ zlib/iter.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib/iter.ZstdOptions @@ zlib/iter.d.ts
+-chunkSize: number | undefined
++chunkSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ zlib/iter.ZstdCompressionOptions @@ zlib/iter.d.ts
+-pledgedSrcSize: number | undefined
++pledgedSrcSize: import("@branded-types/builtins").Bytes | undefined
+
+@@ stream/web.ReadableStreamBYOBRequest#respond @@ stream/web.d.ts
+-respond(bytesWritten: number): void;
++respond(bytesWritten: import("@branded-types/builtins").Bytes): void;
 
 @@ perf_hooks.PerformanceMarkOptions @@ perf_hooks.d.ts
 -startTime: number
