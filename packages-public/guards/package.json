@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/guards",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Runtime guards for the brands of @branded-types/builtins: make a brand from a plain value, test one, or assert one",
 	"keywords": [
 		"typescript",
