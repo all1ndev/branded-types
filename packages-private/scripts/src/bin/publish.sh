@@ -1,7 +1,7 @@
 #!/bin/sh
 # Publishes each package whose version isn't on npm yet, and skips the rest, so a rerun is safe.
 # Runs in .github/workflows/release.yml after `pnpm test`, which builds the copies. Arguments go to
-# `npm publish` (`pnpm exec branded-types-publish --dry-run` shows what a run would publish).
+# `pnpm publish` (`pnpm exec branded-types-publish --dry-run` shows what a run would publish).
 set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
 cd "$(dirname "$0")/../../../.."
@@ -35,15 +35,9 @@ for dir in packages-public/builtins packages-public/guards packages-public/shim 
 		;;
 	*) tag=latest ;;
 	esac
-	# npm publishes workspace: ranges as written, so a package with one (the guards' dependency on
-	# @branded-types/builtins) goes through pnpm pack, which writes the versions in.
-	if grep -q '"workspace:' "$dir/package.json"; then
-		packed=$(mktemp -d)
-		(cd "$dir" && pnpm pack --pack-destination "$packed" >/dev/null)
-		npm publish "$packed"/*.tgz --tag "$tag" "$@"
-		rm -rf "$packed"
-		continue
-	fi
-	# The ./ keeps npm from reading packages-public-generated/node as a GitHub repo.
-	npm publish "./$dir" --tag "$tag" "$@"
+	# pnpm writes workspace: ranges as versions (the guards' dependency on @branded-types/builtins),
+	# trades the job's OIDC token for a publish token as npm does, and attaches provenance when asked.
+	# Its git checks refuse to publish from a branch other than main, a dirty tree, or a main behind
+	# origin's; the build writes only ignored files.
+	pnpm publish "./$dir" --tag "$tag" --provenance "$@"
 done

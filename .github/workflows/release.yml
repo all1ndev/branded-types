@@ -22,8 +22,8 @@ jobs:
         permissions:
             # To create the GitHub releases.
             contents: write
-            # npm trusted publishing: npm trades the job's OIDC token for a publish token, so no
-            # NPM_TOKEN secret, and npm attaches provenance on its own.
+            # npm trusted publishing: pnpm publish trades the job's OIDC token for a publish token, so
+            # no NPM_TOKEN secret, and publish.sh asks for provenance.
             id-token: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
