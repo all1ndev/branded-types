@@ -91,7 +91,7 @@ function open(input: string) {
 ## Quick start
 
 > [!IMPORTANT]
-> **Before 1.0.** A minor release of `@branded-types/builtins` (`0.9` → `0.10`) can rename or remove brand types, and any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](packages-public/builtins/README.md#versioning).
+> **Before 1.0.** A minor release of `@branded-types/builtins` (`0.9` → `0.10`) can rename or remove brand types, and any release of the copies (`@branded-types/node`, `@branded-types/lib`), a patch included, can brand more APIs, which can make code that compiled fail to type-check. Commit your lockfile and read the [release notes](https://github.com/all1ndev/branded-types/releases) before upgrading. See [Versioning](packages-public/builtins/README.md#-versioning).
 
 You need TypeScript 7.1 or later.
 
@@ -149,7 +149,7 @@ pnpm add -D @branded-types/builtins @branded-types/lib@7.1 @types/node@npm:@bran
 
 </details>
 
-Yarn Plug'n'Play, or a `@typescript/lib-*` package of your own? See the [full install guide](packages-public/builtins/README.md#install). Writing a published library? Spell its API with [`@branded-types/shim`](packages-public/shim/README.md).
+Yarn Plug'n'Play, or a `@typescript/lib-*` package of your own? See the [full install guide](packages-public/builtins/README.md#-install). Writing a published library? Spell its API with [`@branded-types/shim`](packages-public/shim/README.md).
 
 ## What gets branded
 
@@ -179,7 +179,7 @@ A sample of the brands, and where they come from:
 Brands stack: a `ValidEpochMilliseconds` is also an `EpochMilliseconds` and a `SafeInteger`.
 
 <p align="center">
-  <a href="packages-public/builtins/README.md#brands"><b>Every brand →</b></a> ·
+  <a href="packages-public/builtins/README.md#%EF%B8%8F-brands"><b>Every brand →</b></a> ·
   <a href="packages-public/builtins/API.md"><b>Every branded API →</b></a>
 </p>
 
@@ -205,9 +205,9 @@ A branded overload goes before the originals and replaces the one with the same 
 - **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
 - **Update the lib copies with TypeScript.** Lib files change between TypeScript minors, so `@branded-types/lib` follows your TypeScript's minor.
 
-[When to use it](packages-public/builtins/README.md#when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages-public/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.
+[When to use it](packages-public/builtins/README.md#-when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages-public/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.
 
-The [full list of caveats](packages-public/builtins/README.md#caveats) has the rest, and [Versioning](packages-public/builtins/README.md#versioning) says what a release can change and how to depend on the packages.
+The [full list of caveats](packages-public/builtins/README.md#%EF%B8%8F-caveats) has the rest, and [Versioning](packages-public/builtins/README.md#-versioning) says what a release can change and how to depend on the packages.
 
 ## Learn more
 
