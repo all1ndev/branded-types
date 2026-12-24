@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "../../../..");
+const root = path.resolve(import.meta.dirname, "../../../../..");
 // Inside the scripts package, so the project resolves what the package installs.
 const project = path.join(root, "packages-private/scripts/.readmes");
 const readmes = [

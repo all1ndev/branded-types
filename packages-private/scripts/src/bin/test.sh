@@ -5,7 +5,7 @@
 # --frozen, which also fails on a stale committed file).
 set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 echo "typescript $(node packages-private/scripts/node_modules/typescript/bin/tsc -v)"
 # Every project there is, so a new one runs without being listed here: the tables, the scripts and
 # the tests Node runs, then the type tests. Not the base config the others extend, which has no files.
@@ -17,13 +17,13 @@ if grep -rl "@branded-types/builtins" packages-private-test/library/dist; then
 	echo "packages-private-test/library's declarations import @branded-types/builtins: write their types with @branded-types/shim's" >&2
 	exit 1
 fi
-node packages-private/scripts/lib/checks/expect-errors.js
-node packages-private/scripts/lib/checks/coverage.js
-node packages-private/scripts/lib/checks/readmes.js
-node packages-private/scripts/lib/checks/runtime.js
-node packages-private-test/brands/index.ts
+node packages-private/scripts/src/lib/checks/expect-errors.js
+node packages-private/scripts/src/lib/checks/coverage.js
+node packages-private/scripts/src/lib/checks/readmes.js
+node packages-private/scripts/src/lib/checks/runtime.js
+node packages-private-test/brands/src/index.ts
 # Every guard's own cases. The dot reporter keeps the two thousand passing ones to a few lines.
 node --test-reporter=dot packages-private-test/guards/src/index.ts
-node packages-private/scripts/lib/checks/versions.js
-node packages-private/scripts/lib/checks/generator.js
-node packages-private/scripts/lib/checks/install.js
+node packages-private/scripts/src/lib/checks/versions.js
+node packages-private/scripts/src/lib/checks/generator.js
+node packages-private/scripts/src/lib/checks/install.js

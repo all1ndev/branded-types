@@ -13,7 +13,7 @@ The brand tables: where each brand lands in the copies. A private workspace pack
 
 Edit a table, then run `pnpm generate`: it writes the copies, the API tables in [`packages-public/builtins/API.md`](../../packages-public/builtins/API.md), and what each entry changes in [`emitted/`](#emitted). [CONTRIBUTING.md](../../CONTRIBUTING.md#brand-tables) says what an entry can hold, and [how to add a brand](../../CONTRIBUTING.md#adding-a-brand).
 
-The scripts reach a table by the package's name, as `@branded-types/tables/<name>.ts`, through [`packages-private/scripts/lib/tables.ts`](../scripts/lib/tables.ts), never by its path in the repo. Node loads the tables with their types stripped.
+The scripts reach a table by the package's name, as `@branded-types/tables/<name>.ts`, through [`packages-private/scripts/src/lib/tables.ts`](../scripts/lib/tables.ts), never by its path in the repo. Node loads the tables with their types stripped.
 
 ## emitted
 

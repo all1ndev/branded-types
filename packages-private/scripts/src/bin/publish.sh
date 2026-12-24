@@ -4,7 +4,7 @@
 # `npm publish` (`pnpm exec branded-types-publish --dry-run` shows what a run would publish).
 set -e
 # From the repo's root, wherever it's called from, since pnpm links it into node_modules/.bin.
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 err=$(mktemp)
 # @branded-types/builtins first: the copies peer on its current version. The bundle last, after the
 # lib copies it depends on.

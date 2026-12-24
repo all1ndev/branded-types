@@ -4,5 +4,5 @@
 		"lib": ["es2024", "dom"],
 		"libReplacement": true
 	},
-	"include": ["index.ts", "../node/index.ts", "../node/node24.ts"]
+	"include": ["src/index.ts", "../node/src/index.ts", "../node/src/node24.ts"]
 }

@@ -8,8 +8,8 @@
 		"lib": ["esnext"],
 		"libReplacement": true
 	},
-	"include": ["bin/*.ts", "lib/*.ts", "lib/checks/*.js"],
-	// It calls APIs in ways their types don't allow, to see what they do: packages-private-test/brands/index.ts is
+	"include": ["src/bin/*.ts", "src/lib/*.ts", "src/lib/checks/*.js"],
+	// It calls APIs in ways their types don't allow, to see what they do: packages-private-test/brands/src/index.ts is
 	// the typed side of it.
-	"exclude": ["lib/checks/runtime.js"]
+	"exclude": ["src/lib/checks/runtime.js"]
 }

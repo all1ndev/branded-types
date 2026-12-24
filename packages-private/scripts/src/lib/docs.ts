@@ -9,7 +9,7 @@
 //   <!-- generated: modules node web -->  the same, in a table per Node.js module
 //   <!-- /generated -->
 //
-// packages-private/scripts/lib/generate.ts runs it: `pnpm generate` rewrites the tables, and --verify and --frozen fail
+// packages-private/scripts/src/lib/generate.ts runs it: `pnpm generate` rewrites the tables, and --verify and --frozen fail
 // on a stale one.
 import fs from "node:fs";
 import path from "node:path";
@@ -276,7 +276,7 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 	for (const type of Object.keys(instances))
 		if (!seenInstances.has(type))
 			throw new DocsError(
-				`packages-private/scripts/lib/docs.ts: no table has a key of ${type}, which \`instances\` names`,
+				`packages-private/scripts/src/lib/docs.ts: no table has a key of ${type}, which \`instances\` names`,
 			);
 	// A table no document shows would be a set of brands no one can look up.
 	for (const name of fs.readdirSync(tablesFolder).map((f) => f.match(/^(.+)\.ts$/)?.[1]))

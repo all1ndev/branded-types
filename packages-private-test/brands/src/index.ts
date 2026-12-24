@@ -1,6 +1,6 @@
 // The guard of every brand (packages-public/guards), run on values the branded APIs return.
 //
-// The type tests show that an API returns a brand, and packages-private/scripts/lib/checks/runtime.js checks facts about single
+// The type tests show that an API returns a brand, and packages-private/scripts/src/lib/checks/runtime.js checks facts about single
 // APIs. This file is what ties the two for every brand: `check("Hex", value)` compiles only if
 // `value` has the brand's type, and passes only if the brand's guard takes the value. It fails for a
 // brand without a guard, and for a guard that ran on no value, so a new brand needs both. Node runs
@@ -25,9 +25,9 @@ import util from "node:util";
 import { threadId, Worker } from "node:worker_threads";
 import zlib from "node:zlib";
 import type * as B from "@branded-types/builtins";
-import * as core from "../../packages-public/guards/src/index.ts";
-import type { Guard } from "../../packages-public/guards/src/index.ts";
-import * as node from "../../packages-public/guards/src/node.ts";
+import * as core from "../../../packages-public/guards/src/index.ts";
+import type { Guard } from "../../../packages-public/guards/src/index.ts";
+import * as node from "../../../packages-public/guards/src/node.ts";
 
 // Every brand's guard, under the brand's name: the NaN brand's guard is named NotANumber, so that
 // importing it doesn't shadow the global. Imported from the source, which Node runs with its types
@@ -43,7 +43,10 @@ type Mislabeled = { [K in Name]: Value<K> extends B.BrandTags<K> ? never : K }[E
 true satisfies [Mislabeled] extends [never] ? true : Mislabeled;
 
 // One guard per brand type, and no other.
-const source = fs.readFileSync(path.join(import.meta.dirname, "../../packages-public/builtins/src/index.ts"), "utf8");
+const source = fs.readFileSync(
+	path.join(import.meta.dirname, "../../../packages-public/builtins/src/index.ts"),
+	"utf8",
+);
 const brands = [...source.matchAll(/^export type (\w+) = Brand</gm)].map((match) => match[1]);
 assert.deepEqual(Object.keys(guards).toSorted(), brands.toSorted(), "a guard for each brand");
 

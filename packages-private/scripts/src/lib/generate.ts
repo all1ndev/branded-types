@@ -3,9 +3,9 @@
 //
 // For each table entry it finds the original declarations in the target's lib or @types/node and
 // rewrites them in place (see generateCopy). It also writes the tables of the brand package's API.md
-// and README (see packages-private/scripts/lib/docs.ts).
+// and README (see packages-private/scripts/src/lib/docs.ts).
 //
-// Usage: node packages-private/scripts/lib/generate.ts [--check] [--verify | --frozen] [--tables <folder>] [target...]
+// Usage: node packages-private/scripts/src/lib/generate.ts [--check] [--verify | --frozen] [--tables <folder>] [target...]
 //   --check    type-check each copy as an install loads it, and each branded signature against
 //              upstream
 //   --verify   write nothing; fail when a committed file differs from the output (the @types/node
@@ -13,7 +13,7 @@
 //              docs)
 //   --frozen   the same check, then write each copy that passes it, as `pnpm test` builds: a stale
 //              committed file fails instead of being rewritten
-//   --tables   a folder to read the tables from instead of @branded-types/tables, as packages-private/scripts/lib/checks/generator.js does
+//   --tables   a folder to read the tables from instead of @branded-types/tables, as packages-private/scripts/src/lib/checks/generator.js does
 //              with tables it has broken
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -68,7 +68,7 @@ type LibTarget = CopyOf & {
 };
 type Target = NodeTarget | LibTarget;
 
-const root = path.resolve(import.meta.dirname, "../../..");
+const root = path.resolve(import.meta.dirname, "../../../..");
 // The package name, as the @types/node copy imports the brands.
 const brandsModule = "@branded-types/builtins";
 const targets: Target[] = [
@@ -79,7 +79,7 @@ const targets: Target[] = [
 		tables: ["node", "web"],
 		// The entries an `only` list gives this name apply.
 		only: "node",
-		config: "packages-public/builtins/src/tsconfig.json",
+		config: "packages-public/builtins/tsconfig.json",
 		types: ["node"],
 		// Upstream's @types/node, under an alias that names no major: moving to a new one changes
 		// only its version in the pnpm-workspace.yaml catalog.
@@ -99,7 +99,7 @@ const targets: Target[] = [
 		name: "lib",
 		tables: ["es2024", "es2025", "esnext", "dom", "web"],
 		only: "lib",
-		config: "packages-public/builtins/src/tsconfig.json",
+		config: "packages-public/builtins/tsconfig.json",
 		// Every lib a table brands, and no @types/node; the copy comes from the lib folder of the
 		// installed TypeScript.
 		lib: ["esnext", "dom"],
@@ -129,7 +129,7 @@ const targets: Target[] = [
 const brandsFile = "packages-public/builtins/src/index.ts";
 // The brand types with their tags, for the lists of brands each file of a copy returns.
 const brandList = readBrandTypes(root);
-// A file of a copy with its list of the brands it returns appended (see packages-private/scripts/lib/shim.ts).
+// A file of a copy with its list of the brands it returns appended (see packages-private/scripts/src/lib/shim.ts).
 const withReturned = (text: string, names = namedBrands(text, brandList)) => text + returnedList(names, brandList);
 
 // Strict: a misspelled flag or target fails, rather than run as if it weren't there (`--frozn` would
@@ -1324,7 +1324,7 @@ const generateCopy = async (target: Target): Promise<Copy> => {
 	const snapshot = {
 		file: `packages-private/tables/emitted/${target.name}.diff`,
 		text: `${[
-			`# What packages-private/scripts/lib/generate.ts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
+			`# What packages-private/scripts/src/lib/generate.ts writes into ${target.name === "lib" ? `${target.out}/${target.folderPrefix}*` : target.out} for each entry of its tables: under the entry's key`,
 			"# and upstream's file, the text it takes out (-) and the text it puts in (+).",
 			"# Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.",
 			...generated.flatMap((g) => g.snapshotLines),
@@ -1482,7 +1482,7 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 	return manifest;
 };
 
-// Each package.json keeps the hash of what its version publishes (see packages-private/scripts/lib/versions.ts); for the
+// Each package.json keeps the hash of what its version publishes (see packages-private/scripts/src/lib/versions.ts); for the
 // lib packages, the bundle's does. The README stays out of the hash, since its install snippet names
 // every copy's version. Without main (a shallow CI checkout), the committed package.json is the
 // reference: CI only verifies it, or regenerates on main.
@@ -1566,7 +1566,7 @@ const withVersions = (text: string) => {
 // GitHub and npm don't show, and with its install snippet at the current versions.
 const generatedReadme = (source: string) =>
 	withVersions(
-		`<!-- Generated by packages-private/scripts/lib/generate.ts from ${source}. Do not edit. -->\n\n${fs.readFileSync(path.join(root, source), "utf8")}`,
+		`<!-- Generated by packages-private/scripts/src/lib/generate.ts from ${source}. Do not edit. -->\n\n${fs.readFileSync(path.join(root, source), "utf8")}`,
 	);
 const syncReadmes = () => {
 	let ok = true;
@@ -1582,7 +1582,7 @@ const syncReadmes = () => {
 	return ok;
 };
 
-// The tables of API.md and the brand package's README, which packages-private/scripts/lib/docs.ts writes from the brand
+// The tables of API.md and the brand package's README, which packages-private/scripts/src/lib/docs.ts writes from the brand
 // types and the brand tables. Each run rewrites them, and --verify fails on a stale one.
 const syncDocs = async () => {
 	let output;
@@ -1604,11 +1604,13 @@ const syncDocs = async () => {
 	return ok;
 };
 
-// The shim's types and the augment entry, which packages-private/scripts/lib/shim.ts writes from the brand types, and the
+// The shim's types and the augment entry, which packages-private/scripts/src/lib/shim.ts writes from the brand types, and the
 // shim's package.json: its version's major and minor are the brands package's, whose brands it lists,
 // and its patch counts its releases in that minor. Each run rewrites them, and --verify fails on a
 // stale one.
-const shimFolder = path.dirname(shimFile);
+// The package's folder, which keeps its types in src/.
+const shimFolder = path.dirname(path.dirname(shimFile));
+const shimTypes = path.relative(shimFolder, shimFile);
 const syncShim = async () => {
 	let output;
 	try {
@@ -1629,14 +1631,14 @@ const syncShim = async () => {
 		repository: { ...pkg.repository, directory: shimFolder },
 		license: pkg.license,
 		type: "module",
-		types: "./index.d.ts",
-		exports: { ".": { types: "./index.d.ts" } },
-		files: committed.files ?? ["index.d.ts"],
+		types: `./${shimTypes}`,
+		exports: { ".": { types: `./${shimTypes}` } },
+		files: committed.files ?? [shimTypes],
 		// No TypeScript peer: a library's users install it with their own TypeScript, of any version
 		// that reads conditional types, and a peer they don't meet would fail their install.
 		publishConfig: { access: "public" },
 	};
-	const published = new Map([["index.d.ts", output.get(shimFile) ?? ""]]);
+	const published = new Map([[shimTypes, output.get(shimFile) ?? ""]]);
 	output.set(path.join(shimFolder, "package.json"), versioned(shimFolder, manifest, pkg.version, published));
 	let ok = true;
 	for (const [file, text] of output) {

@@ -1,4 +1,4 @@
-# What packages-private/scripts/lib/generate.ts writes into packages-public-generated/node for each entry of its tables: under the entry's key
+# What packages-private/scripts/src/lib/generate.ts writes into packages-public-generated/node for each entry of its tables: under the entry's key
 # and upstream's file, the text it takes out (-) and the text it puts in (+).
 # Generated: `pnpm generate` rewrites it, and `pnpm test` fails when it is out of date.
 

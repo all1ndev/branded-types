@@ -1,4 +1,4 @@
-// Checks that packages-private/scripts/lib/generate.ts refuses what it should, and says why. Each case breaks the tables
+// Checks that packages-private/scripts/src/lib/generate.ts refuses what it should, and says why. Each case breaks the tables
 // in one way, in a copy of the tables, and runs the generator on the copy: it has to fail with the
 // message of the rule that was broken, so a rule that stops being enforced fails here.
 //
@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { tablePath, tablesFolder } from "../tables.ts";
 
-const root = path.resolve(import.meta.dirname, "../../../..");
+const root = path.resolve(import.meta.dirname, "../../../../..");
 /** @param {string} text */
 const signature = (text) => `{ signatures: [${JSON.stringify(text)}] }`;
 // A case: the table to break, the text to replace in it (or an entry to add when there is none),
@@ -197,7 +197,7 @@ const run = async (name, list) => {
 		execFile(
 			process.execPath,
 			[
-				path.join(root, "packages-private/scripts/bin/generate.ts"),
+				path.join(root, "packages-private/scripts/src/bin/generate.ts"),
 				"--verify",
 				"--tables",
 				tables,

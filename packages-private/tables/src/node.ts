@@ -1,6 +1,6 @@
 import type { Table } from "./types.ts";
 
-// The brands of the @types/node copy in packages-public-generated/node, which packages-private/scripts/lib/generate.ts writes in place.
+// The brands of the @types/node copy in packages-public-generated/node, which packages-private/scripts/src/lib/generate.ts writes in place.
 
 export const prelude = `
 // Inside "node:crypto", \`UUID\` means crypto's own type, so the table names the brand this way.

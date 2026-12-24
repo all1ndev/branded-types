@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadTable, tablePath } from "../tables.ts";
 
-const root = path.resolve(import.meta.dirname, "../../../..");
+const root = path.resolve(import.meta.dirname, "../../../../..");
 /** @param {string} file */
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const problems = [];
@@ -14,6 +14,7 @@ const problems = [];
 /** @param {string[]} folders */
 const tests = (...folders) =>
 	folders
+		.map((folder) => path.join(folder, "src"))
 		.flatMap((folder) => fs.readdirSync(path.join(root, folder)).map((name) => path.join(folder, name)))
 		.filter((file) => file.endsWith(".ts"))
 		.map(read)

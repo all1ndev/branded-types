@@ -1,16 +1,16 @@
 {
-	"extends": "../../../packages-private/typescript-config/base/tsconfig.json",
+	"extends": "../../packages-private/typescript-config/base/tsconfig.json",
 	"compilerOptions": {
 		// The brand types need no host. The generator loads this config too, with its own `lib`,
 		// `types` and `typeRoots` for each copy.
 		"typeRoots": [],
 		"types": [],
-		"rootDir": ".",
-		"outDir": "../dist",
+		"rootDir": "src",
+		"outDir": "dist",
 		"noEmit": false,
 		"declaration": true,
 		"emitDeclarationOnly": true,
 		"isolatedDeclarations": true
 	},
-	"include": ["index.ts", "augment.ts"]
+	"include": ["src/index.ts", "src/augment.ts"]
 }

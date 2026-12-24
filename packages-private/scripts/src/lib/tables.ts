@@ -6,7 +6,7 @@ import type { Entry } from "@branded-types/tables/types.ts";
 
 export type LoadedTable = { default: Record<string, Entry | Entry[]>; prelude?: string };
 
-const root = path.resolve(import.meta.dirname, "../../..");
+const root = path.resolve(import.meta.dirname, "../../../..");
 
 // A table's file, by its name: `node` for the Node.js table.
 export const tableFile = (name: string): string =>

@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 
-const root = path.resolve(import.meta.dirname, "../../../..");
+const root = path.resolve(import.meta.dirname, "../../../../..");
 const copy = path.join(root, ".expect-errors");
 const directive = /\/\/ @ts-expect-error\b(?: (TS\d+)\b)?.*$/;
 

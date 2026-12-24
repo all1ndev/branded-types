@@ -1,7 +1,7 @@
 {
 	"extends": "@branded-types/typescript-config/base",
 	"compilerOptions": {
-		// The tables are data for packages-private/scripts/lib/generate.ts, which Node loads with its types stripped:
+		// The tables are data for packages-private/scripts/src/lib/generate.ts, which Node loads with its types stripped:
 		// only this project checks them against packages-private/tables/src/types.ts.
 		"types": []
 	},
