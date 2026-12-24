@@ -146,3 +146,10 @@ accessHandle.truncate(workerBytes);
 accessHandle.truncate(0);
 declare const workerByob: ReadableStreamBYOBRequest;
 workerByob.respond(workerBytes);
+
+declare const workerDelay: B.Milliseconds;
+expectTypeOf(setTimeout(() => {}, workerDelay)).toEqualTypeOf<number>();
+setInterval(() => {}, workerDelay);
+// @ts-expect-error TS2345: takes Milliseconds
+setTimeout(() => {}, 1000);
+expectTypeOf(AbortSignal.timeout(workerDelay)).toEqualTypeOf<AbortSignal>();

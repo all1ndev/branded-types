@@ -138,6 +138,14 @@
 -byteLength( string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding, ): number;
 +byteLength(string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding): import("@branded-types/builtins").Bytes;
 
+@@ setTimeout @@ web-globals/timers.d.ts
+-function setTimeout<TArgs extends any[]>( callback: (...args: TArgs) => void, delay?: number, ...args: MakeVoidParameterOptional<TArgs> ): NodeJS.Timeout;
++function setTimeout<TArgs extends any[]>(callback: (...args: TArgs) => void, delay?: import("@branded-types/builtins").Milliseconds, ...args: MakeVoidParameterOptional<TArgs>): NodeJS.Timeout;
+
+@@ setInterval @@ web-globals/timers.d.ts
+-function setInterval<TArgs extends any[]>( callback: (...args: TArgs) => void, delay?: number, ...args: MakeVoidParameterOptional<TArgs> ): NodeJS.Timeout;
++function setInterval<TArgs extends any[]>(callback: (...args: TArgs) => void, delay?: import("@branded-types/builtins").Milliseconds, ...args: MakeVoidParameterOptional<TArgs>): NodeJS.Timeout;
+
 @@ ImportMeta#resolve @@ web-globals/importmeta.d.ts
 -resolve(specifier: string, parent?: string | URL): string;
 +resolve(specifier: string, parent?: string | URL): import("@branded-types/builtins").AbsoluteUrl;

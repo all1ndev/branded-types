@@ -69,6 +69,18 @@ export default {
 	"BufferConstructor#byteLength": {
 		signatures: ["(string: string | NodeJS.ArrayBufferView | ArrayBufferLike, encoding?: BufferEncoding): Bytes"],
 	},
+	"setTimeout": {
+		signatures: [
+			"<TArgs extends any[]>(callback: (...args: TArgs) => void, delay?: Milliseconds, ...args: MakeVoidParameterOptional<TArgs>): NodeJS.Timeout",
+		],
+		strict: true,
+	},
+	"setInterval": {
+		signatures: [
+			"<TArgs extends any[]>(callback: (...args: TArgs) => void, delay?: Milliseconds, ...args: MakeVoidParameterOptional<TArgs>): NodeJS.Timeout",
+		],
+		strict: true,
+	},
 	"ImportMeta#resolve": { signatures: ["(specifier: string, parent?: string | URL): AbsoluteUrl"] },
 	"fetch": {
 		comment:

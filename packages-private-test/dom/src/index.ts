@@ -681,3 +681,19 @@ await writable.truncate(byteCount);
 await writable.write({ type: "truncate", size: byteCount });
 const serial: SerialOptions = { baudRate: 9600, bufferSize: byteCount };
 expectTypeOf(serial.bufferSize).toEqualTypeOf<B.Bytes | undefined>();
+
+// Timer delays, and the statics of a global declared with a type literal.
+declare const timerDelay: B.Milliseconds;
+expectTypeOf(setTimeout(() => {}, timerDelay)).toEqualTypeOf<number>();
+expectTypeOf(setInterval(() => {}, timerDelay)).toEqualTypeOf<number>();
+// @ts-expect-error TS2345: takes Milliseconds
+setTimeout(() => {}, 1000);
+// @ts-expect-error TS2345: takes Milliseconds
+setInterval(() => {}, 1000);
+expectTypeOf(AbortSignal.timeout(timerDelay)).toEqualTypeOf<AbortSignal>();
+// @ts-expect-error TS2345: takes Milliseconds
+AbortSignal.timeout(1000);
+declare const midiOutput: MIDIOutput;
+midiOutput.send([0x90, 60, 127], performance.now());
+// @ts-expect-error TS2769: takes a PerformanceTimestamp
+midiOutput.send([0x90, 60, 127], 0);

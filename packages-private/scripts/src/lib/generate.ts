@@ -442,6 +442,13 @@ type FamilyMember = { folder: string; manifest: Manifest; published: Map<string,
 type Site = { name: string; declarations: Declaration[]; symbol: TsSymbol } & (
 	{ kind: "method" | "call"; interface: TsSymbol } | { kind: "function"; interface?: undefined }
 );
+// The type literal of a global declared with one, like the DOM's `declare var AbortSignal: { … }`,
+// by the symbol locate() gives it, for the type of its members.
+const literalTypes = new WeakMap<TsSymbol, Declaration>();
+const ownTypeOf = (checker: Checker, owner: TsSymbol) => {
+	const literal = literalTypes.get(owner);
+	return literal ? checker.getTypeAtLocation(literal) : checker.getDeclaredTypeOfSymbol(owner);
+};
 function locate(project: Project, key: string, target: string, options: { type: true }): { interface: TsSymbol };
 function locate(project: Project, key: string, target: string, options?: { type?: false }): Site;
 function locate(
@@ -469,6 +476,13 @@ function locate(
 	// The interface or class a constant or property is declared with.
 	const typeOf = (symbol: TsSymbol) => {
 		const typeNode = declarationsOf(symbol).find((d: Declaration) => d.type && !isSignature(d))?.type;
+		if (typeNode && is.isTypeLiteralNode(typeNode)) {
+			const literal = checker.getSymbolOfNode(typeNode);
+			if (literal) {
+				literalTypes.set(literal, typeNode);
+				return literal;
+			}
+		}
 		if (!typeNode || !is.isTypeReferenceNode(typeNode))
 			return fail(key, target, `${symbol.name} has an anonymous type, which a key can't name`);
 		const type = resolve(checker.getSymbolAtLocation(typeNode.typeName));
@@ -478,7 +492,7 @@ function locate(
 	// A member the type declares or inherits, like the global URL's toString from the "url" module's
 	// URL class in @types/node. A computed name like "[Symbol.iterator]" is found by its text.
 	const memberOf = (type: TsSymbol, name: string) => {
-		const declared = checker.getDeclaredTypeOfSymbol(type);
+		const declared = ownTypeOf(checker, type);
 		const member = name.startsWith("[")
 			? checker
 					.getPropertiesOfType(declared)
@@ -632,14 +646,19 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		return applyEdits(type, edits);
 	};
 	// Replaces each prelude alias, its type arguments already qualified, by its qualified type.
-	const expandPreludes = (key: string, text: string, wrap: (text: string) => string): string => {
+	const expandPreludes = (
+		key: string,
+		text: string,
+		wrap: (text: string) => string,
+		local: Map<string, Prelude> = new Map(),
+	): string => {
 		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(text));
 		const edits: [start: number, end: number, replacement: string][] = [];
 		let covered = 0;
 		for (const id of referencedNames(source)) {
 			const reference = id.parent;
-			const alias = preludes.get(id.text);
+			const alias = preludes.get(id.text) ?? local.get(id.text);
 			if (!alias || isLocalTypeParameter(id) || !is.isTypeReferenceNode(reference)) continue;
 			if (reference.getStart(source) < covered) continue;
 			const args = (reference.typeArguments ?? []).map((a) => a.getText(source));
@@ -650,7 +669,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			covered = reference.end;
 		}
 		// An argument can name another alias.
-		return edits.length ? expandPreludes(key, applyEdits(text, edits), wrap) : text;
+		return edits.length ? expandPreludes(key, applyEdits(text, edits), wrap, local) : text;
 	};
 	const qualify = (
 		key: string,
@@ -664,9 +683,11 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(text));
 		const edits: [start: number, end: number, replacement: string][] = [];
+		// Aliases upstream keeps to a module, written out as their types like a prelude's.
+		const local = new Map<string, Prelude>();
 		for (const id of referencedNames(source)) {
 			const name = id.text;
-			if (isLocalTypeParameter(id)) continue;
+			if (isLocalTypeParameter(id) || local.has(name)) continue;
 			const start = id.getStart(source) - before.length;
 			if (modules.has(name)) edits.push([start, start, `import("${modules.get(name)}").`]);
 			// Expanded once its arguments are qualified.
@@ -689,12 +710,25 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				const module = block !== "global" && ambientModule(checker, block);
 				const exported =
 					module && checker.getExportsOfModule(module).some((e) => e.name === (namespaces[0] ?? name));
-				if (block === "global" ? !namespaces.length : !exported)
-					fail(key, label, `${name} is private to "${block}"`);
+				if (block === "global" ? !namespaces.length : !exported) {
+					// Like web-globals/timers.d.ts's MakeVoidParameterOptional, which setTimeout's rest
+					// parameter is typed with.
+					if (!is.isTypeAliasDeclaration(declaration) || namespaces.length)
+						fail(key, label, `${name} is private to "${block}"`);
+					const parameters = declaration.typeParameters?.map((p: Declaration) => p.name.text) ?? [];
+					const inAlias = (t: string) => `type X<${parameters.join(", ")}> = ${t};`;
+					const type = qualify(key, declaration.type.getText().replace(/\s*\n\s*/g, " "), {
+						at,
+						origin: declaration,
+						...(parameters.length ? { wrap: inAlias } : {}),
+					});
+					local.set(name, { parameters, type });
+					continue;
+				}
 				edits.push([start, start, [...(module ? [`import("${block}")`] : []), ...namespaces, ""].join(".")]);
 			}
 		}
-		return expandPreludes(key, applyEdits(text, edits), wrap);
+		return expandPreludes(key, applyEdits(text, edits), wrap, local);
 	};
 
 	// Edits per upstream file, and members to add per interface declaration.
@@ -772,7 +806,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		// Upstream's type of what a call calls, named from where it is rather than written out, so
 		// that it can use types its module keeps to itself: a member of its type, the type of a
 		// constant, or the function.
-		const ownerType = (owner: TsSymbol) => typeText(checker.getDeclaredTypeOfSymbol(owner));
+		const ownerType = (owner: TsSymbol) => typeText(ownTypeOf(checker, owner));
 		const member = site.name.startsWith("[") ? `typeof ${site.name.slice(1, -1)}` : JSON.stringify(site.name);
 		const { block, namespaces } = placeOf(origin);
 		const upstream =
@@ -1066,17 +1100,31 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		}
 		const branded = entry.signatures;
 		const keyOf = new Map(branded.map((s: string) => [keyFor(s), s]));
+		// What a strict signature replaces is read with each alias of a primitive written as it, as
+		// MIDIOutput#send's DOMHighResTimeStamp is a number.
+		const primitiveKinds = [SyntaxKind.NumberKeyword, SyntaxKind.StringKeyword, SyntaxKind.BigIntKeyword];
+		const originalKey = (d: Declaration) => {
+			const key = parametersKey(signatureText(d));
+			if (!entry.strict) return key;
+			return key.replace(/\b[A-Z]\w*\b/g, (name) => {
+				const symbol = resolveSymbol(checker.resolveName(name, SymbolFlags.Type, d, false));
+				const alias = symbol && declarationsOf(symbol)[0];
+				return alias && is.isTypeAliasDeclaration(alias) && primitiveKinds.includes(alias.type.kind)
+					? alias.type.getText()
+					: name;
+			});
+		};
 		if (entry.strict)
 			for (const [k, s] of keyOf)
-				if (!originals.some((d: Declaration) => parametersKey(signatureText(d)) === k))
+				if (!originals.some((d: Declaration) => originalKey(d) === k))
 					fail(
 						key,
 						label,
 						`${s} is strict, but replaces no original: its brands read as their primitives give (${k})`,
 					);
-		const dropped = originals.filter((d: Declaration) => keyOf.has(parametersKey(signatureText(d))));
+		const dropped = originals.filter((d: Declaration) => keyOf.has(originalKey(d)));
 		const kept = originals.filter((d: Declaration) => !dropped.includes(d));
-		const lastKey = parametersKey(signatureText(originals.at(-1)));
+		const lastKey = originalKey(originals.at(-1));
 
 		// With `inPlace`, a branded overload that replaces an original in another file, like es2020's
 		// merged into an interface es5 declares, goes there: it can name a type only that lib declares
@@ -1091,7 +1139,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const elsewhere = new Map(
 			dropped
 				.filter((d: Declaration) => entry.inPlace && d.getSourceFile() !== at.getSourceFile())
-				.map((d: Declaration) => [parametersKey(signatureText(d)), d]),
+				.map((d: Declaration) => [originalKey(d), d]),
 		);
 		const declare = (s: string) => declareAt(at, s);
 		const source = at.getSourceFile();
@@ -1114,8 +1162,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		for (const [k, d] of elsewhere)
 			addEdit(d, { start: d.getStart(d.getSourceFile()), end: d.end, text: declareAt(d, keyOf.get(k) ?? "") });
 		for (const d of dropped)
-			if (d !== at && !elsewhere.has(parametersKey(signatureText(d))))
-				addEdit(d, { start: d.pos, end: d.end, text: "" });
+			if (d !== at && !elsewhere.has(originalKey(d))) addEdit(d, { start: d.pos, end: d.end, text: "" });
 		// Keep upstream's last signature last, or its branded replacement, unless it was replaced in place.
 		if (
 			keyOf.has(lastKey) &&
