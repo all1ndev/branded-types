@@ -62,6 +62,18 @@
 -readIntBE(offset: number, byteLength: number): number;
 +readIntBE(offset: number, byteLength: number): import("@branded-types/builtins").SafeInteger;
 
+@@ BufferConstructor#alloc @@ buffer.buffer.d.ts
+-alloc(size: number, fill?: string | Uint8Array | number, encoding?: BufferEncoding): Buffer<ArrayBuffer>;
++alloc(size: import("@branded-types/builtins").Bytes, fill?: string | Uint8Array | number, encoding?: BufferEncoding): Buffer<ArrayBuffer>;
+
+@@ BufferConstructor#allocUnsafe @@ buffer.buffer.d.ts
+-allocUnsafe(size: number): Buffer<ArrayBuffer>;
++allocUnsafe(size: import("@branded-types/builtins").Bytes): Buffer<ArrayBuffer>;
+
+@@ BufferConstructor#allocUnsafeSlow @@ buffer.buffer.d.ts
+-allocUnsafeSlow(size: number): Buffer<ArrayBuffer>;
++allocUnsafeSlow(size: import("@branded-types/builtins").Bytes): Buffer<ArrayBuffer>;
+
 @@ Buffer#readUInt8 @@ buffer.d.ts
 -readUInt8(offset?: number): number;
 +readUInt8(offset?: number): import("@branded-types/builtins").SafeInteger;
@@ -801,6 +813,12 @@
 @@ crypto.hash @@ crypto.d.ts
 +function hash(algorithm: string, data: BinaryLike): import("@branded-types/builtins").Hex;
 +function hash<E extends import("./branded.js").BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): import("./branded.js").Encoded<E>;
+
+@@ crypto.randomBytes @@ crypto.d.ts
+-function randomBytes(size: number): NonSharedBuffer;
++function randomBytes(size: import("@branded-types/builtins").Bytes): NonSharedBuffer;
++function randomBytes(size: import("@branded-types/builtins").Bytes, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
+-function randomBytes(size: number, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
 
 @@ crypto.randomUUID @@ crypto.d.ts
 -function randomUUID(options?: RandomUUIDOptions): UUID;

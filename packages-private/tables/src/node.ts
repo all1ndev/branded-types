@@ -41,6 +41,14 @@ export default {
 	"Buffer#readUintBE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
 	"Buffer#readIntLE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
 	"Buffer#readIntBE": { signatures: ["(offset: number, byteLength: number): SafeInteger"] },
+	"BufferConstructor#alloc": {
+		signatures: [
+			"(size: Bytes, fill?: string | Uint8Array | number, encoding?: BufferEncoding): Buffer<ArrayBuffer>",
+		],
+		strict: true,
+	},
+	"BufferConstructor#allocUnsafe": { signatures: ["(size: Bytes): Buffer<ArrayBuffer>"], strict: true },
+	"BufferConstructor#allocUnsafeSlow": { signatures: ["(size: Bytes): Buffer<ArrayBuffer>"], strict: true },
 	"Buffer#readUInt8": { signatures: ["(offset?: number): SafeInteger"] },
 	"Buffer#readUint8": { signatures: ["(offset?: number): SafeInteger"] },
 	"Buffer#readUInt16LE": { signatures: ["(offset?: number): SafeInteger"] },
@@ -610,6 +618,13 @@ export default {
 			"(algorithm: string, data: BinaryLike): Hex",
 			"<E extends BinaryEncoding>(algorithm: string, data: BinaryLike, options: E): Encoded<E>",
 		],
+	},
+	"crypto.randomBytes": {
+		signatures: [
+			"(size: Bytes): NonSharedBuffer",
+			"(size: Bytes, callback: (err: Error | null, buf: NonSharedBuffer) => void): void",
+		],
+		strict: true,
 	},
 	"crypto.randomUUID": { signatures: ["(options?: RandomUUIDOptions): BrandedUUID"] },
 	"crypto.randomInt": {

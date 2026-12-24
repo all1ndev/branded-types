@@ -406,27 +406,99 @@
 
 @@ DataView#getInt8 @@ lib.es5.d.ts
 -getInt8(byteOffset: number): number;
-+getInt8(byteOffset: number): import("@branded-types/builtins").SafeInteger;
++getInt8(byteOffset: import("@branded-types/builtins").Bytes): import("@branded-types/builtins").SafeInteger;
 
 @@ DataView#getInt16 @@ lib.es5.d.ts
 -getInt16(byteOffset: number, littleEndian?: boolean): number;
-+getInt16(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
++getInt16(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
 
 @@ DataView#getInt32 @@ lib.es5.d.ts
 -getInt32(byteOffset: number, littleEndian?: boolean): number;
-+getInt32(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
++getInt32(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
 
 @@ DataView#getUint8 @@ lib.es5.d.ts
 -getUint8(byteOffset: number): number;
-+getUint8(byteOffset: number): import("@branded-types/builtins").SafeInteger;
++getUint8(byteOffset: import("@branded-types/builtins").Bytes): import("@branded-types/builtins").SafeInteger;
 
 @@ DataView#getUint16 @@ lib.es5.d.ts
 -getUint16(byteOffset: number, littleEndian?: boolean): number;
-+getUint16(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
++getUint16(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
 
 @@ DataView#getUint32 @@ lib.es5.d.ts
 -getUint32(byteOffset: number, littleEndian?: boolean): number;
-+getUint32(byteOffset: number, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
++getUint32(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): import("@branded-types/builtins").SafeInteger;
+
+@@ DataView#getFloat32 @@ lib.es5.d.ts
+-getFloat32(byteOffset: number, littleEndian?: boolean): number;
++getFloat32(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): number;
+
+@@ DataView#getFloat64 @@ lib.es5.d.ts
+-getFloat64(byteOffset: number, littleEndian?: boolean): number;
++getFloat64(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): number;
+
+@@ DataView#getBigInt64 @@ lib.es2020.bigint.d.ts
+-getBigInt64(byteOffset: number, littleEndian?: boolean): bigint;
++getBigInt64(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): bigint;
+
+@@ DataView#getBigUint64 @@ lib.es2020.bigint.d.ts
+-getBigUint64(byteOffset: number, littleEndian?: boolean): bigint;
++getBigUint64(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): bigint;
+
+@@ DataView#setInt8 @@ lib.es5.d.ts
+-setInt8(byteOffset: number, value: number): void;
++setInt8(byteOffset: import("@branded-types/builtins").Bytes, value: number): void;
+
+@@ DataView#setInt16 @@ lib.es5.d.ts
+-setInt16(byteOffset: number, value: number, littleEndian?: boolean): void;
++setInt16(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setInt32 @@ lib.es5.d.ts
+-setInt32(byteOffset: number, value: number, littleEndian?: boolean): void;
++setInt32(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setUint8 @@ lib.es5.d.ts
+-setUint8(byteOffset: number, value: number): void;
++setUint8(byteOffset: import("@branded-types/builtins").Bytes, value: number): void;
+
+@@ DataView#setUint16 @@ lib.es5.d.ts
+-setUint16(byteOffset: number, value: number, littleEndian?: boolean): void;
++setUint16(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setUint32 @@ lib.es5.d.ts
+-setUint32(byteOffset: number, value: number, littleEndian?: boolean): void;
++setUint32(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setFloat32 @@ lib.es5.d.ts
+-setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void;
++setFloat32(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setFloat64 @@ lib.es5.d.ts
+-setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void;
++setFloat64(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
+
+@@ DataView#setBigInt64 @@ lib.es2020.bigint.d.ts
+-setBigInt64(byteOffset: number, value: bigint, littleEndian?: boolean): void;
++setBigInt64(byteOffset: import("@branded-types/builtins").Bytes, value: bigint, littleEndian?: boolean): void;
+
+@@ DataView#setBigUint64 @@ lib.es2020.bigint.d.ts
+-setBigUint64(byteOffset: number, value: bigint, littleEndian?: boolean): void;
++setBigUint64(byteOffset: import("@branded-types/builtins").Bytes, value: bigint, littleEndian?: boolean): void;
+
+@@ ArrayBuffer#resize @@ lib.es2024.arraybuffer.d.ts
+-resize(newByteLength?: number): void;
++resize(newByteLength?: import("@branded-types/builtins").Bytes): void;
+
+@@ ArrayBuffer#transfer @@ lib.es2024.arraybuffer.d.ts
+-transfer(newByteLength?: number): ArrayBuffer;
++transfer(newByteLength?: import("@branded-types/builtins").Bytes): ArrayBuffer;
+
+@@ ArrayBuffer#transferToFixedLength @@ lib.es2024.arraybuffer.d.ts
+-transferToFixedLength(newByteLength?: number): ArrayBuffer;
++transferToFixedLength(newByteLength?: import("@branded-types/builtins").Bytes): ArrayBuffer;
+
+@@ SharedArrayBuffer#grow @@ lib.es2024.sharedmemory.d.ts
+-grow(newByteLength?: number): void;
++grow(newByteLength?: import("@branded-types/builtins").Bytes): void;
 
 @@ Intl.getCanonicalLocales @@ lib.es2016.intl.d.ts
 -function getCanonicalLocales(locale?: string | readonly string[]): string[];
@@ -786,6 +858,14 @@
 +epochNanoseconds: import("@branded-types/builtins").EpochNanoseconds
 -timeZoneId: string
 +timeZoneId: import("@branded-types/builtins").TimeZoneId
+
+@@ DataView#getFloat16 @@ lib.es2025.float16.d.ts
+-getFloat16(byteOffset: number, littleEndian?: boolean): number;
++getFloat16(byteOffset: import("@branded-types/builtins").Bytes, littleEndian?: boolean): number;
+
+@@ DataView#setFloat16 @@ lib.es2025.float16.d.ts
+-setFloat16(byteOffset: number, value: number, littleEndian?: boolean): void;
++setFloat16(byteOffset: import("@branded-types/builtins").Bytes, value: number, littleEndian?: boolean): void;
 
 @@ Crypto#randomUUID @@ lib.dom.d.ts
 -randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
