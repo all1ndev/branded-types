@@ -52,6 +52,14 @@ export default {
 	},
 	"BufferConstructor#allocUnsafe": { signatures: ["(size: Bytes): Buffer<ArrayBuffer>"], strict: true },
 	"BufferConstructor#allocUnsafeSlow": { signatures: ["(size: Bytes): Buffer<ArrayBuffer>"], strict: true },
+	"BufferConstructor#from": {
+		comment:
+			"A view of an ArrayBuffer takes its offset and length in bytes, as another view's byteOffset gives them.",
+		signatures: [
+			"<TArrayBuffer extends WithImplicitCoercion<ArrayBufferLike>>(arrayBuffer: TArrayBuffer, byteOffset?: Bytes, length?: Bytes): Buffer<ImplicitArrayBuffer<TArrayBuffer>>",
+		],
+		strict: true,
+	},
 	"Buffer#readUInt8": { signatures: ["(offset?: number): SafeInteger"] },
 	"Buffer#readUint8": { signatures: ["(offset?: number): SafeInteger"] },
 	"Buffer#readUInt16LE": { signatures: ["(offset?: number): SafeInteger"] },

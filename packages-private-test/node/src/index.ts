@@ -1041,3 +1041,12 @@ expectTypeOf(require("node:path")).toEqualTypeOf<unknown>();
 expectTypeOf(module.require("node:path")).toEqualTypeOf<unknown>();
 expectTypeOf(module.exports).toEqualTypeOf<unknown>();
 module.exports = {};
+// A view of an ArrayBuffer takes its offset and length in bytes, as another view gives them.
+declare const bytesView: Uint8Array;
+expectTypeOf(Buffer.from(bytesView.buffer, bytesView.byteOffset, bytesView.byteLength)).toEqualTypeOf<
+	Buffer<ArrayBufferLike>
+>();
+expectTypeOf(Buffer.from(bytesView.buffer)).toEqualTypeOf<Buffer<ArrayBufferLike>>();
+expectTypeOf(Buffer.from("text")).toEqualTypeOf<Buffer<ArrayBuffer>>();
+// @ts-expect-error TS2769: takes Bytes
+Buffer.from(bytesView.buffer, 4);

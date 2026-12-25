@@ -74,6 +74,10 @@
 -allocUnsafeSlow(size: number): Buffer<ArrayBuffer>;
 +allocUnsafeSlow(size: import("@branded-types/builtins").Bytes): Buffer<ArrayBuffer>;
 
+@@ BufferConstructor#from @@ buffer.buffer.d.ts
++from<TArrayBuffer extends WithImplicitCoercion<ArrayBufferLike>>(arrayBuffer: TArrayBuffer, byteOffset?: import("@branded-types/builtins").Bytes, length?: import("@branded-types/builtins").Bytes): Buffer<ImplicitArrayBuffer<TArrayBuffer>>;
+-from<TArrayBuffer extends WithImplicitCoercion<ArrayBufferLike>>( arrayBuffer: TArrayBuffer, byteOffset?: number, length?: number, ): Buffer<ImplicitArrayBuffer<TArrayBuffer>>;
+
 @@ Buffer#readUInt8 @@ buffer.d.ts
 -readUInt8(offset?: number): number;
 +readUInt8(offset?: number): import("@branded-types/builtins").SafeInteger;
