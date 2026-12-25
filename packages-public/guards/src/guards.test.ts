@@ -414,6 +414,32 @@ describe("every guard has its cases, and every brand its guard", () => {
 		const brands = [...source.matchAll(/^export type (\w+) = Brand</gm)].map((match) => match[1]);
 		assert.deepEqual(Object.keys(guards).map(brandName).toSorted(), brands.toSorted());
 	});
+	// Read from the source, since a type can't be looked up by its name: each guard's type and
+	// guard name the brand it's named after, so a slip like `export type Port = B.Bytes` fails here.
+	it("gives each guard its own brand's type", () => {
+		const exports = ["index.ts", "node.ts"].flatMap((file) =>
+			fs
+				.readFileSync(path.join(import.meta.dirname, file), "utf8")
+				.split("\n")
+				.filter((line) => line.startsWith("export "))
+				.filter((line) => !/^export (interface Guard<|function guard<)/.test(line))
+				.map((line) => ({ file, line })),
+		);
+		const types = new Map<string, string>();
+		const values = new Map<string, string>();
+		for (const { file, line } of exports) {
+			const type = /^export type (\w+) = B\.(\w+);$/.exec(line);
+			const value = /^export const (\w+): Guard<\w+, B\.(\w+)> = /.exec(line);
+			const [, name, brand] = type ?? value ?? [];
+			assert.ok(name && brand, `${file}: an export the test doesn't read: ${line}`);
+			assert.equal(brand, brandName(name), `${file}: ${name} is typed with B.${brand}`);
+			(type ? types : values).set(name, brand);
+		}
+		// NotANumber exports no type: users write the brand's, B.NaN.
+		const typed = Object.keys(guards).filter((name) => name !== "NotANumber");
+		assert.deepEqual([...types.keys()].toSorted(), typed.toSorted());
+		assert.deepEqual([...values.keys()].toSorted(), Object.keys(guards).toSorted());
+	});
 	it("gives every guard a value it takes", () => {
 		for (const [name, { valid }] of Object.entries(cases)) assert.ok(valid.length > 0, name);
 	});
