@@ -1,4 +1,8 @@
 {
 	"editor.defaultFormatter": "esbenp.prettier-vscode",
-	"editor.formatOnSave": true
+	"editor.formatOnSave": true,
+	// TypeScript 7's language server (the TypeScript (Native Preview) extension), with the repo's own
+	// version: TypeScript 7 has no tsserver.js for VS Code's built-in TypeScript support to load.
+	"js/ts.experimental.useTsgo": true,
+	"js/ts.tsdk.path": "node_modules/typescript"
 }

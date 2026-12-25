@@ -11,6 +11,8 @@ pnpm candidates --any # lists every `any` the copies still give a caller
 
 The repo needs Node.js 26 or later, and uses pnpm at the version in `package.json`'s `packageManager` field. Node.js no longer ships Corepack, so install pnpm with `mise use -g pnpm@<version>` or `npm i -g pnpm@<version>`.
 
+The repo is on TypeScript 7, which VS Code's built-in TypeScript support can't load. [`.vscode/settings.json`](.vscode/settings.json) turns on the TypeScript (Native Preview) extension, which [`.vscode/extensions.json`](.vscode/extensions.json) recommends, with the repo's own TypeScript; run "TypeScript: Select TypeScript Version…" once and allow the workspace version.
+
 ## Layout
 
 The root is a private pnpm workspace with the tables, the generator and the tests, and each workspace package lists what it uses itself. A package that loads the copies installs `packages-public/builtins` as `@branded-types/builtins` and `packages-public-generated/node` as its own `@types/node` through `workspace:` aliases, each lib copy as its own `@typescript/lib-*` (`workspace:@branded-types/lib-<lib>@*`), and `typescript`, the way a user's project installs them. The root installs only the commands (`@branded-types/scripts`), Prettier with its config (`@branded-types/prettier-config`, which `package.json#prettier` names), and `@branded-types/builtins` with its `typescript` peer: pnpm installs no peers into a workspace package's folder, so TypeScript resolves the copies' `import("@branded-types/builtins")` from the root's `node_modules`, the only one above them.
