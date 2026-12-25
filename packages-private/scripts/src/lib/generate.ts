@@ -328,6 +328,28 @@ const ambientModule = (checker: Checker, name: string) => {
 	return symbol && checker.getMergedSymbol(symbol);
 };
 
+// A function type's text, or a union's with one, with each `any` result made `unknown`:
+// `((this: Window, ev: Event) => any) | null` gives `((this: Window, ev: Event) => unknown) | null`.
+// Undefined when the type has no such result.
+const unknownResultText = (node: Declaration): string | undefined => {
+	const source = node.getSourceFile();
+	const results: Declaration[] = [];
+	const visit = (n: Declaration): void => {
+		if (is.isParenthesizedTypeNode(n)) visit(n.type);
+		else if (is.isUnionTypeNode(n)) n.types.forEach(visit);
+		else if (is.isFunctionTypeNode(n) && n.type?.kind === SyntaxKind.AnyKeyword) results.push(n.type);
+	};
+	visit(node);
+	if (!results.length) return undefined;
+	let text = "";
+	let from = node.getStart(source);
+	for (const result of results) {
+		text += `${source.text.slice(from, result.getStart(source))}unknown`;
+		from = result.end;
+	}
+	return (text + source.text.slice(from, node.end)).replace(/\s*\n\s*/g, " ");
+};
+
 const isSignature = (node: Declaration) =>
 	is.isConstructorDeclaration(node) ||
 	is.isFunctionDeclaration(node) ||
@@ -949,9 +971,49 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		settledProperties.set(site.interface.name, settled);
 		// Every brand the entry writes: on a read-only property, or on what reads a writable one.
 		const getters = entry.getters ?? {};
-		const brands = { ...entry.properties, ...getters };
+		// With `unknownResults`, each property the type declares as a function returning `any` (the
+		// `on*` event handlers) returns `unknown`, unless `properties` says otherwise.
+		const results: Record<string, string> = {};
+		if (entry.unknownResults) {
+			let calls = 0;
+			for (const o of own)
+				for (const member of o.members ?? []) {
+					if (is.isPropertySignatureDeclaration(member) && member.type && is.isIdentifier(member.name)) {
+						const text = unknownResultText(member.type);
+						if (text !== undefined) results[member.name.text] ??= text;
+					}
+					// A callback type's own call signature (OnErrorEventHandlerNonNull, which `onerror` is).
+					if (is.isCallSignatureDeclaration(member) && member.type?.kind === SyntaxKind.AnyKeyword) {
+						calls++;
+						const source = member.getSourceFile();
+						const signature = source.text.slice(member.getStart(source), member.type.getStart(source));
+						if (!o.typeParameters?.length)
+							checks.push({
+								key,
+								name: "()",
+								text: `{ ${signature}unknown }`,
+								original: `{ ${signature}any }`,
+							});
+						addEdit(member, {
+							start: member.type.getStart(source),
+							end: member.type.end,
+							text: "unknown",
+							label: "(): ",
+						});
+					}
+				}
+			if (!Object.keys(results).length && !calls)
+				fail(key, label, `${site.interface.name} declares no function returning any`);
+		}
+		const properties = { ...results, ...entry.properties };
+		// A result's text is upstream's own, written where it was, so it needs no qualifying. It can
+		// name the type's parameters (`this: IDBRequest<T>`), which the check can't, but it only turns
+		// an `any` result into `unknown`.
+		const derived = new Set(Object.keys(results).filter((name) => !Object.hasOwn(entry.properties, name)));
+		const generic = own.some((o: Declaration) => o.typeParameters?.length);
+		const brands = { ...properties, ...getters };
 		for (const name of Object.keys(getters))
-			if (name in entry.properties) fail(key, label, `${name} is in both \`properties\` and \`getters\``);
+			if (name in properties) fail(key, label, `${name} is in both \`properties\` and \`getters\``);
 		for (const name of [...Object.keys(brands), ...Object.keys(entry.plain ?? {})]) settled.add(name);
 		// A type another copy declares too (the DOM lib's Blob and node:buffer's) carries the same
 		// brands in both, or one's objects stop fitting the other's type. A property left plain here
@@ -1044,14 +1106,14 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			)
 				fail(key, label, `${name} is not a property or a getter without a setter`);
 			if (!declarations.every(ours)) fail(key, label, `${name} is declared outside ${upstreamName}`);
-			const text = qualify(key, branded);
+			const text = derived.has(name) ? branded : qualify(key, branded);
 			// Fully qualified, so a type the module keeps to itself (http2's Settings) still resolves.
 			const original = checker.typeToString(
 				checker.getTypeOfSymbol(property),
 				undefined,
 				TypeFormatFlags.UseFullyQualifiedType | TypeFormatFlags.NoTruncation,
 			);
-			checks.push({ key, name, text, original });
+			if (!(derived.has(name) && generic)) checks.push({ key, name, text, original });
 			const declaredHere = declarations.filter((d: Declaration) => own.some((o) => sameNode(o, d.parent)));
 			for (const d of declaredHere) {
 				if (!d.type) fail(key, label, `${name} has no declared type`);
@@ -1073,6 +1135,35 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			if (!addition) additions.push((addition = { home, members: [] }));
 			addition.members.push({ key, doc: docs?.at(-1), text: `${readonly}${name}${optional}: ${text};` });
 		}
+	};
+
+	// `"globalThis": { unknownResults: true }`: each global variable declared as a function returning
+	// `any` (`onclick`) returns `unknown`.
+	const unknownGlobalResults = (key: string) => {
+		let found = 0;
+		for (const symbol of checker.getSymbolsInScope(scope, SymbolFlags.Variable)) {
+			const declarations = declarationsOf(symbol).filter(is.isVariableDeclaration);
+			if (!declarations.length || !declarations.every(ours)) continue;
+			for (const d of declarations) {
+				const type = d.type;
+				const text = type && unknownResultText(type);
+				if (!type || text === undefined) continue;
+				found++;
+				const original = checker.typeToString(
+					checker.getTypeOfSymbol(symbol),
+					undefined,
+					TypeFormatFlags.UseFullyQualifiedType | TypeFormatFlags.NoTruncation,
+				);
+				checks.push({ key, name: symbol.name, text, original });
+				addEdit(d, {
+					start: type.getStart(d.getSourceFile()),
+					end: type.end,
+					text,
+					label: `${symbol.name}: `,
+				});
+			}
+		}
+		if (!found) fail(key, label, "no global variable is a function returning any");
 	};
 
 	// A global constant, like `NaN`, or one a module exports, like "worker_threads.threadId": its
@@ -1343,7 +1434,9 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				if (!entry) return;
 				entryKey = key;
 				try {
-					if (entry.properties) brandProperties(key, entry);
+					if (key === "globalThis" && entry.unknownResults) unknownGlobalResults(key);
+					else if (entry.properties || entry.unknownResults)
+						brandProperties(key, { ...entry, properties: entry.properties ?? {} });
 					else if (entry.constant !== undefined) brandConstant(key, entry);
 					else brandSignatures(key, entry);
 				} catch (error) {

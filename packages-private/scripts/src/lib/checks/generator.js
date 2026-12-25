@@ -107,6 +107,13 @@ const cases = [
 		says: "lib: Atomics: Atomics has no [string] index signature",
 	},
 	{
+		name: "unknown results on a type with no function returning any",
+		run: "lib",
+		table: "es2024",
+		add: `"WeakSet": { unknownResults: true }`,
+		says: "lib: WeakSet: WeakSet declares no function returning any",
+	},
+	{
 		name: "a type name that means nothing",
 		run: "lib",
 		table: "es2024",
@@ -140,8 +147,8 @@ const cases = [
 		name: "a read-only property as a getter",
 		run: "lib",
 		table: "dom",
-		replace: `"ServiceWorker": { properties: { scriptURL: "AbsoluteUrl" } }`,
-		add: `"ServiceWorker": { properties: {}, getters: { scriptURL: "AbsoluteUrl" } }`,
+		replace: `"ServiceWorker": { unknownResults: true, properties: { scriptURL: "AbsoluteUrl" } }`,
+		add: `"ServiceWorker": { unknownResults: true, properties: {}, getters: { scriptURL: "AbsoluteUrl" } }`,
 		says: "lib: ServiceWorker: scriptURL is read-only: brand it in `properties`",
 	},
 	{

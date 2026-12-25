@@ -1454,6 +1454,7 @@ export default {
 		signatures: ["(port: MessagePort): { message: unknown } | undefined"],
 	},
 	"worker_threads.workerData": { comment: check, constant: "unknown" },
+	"AbortSignal": { comment: check, properties: { reason: "unknown" } },
 	"stream.Readable#iterator": {
 		comment: check,
 		inPlace: true,

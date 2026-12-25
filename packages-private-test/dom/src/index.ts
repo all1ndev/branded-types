@@ -818,3 +818,97 @@ expectTypeOf(gl2.getInternalformatParameter(gl2.RENDERBUFFER, gl2.RGBA8, gl2.SAM
 expectTypeOf(gl2.getQueryParameter(glQuery, gl2.QUERY_RESULT)).toEqualTypeOf<unknown>();
 expectTypeOf(gl2.getSamplerParameter(glSampler, gl2.TEXTURE_MIN_FILTER)).toEqualTypeOf<unknown>();
 expectTypeOf(gl2.getSyncParameter(glSync, gl2.SYNC_STATUS)).toEqualTypeOf<unknown>();
+
+// No `on*` event handler property gives an `any` result.
+type AnyResults<T> = {
+	[K in keyof T & `on${string}`]-?: NonNullable<T[K]> extends (...args: never) => infer R
+		? 0 extends 1 & R
+			? K
+			: never
+		: never;
+}[keyof T & `on${string}`];
+expectTypeOf<AnyResults<Performance>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCDataChannel>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Document>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ServiceWorker>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ServiceWorkerRegistration>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<NavigationHistoryEntry>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<XMLHttpRequest>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<BaseAudioContext>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<HTMLMediaElement>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaSource>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SourceBuffer>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<TextTrackCue>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AbortSignal>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Window>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Notification>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<PaymentResponse>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AbstractWorker>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Animation>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AudioDecoder>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AudioEncoder>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AudioScheduledSourceNode>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<AudioWorkletNode>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<BroadcastChannel>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<CloseWatcher>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<CookieStore>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<DocumentPictureInPicture>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Element>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<EventSource>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<FileReader>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<FontFaceSet>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<GPUDevice>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<GlobalEventHandlers>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<HTMLVideoElement>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<IDBDatabase>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<IDBOpenDBRequest>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<IDBRequest>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<IDBTransaction>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MIDIAccess>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MIDIInput>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MIDIPort>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaDevices>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaKeySession>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaQueryList>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaRecorder>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaStream>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MediaStreamTrack>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<MessageEventTarget<unknown>>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<Navigation>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<OfflineAudioContext>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<OffscreenCanvas>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<PaymentRequest>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<PermissionStatus>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<PictureInPictureWindow>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCDTMFSender>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCDtlsTransport>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCIceTransport>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCPeerConnection>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RTCSctpTransport>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<RemotePlayback>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ScreenOrientation>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ScriptProcessorNode>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SerialPort>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ServiceWorkerContainer>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ShadowRoot>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SourceBufferList>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SpeechSynthesis>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SpeechSynthesisUtterance>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<TaskSignal>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<TextTrack>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<TextTrackList>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<VideoDecoder>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<VideoEncoder>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<VisualViewport>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<WakeLockSentinel>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<WebSocket>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<WindowEventHandlers>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<XMLHttpRequestEventTarget>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<typeof globalThis>>().toEqualTypeOf<never>();
+declare const failed: OnErrorEventHandlerNonNull;
+expectTypeOf(failed("message")).toEqualTypeOf<unknown>();
+expectTypeOf(globalThis.onclick).toEqualTypeOf<((this: Window, ev: PointerEvent) => unknown) | null>();
+expectTypeOf(document.onclick).toEqualTypeOf<((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null>();
+// Any handler still fits, whatever it returns.
+document.onclick = () => false;
+onclick = () => "ignored";

@@ -1011,6 +1011,7 @@ expectTypeOf(script.runInNewContext()).toEqualTypeOf<unknown>();
 expectTypeOf(script.runInThisContext()).toEqualTypeOf<unknown>();
 expectTypeOf(receiveMessageOnPort(new MessageChannel().port1)).toEqualTypeOf<{ message: unknown } | undefined>();
 expectTypeOf(workerData).toEqualTypeOf<unknown>();
+expectTypeOf(AbortSignal.abort().reason).toEqualTypeOf<unknown>();
 const emitter = new EventEmitter();
 expectTypeOf(once(emitter, "ready")).toEqualTypeOf<Promise<unknown[]>>();
 expectTypeOf(on(emitter, "data")).toEqualTypeOf<NodeJS.AsyncIterator<unknown[]>>();

@@ -195,21 +195,43 @@ export const generateDocs = async ({ root, parse }: { root: string; parse: Parse
 						add({ owner, separator, name: `${member}(${decide ? plain(parameters) : ""})` }, type);
 				}
 				const note = escape(entry.comment ?? "");
-				items.forEach(({ type, apis }, i) => {
-					const { brands: found, cell } = typeCell(type);
-					// An overload that brands nothing is there so that a call with plain values still
-					// type-checks: it has a row only for what the entry's comment says about it.
-					if (!found.size && (i || !note)) return;
-					const unique = apis.filter((a, j) => apis.findIndex((b) => b.name === a.name) === j);
-					const row = { section: section(key), apis: unique, cell, note: i ? "" : note };
-					const last = rows.at(-1);
-					const continues = last?.note
-						? row.note === last.note || (!row.note && unique[0]?.owner === last.apis.at(-1)?.owner)
-						: !row.note;
-					if (last && continues && last.section === row.section && last.cell === row.cell)
-						last.apis.push(...unique);
-					else rows.push(row);
-				});
+				// `unknownResults` adds a row of its own, with a note of its own: the entry's comment is
+				// about its brands.
+				const handlers = entry.unknownResults
+					? [
+							{
+								type: "(…) => unknown",
+								apis: [
+									key === "globalThis"
+										? { owner: "", separator: "", name: "on…" }
+										: // A callback type's own call signature: OnErrorEventHandlerNonNull.
+											/(?:NonNull|Callback)$/.test(key)
+											? { owner: key, separator: "", name: "()" }
+											: { ...owned(key, "#"), name: "on…" },
+								],
+								note: escape(
+									"An event handler property's result is `unknown` rather than `any`; any function still fits.",
+								),
+							},
+						]
+					: [];
+				[...items.map((item, i) => ({ ...item, note: i ? "" : note })), ...handlers].forEach(
+					({ type, apis, note }) => {
+						const { brands: found, cell } = typeCell(type);
+						// An overload that brands nothing is there so that a call with plain values still
+						// type-checks: it has a row only for what the entry's comment says about it.
+						if (!found.size && !note) return;
+						const unique = apis.filter((a, j) => apis.findIndex((b) => b.name === a.name) === j);
+						const row = { section: section(key), apis: unique, cell, note };
+						const last = rows.at(-1);
+						const continues = last?.note
+							? row.note === last.note || (!row.note && unique[0]?.owner === last.apis.at(-1)?.owner)
+							: !row.note;
+						if (last && continues && last.section === row.section && last.cell === row.cell)
+							last.apis.push(...unique);
+						else rows.push(row);
+					},
+				);
 			}
 		// An API after another of the same owner goes by its member: `Date#getTime()`, `#valueOf()`.
 		const label = (api: Api, i: number, apis: Api[]) =>
