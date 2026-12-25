@@ -34,6 +34,7 @@ expectTypeOf(UUID(text)).toEqualTypeOf<B.UUID>();
 // The export's type is the brand's.
 expectTypeOf<Milliseconds>().toEqualTypeOf<B.Milliseconds>();
 expectTypeOf<ZeroBased>().toEqualTypeOf<B.ZeroBased>();
+expectTypeOf<NotANumber>().toEqualTypeOf<B.NaN>();
 expectTypeOf<AbsolutePath>().toEqualTypeOf<B.AbsolutePath>();
 const delay: Milliseconds = Milliseconds(250);
 expectTypeOf(delay).toEqualTypeOf<B.Milliseconds>();

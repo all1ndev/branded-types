@@ -435,9 +435,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 			assert.equal(brand, brandName(name), `${file}: ${name} is typed with B.${brand}`);
 			(type ? types : values).set(name, brand);
 		}
-		// NotANumber exports no type: users write the brand's, B.NaN.
-		const typed = Object.keys(guards).filter((name) => name !== "NotANumber");
-		assert.deepEqual([...types.keys()].toSorted(), typed.toSorted());
+		assert.deepEqual([...types.keys()].toSorted(), Object.keys(guards).toSorted());
 		assert.deepEqual([...values.keys()].toSorted(), Object.keys(guards).toSorted());
 	});
 	it("gives every guard a value it takes", () => {
