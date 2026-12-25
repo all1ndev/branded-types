@@ -99,6 +99,7 @@ You need TypeScript 7.1 or later.
 
 ```sh
 npm i -D @branded-types/builtins @branded-types/lib@7.1 @types/node@npm:@branded-types/node@26
+npm i @branded-types/guards
 ```
 
 Not using Node.js? Leave `@types/node` out, skip step 2, and drop `"types": ["node"]` from step 3.
@@ -129,6 +130,8 @@ A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the s
 
 **That's it.** `Date.now()` is now an `EpochMilliseconds`. ✨
 
+**4. Fix what stops compiling.** APIs that take a duration, a size or a port take the brand, so `setTimeout(retry, 1000)` becomes `setTimeout(retry, Milliseconds(1000))`, with the guard from `@branded-types/guards`. And `JSON.parse()` gives `unknown` instead of `any`. [Adopting it](packages-public/builtins/README.md#-adopting-it) lists each kind of error and its fix.
+
 <details>
 <summary><strong>With pnpm</strong></summary>
 
@@ -145,6 +148,7 @@ then install, and go on to step 3:
 
 ```sh
 pnpm add -D @branded-types/builtins @branded-types/lib@7.1 @types/node@npm:@branded-types/node@26
+pnpm add @branded-types/guards
 ```
 
 </details>
@@ -196,14 +200,16 @@ TypeScript already loads declarations for the built-ins: its own lib files for J
 | [`@branded-types/shim`](packages-public/shim/README.md)           | For a published library's API: a type per brand, the brand for users who opt in and plain for everyone else |
 | [`@branded-types/guards`](packages-public/guards/README.md)       | Runtime guards: make a brand from a plain value (`Port(8080)`), test one or assert one                      |
 
-A branded overload goes before the originals and replaces the one with the same parameters. Every other signature stays, so plain arguments still type-check.
+A branded overload goes before the originals and replaces the one with the same parameters. Where a parameter takes a brand, a plain value no longer compiles, and every other signature stays.
 
 ## Good to know
 
-- **Arithmetic drops brands.** `performance.now() - start` is a plain `number`.
+- **Values you pass in take the brand.** `server.listen(Port(3000))`, not `server.listen(3000)`. See [Passing values in](packages-public/builtins/README.md#-passing-values-in).
+- **`unknown` instead of `any`.** `JSON.parse()`, `response.json()` and a `catch`'s reason are `unknown`, as with ts-reset. See [`unknown` instead of `any`](packages-public/builtins/README.md#%EF%B8%8F-unknown-instead-of-any).
+- **Arithmetic drops brands.** `performance.now() - start` is a plain `number`. Wrap it in its guard: `Milliseconds(deadline - Date.now())`.
 - **Brands mark the unit, not validity.** A `Seconds` can still be `Infinity`. Where `NaN` can be typed, it is: `Date.parse("nope")` is `ValidEpochMilliseconds | NaN` until `Number.isNaN()` rules it out.
 - **Stricter types can break inference.** `let p = path.resolve(x); p = "other"` stops compiling, because `p` is now an `AbsolutePath`.
-- **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
+- **Mocks and stubs take the brand.** `vi.spyOn(Date, "now").mockReturnValue(ValidEpochMilliseconds(0))`.
 - **Update the lib copies with TypeScript.** Lib files change between TypeScript minors, so `@branded-types/lib` follows your TypeScript's minor.
 
 [When to use it](packages-public/builtins/README.md#-when-to-use-it) says where the copies belong: apps and private monorepos, not a published library's API. A library spells its API with [`@branded-types/shim`](packages-public/shim/README.md) instead, and its users opt in to the brands with `@branded-types/builtins/augment`.

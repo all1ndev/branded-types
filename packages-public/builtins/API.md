@@ -1,6 +1,6 @@
 # API reference
 
-Every API and property that returns a brand, or `unknown` where upstream says `any` (see [the README](README.md#%EF%B8%8F-unknown-instead-of-any)), grouped by the TypeScript lib or package that declares it. The [lib copies](../../templates/lib-copies/README.md) brand the `es2024`, `es2025`, `esnext`, `dom` and `webworker` sections, and the [`@types/node` copy](../node/README.md) the Node.js one. Other signatures are kept, so plain arguments work as before. Callback APIs are not branded; use the promise versions.
+Every API and property that returns a brand, or `unknown` where upstream says `any` (see [the README](README.md#%EF%B8%8F-unknown-instead-of-any)), grouped by the TypeScript lib or package that declares it. The [lib copies](../../templates/lib-copies/README.md) brand the `es2024`, `es2025`, `esnext`, `dom` and `webworker` sections, and the [`@types/node` copy](../node/README.md) the Node.js one. Where a parameter takes a brand, the original with a plain parameter is gone; other signatures are kept. Callback APIs are not branded; use the promise versions.
 
 The tables are written from the repository's brand tables, the same ones the copies are, so they list every branded API. A method's parameters are shown when they decide its type: `Math.floor(x: Finite)` is an `Integer` only when given a `Finite`. A type that isn't a brand itself is followed by the brands inside it, and a note is about the APIs of its row.
 
