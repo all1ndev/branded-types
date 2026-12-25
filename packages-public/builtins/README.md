@@ -14,7 +14,7 @@ Mix them up, and it's a compile error — with zero runtime code.
 [![runtime](https://img.shields.io/badge/runtime-0%20bytes-2ea44f?style=flat-square)](#-how-it-works)
 [![license](https://img.shields.io/npm/l/@branded-types/builtins?style=flat-square&color=blue)](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/LICENSE)
 
-[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Brands](#%EF%B8%8F-brands) · [Passing values in](#-passing-values-in) · [`unknown` for `any`](#%EF%B8%8F-unknown-instead-of-any) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
+[Install](#-install) · [Setup](#%EF%B8%8F-setup) · [Adopting it](#-adopting-it) · [Brands](#%EF%B8%8F-brands) · [Passing values in](#-passing-values-in) · [`unknown` for `any`](#%EF%B8%8F-unknown-instead-of-any) · [API reference](https://github.com/all1ndev/branded-types/blob/main/packages-public/builtins/API.md) · [Caveats](#%EF%B8%8F-caveats) · [When to use it](#-when-to-use-it) · [Versioning](#-versioning)
 
 </div>
 
@@ -171,6 +171,26 @@ That's it. Nothing from this package goes in `tsconfig.json`, unless you opt in 
 
 A worker's project sets `"lib": ["es2024", "webworker"]` instead, and gets the same brands for what a worker has: `performance.now()`, `crypto.randomUUID()`, `URL`, `Blob`, `self.location`.
 
+## 🚚 Adopting it
+
+In an existing codebase the copies turn up errors all at once. They fall into a few kinds, each with one fix:
+
+| Error                                                                             | From                                           | Fix                                                                                                                                                              |
+| --------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Argument of type 'number' is not assignable to parameter of type 'Milliseconds'` | a literal or computed value where a brand goes | wrap it in its guard, `Milliseconds(1000)`, and name constants once (see [Passing values in](#-passing-values-in))                                               |
+| `'data' is of type 'unknown'` (TS18046)                                           | `JSON.parse()`, `response.json()`, a `catch`   | check it with a guard or a schema library, or name its type: `.catch((error: Error) => …)` (see [`unknown` instead of `any`](#%EF%B8%8F-unknown-instead-of-any)) |
+| `Type 'string' is not assignable to type 'AbsolutePath'`                          | a `let` inferred from a branded result         | annotate the variable with the plain type: `let file: string = path.resolve(x)`                                                                                  |
+| `Type 'number' is not assignable to type 'ValidEpochMilliseconds'`                | a mock, stub or hand-made fake                 | return the brand: `vi.spyOn(Date, "now").mockReturnValue(ValidEpochMilliseconds(0))`                                                                             |
+| errors inside a second `@types/node`                                              | two `@types/node` in one program               | add the `overrides` from [Install](#-install)                                                                                                                    |
+
+To see how many of each, before fixing any:
+
+```sh
+npx tsc --noEmit | grep -o 'error TS[0-9]*' | sort | uniq -c | sort -rn
+```
+
+Fix them in your own code rather than casting at the call: a cast says nothing a guard doesn't, and a guard also checks the range. Code you can't fix yet can keep its plain types for a while with `// @ts-expect-error`, which fails once the line compiles.
+
 ## 🏷️ Brands
 
 <!-- generated: brand-groups -->
@@ -260,7 +280,7 @@ The brands are written into copies of the declarations TypeScript already loads:
 ```
 
 - **Branded overloads go first.** A branded overload goes before the originals, so calls try it first (see [Caveats](#%EF%B8%8F-caveats) for one exception), and replaces the original with the same parameters.
-- **Every other original signature stays**, so plain arguments still type-check.
+- **Where a parameter takes a brand, the plain overload is gone.** `setTimeout(retry, 1000)` stops compiling, since the copies are [strict](#-passing-values-in). Every other original signature stays.
 - **Never less typed.** The copies don't diverge from the originals: a type can only get stricter. A parameter can take a brand where the original takes a plain value, and a result can be a brand of the original's type or `unknown` for its `any`, but no call the originals refuse compiles, and no result falls outside the original's. The build checks that for every branded API.
 - **Properties too.** In the `@types/node` copy, properties such as `fs.Stats#size` and `import.meta.dirname` are branded.
 - **Erased at compile time.** No runtime code, ever.
@@ -280,7 +300,7 @@ The brands are written into copies of the declarations TypeScript already loads:
 
 - **Values from the host's configuration are only as valid as that configuration.** Node doesn't check `HOME`, `TMPDIR` or `NODE_PATH`, so `os.homedir()`, `os.tmpdir()` and `require.resolve.paths()` can be relative when they are. A default `resolvedOptions().timeZone` or `.locale`, and `Temporal.Now.timeZoneId()`, follow `TZ` and `LANG`: an unset or invalid `TZ` gives `Etc/Unknown`, which `Intl` and Temporal reject, or `undefined`.
 - **`AbsolutePath` is absolute in the path flavor that made it.** `path.win32` on POSIX, or `path.posix` on Windows, gives paths the host's `path.isAbsolute()` rejects.
-- **Replacing a branded method takes the brand.** A stub, override or polyfill must return the branded type, `Date.now = () => 1234 as EpochMilliseconds`, and so must a mock typed from the method: `vi.spyOn(Date, "now").mockReturnValue(0 as EpochMilliseconds)`.
+- **Replacing a branded method takes the brand.** A stub, override or polyfill must return the branded type, `Date.now = () => ValidEpochMilliseconds(1234)`, with the guard, and so must a mock typed from the method: `vi.spyOn(Date, "now").mockReturnValue(ValidEpochMilliseconds(0))`.
 - **Type predicates narrow through `every()` and `filter()`.** After `ids.every(Number.isInteger)`, `ids` is an `Integer[]` and won't take a plain number. An assertion such as `http.validateHeaderName()` must be called through a name with an explicit type, as TypeScript requires for every assertion function.
 - **Values you pass in need brands too.** A parameter or writable property that takes a duration, a port or an index takes the brand: see [Passing values in](#-passing-values-in).
 - **Code that builds platform objects needs branded values.** Properties of objects the runtime creates are branded on the types themselves, such as `Blob#size`, `performance.timeOrigin`, `fs.Stats#size` and `process.pid`. A hand-made fake of one, such as a test's `fs.Stats` or `Event`, needs branded values, from the guards or a cast.
@@ -356,7 +376,7 @@ function readPost(file: AbsolutePath) {}
 | **TypeScript**   | 7.1.2 or later                                                                                                                |
 | **Node.js**      | Through `@branded-types/node`, a copy of `@types/node` 26                                                                     |
 | **ES and DOM**   | Through `@branded-types/lib-*`, copies of the lib files of the TypeScript minor in their version, for any `lib` from `es5` up |
-| **Module style** | Both `fs` and `node:fs` style imports, in ES modules and CommonJS                                                             |
+| **Module style** | ES modules, with `fs` and `node:fs` style imports. `require()` and `module.exports` are `unknown`                             |
 
 ## 🔖 Versioning
 
