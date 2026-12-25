@@ -186,7 +186,7 @@ const cases: { [K in Name]: Cases } = {
 	),
 	EncodedUri: string(
 		["", "abc", "https://example.com/a%20b?c=d&e=f#g", "%E2%82%AC", "a/b?c#d;e,f"],
-		["a b", "%", "%E2%82", "%zz", "é", "€", "a\nb"],
+		["a b", "%", "%E2%82", "%zz", "é", "€", "a\nb", "a<b", "[a]", "a^b", "{a}", "a|b", "a\\b", '"a"', "`a`"],
 	),
 	EncodedUriComponent: string(
 		["", "abc", "a%2Fb", "-_.!~*'()", "%E2%82%AC"],
@@ -430,7 +430,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 for (const name of Object.keys(cases) as Name[]) {
 	const { type, valid, invalid } = cases[name];
 	const guard = guards[name] as Guard<unknown, unknown>;
-	const message = new RegExp(`^Not a ${brandName(name)}: `);
+	const message = new RegExp(`^Expected ${brandName(name)}, got `);
 	describe(name, () => {
 		for (const value of valid)
 			it(`takes ${show(value)}`, () => {
@@ -458,12 +458,22 @@ describe("guard()", () => {
 		assert.equal(Counted.is("a"), true);
 		assert.equal(calls, 1);
 	});
-	it("names the brand and the value in its errors", () => {
-		assert.throws(() => Even(3), { name: "TypeError", message: "Not a Even: 3" });
-		assert.throws(() => Even.assert("x"), { name: "TypeError", message: "Not a Even: x" });
+	it("names the brand and the value in its errors, a string quoted", () => {
+		assert.throws(() => Even(3), { name: "TypeError", message: "Expected Even, got 3" });
+		assert.throws(() => Even.assert("8"), { name: "TypeError", message: 'Expected Even, got "8"' });
+		assert.throws(() => Even.assert(-0.5), { name: "TypeError", message: "Expected Even, got -0.5" });
+		assert.throws(() => Even.assert(1n), { name: "TypeError", message: "Expected Even, got 1n" });
 	});
-	it("prints a value String() can't", () => {
-		assert.throws(() => Even.assert(Symbol("s")), { name: "TypeError", message: "Not a Even: Symbol(s)" });
+	it("describes a value it can't print", () => {
+		assert.throws(() => Even.assert(Symbol("s")), { name: "TypeError", message: "Expected Even, got Symbol(s)" });
+		assert.throws(() => Even.assert(null), { name: "TypeError", message: "Expected Even, got null" });
+		assert.throws(() => Even.assert([2]), { name: "TypeError", message: "Expected Even, got an array" });
+		assert.throws(() => Even.assert({}), { name: "TypeError", message: "Expected Even, got an object" });
+		assert.throws(() => Even.assert(() => 2), { name: "TypeError", message: "Expected Even, got a function" });
+	});
+	it("cuts a long string short", () => {
+		const message = `Expected Even, got "${"x".repeat(58)}…`;
+		assert.throws(() => Even.assert("x".repeat(100)), { name: "TypeError", message });
 	});
 	it("works detached from its guard", () => {
 		const { is, assert: check } = Even;
