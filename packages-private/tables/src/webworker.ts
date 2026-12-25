@@ -42,4 +42,9 @@ export default {
 	"ExtendableMessageEvent": { comment: check, properties: { data: "unknown" } },
 	"FetchEvent": { comment: check, properties: { preloadResponse: "Promise<unknown>" } },
 	"RTCRtpScriptTransformer": { comment: check, properties: { options: "unknown" } },
+	// What dom.ts says of the DOM's event handlers, for the worker scopes'.
+	"WorkerGlobalScope": { unknownResults: true },
+	"DedicatedWorkerGlobalScope": { unknownResults: true },
+	"SharedWorkerGlobalScope": { unknownResults: true },
+	"ServiceWorkerGlobalScope": { unknownResults: true },
 } satisfies Table;

@@ -44,6 +44,14 @@ type Kinds = {
 		// Properties another copy's table brands on the type of the same name, which this copy's type
 		// has too and leaves plain, each with why. Without it, the generator fails on the difference.
 		plain?: Record<string, string>;
+		// Each property the type declares as a function returning `any` (the `on*` event handlers)
+		// returns `unknown`, unless `properties` says otherwise.
+		unknownResults?: true;
+	};
+	results: {
+		// The same, for a type with no other property to brand; for the key "globalThis", each global
+		// variable declared as a function returning `any` (`onclick`).
+		unknownResults: true;
 	};
 	constant: {
 		// For a key naming a global constant (`NaN`) or one a module exports (`worker_threads.threadId`):
@@ -56,7 +64,7 @@ type Kinds = {
 type Fields = { [K in keyof Kinds]: keyof Kinds[K] }[keyof Kinds];
 type Only<K extends keyof Kinds> = Kinds[K] & { [F in Exclude<Fields, keyof Kinds[K]>]?: never };
 
-export type Entry = (Only<"signatures"> | Only<"returns"> | Only<"properties"> | Only<"constant">) & {
+export type Entry = (Only<"signatures"> | Only<"returns"> | Only<"properties"> | Only<"results"> | Only<"constant">) & {
 	// What a user of the API should know about the brand: when it holds, what the other case is.
 	// API.md shows it as the note of the entry's row, so it goes on the first entry of a family, and
 	// the copies leave it out. What only an editor of the table needs is a comment in the code.

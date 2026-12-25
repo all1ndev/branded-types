@@ -1272,6 +1272,8 @@
 +getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
 
 @@ Performance @@ lib.dom.d.ts
+-onresourcetimingbufferfull: ((this: Performance, ev: Event) => any) | null
++onresourcetimingbufferfull: ((this: Performance, ev: Event) => unknown) | null
 -timeOrigin: DOMHighResTimeStamp
 +timeOrigin: import("@branded-types/builtins").EpochMilliseconds
 -interactionCount: number
@@ -1468,6 +1470,18 @@
 +timestamp: import("@branded-types/builtins").Microseconds
 
 @@ RTCDataChannel @@ lib.dom.d.ts
+-onbufferedamountlow: ((this: RTCDataChannel, ev: Event) => any) | null
++onbufferedamountlow: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onclose: ((this: RTCDataChannel, ev: Event) => any) | null
++onclose: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onclosing: ((this: RTCDataChannel, ev: Event) => any) | null
++onclosing: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onerror: ((this: RTCDataChannel, ev: RTCErrorEvent) => any) | null
++onerror: ((this: RTCDataChannel, ev: RTCErrorEvent) => unknown) | null
+-onmessage: ((this: RTCDataChannel, ev: MessageEvent) => any) | null
++onmessage: ((this: RTCDataChannel, ev: MessageEvent) => unknown) | null
+-onopen: ((this: RTCDataChannel, ev: Event) => any) | null
++onopen: ((this: RTCDataChannel, ev: Event) => unknown) | null
 -bufferedAmount: number
 +bufferedAmount: import("@branded-types/builtins").Bytes
 -maxPacketLifeTime: number | null
@@ -1522,6 +1536,18 @@
 +expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
 
 @@ Document @@ lib.dom.d.ts
+-onfullscreenchange: ((this: Document, ev: Event) => any) | null
++onfullscreenchange: ((this: Document, ev: Event) => unknown) | null
+-onfullscreenerror: ((this: Document, ev: Event) => any) | null
++onfullscreenerror: ((this: Document, ev: Event) => unknown) | null
+-onpointerlockchange: ((this: Document, ev: Event) => any) | null
++onpointerlockchange: ((this: Document, ev: Event) => unknown) | null
+-onpointerlockerror: ((this: Document, ev: Event) => any) | null
++onpointerlockerror: ((this: Document, ev: Event) => unknown) | null
+-onreadystatechange: ((this: Document, ev: Event) => any) | null
++onreadystatechange: ((this: Document, ev: Event) => unknown) | null
+-onvisibilitychange: ((this: Document, ev: Event) => any) | null
++onvisibilitychange: ((this: Document, ev: Event) => unknown) | null
 -referrer: string
 +referrer: import("@branded-types/builtins").AbsoluteUrl | ""
 -URL: string
@@ -1534,10 +1560,14 @@
 +baseURI: import("@branded-types/builtins").AbsoluteUrl
 
 @@ ServiceWorker @@ lib.dom.d.ts
+-onstatechange: ((this: ServiceWorker, ev: Event) => any) | null
++onstatechange: ((this: ServiceWorker, ev: Event) => unknown) | null
 -scriptURL: string
 +scriptURL: import("@branded-types/builtins").AbsoluteUrl
 
 @@ ServiceWorkerRegistration @@ lib.dom.d.ts
+-onupdatefound: ((this: ServiceWorkerRegistration, ev: Event) => any) | null
++onupdatefound: ((this: ServiceWorkerRegistration, ev: Event) => unknown) | null
 -scope: string
 +scope: import("@branded-types/builtins").AbsoluteUrl
 
@@ -1548,12 +1578,16 @@
 +index: import("@branded-types/builtins").SafeInteger
 
 @@ NavigationHistoryEntry @@ lib.dom.d.ts
+-ondispose: ((this: NavigationHistoryEntry, ev: Event) => any) | null
++ondispose: ((this: NavigationHistoryEntry, ev: Event) => unknown) | null
 -url: string | null
 +url: import("@branded-types/builtins").AbsoluteUrl | null
 -index: number
 +index: import("@branded-types/builtins").SafeInteger
 
 @@ XMLHttpRequest @@ lib.dom.d.ts
+-onreadystatechange: ((this: XMLHttpRequest, ev: Event) => any) | null
++onreadystatechange: ((this: XMLHttpRequest, ev: Event) => unknown) | null
 -responseURL: string
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
 -timeout: number
@@ -1580,6 +1614,8 @@
 +set href(value: string);
 
 @@ BaseAudioContext @@ lib.dom.d.ts
+-onstatechange: ((this: BaseAudioContext, ev: Event) => any) | null
++onstatechange: ((this: BaseAudioContext, ev: Event) => unknown) | null
 -currentTime: number
 +currentTime: import("@branded-types/builtins").Seconds
 
@@ -1622,6 +1658,10 @@
 +interval: import("@branded-types/builtins").Milliseconds
 
 @@ HTMLMediaElement @@ lib.dom.d.ts
+-onencrypted: ((this: HTMLMediaElement, ev: MediaEncryptedEvent) => any) | null
++onencrypted: ((this: HTMLMediaElement, ev: MediaEncryptedEvent) => unknown) | null
+-onwaitingforkey: ((this: HTMLMediaElement, ev: Event) => any) | null
++onwaitingforkey: ((this: HTMLMediaElement, ev: Event) => unknown) | null
 -duration: number
 +duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
 -currentSrc: string
@@ -1916,6 +1956,12 @@
 +duration: import("@branded-types/builtins").Seconds
 
 @@ MediaSource @@ lib.dom.d.ts
+-onsourceclose: ((this: MediaSource, ev: Event) => any) | null
++onsourceclose: ((this: MediaSource, ev: Event) => unknown) | null
+-onsourceended: ((this: MediaSource, ev: Event) => any) | null
++onsourceended: ((this: MediaSource, ev: Event) => unknown) | null
+-onsourceopen: ((this: MediaSource, ev: Event) => any) | null
++onsourceopen: ((this: MediaSource, ev: Event) => unknown) | null
 -duration: number
 +duration: import("@branded-types/builtins").Seconds | import("@branded-types/builtins").NaN
 
@@ -2158,12 +2204,26 @@
 +seekTime: import("@branded-types/builtins").Seconds
 
 @@ SourceBuffer @@ lib.dom.d.ts
+-onabort: ((this: SourceBuffer, ev: Event) => any) | null
++onabort: ((this: SourceBuffer, ev: Event) => unknown) | null
+-onerror: ((this: SourceBuffer, ev: Event) => any) | null
++onerror: ((this: SourceBuffer, ev: Event) => unknown) | null
+-onupdate: ((this: SourceBuffer, ev: Event) => any) | null
++onupdate: ((this: SourceBuffer, ev: Event) => unknown) | null
+-onupdateend: ((this: SourceBuffer, ev: Event) => any) | null
++onupdateend: ((this: SourceBuffer, ev: Event) => unknown) | null
+-onupdatestart: ((this: SourceBuffer, ev: Event) => any) | null
++onupdatestart: ((this: SourceBuffer, ev: Event) => unknown) | null
 -appendWindowStart: number
 +appendWindowStart: import("@branded-types/builtins").Seconds
 -appendWindowEnd: number
 +appendWindowEnd: import("@branded-types/builtins").Seconds
 
 @@ TextTrackCue @@ lib.dom.d.ts
+-onenter: ((this: TextTrackCue, ev: Event) => any) | null
++onenter: ((this: TextTrackCue, ev: Event) => unknown) | null
+-onexit: ((this: TextTrackCue, ev: Event) => any) | null
++onexit: ((this: TextTrackCue, ev: Event) => unknown) | null
 -startTime: number
 +startTime: import("@branded-types/builtins").Seconds
 -endTime: number
@@ -2328,6 +2388,8 @@
 +postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<unknown>;
 
 @@ AbortSignal @@ lib.dom.d.ts
+-onabort: ((this: AbortSignal, ev: Event) => any) | null
++onabort: ((this: AbortSignal, ev: Event) => unknown) | null
 -reason: any
 +reason: unknown
 
@@ -2346,6 +2408,14 @@
 +[string]: unknown
 
 @@ Window @@ lib.dom.d.ts
+-ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => any) | null
++ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => unknown) | null
+-ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => any) | null
++ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => unknown) | null
+-ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => any) | null
++ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => unknown) | null
+-onorientationchange: ((this: Window, ev: Event) => any) | null
++onorientationchange: ((this: Window, ev: Event) => unknown) | null
 -opener: any
 +opener: unknown
 
@@ -2354,6 +2424,14 @@
 +opener: unknown
 
 @@ Notification @@ lib.dom.d.ts
+-onclick: ((this: Notification, ev: Event) => any) | null
++onclick: ((this: Notification, ev: Event) => unknown) | null
+-onclose: ((this: Notification, ev: Event) => any) | null
++onclose: ((this: Notification, ev: Event) => unknown) | null
+-onerror: ((this: Notification, ev: Event) => any) | null
++onerror: ((this: Notification, ev: Event) => unknown) | null
+-onshow: ((this: Notification, ev: Event) => any) | null
++onshow: ((this: Notification, ev: Event) => unknown) | null
 -data: any
 +data: unknown
 
@@ -2362,6 +2440,8 @@
 +data: unknown
 
 @@ PaymentResponse @@ lib.dom.d.ts
+-onpayerdetailchange: ((this: PaymentResponse, ev: PaymentRequestUpdateEvent) => any) | null
++onpayerdetailchange: ((this: PaymentResponse, ev: PaymentRequestUpdateEvent) => unknown) | null
 -details: any
 +details: unknown
 
@@ -2474,6 +2554,888 @@
 @@ WebGL2RenderingContextBase#getSyncParameter @@ lib.dom.d.ts
 -getSyncParameter(sync: WebGLSync, pname: GLenum): any;
 +getSyncParameter(sync: WebGLSync, pname: GLenum): unknown;
+
+@@ AbstractWorker @@ lib.dom.d.ts
+-onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null
++onerror: ((this: AbstractWorker, ev: ErrorEvent) => unknown) | null
+
+@@ Animation @@ lib.dom.d.ts
+-oncancel: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null
++oncancel: ((this: Animation, ev: AnimationPlaybackEvent) => unknown) | null
+-onfinish: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null
++onfinish: ((this: Animation, ev: AnimationPlaybackEvent) => unknown) | null
+-onremove: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null
++onremove: ((this: Animation, ev: AnimationPlaybackEvent) => unknown) | null
+
+@@ AudioDecoder @@ lib.dom.d.ts
+-ondequeue: ((this: AudioDecoder, ev: Event) => any) | null
++ondequeue: ((this: AudioDecoder, ev: Event) => unknown) | null
+
+@@ AudioEncoder @@ lib.dom.d.ts
+-ondequeue: ((this: AudioEncoder, ev: Event) => any) | null
++ondequeue: ((this: AudioEncoder, ev: Event) => unknown) | null
+
+@@ AudioScheduledSourceNode @@ lib.dom.d.ts
+-onended: ((this: AudioScheduledSourceNode, ev: Event) => any) | null
++onended: ((this: AudioScheduledSourceNode, ev: Event) => unknown) | null
+
+@@ AudioWorkletNode @@ lib.dom.d.ts
+-onprocessorerror: ((this: AudioWorkletNode, ev: ErrorEvent) => any) | null
++onprocessorerror: ((this: AudioWorkletNode, ev: ErrorEvent) => unknown) | null
+
+@@ BroadcastChannel @@ lib.dom.d.ts
+-onmessage: ((this: BroadcastChannel, ev: MessageEvent) => any) | null
++onmessage: ((this: BroadcastChannel, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: BroadcastChannel, ev: MessageEvent) => any) | null
++onmessageerror: ((this: BroadcastChannel, ev: MessageEvent) => unknown) | null
+
+@@ CloseWatcher @@ lib.dom.d.ts
+-oncancel: ((this: CloseWatcher, ev: Event) => any) | null
++oncancel: ((this: CloseWatcher, ev: Event) => unknown) | null
+-onclose: ((this: CloseWatcher, ev: Event) => any) | null
++onclose: ((this: CloseWatcher, ev: Event) => unknown) | null
+
+@@ CookieStore @@ lib.dom.d.ts
+-onchange: ((this: CookieStore, ev: CookieChangeEvent) => any) | null
++onchange: ((this: CookieStore, ev: CookieChangeEvent) => unknown) | null
+
+@@ DocumentPictureInPicture @@ lib.dom.d.ts
+-onenter: ((this: DocumentPictureInPicture, ev: DocumentPictureInPictureEvent) => any) | null
++onenter: ((this: DocumentPictureInPicture, ev: DocumentPictureInPictureEvent) => unknown) | null
+
+@@ Element @@ lib.dom.d.ts
+-onfullscreenchange: ((this: Element, ev: Event) => any) | null
++onfullscreenchange: ((this: Element, ev: Event) => unknown) | null
+-onfullscreenerror: ((this: Element, ev: Event) => any) | null
++onfullscreenerror: ((this: Element, ev: Event) => unknown) | null
+
+@@ EventSource @@ lib.dom.d.ts
+-onerror: ((this: EventSource, ev: Event) => any) | null
++onerror: ((this: EventSource, ev: Event) => unknown) | null
+-onmessage: ((this: EventSource, ev: MessageEvent) => any) | null
++onmessage: ((this: EventSource, ev: MessageEvent) => unknown) | null
+-onopen: ((this: EventSource, ev: Event) => any) | null
++onopen: ((this: EventSource, ev: Event) => unknown) | null
+
+@@ FileReader @@ lib.dom.d.ts
+-onabort: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onabort: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onloadend: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onloadend: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onloadstart: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onloadstart: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onprogress: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onprogress: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+
+@@ FontFaceSet @@ lib.dom.d.ts
+-onloading: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloading: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+-onloadingdone: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloadingdone: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+-onloadingerror: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloadingerror: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+
+@@ GPUDevice @@ lib.dom.d.ts
+-onuncapturederror: ((this: GPUDevice, ev: GPUUncapturedErrorEvent) => any) | null
++onuncapturederror: ((this: GPUDevice, ev: GPUUncapturedErrorEvent) => unknown) | null
+
+@@ GlobalEventHandlers @@ lib.dom.d.ts
+-onabort: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null
++onabort: ((this: GlobalEventHandlers, ev: UIEvent) => unknown) | null
+-onanimationcancel: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null
++onanimationcancel: ((this: GlobalEventHandlers, ev: AnimationEvent) => unknown) | null
+-onanimationend: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null
++onanimationend: ((this: GlobalEventHandlers, ev: AnimationEvent) => unknown) | null
+-onanimationiteration: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null
++onanimationiteration: ((this: GlobalEventHandlers, ev: AnimationEvent) => unknown) | null
+-onanimationstart: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null
++onanimationstart: ((this: GlobalEventHandlers, ev: AnimationEvent) => unknown) | null
+-onauxclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onauxclick: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onbeforeinput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null
++onbeforeinput: ((this: GlobalEventHandlers, ev: InputEvent) => unknown) | null
+-onbeforematch: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onbeforematch: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onbeforetoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null
++onbeforetoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => unknown) | null
+-onblur: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null
++onblur: ((this: GlobalEventHandlers, ev: FocusEvent) => unknown) | null
+-oncancel: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncancel: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncanplay: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncanplay: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncanplaythrough: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncanplaythrough: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onchange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onchange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onclick: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onclose: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onclose: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncommand: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncommand: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncontextlost: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncontextlost: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncontextmenu: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++oncontextmenu: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-oncontextrestored: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncontextrestored: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncopy: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null
++oncopy: ((this: GlobalEventHandlers, ev: ClipboardEvent) => unknown) | null
+-oncuechange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oncuechange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-oncut: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null
++oncut: ((this: GlobalEventHandlers, ev: ClipboardEvent) => unknown) | null
+-ondblclick: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++ondblclick: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-ondrag: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondrag: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondragend: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondragend: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondragenter: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondragenter: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondragleave: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondragleave: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondragover: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondragover: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondragstart: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondragstart: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondrop: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null
++ondrop: ((this: GlobalEventHandlers, ev: DragEvent) => unknown) | null
+-ondurationchange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++ondurationchange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onemptied: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onemptied: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onended: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onended: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onfocus: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null
++onfocus: ((this: GlobalEventHandlers, ev: FocusEvent) => unknown) | null
+-onformdata: ((this: GlobalEventHandlers, ev: FormDataEvent) => any) | null
++onformdata: ((this: GlobalEventHandlers, ev: FormDataEvent) => unknown) | null
+-ongotpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++ongotpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-oninput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null
++oninput: ((this: GlobalEventHandlers, ev: InputEvent) => unknown) | null
+-oninvalid: ((this: GlobalEventHandlers, ev: Event) => any) | null
++oninvalid: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onkeydown: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null
++onkeydown: ((this: GlobalEventHandlers, ev: KeyboardEvent) => unknown) | null
+-onkeypress: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null
++onkeypress: ((this: GlobalEventHandlers, ev: KeyboardEvent) => unknown) | null
+-onkeyup: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null
++onkeyup: ((this: GlobalEventHandlers, ev: KeyboardEvent) => unknown) | null
+-onload: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onload: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onloadeddata: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onloadeddata: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onloadedmetadata: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onloadedmetadata: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onloadstart: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onloadstart: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onlostpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onlostpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onmousedown: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmousedown: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmouseenter: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmouseenter: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmouseleave: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmouseleave: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmousemove: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmousemove: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmouseout: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmouseout: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmouseover: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmouseover: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onmouseup: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null
++onmouseup: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null
+-onpaste: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null
++onpaste: ((this: GlobalEventHandlers, ev: ClipboardEvent) => unknown) | null
+-onpause: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onpause: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onplay: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onplay: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onplaying: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onplaying: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerleave: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerleave: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerover: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerover: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null
++onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => unknown) | null
+-onprogress: ((this: GlobalEventHandlers, ev: ProgressEvent) => any) | null
++onprogress: ((this: GlobalEventHandlers, ev: ProgressEvent) => unknown) | null
+-onratechange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onratechange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onreset: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onreset: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onresize: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null
++onresize: ((this: GlobalEventHandlers, ev: UIEvent) => unknown) | null
+-onscroll: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onscroll: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onscrollend: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onscrollend: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onsecuritypolicyviolation: ((this: GlobalEventHandlers, ev: SecurityPolicyViolationEvent) => any) | null
++onsecuritypolicyviolation: ((this: GlobalEventHandlers, ev: SecurityPolicyViolationEvent) => unknown) | null
+-onseeked: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onseeked: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onseeking: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onseeking: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onselect: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onselect: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onselectionchange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onselectionchange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onselectstart: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onselectstart: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onslotchange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onslotchange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onstalled: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onstalled: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onsubmit: ((this: GlobalEventHandlers, ev: SubmitEvent) => any) | null
++onsubmit: ((this: GlobalEventHandlers, ev: SubmitEvent) => unknown) | null
+-onsuspend: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onsuspend: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-ontimeupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null
++ontimeupdate: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-ontoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null
++ontoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => unknown) | null
+-ontouchcancel: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined
++ontouchcancel: ((this: GlobalEventHandlers, ev: TouchEvent) => unknown) | null | undefined
+-ontouchend: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined
++ontouchend: ((this: GlobalEventHandlers, ev: TouchEvent) => unknown) | null | undefined
+-ontouchmove: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined
++ontouchmove: ((this: GlobalEventHandlers, ev: TouchEvent) => unknown) | null | undefined
+-ontouchstart: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined
++ontouchstart: ((this: GlobalEventHandlers, ev: TouchEvent) => unknown) | null | undefined
+-ontransitioncancel: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null
++ontransitioncancel: ((this: GlobalEventHandlers, ev: TransitionEvent) => unknown) | null
+-ontransitionend: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null
++ontransitionend: ((this: GlobalEventHandlers, ev: TransitionEvent) => unknown) | null
+-ontransitionrun: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null
++ontransitionrun: ((this: GlobalEventHandlers, ev: TransitionEvent) => unknown) | null
+-ontransitionstart: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null
++ontransitionstart: ((this: GlobalEventHandlers, ev: TransitionEvent) => unknown) | null
+-onvolumechange: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onvolumechange: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwaiting: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onwaiting: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwebkitanimationend: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onwebkitanimationend: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwebkitanimationiteration: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onwebkitanimationiteration: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwebkitanimationstart: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onwebkitanimationstart: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwebkittransitionend: ((this: GlobalEventHandlers, ev: Event) => any) | null
++onwebkittransitionend: ((this: GlobalEventHandlers, ev: Event) => unknown) | null
+-onwheel: ((this: GlobalEventHandlers, ev: WheelEvent) => any) | null
++onwheel: ((this: GlobalEventHandlers, ev: WheelEvent) => unknown) | null
+
+@@ HTMLVideoElement @@ lib.dom.d.ts
+-onenterpictureinpicture: ((this: HTMLVideoElement, ev: PictureInPictureEvent) => any) | null
++onenterpictureinpicture: ((this: HTMLVideoElement, ev: PictureInPictureEvent) => unknown) | null
+-onleavepictureinpicture: ((this: HTMLVideoElement, ev: PictureInPictureEvent) => any) | null
++onleavepictureinpicture: ((this: HTMLVideoElement, ev: PictureInPictureEvent) => unknown) | null
+
+@@ IDBDatabase @@ lib.dom.d.ts
+-onabort: ((this: IDBDatabase, ev: Event) => any) | null
++onabort: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onclose: ((this: IDBDatabase, ev: Event) => any) | null
++onclose: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onerror: ((this: IDBDatabase, ev: Event) => any) | null
++onerror: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onversionchange: ((this: IDBDatabase, ev: IDBVersionChangeEvent) => any) | null
++onversionchange: ((this: IDBDatabase, ev: IDBVersionChangeEvent) => unknown) | null
+
+@@ IDBOpenDBRequest @@ lib.dom.d.ts
+-onblocked: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null
++onblocked: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => unknown) | null
+-onupgradeneeded: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null
++onupgradeneeded: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => unknown) | null
+
+@@ IDBRequest @@ lib.dom.d.ts
+-onerror: ((this: IDBRequest<T>, ev: Event) => any) | null
++onerror: ((this: IDBRequest<T>, ev: Event) => unknown) | null
+-onsuccess: ((this: IDBRequest<T>, ev: Event) => any) | null
++onsuccess: ((this: IDBRequest<T>, ev: Event) => unknown) | null
+
+@@ IDBTransaction @@ lib.dom.d.ts
+-onabort: ((this: IDBTransaction, ev: Event) => any) | null
++onabort: ((this: IDBTransaction, ev: Event) => unknown) | null
+-oncomplete: ((this: IDBTransaction, ev: Event) => any) | null
++oncomplete: ((this: IDBTransaction, ev: Event) => unknown) | null
+-onerror: ((this: IDBTransaction, ev: Event) => any) | null
++onerror: ((this: IDBTransaction, ev: Event) => unknown) | null
+
+@@ MIDIAccess @@ lib.dom.d.ts
+-onstatechange: ((this: MIDIAccess, ev: MIDIConnectionEvent) => any) | null
++onstatechange: ((this: MIDIAccess, ev: MIDIConnectionEvent) => unknown) | null
+
+@@ MIDIInput @@ lib.dom.d.ts
+-onmidimessage: ((this: MIDIInput, ev: MIDIMessageEvent) => any) | null
++onmidimessage: ((this: MIDIInput, ev: MIDIMessageEvent) => unknown) | null
+
+@@ MIDIPort @@ lib.dom.d.ts
+-onstatechange: ((this: MIDIPort, ev: MIDIConnectionEvent) => any) | null
++onstatechange: ((this: MIDIPort, ev: MIDIConnectionEvent) => unknown) | null
+
+@@ MediaDevices @@ lib.dom.d.ts
+-ondevicechange: ((this: MediaDevices, ev: Event) => any) | null
++ondevicechange: ((this: MediaDevices, ev: Event) => unknown) | null
+
+@@ MediaKeySession @@ lib.dom.d.ts
+-onkeystatuseschange: ((this: MediaKeySession, ev: Event) => any) | null
++onkeystatuseschange: ((this: MediaKeySession, ev: Event) => unknown) | null
+-onmessage: ((this: MediaKeySession, ev: MediaKeyMessageEvent) => any) | null
++onmessage: ((this: MediaKeySession, ev: MediaKeyMessageEvent) => unknown) | null
+
+@@ MediaQueryList @@ lib.dom.d.ts
+-onchange: ((this: MediaQueryList, ev: MediaQueryListEvent) => any) | null
++onchange: ((this: MediaQueryList, ev: MediaQueryListEvent) => unknown) | null
+
+@@ MediaRecorder @@ lib.dom.d.ts
+-ondataavailable: ((this: MediaRecorder, ev: BlobEvent) => any) | null
++ondataavailable: ((this: MediaRecorder, ev: BlobEvent) => unknown) | null
+-onerror: ((this: MediaRecorder, ev: ErrorEvent) => any) | null
++onerror: ((this: MediaRecorder, ev: ErrorEvent) => unknown) | null
+-onpause: ((this: MediaRecorder, ev: Event) => any) | null
++onpause: ((this: MediaRecorder, ev: Event) => unknown) | null
+-onresume: ((this: MediaRecorder, ev: Event) => any) | null
++onresume: ((this: MediaRecorder, ev: Event) => unknown) | null
+-onstart: ((this: MediaRecorder, ev: Event) => any) | null
++onstart: ((this: MediaRecorder, ev: Event) => unknown) | null
+-onstop: ((this: MediaRecorder, ev: Event) => any) | null
++onstop: ((this: MediaRecorder, ev: Event) => unknown) | null
+
+@@ MediaStream @@ lib.dom.d.ts
+-onaddtrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => any) | null
++onaddtrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => unknown) | null
+-onremovetrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => any) | null
++onremovetrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => unknown) | null
+
+@@ MediaStreamTrack @@ lib.dom.d.ts
+-onended: ((this: MediaStreamTrack, ev: Event) => any) | null
++onended: ((this: MediaStreamTrack, ev: Event) => unknown) | null
+-onmute: ((this: MediaStreamTrack, ev: Event) => any) | null
++onmute: ((this: MediaStreamTrack, ev: Event) => unknown) | null
+-onunmute: ((this: MediaStreamTrack, ev: Event) => any) | null
++onunmute: ((this: MediaStreamTrack, ev: Event) => unknown) | null
+
+@@ MessageEventTarget @@ lib.dom.d.ts
+-onmessage: ((this: T, ev: MessageEvent) => any) | null
++onmessage: ((this: T, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: T, ev: MessageEvent) => any) | null
++onmessageerror: ((this: T, ev: MessageEvent) => unknown) | null
+
+@@ Navigation @@ lib.dom.d.ts
+-oncurrententrychange: ((this: Navigation, ev: NavigationCurrentEntryChangeEvent) => any) | null
++oncurrententrychange: ((this: Navigation, ev: NavigationCurrentEntryChangeEvent) => unknown) | null
+-onnavigate: ((this: Navigation, ev: NavigateEvent) => any) | null
++onnavigate: ((this: Navigation, ev: NavigateEvent) => unknown) | null
+-onnavigateerror: ((this: Navigation, ev: ErrorEvent) => any) | null
++onnavigateerror: ((this: Navigation, ev: ErrorEvent) => unknown) | null
+-onnavigatesuccess: ((this: Navigation, ev: Event) => any) | null
++onnavigatesuccess: ((this: Navigation, ev: Event) => unknown) | null
+
+@@ OfflineAudioContext @@ lib.dom.d.ts
+-oncomplete: ((this: OfflineAudioContext, ev: OfflineAudioCompletionEvent) => any) | null
++oncomplete: ((this: OfflineAudioContext, ev: OfflineAudioCompletionEvent) => unknown) | null
+
+@@ OffscreenCanvas @@ lib.dom.d.ts
+-oncontextlost: ((this: OffscreenCanvas, ev: Event) => any) | null
++oncontextlost: ((this: OffscreenCanvas, ev: Event) => unknown) | null
+-oncontextrestored: ((this: OffscreenCanvas, ev: Event) => any) | null
++oncontextrestored: ((this: OffscreenCanvas, ev: Event) => unknown) | null
+
+@@ PaymentRequest @@ lib.dom.d.ts
+-onpaymentmethodchange: ((this: PaymentRequest, ev: PaymentMethodChangeEvent) => any) | null
++onpaymentmethodchange: ((this: PaymentRequest, ev: PaymentMethodChangeEvent) => unknown) | null
+-onshippingaddresschange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null
++onshippingaddresschange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => unknown) | null
+-onshippingoptionchange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null
++onshippingoptionchange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => unknown) | null
+
+@@ PermissionStatus @@ lib.dom.d.ts
+-onchange: ((this: PermissionStatus, ev: Event) => any) | null
++onchange: ((this: PermissionStatus, ev: Event) => unknown) | null
+
+@@ PictureInPictureWindow @@ lib.dom.d.ts
+-onresize: ((this: PictureInPictureWindow, ev: Event) => any) | null
++onresize: ((this: PictureInPictureWindow, ev: Event) => unknown) | null
+
+@@ RTCDTMFSender @@ lib.dom.d.ts
+-ontonechange: ((this: RTCDTMFSender, ev: RTCDTMFToneChangeEvent) => any) | null
++ontonechange: ((this: RTCDTMFSender, ev: RTCDTMFToneChangeEvent) => unknown) | null
+
+@@ RTCDtlsTransport @@ lib.dom.d.ts
+-onerror: ((this: RTCDtlsTransport, ev: RTCErrorEvent) => any) | null
++onerror: ((this: RTCDtlsTransport, ev: RTCErrorEvent) => unknown) | null
+-onstatechange: ((this: RTCDtlsTransport, ev: Event) => any) | null
++onstatechange: ((this: RTCDtlsTransport, ev: Event) => unknown) | null
+
+@@ RTCIceTransport @@ lib.dom.d.ts
+-ongatheringstatechange: ((this: RTCIceTransport, ev: Event) => any) | null
++ongatheringstatechange: ((this: RTCIceTransport, ev: Event) => unknown) | null
+-onselectedcandidatepairchange: ((this: RTCIceTransport, ev: Event) => any) | null
++onselectedcandidatepairchange: ((this: RTCIceTransport, ev: Event) => unknown) | null
+-onstatechange: ((this: RTCIceTransport, ev: Event) => any) | null
++onstatechange: ((this: RTCIceTransport, ev: Event) => unknown) | null
+
+@@ RTCPeerConnection @@ lib.dom.d.ts
+-onconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null
++onconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => unknown) | null
+-ondatachannel: ((this: RTCPeerConnection, ev: RTCDataChannelEvent) => any) | null
++ondatachannel: ((this: RTCPeerConnection, ev: RTCDataChannelEvent) => unknown) | null
+-onicecandidate: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => any) | null
++onicecandidate: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => unknown) | null
+-onicecandidateerror: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceErrorEvent) => any) | null
++onicecandidateerror: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceErrorEvent) => unknown) | null
+-oniceconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null
++oniceconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => unknown) | null
+-onicegatheringstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null
++onicegatheringstatechange: ((this: RTCPeerConnection, ev: Event) => unknown) | null
+-onnegotiationneeded: ((this: RTCPeerConnection, ev: Event) => any) | null
++onnegotiationneeded: ((this: RTCPeerConnection, ev: Event) => unknown) | null
+-onsignalingstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null
++onsignalingstatechange: ((this: RTCPeerConnection, ev: Event) => unknown) | null
+-ontrack: ((this: RTCPeerConnection, ev: RTCTrackEvent) => any) | null
++ontrack: ((this: RTCPeerConnection, ev: RTCTrackEvent) => unknown) | null
+
+@@ RTCSctpTransport @@ lib.dom.d.ts
+-onstatechange: ((this: RTCSctpTransport, ev: Event) => any) | null
++onstatechange: ((this: RTCSctpTransport, ev: Event) => unknown) | null
+
+@@ RemotePlayback @@ lib.dom.d.ts
+-onconnect: ((this: RemotePlayback, ev: Event) => any) | null
++onconnect: ((this: RemotePlayback, ev: Event) => unknown) | null
+-onconnecting: ((this: RemotePlayback, ev: Event) => any) | null
++onconnecting: ((this: RemotePlayback, ev: Event) => unknown) | null
+-ondisconnect: ((this: RemotePlayback, ev: Event) => any) | null
++ondisconnect: ((this: RemotePlayback, ev: Event) => unknown) | null
+
+@@ ScreenOrientation @@ lib.dom.d.ts
+-onchange: ((this: ScreenOrientation, ev: Event) => any) | null
++onchange: ((this: ScreenOrientation, ev: Event) => unknown) | null
+
+@@ ScriptProcessorNode @@ lib.dom.d.ts
+-onaudioprocess: ((this: ScriptProcessorNode, ev: AudioProcessingEvent) => any) | null
++onaudioprocess: ((this: ScriptProcessorNode, ev: AudioProcessingEvent) => unknown) | null
+
+@@ SerialPort @@ lib.dom.d.ts
+-onconnect: ((this: SerialPort, ev: Event) => any) | null
++onconnect: ((this: SerialPort, ev: Event) => unknown) | null
+-ondisconnect: ((this: SerialPort, ev: Event) => any) | null
++ondisconnect: ((this: SerialPort, ev: Event) => unknown) | null
+
+@@ ServiceWorkerContainer @@ lib.dom.d.ts
+-oncontrollerchange: ((this: ServiceWorkerContainer, ev: Event) => any) | null
++oncontrollerchange: ((this: ServiceWorkerContainer, ev: Event) => unknown) | null
+-onmessage: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null
++onmessage: ((this: ServiceWorkerContainer, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null
++onmessageerror: ((this: ServiceWorkerContainer, ev: MessageEvent) => unknown) | null
+
+@@ ShadowRoot @@ lib.dom.d.ts
+-onslotchange: ((this: ShadowRoot, ev: Event) => any) | null
++onslotchange: ((this: ShadowRoot, ev: Event) => unknown) | null
+
+@@ SourceBufferList @@ lib.dom.d.ts
+-onaddsourcebuffer: ((this: SourceBufferList, ev: Event) => any) | null
++onaddsourcebuffer: ((this: SourceBufferList, ev: Event) => unknown) | null
+-onremovesourcebuffer: ((this: SourceBufferList, ev: Event) => any) | null
++onremovesourcebuffer: ((this: SourceBufferList, ev: Event) => unknown) | null
+
+@@ SpeechSynthesis @@ lib.dom.d.ts
+-onvoiceschanged: ((this: SpeechSynthesis, ev: Event) => any) | null
++onvoiceschanged: ((this: SpeechSynthesis, ev: Event) => unknown) | null
+
+@@ SpeechSynthesisUtterance @@ lib.dom.d.ts
+-onboundary: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onboundary: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+-onend: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onend: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+-onerror: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisErrorEvent) => any) | null
++onerror: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisErrorEvent) => unknown) | null
+-onmark: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onmark: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+-onpause: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onpause: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+-onresume: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onresume: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+-onstart: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null
++onstart: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => unknown) | null
+
+@@ TaskSignal @@ lib.dom.d.ts
+-onprioritychange: ((this: TaskSignal, ev: TaskPriorityChangeEvent) => any) | null
++onprioritychange: ((this: TaskSignal, ev: TaskPriorityChangeEvent) => unknown) | null
+
+@@ TextTrack @@ lib.dom.d.ts
+-oncuechange: ((this: TextTrack, ev: Event) => any) | null
++oncuechange: ((this: TextTrack, ev: Event) => unknown) | null
+
+@@ TextTrackList @@ lib.dom.d.ts
+-onaddtrack: ((this: TextTrackList, ev: TrackEvent) => any) | null
++onaddtrack: ((this: TextTrackList, ev: TrackEvent) => unknown) | null
+-onchange: ((this: TextTrackList, ev: Event) => any) | null
++onchange: ((this: TextTrackList, ev: Event) => unknown) | null
+-onremovetrack: ((this: TextTrackList, ev: TrackEvent) => any) | null
++onremovetrack: ((this: TextTrackList, ev: TrackEvent) => unknown) | null
+
+@@ VideoDecoder @@ lib.dom.d.ts
+-ondequeue: ((this: VideoDecoder, ev: Event) => any) | null
++ondequeue: ((this: VideoDecoder, ev: Event) => unknown) | null
+
+@@ VideoEncoder @@ lib.dom.d.ts
+-ondequeue: ((this: VideoEncoder, ev: Event) => any) | null
++ondequeue: ((this: VideoEncoder, ev: Event) => unknown) | null
+
+@@ VisualViewport @@ lib.dom.d.ts
+-onresize: ((this: VisualViewport, ev: Event) => any) | null
++onresize: ((this: VisualViewport, ev: Event) => unknown) | null
+-onscroll: ((this: VisualViewport, ev: Event) => any) | null
++onscroll: ((this: VisualViewport, ev: Event) => unknown) | null
+-onscrollend: ((this: VisualViewport, ev: Event) => any) | null
++onscrollend: ((this: VisualViewport, ev: Event) => unknown) | null
+
+@@ WakeLockSentinel @@ lib.dom.d.ts
+-onrelease: ((this: WakeLockSentinel, ev: Event) => any) | null
++onrelease: ((this: WakeLockSentinel, ev: Event) => unknown) | null
+
+@@ WebSocket @@ lib.dom.d.ts
+-onclose: ((this: WebSocket, ev: CloseEvent) => any) | null
++onclose: ((this: WebSocket, ev: CloseEvent) => unknown) | null
+-onerror: ((this: WebSocket, ev: Event) => any) | null
++onerror: ((this: WebSocket, ev: Event) => unknown) | null
+-onmessage: ((this: WebSocket, ev: MessageEvent) => any) | null
++onmessage: ((this: WebSocket, ev: MessageEvent) => unknown) | null
+-onopen: ((this: WebSocket, ev: Event) => any) | null
++onopen: ((this: WebSocket, ev: Event) => unknown) | null
+
+@@ WindowEventHandlers @@ lib.dom.d.ts
+-onafterprint: ((this: WindowEventHandlers, ev: Event) => any) | null
++onafterprint: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+-onbeforeprint: ((this: WindowEventHandlers, ev: Event) => any) | null
++onbeforeprint: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+-onbeforeunload: ((this: WindowEventHandlers, ev: BeforeUnloadEvent) => any) | null
++onbeforeunload: ((this: WindowEventHandlers, ev: BeforeUnloadEvent) => unknown) | null
+-ongamepadconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null
++ongamepadconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => unknown) | null
+-ongamepaddisconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null
++ongamepaddisconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => unknown) | null
+-onhashchange: ((this: WindowEventHandlers, ev: HashChangeEvent) => any) | null
++onhashchange: ((this: WindowEventHandlers, ev: HashChangeEvent) => unknown) | null
+-onlanguagechange: ((this: WindowEventHandlers, ev: Event) => any) | null
++onlanguagechange: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+-onmessage: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null
++onmessage: ((this: WindowEventHandlers, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null
++onmessageerror: ((this: WindowEventHandlers, ev: MessageEvent) => unknown) | null
+-onoffline: ((this: WindowEventHandlers, ev: Event) => any) | null
++onoffline: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+-ononline: ((this: WindowEventHandlers, ev: Event) => any) | null
++ononline: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+-onpagehide: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null
++onpagehide: ((this: WindowEventHandlers, ev: PageTransitionEvent) => unknown) | null
+-onpagereveal: ((this: WindowEventHandlers, ev: PageRevealEvent) => any) | null
++onpagereveal: ((this: WindowEventHandlers, ev: PageRevealEvent) => unknown) | null
+-onpageshow: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null
++onpageshow: ((this: WindowEventHandlers, ev: PageTransitionEvent) => unknown) | null
+-onpageswap: ((this: WindowEventHandlers, ev: PageSwapEvent) => any) | null
++onpageswap: ((this: WindowEventHandlers, ev: PageSwapEvent) => unknown) | null
+-onpopstate: ((this: WindowEventHandlers, ev: PopStateEvent) => any) | null
++onpopstate: ((this: WindowEventHandlers, ev: PopStateEvent) => unknown) | null
+-onrejectionhandled: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null
++onrejectionhandled: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => unknown) | null
+-onstorage: ((this: WindowEventHandlers, ev: StorageEvent) => any) | null
++onstorage: ((this: WindowEventHandlers, ev: StorageEvent) => unknown) | null
+-onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null
++onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => unknown) | null
+-onunload: ((this: WindowEventHandlers, ev: Event) => any) | null
++onunload: ((this: WindowEventHandlers, ev: Event) => unknown) | null
+
+@@ XMLHttpRequestEventTarget @@ lib.dom.d.ts
+-onabort: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onabort: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onerror: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onerror: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onload: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onload: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onloadend: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onloadend: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onloadstart: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onloadstart: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onprogress: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onprogress: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-ontimeout: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++ontimeout: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+
+@@ OnErrorEventHandlerNonNull @@ lib.dom.d.ts
+-(): any
++(): unknown
+
+@@ globalThis @@ lib.dom.d.ts
+-ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => any) | null
++ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => unknown) | null
+-ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => any) | null
++ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => unknown) | null
+-ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => any) | null
++ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => unknown) | null
+-onorientationchange: ((this: Window, ev: Event) => any) | null
++onorientationchange: ((this: Window, ev: Event) => unknown) | null
+-onabort: ((this: Window, ev: UIEvent) => any) | null
++onabort: ((this: Window, ev: UIEvent) => unknown) | null
+-onanimationcancel: ((this: Window, ev: AnimationEvent) => any) | null
++onanimationcancel: ((this: Window, ev: AnimationEvent) => unknown) | null
+-onanimationend: ((this: Window, ev: AnimationEvent) => any) | null
++onanimationend: ((this: Window, ev: AnimationEvent) => unknown) | null
+-onanimationiteration: ((this: Window, ev: AnimationEvent) => any) | null
++onanimationiteration: ((this: Window, ev: AnimationEvent) => unknown) | null
+-onanimationstart: ((this: Window, ev: AnimationEvent) => any) | null
++onanimationstart: ((this: Window, ev: AnimationEvent) => unknown) | null
+-onauxclick: ((this: Window, ev: PointerEvent) => any) | null
++onauxclick: ((this: Window, ev: PointerEvent) => unknown) | null
+-onbeforeinput: ((this: Window, ev: InputEvent) => any) | null
++onbeforeinput: ((this: Window, ev: InputEvent) => unknown) | null
+-onbeforematch: ((this: Window, ev: Event) => any) | null
++onbeforematch: ((this: Window, ev: Event) => unknown) | null
+-onbeforetoggle: ((this: Window, ev: ToggleEvent) => any) | null
++onbeforetoggle: ((this: Window, ev: ToggleEvent) => unknown) | null
+-onblur: ((this: Window, ev: FocusEvent) => any) | null
++onblur: ((this: Window, ev: FocusEvent) => unknown) | null
+-oncancel: ((this: Window, ev: Event) => any) | null
++oncancel: ((this: Window, ev: Event) => unknown) | null
+-oncanplay: ((this: Window, ev: Event) => any) | null
++oncanplay: ((this: Window, ev: Event) => unknown) | null
+-oncanplaythrough: ((this: Window, ev: Event) => any) | null
++oncanplaythrough: ((this: Window, ev: Event) => unknown) | null
+-onchange: ((this: Window, ev: Event) => any) | null
++onchange: ((this: Window, ev: Event) => unknown) | null
+-onclick: ((this: Window, ev: PointerEvent) => any) | null
++onclick: ((this: Window, ev: PointerEvent) => unknown) | null
+-onclose: ((this: Window, ev: Event) => any) | null
++onclose: ((this: Window, ev: Event) => unknown) | null
+-oncommand: ((this: Window, ev: Event) => any) | null
++oncommand: ((this: Window, ev: Event) => unknown) | null
+-oncontextlost: ((this: Window, ev: Event) => any) | null
++oncontextlost: ((this: Window, ev: Event) => unknown) | null
+-oncontextmenu: ((this: Window, ev: PointerEvent) => any) | null
++oncontextmenu: ((this: Window, ev: PointerEvent) => unknown) | null
+-oncontextrestored: ((this: Window, ev: Event) => any) | null
++oncontextrestored: ((this: Window, ev: Event) => unknown) | null
+-oncopy: ((this: Window, ev: ClipboardEvent) => any) | null
++oncopy: ((this: Window, ev: ClipboardEvent) => unknown) | null
+-oncuechange: ((this: Window, ev: Event) => any) | null
++oncuechange: ((this: Window, ev: Event) => unknown) | null
+-oncut: ((this: Window, ev: ClipboardEvent) => any) | null
++oncut: ((this: Window, ev: ClipboardEvent) => unknown) | null
+-ondblclick: ((this: Window, ev: MouseEvent) => any) | null
++ondblclick: ((this: Window, ev: MouseEvent) => unknown) | null
+-ondrag: ((this: Window, ev: DragEvent) => any) | null
++ondrag: ((this: Window, ev: DragEvent) => unknown) | null
+-ondragend: ((this: Window, ev: DragEvent) => any) | null
++ondragend: ((this: Window, ev: DragEvent) => unknown) | null
+-ondragenter: ((this: Window, ev: DragEvent) => any) | null
++ondragenter: ((this: Window, ev: DragEvent) => unknown) | null
+-ondragleave: ((this: Window, ev: DragEvent) => any) | null
++ondragleave: ((this: Window, ev: DragEvent) => unknown) | null
+-ondragover: ((this: Window, ev: DragEvent) => any) | null
++ondragover: ((this: Window, ev: DragEvent) => unknown) | null
+-ondragstart: ((this: Window, ev: DragEvent) => any) | null
++ondragstart: ((this: Window, ev: DragEvent) => unknown) | null
+-ondrop: ((this: Window, ev: DragEvent) => any) | null
++ondrop: ((this: Window, ev: DragEvent) => unknown) | null
+-ondurationchange: ((this: Window, ev: Event) => any) | null
++ondurationchange: ((this: Window, ev: Event) => unknown) | null
+-onemptied: ((this: Window, ev: Event) => any) | null
++onemptied: ((this: Window, ev: Event) => unknown) | null
+-onended: ((this: Window, ev: Event) => any) | null
++onended: ((this: Window, ev: Event) => unknown) | null
+-onfocus: ((this: Window, ev: FocusEvent) => any) | null
++onfocus: ((this: Window, ev: FocusEvent) => unknown) | null
+-onformdata: ((this: Window, ev: FormDataEvent) => any) | null
++onformdata: ((this: Window, ev: FormDataEvent) => unknown) | null
+-ongotpointercapture: ((this: Window, ev: PointerEvent) => any) | null
++ongotpointercapture: ((this: Window, ev: PointerEvent) => unknown) | null
+-oninput: ((this: Window, ev: InputEvent) => any) | null
++oninput: ((this: Window, ev: InputEvent) => unknown) | null
+-oninvalid: ((this: Window, ev: Event) => any) | null
++oninvalid: ((this: Window, ev: Event) => unknown) | null
+-onkeydown: ((this: Window, ev: KeyboardEvent) => any) | null
++onkeydown: ((this: Window, ev: KeyboardEvent) => unknown) | null
+-onkeypress: ((this: Window, ev: KeyboardEvent) => any) | null
++onkeypress: ((this: Window, ev: KeyboardEvent) => unknown) | null
+-onkeyup: ((this: Window, ev: KeyboardEvent) => any) | null
++onkeyup: ((this: Window, ev: KeyboardEvent) => unknown) | null
+-onload: ((this: Window, ev: Event) => any) | null
++onload: ((this: Window, ev: Event) => unknown) | null
+-onloadeddata: ((this: Window, ev: Event) => any) | null
++onloadeddata: ((this: Window, ev: Event) => unknown) | null
+-onloadedmetadata: ((this: Window, ev: Event) => any) | null
++onloadedmetadata: ((this: Window, ev: Event) => unknown) | null
+-onloadstart: ((this: Window, ev: Event) => any) | null
++onloadstart: ((this: Window, ev: Event) => unknown) | null
+-onlostpointercapture: ((this: Window, ev: PointerEvent) => any) | null
++onlostpointercapture: ((this: Window, ev: PointerEvent) => unknown) | null
+-onmousedown: ((this: Window, ev: MouseEvent) => any) | null
++onmousedown: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmouseenter: ((this: Window, ev: MouseEvent) => any) | null
++onmouseenter: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmouseleave: ((this: Window, ev: MouseEvent) => any) | null
++onmouseleave: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmousemove: ((this: Window, ev: MouseEvent) => any) | null
++onmousemove: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmouseout: ((this: Window, ev: MouseEvent) => any) | null
++onmouseout: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmouseover: ((this: Window, ev: MouseEvent) => any) | null
++onmouseover: ((this: Window, ev: MouseEvent) => unknown) | null
+-onmouseup: ((this: Window, ev: MouseEvent) => any) | null
++onmouseup: ((this: Window, ev: MouseEvent) => unknown) | null
+-onpaste: ((this: Window, ev: ClipboardEvent) => any) | null
++onpaste: ((this: Window, ev: ClipboardEvent) => unknown) | null
+-onpause: ((this: Window, ev: Event) => any) | null
++onpause: ((this: Window, ev: Event) => unknown) | null
+-onplay: ((this: Window, ev: Event) => any) | null
++onplay: ((this: Window, ev: Event) => unknown) | null
+-onplaying: ((this: Window, ev: Event) => any) | null
++onplaying: ((this: Window, ev: Event) => unknown) | null
+-onpointercancel: ((this: Window, ev: PointerEvent) => any) | null
++onpointercancel: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerdown: ((this: Window, ev: PointerEvent) => any) | null
++onpointerdown: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerenter: ((this: Window, ev: PointerEvent) => any) | null
++onpointerenter: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerleave: ((this: Window, ev: PointerEvent) => any) | null
++onpointerleave: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointermove: ((this: Window, ev: PointerEvent) => any) | null
++onpointermove: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerout: ((this: Window, ev: PointerEvent) => any) | null
++onpointerout: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerover: ((this: Window, ev: PointerEvent) => any) | null
++onpointerover: ((this: Window, ev: PointerEvent) => unknown) | null
+-onpointerrawupdate: ((this: Window, ev: Event) => any) | null
++onpointerrawupdate: ((this: Window, ev: Event) => unknown) | null
+-onpointerup: ((this: Window, ev: PointerEvent) => any) | null
++onpointerup: ((this: Window, ev: PointerEvent) => unknown) | null
+-onprogress: ((this: Window, ev: ProgressEvent) => any) | null
++onprogress: ((this: Window, ev: ProgressEvent) => unknown) | null
+-onratechange: ((this: Window, ev: Event) => any) | null
++onratechange: ((this: Window, ev: Event) => unknown) | null
+-onreset: ((this: Window, ev: Event) => any) | null
++onreset: ((this: Window, ev: Event) => unknown) | null
+-onresize: ((this: Window, ev: UIEvent) => any) | null
++onresize: ((this: Window, ev: UIEvent) => unknown) | null
+-onscroll: ((this: Window, ev: Event) => any) | null
++onscroll: ((this: Window, ev: Event) => unknown) | null
+-onscrollend: ((this: Window, ev: Event) => any) | null
++onscrollend: ((this: Window, ev: Event) => unknown) | null
+-onsecuritypolicyviolation: ((this: Window, ev: SecurityPolicyViolationEvent) => any) | null
++onsecuritypolicyviolation: ((this: Window, ev: SecurityPolicyViolationEvent) => unknown) | null
+-onseeked: ((this: Window, ev: Event) => any) | null
++onseeked: ((this: Window, ev: Event) => unknown) | null
+-onseeking: ((this: Window, ev: Event) => any) | null
++onseeking: ((this: Window, ev: Event) => unknown) | null
+-onselect: ((this: Window, ev: Event) => any) | null
++onselect: ((this: Window, ev: Event) => unknown) | null
+-onselectionchange: ((this: Window, ev: Event) => any) | null
++onselectionchange: ((this: Window, ev: Event) => unknown) | null
+-onselectstart: ((this: Window, ev: Event) => any) | null
++onselectstart: ((this: Window, ev: Event) => unknown) | null
+-onslotchange: ((this: Window, ev: Event) => any) | null
++onslotchange: ((this: Window, ev: Event) => unknown) | null
+-onstalled: ((this: Window, ev: Event) => any) | null
++onstalled: ((this: Window, ev: Event) => unknown) | null
+-onsubmit: ((this: Window, ev: SubmitEvent) => any) | null
++onsubmit: ((this: Window, ev: SubmitEvent) => unknown) | null
+-onsuspend: ((this: Window, ev: Event) => any) | null
++onsuspend: ((this: Window, ev: Event) => unknown) | null
+-ontimeupdate: ((this: Window, ev: Event) => any) | null
++ontimeupdate: ((this: Window, ev: Event) => unknown) | null
+-ontoggle: ((this: Window, ev: ToggleEvent) => any) | null
++ontoggle: ((this: Window, ev: ToggleEvent) => unknown) | null
+-ontouchcancel: ((this: Window, ev: TouchEvent) => any) | null | undefined
++ontouchcancel: ((this: Window, ev: TouchEvent) => unknown) | null | undefined
+-ontouchend: ((this: Window, ev: TouchEvent) => any) | null | undefined
++ontouchend: ((this: Window, ev: TouchEvent) => unknown) | null | undefined
+-ontouchmove: ((this: Window, ev: TouchEvent) => any) | null | undefined
++ontouchmove: ((this: Window, ev: TouchEvent) => unknown) | null | undefined
+-ontouchstart: ((this: Window, ev: TouchEvent) => any) | null | undefined
++ontouchstart: ((this: Window, ev: TouchEvent) => unknown) | null | undefined
+-ontransitioncancel: ((this: Window, ev: TransitionEvent) => any) | null
++ontransitioncancel: ((this: Window, ev: TransitionEvent) => unknown) | null
+-ontransitionend: ((this: Window, ev: TransitionEvent) => any) | null
++ontransitionend: ((this: Window, ev: TransitionEvent) => unknown) | null
+-ontransitionrun: ((this: Window, ev: TransitionEvent) => any) | null
++ontransitionrun: ((this: Window, ev: TransitionEvent) => unknown) | null
+-ontransitionstart: ((this: Window, ev: TransitionEvent) => any) | null
++ontransitionstart: ((this: Window, ev: TransitionEvent) => unknown) | null
+-onvolumechange: ((this: Window, ev: Event) => any) | null
++onvolumechange: ((this: Window, ev: Event) => unknown) | null
+-onwaiting: ((this: Window, ev: Event) => any) | null
++onwaiting: ((this: Window, ev: Event) => unknown) | null
+-onwebkitanimationend: ((this: Window, ev: Event) => any) | null
++onwebkitanimationend: ((this: Window, ev: Event) => unknown) | null
+-onwebkitanimationiteration: ((this: Window, ev: Event) => any) | null
++onwebkitanimationiteration: ((this: Window, ev: Event) => unknown) | null
+-onwebkitanimationstart: ((this: Window, ev: Event) => any) | null
++onwebkitanimationstart: ((this: Window, ev: Event) => unknown) | null
+-onwebkittransitionend: ((this: Window, ev: Event) => any) | null
++onwebkittransitionend: ((this: Window, ev: Event) => unknown) | null
+-onwheel: ((this: Window, ev: WheelEvent) => any) | null
++onwheel: ((this: Window, ev: WheelEvent) => unknown) | null
+-onafterprint: ((this: Window, ev: Event) => any) | null
++onafterprint: ((this: Window, ev: Event) => unknown) | null
+-onbeforeprint: ((this: Window, ev: Event) => any) | null
++onbeforeprint: ((this: Window, ev: Event) => unknown) | null
+-onbeforeunload: ((this: Window, ev: BeforeUnloadEvent) => any) | null
++onbeforeunload: ((this: Window, ev: BeforeUnloadEvent) => unknown) | null
+-ongamepadconnected: ((this: Window, ev: GamepadEvent) => any) | null
++ongamepadconnected: ((this: Window, ev: GamepadEvent) => unknown) | null
+-ongamepaddisconnected: ((this: Window, ev: GamepadEvent) => any) | null
++ongamepaddisconnected: ((this: Window, ev: GamepadEvent) => unknown) | null
+-onhashchange: ((this: Window, ev: HashChangeEvent) => any) | null
++onhashchange: ((this: Window, ev: HashChangeEvent) => unknown) | null
+-onlanguagechange: ((this: Window, ev: Event) => any) | null
++onlanguagechange: ((this: Window, ev: Event) => unknown) | null
+-onmessage: ((this: Window, ev: MessageEvent) => any) | null
++onmessage: ((this: Window, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: Window, ev: MessageEvent) => any) | null
++onmessageerror: ((this: Window, ev: MessageEvent) => unknown) | null
+-onoffline: ((this: Window, ev: Event) => any) | null
++onoffline: ((this: Window, ev: Event) => unknown) | null
+-ononline: ((this: Window, ev: Event) => any) | null
++ononline: ((this: Window, ev: Event) => unknown) | null
+-onpagehide: ((this: Window, ev: PageTransitionEvent) => any) | null
++onpagehide: ((this: Window, ev: PageTransitionEvent) => unknown) | null
+-onpagereveal: ((this: Window, ev: PageRevealEvent) => any) | null
++onpagereveal: ((this: Window, ev: PageRevealEvent) => unknown) | null
+-onpageshow: ((this: Window, ev: PageTransitionEvent) => any) | null
++onpageshow: ((this: Window, ev: PageTransitionEvent) => unknown) | null
+-onpageswap: ((this: Window, ev: PageSwapEvent) => any) | null
++onpageswap: ((this: Window, ev: PageSwapEvent) => unknown) | null
+-onpopstate: ((this: Window, ev: PopStateEvent) => any) | null
++onpopstate: ((this: Window, ev: PopStateEvent) => unknown) | null
+-onrejectionhandled: ((this: Window, ev: PromiseRejectionEvent) => any) | null
++onrejectionhandled: ((this: Window, ev: PromiseRejectionEvent) => unknown) | null
+-onstorage: ((this: Window, ev: StorageEvent) => any) | null
++onstorage: ((this: Window, ev: StorageEvent) => unknown) | null
+-onunhandledrejection: ((this: Window, ev: PromiseRejectionEvent) => any) | null
++onunhandledrejection: ((this: Window, ev: PromiseRejectionEvent) => unknown) | null
+-onunload: ((this: Window, ev: Event) => any) | null
++onunload: ((this: Window, ev: Event) => unknown) | null
 
 @@ URL#toString @@ lib.dom.d.ts
 -toString(): string;
@@ -2648,6 +3610,8 @@
 +getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
 
 @@ Performance @@ lib.webworker.d.ts
+-onresourcetimingbufferfull: ((this: Performance, ev: Event) => any) | null
++onresourcetimingbufferfull: ((this: Performance, ev: Event) => unknown) | null
 -timeOrigin: DOMHighResTimeStamp
 +timeOrigin: import("@branded-types/builtins").EpochMilliseconds
 
@@ -2720,6 +3684,18 @@
 +timestamp: import("@branded-types/builtins").Microseconds
 
 @@ RTCDataChannel @@ lib.webworker.d.ts
+-onbufferedamountlow: ((this: RTCDataChannel, ev: Event) => any) | null
++onbufferedamountlow: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onclose: ((this: RTCDataChannel, ev: Event) => any) | null
++onclose: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onclosing: ((this: RTCDataChannel, ev: Event) => any) | null
++onclosing: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onerror: ((this: RTCDataChannel, ev: Event) => any) | null
++onerror: ((this: RTCDataChannel, ev: Event) => unknown) | null
+-onmessage: ((this: RTCDataChannel, ev: MessageEvent) => any) | null
++onmessage: ((this: RTCDataChannel, ev: MessageEvent) => unknown) | null
+-onopen: ((this: RTCDataChannel, ev: Event) => any) | null
++onopen: ((this: RTCDataChannel, ev: Event) => unknown) | null
 -bufferedAmount: number
 +bufferedAmount: import("@branded-types/builtins").Bytes
 -maxPacketLifeTime: number | null
@@ -2758,14 +3734,20 @@
 +expirationTime: import("@branded-types/builtins").EpochMilliseconds | null
 
 @@ ServiceWorker @@ lib.webworker.d.ts
+-onstatechange: ((this: ServiceWorker, ev: Event) => any) | null
++onstatechange: ((this: ServiceWorker, ev: Event) => unknown) | null
 -scriptURL: string
 +scriptURL: import("@branded-types/builtins").AbsoluteUrl
 
 @@ ServiceWorkerRegistration @@ lib.webworker.d.ts
+-onupdatefound: ((this: ServiceWorkerRegistration, ev: Event) => any) | null
++onupdatefound: ((this: ServiceWorkerRegistration, ev: Event) => unknown) | null
 -scope: string
 +scope: import("@branded-types/builtins").AbsoluteUrl
 
 @@ XMLHttpRequest @@ lib.webworker.d.ts
+-onreadystatechange: ((this: XMLHttpRequest, ev: Event) => any) | null
++onreadystatechange: ((this: XMLHttpRequest, ev: Event) => unknown) | null
 -responseURL: string
 +responseURL: import("@branded-types/builtins").AbsoluteUrl | ""
 -timeout: number
@@ -3031,6 +4013,8 @@
 +postTask(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<unknown>;
 
 @@ AbortSignal @@ lib.webworker.d.ts
+-onabort: ((this: AbortSignal, ev: Event) => any) | null
++onabort: ((this: AbortSignal, ev: Event) => unknown) | null
 -reason: any
 +reason: unknown
 
@@ -3045,6 +4029,14 @@
 +reason: unknown
 
 @@ Notification @@ lib.webworker.d.ts
+-onclick: ((this: Notification, ev: Event) => any) | null
++onclick: ((this: Notification, ev: Event) => unknown) | null
+-onclose: ((this: Notification, ev: Event) => any) | null
++onclose: ((this: Notification, ev: Event) => unknown) | null
+-onerror: ((this: Notification, ev: Event) => any) | null
++onerror: ((this: Notification, ev: Event) => unknown) | null
+-onshow: ((this: Notification, ev: Event) => any) | null
++onshow: ((this: Notification, ev: Event) => unknown) | null
 -data: any
 +data: unknown
 
@@ -3138,6 +4130,180 @@
 -getSyncParameter(sync: WebGLSync, pname: GLenum): any;
 +getSyncParameter(sync: WebGLSync, pname: GLenum): unknown;
 
+@@ AbstractWorker @@ lib.webworker.d.ts
+-onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null
++onerror: ((this: AbstractWorker, ev: ErrorEvent) => unknown) | null
+
+@@ AudioDecoder @@ lib.webworker.d.ts
+-ondequeue: ((this: AudioDecoder, ev: Event) => any) | null
++ondequeue: ((this: AudioDecoder, ev: Event) => unknown) | null
+
+@@ AudioEncoder @@ lib.webworker.d.ts
+-ondequeue: ((this: AudioEncoder, ev: Event) => any) | null
++ondequeue: ((this: AudioEncoder, ev: Event) => unknown) | null
+
+@@ BroadcastChannel @@ lib.webworker.d.ts
+-onmessage: ((this: BroadcastChannel, ev: MessageEvent) => any) | null
++onmessage: ((this: BroadcastChannel, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: BroadcastChannel, ev: MessageEvent) => any) | null
++onmessageerror: ((this: BroadcastChannel, ev: MessageEvent) => unknown) | null
+
+@@ EventSource @@ lib.webworker.d.ts
+-onerror: ((this: EventSource, ev: Event) => any) | null
++onerror: ((this: EventSource, ev: Event) => unknown) | null
+-onmessage: ((this: EventSource, ev: MessageEvent) => any) | null
++onmessage: ((this: EventSource, ev: MessageEvent) => unknown) | null
+-onopen: ((this: EventSource, ev: Event) => any) | null
++onopen: ((this: EventSource, ev: Event) => unknown) | null
+
+@@ FileReader @@ lib.webworker.d.ts
+-onabort: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onabort: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onloadend: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onloadend: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onloadstart: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onloadstart: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+-onprogress: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null
++onprogress: ((this: FileReader, ev: ProgressEvent<FileReader>) => unknown) | null
+
+@@ FontFaceSet @@ lib.webworker.d.ts
+-onloading: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloading: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+-onloadingdone: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloadingdone: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+-onloadingerror: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null
++onloadingerror: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => unknown) | null
+
+@@ GPUDevice @@ lib.webworker.d.ts
+-onuncapturederror: ((this: GPUDevice, ev: GPUUncapturedErrorEvent) => any) | null
++onuncapturederror: ((this: GPUDevice, ev: GPUUncapturedErrorEvent) => unknown) | null
+
+@@ IDBDatabase @@ lib.webworker.d.ts
+-onabort: ((this: IDBDatabase, ev: Event) => any) | null
++onabort: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onclose: ((this: IDBDatabase, ev: Event) => any) | null
++onclose: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onerror: ((this: IDBDatabase, ev: Event) => any) | null
++onerror: ((this: IDBDatabase, ev: Event) => unknown) | null
+-onversionchange: ((this: IDBDatabase, ev: IDBVersionChangeEvent) => any) | null
++onversionchange: ((this: IDBDatabase, ev: IDBVersionChangeEvent) => unknown) | null
+
+@@ IDBOpenDBRequest @@ lib.webworker.d.ts
+-onblocked: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null
++onblocked: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => unknown) | null
+-onupgradeneeded: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null
++onupgradeneeded: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => unknown) | null
+
+@@ IDBRequest @@ lib.webworker.d.ts
+-onerror: ((this: IDBRequest<T>, ev: Event) => any) | null
++onerror: ((this: IDBRequest<T>, ev: Event) => unknown) | null
+-onsuccess: ((this: IDBRequest<T>, ev: Event) => any) | null
++onsuccess: ((this: IDBRequest<T>, ev: Event) => unknown) | null
+
+@@ IDBTransaction @@ lib.webworker.d.ts
+-onabort: ((this: IDBTransaction, ev: Event) => any) | null
++onabort: ((this: IDBTransaction, ev: Event) => unknown) | null
+-oncomplete: ((this: IDBTransaction, ev: Event) => any) | null
++oncomplete: ((this: IDBTransaction, ev: Event) => unknown) | null
+-onerror: ((this: IDBTransaction, ev: Event) => any) | null
++onerror: ((this: IDBTransaction, ev: Event) => unknown) | null
+
+@@ MessageEventTarget @@ lib.webworker.d.ts
+-onmessage: ((this: T, ev: MessageEvent) => any) | null
++onmessage: ((this: T, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: T, ev: MessageEvent) => any) | null
++onmessageerror: ((this: T, ev: MessageEvent) => unknown) | null
+
+@@ OffscreenCanvas @@ lib.webworker.d.ts
+-oncontextlost: ((this: OffscreenCanvas, ev: Event) => any) | null
++oncontextlost: ((this: OffscreenCanvas, ev: Event) => unknown) | null
+-oncontextrestored: ((this: OffscreenCanvas, ev: Event) => any) | null
++oncontextrestored: ((this: OffscreenCanvas, ev: Event) => unknown) | null
+
+@@ PermissionStatus @@ lib.webworker.d.ts
+-onchange: ((this: PermissionStatus, ev: Event) => any) | null
++onchange: ((this: PermissionStatus, ev: Event) => unknown) | null
+
+@@ SerialPort @@ lib.webworker.d.ts
+-onconnect: ((this: SerialPort, ev: Event) => any) | null
++onconnect: ((this: SerialPort, ev: Event) => unknown) | null
+-ondisconnect: ((this: SerialPort, ev: Event) => any) | null
++ondisconnect: ((this: SerialPort, ev: Event) => unknown) | null
+
+@@ ServiceWorkerContainer @@ lib.webworker.d.ts
+-oncontrollerchange: ((this: ServiceWorkerContainer, ev: Event) => any) | null
++oncontrollerchange: ((this: ServiceWorkerContainer, ev: Event) => unknown) | null
+-onmessage: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null
++onmessage: ((this: ServiceWorkerContainer, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null
++onmessageerror: ((this: ServiceWorkerContainer, ev: MessageEvent) => unknown) | null
+
+@@ TaskSignal @@ lib.webworker.d.ts
+-onprioritychange: ((this: TaskSignal, ev: TaskPriorityChangeEvent) => any) | null
++onprioritychange: ((this: TaskSignal, ev: TaskPriorityChangeEvent) => unknown) | null
+
+@@ VideoDecoder @@ lib.webworker.d.ts
+-ondequeue: ((this: VideoDecoder, ev: Event) => any) | null
++ondequeue: ((this: VideoDecoder, ev: Event) => unknown) | null
+
+@@ VideoEncoder @@ lib.webworker.d.ts
+-ondequeue: ((this: VideoEncoder, ev: Event) => any) | null
++ondequeue: ((this: VideoEncoder, ev: Event) => unknown) | null
+
+@@ WebSocket @@ lib.webworker.d.ts
+-onclose: ((this: WebSocket, ev: CloseEvent) => any) | null
++onclose: ((this: WebSocket, ev: CloseEvent) => unknown) | null
+-onerror: ((this: WebSocket, ev: Event) => any) | null
++onerror: ((this: WebSocket, ev: Event) => unknown) | null
+-onmessage: ((this: WebSocket, ev: MessageEvent) => any) | null
++onmessage: ((this: WebSocket, ev: MessageEvent) => unknown) | null
+-onopen: ((this: WebSocket, ev: Event) => any) | null
++onopen: ((this: WebSocket, ev: Event) => unknown) | null
+
+@@ XMLHttpRequestEventTarget @@ lib.webworker.d.ts
+-onabort: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onabort: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onerror: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onerror: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onload: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onload: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onloadend: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onloadend: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onloadstart: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onloadstart: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-onprogress: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++onprogress: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+-ontimeout: ((this: XMLHttpRequest, ev: ProgressEvent) => any) | null
++ontimeout: ((this: XMLHttpRequest, ev: ProgressEvent) => unknown) | null
+
+@@ OnErrorEventHandlerNonNull @@ lib.webworker.d.ts
+-(): any
++(): unknown
+
+@@ globalThis @@ lib.webworker.d.ts
+-onrtctransform: ((this: DedicatedWorkerGlobalScope, ev: RTCTransformEvent) => any) | null
++onrtctransform: ((this: DedicatedWorkerGlobalScope, ev: RTCTransformEvent) => unknown) | null
+-onerror: ((this: DedicatedWorkerGlobalScope, ev: ErrorEvent) => any) | null
++onerror: ((this: DedicatedWorkerGlobalScope, ev: ErrorEvent) => unknown) | null
+-onlanguagechange: ((this: DedicatedWorkerGlobalScope, ev: Event) => any) | null
++onlanguagechange: ((this: DedicatedWorkerGlobalScope, ev: Event) => unknown) | null
+-onoffline: ((this: DedicatedWorkerGlobalScope, ev: Event) => any) | null
++onoffline: ((this: DedicatedWorkerGlobalScope, ev: Event) => unknown) | null
+-ononline: ((this: DedicatedWorkerGlobalScope, ev: Event) => any) | null
++ononline: ((this: DedicatedWorkerGlobalScope, ev: Event) => unknown) | null
+-onrejectionhandled: ((this: DedicatedWorkerGlobalScope, ev: PromiseRejectionEvent) => any) | null
++onrejectionhandled: ((this: DedicatedWorkerGlobalScope, ev: PromiseRejectionEvent) => unknown) | null
+-onunhandledrejection: ((this: DedicatedWorkerGlobalScope, ev: PromiseRejectionEvent) => any) | null
++onunhandledrejection: ((this: DedicatedWorkerGlobalScope, ev: PromiseRejectionEvent) => unknown) | null
+-onmessage: ((this: DedicatedWorkerGlobalScope, ev: MessageEvent) => any) | null
++onmessage: ((this: DedicatedWorkerGlobalScope, ev: MessageEvent) => unknown) | null
+-onmessageerror: ((this: DedicatedWorkerGlobalScope, ev: MessageEvent) => any) | null
++onmessageerror: ((this: DedicatedWorkerGlobalScope, ev: MessageEvent) => unknown) | null
+
 @@ URL#toString @@ lib.webworker.d.ts
 -toString(): string;
 +toString(): import("@branded-types/builtins").AbsoluteUrl;
@@ -3215,6 +4381,50 @@
 @@ RTCRtpScriptTransformer @@ lib.webworker.d.ts
 -options: any
 +options: unknown
+
+@@ WorkerGlobalScope @@ lib.webworker.d.ts
+-onerror: ((this: WorkerGlobalScope, ev: ErrorEvent) => any) | null
++onerror: ((this: WorkerGlobalScope, ev: ErrorEvent) => unknown) | null
+-onlanguagechange: ((this: WorkerGlobalScope, ev: Event) => any) | null
++onlanguagechange: ((this: WorkerGlobalScope, ev: Event) => unknown) | null
+-onoffline: ((this: WorkerGlobalScope, ev: Event) => any) | null
++onoffline: ((this: WorkerGlobalScope, ev: Event) => unknown) | null
+-ononline: ((this: WorkerGlobalScope, ev: Event) => any) | null
++ononline: ((this: WorkerGlobalScope, ev: Event) => unknown) | null
+-onrejectionhandled: ((this: WorkerGlobalScope, ev: PromiseRejectionEvent) => any) | null
++onrejectionhandled: ((this: WorkerGlobalScope, ev: PromiseRejectionEvent) => unknown) | null
+-onunhandledrejection: ((this: WorkerGlobalScope, ev: PromiseRejectionEvent) => any) | null
++onunhandledrejection: ((this: WorkerGlobalScope, ev: PromiseRejectionEvent) => unknown) | null
+
+@@ DedicatedWorkerGlobalScope @@ lib.webworker.d.ts
+-onrtctransform: ((this: DedicatedWorkerGlobalScope, ev: RTCTransformEvent) => any) | null
++onrtctransform: ((this: DedicatedWorkerGlobalScope, ev: RTCTransformEvent) => unknown) | null
+
+@@ SharedWorkerGlobalScope @@ lib.webworker.d.ts
+-onconnect: ((this: SharedWorkerGlobalScope, ev: MessageEvent) => any) | null
++onconnect: ((this: SharedWorkerGlobalScope, ev: MessageEvent) => unknown) | null
+
+@@ ServiceWorkerGlobalScope @@ lib.webworker.d.ts
+-onactivate: ((this: ServiceWorkerGlobalScope, ev: ExtendableEvent) => any) | null
++onactivate: ((this: ServiceWorkerGlobalScope, ev: ExtendableEvent) => unknown) | null
+-oncookiechange: ((this: ServiceWorkerGlobalScope, ev: ExtendableCookieChangeEvent) => any) | null
++oncookiechange: ((this: ServiceWorkerGlobalScope, ev: ExtendableCookieChangeEvent) => unknown) | null
+-onfetch: ((this: ServiceWorkerGlobalScope, ev: FetchEvent) => any) | null
++onfetch: ((this: ServiceWorkerGlobalScope, ev: FetchEvent) => unknown) | null
+-oninstall: ((this: ServiceWorkerGlobalScope, ev: ExtendableEvent) => any) | null
++oninstall: ((this: ServiceWorkerGlobalScope, ev: ExtendableEvent) => unknown) | null
+-onmessage: ((this: ServiceWorkerGlobalScope, ev: ExtendableMessageEvent) => any) | null
++onmessage: ((this: ServiceWorkerGlobalScope, ev: ExtendableMessageEvent) => unknown) | null
+-onmessageerror: ((this: ServiceWorkerGlobalScope, ev: ExtendableMessageEvent) => any) | null
++onmessageerror: ((this: ServiceWorkerGlobalScope, ev: ExtendableMessageEvent) => unknown) | null
+-onnotificationclick: ((this: ServiceWorkerGlobalScope, ev: NotificationEvent) => any) | null
++onnotificationclick: ((this: ServiceWorkerGlobalScope, ev: NotificationEvent) => unknown) | null
+-onnotificationclose: ((this: ServiceWorkerGlobalScope, ev: NotificationEvent) => any) | null
++onnotificationclose: ((this: ServiceWorkerGlobalScope, ev: NotificationEvent) => unknown) | null
+-onpush: ((this: ServiceWorkerGlobalScope, ev: PushEvent) => any) | null
++onpush: ((this: ServiceWorkerGlobalScope, ev: PushEvent) => unknown) | null
+-onpushsubscriptionchange: ((this: ServiceWorkerGlobalScope, ev: PushSubscriptionChangeEvent) => any) | null
++onpushsubscriptionchange: ((this: ServiceWorkerGlobalScope, ev: PushSubscriptionChangeEvent) => unknown) | null
 
 @@ PerformanceResourceTiming @@ lib.webworker.d.ts
 +PerformanceResourceTiming { readonly name: import("@branded-types/builtins").AbsoluteUrl;

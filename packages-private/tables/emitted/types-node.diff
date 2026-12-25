@@ -2298,6 +2298,9 @@
 +Navigator { readonly language: import("@branded-types/builtins").LanguageTag;
 +Navigator { readonly languages: readonly import("@branded-types/builtins").LanguageTag[];
 
+@@ AbortSignal @@ web-globals/abortcontroller.d.ts
++AbortSignal { readonly reason: unknown;
+
 @@ URL#toString @@ web-globals/url.d.ts
 +URL { toString(): import("@branded-types/builtins").AbsoluteUrl;
 

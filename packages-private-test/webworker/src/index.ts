@@ -164,3 +164,17 @@ declare const message: ExtendableMessageEvent;
 expectTypeOf(message.data).toEqualTypeOf<unknown>();
 declare const push: PushMessageData;
 expectTypeOf(push.json()).toEqualTypeOf<unknown>();
+
+// What the DOM test asserts of its event handlers, for the worker scopes'.
+type AnyResults<T> = {
+	[K in keyof T & `on${string}`]-?: NonNullable<T[K]> extends (...args: never) => infer R
+		? 0 extends 1 & R
+			? K
+			: never
+		: never;
+}[keyof T & `on${string}`];
+expectTypeOf<AnyResults<WorkerGlobalScope>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<DedicatedWorkerGlobalScope>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<SharedWorkerGlobalScope>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<ServiceWorkerGlobalScope>>().toEqualTypeOf<never>();
+expectTypeOf<AnyResults<typeof globalThis>>().toEqualTypeOf<never>();
