@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.0](https://github.com/all1ndev/branded-types/compare/shim@0.9.11...shim@0.10.0) (2026-12-25)
+
+### Chores
+
+- **shim:** Synchronize builtins versions
+
 ## [0.9.11](https://github.com/all1ndev/branded-types/compare/shim@0.9.10...shim@0.9.11) (2026-12-24)
 
 ### Features

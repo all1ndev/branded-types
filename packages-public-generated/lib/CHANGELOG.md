@@ -1,5 +1,27 @@
 # Changelog
 
+## [7.1.30](https://github.com/all1ndev/branded-types/compare/lib@7.1.29...lib@7.1.30) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **lib:** give unknown from every event handler's result ([#108](https://github.com/all1ndev/branded-types/issues/108))
+* **lib:** give unknown for every read any upstream declares ([#107](https://github.com/all1ndev/branded-types/issues/107))
+* **lib:** give unknown where upstream gives any, as ts-reset does ([#105](https://github.com/all1ndev/branded-types/issues/105))
+
+### Features
+
+* **lib:** give unknown for every read any upstream declares ([#107](https://github.com/all1ndev/branded-types/issues/107)) ([e6674db](https://github.com/all1ndev/branded-types/commit/e6674dbcd617b08b942a94cc5d22bdfd3de489ff))
+* **lib:** give unknown from every event handler's result ([#108](https://github.com/all1ndev/branded-types/issues/108)) ([844d795](https://github.com/all1ndev/branded-types/commit/844d795f74a939c754d5e1b771450e131f45cdad))
+* **lib:** give unknown where upstream gives any, as ts-reset does ([#105](https://github.com/all1ndev/branded-types/issues/105)) ([a54448c](https://github.com/all1ndev/branded-types/commit/a54448c478d6ca9a13d9f7989bd05154a738a30d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @branded-types/builtins bumped from ^0.9.11 to ^0.10.0
+
 ## [7.1.29](https://github.com/all1ndev/branded-types/compare/lib@7.1.28...lib@7.1.29) (2026-12-24)
 
 

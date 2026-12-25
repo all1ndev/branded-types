@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.10.0](https://github.com/all1ndev/branded-types/compare/builtins@0.9.11...builtins@0.10.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+- **node:** take Bytes for Buffer.from's offset and length into an ArrayBuffer ([#109](https://github.com/all1ndev/branded-types/issues/109))
+- **lib:** give unknown from every event handler's result ([#108](https://github.com/all1ndev/branded-types/issues/108))
+- **lib:** give unknown for every read any upstream declares ([#107](https://github.com/all1ndev/branded-types/issues/107))
+- **lib:** give unknown where upstream gives any, as ts-reset does ([#105](https://github.com/all1ndev/branded-types/issues/105))
+
+### Features
+
+- **lib:** give unknown for every read any upstream declares ([#107](https://github.com/all1ndev/branded-types/issues/107)) ([e6674db](https://github.com/all1ndev/branded-types/commit/e6674dbcd617b08b942a94cc5d22bdfd3de489ff))
+- **lib:** give unknown from every event handler's result ([#108](https://github.com/all1ndev/branded-types/issues/108)) ([844d795](https://github.com/all1ndev/branded-types/commit/844d795f74a939c754d5e1b771450e131f45cdad))
+- **lib:** give unknown where upstream gives any, as ts-reset does ([#105](https://github.com/all1ndev/branded-types/issues/105)) ([a54448c](https://github.com/all1ndev/branded-types/commit/a54448c478d6ca9a13d9f7989bd05154a738a30d))
+- **node:** take Bytes for Buffer.from's offset and length into an ArrayBuffer ([#109](https://github.com/all1ndev/branded-types/issues/109)) ([5803997](https://github.com/all1ndev/branded-types/commit/5803997eb056afd05743bc729998fb15f11d8f63))
+
+### Documentation
+
+- an adoption guide, and correct the strictness and CommonJS claims ([#111](https://github.com/all1ndev/branded-types/issues/111)) ([7bf92be](https://github.com/all1ndev/branded-types/commit/7bf92be5427c2261d194a79ab54c390673446c1a))
+
 ## [0.9.11](https://github.com/all1ndev/branded-types/compare/builtins@0.9.10...builtins@0.9.11) (2026-12-24)
 
 ### Features

@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-webworker",
-	"version": "7.1.29",
+	"version": "7.1.30",
 	"description": "TypeScript 7.1.2's \"webworker\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-webworker.",
 	"keywords": [
 		"typescript",
@@ -19,11 +19,11 @@
 	"license": "Apache-2.0",
 	"types": "index.d.ts",
 	"peerDependencies": {
-		"@branded-types/builtins": "^0.9.11",
+		"@branded-types/builtins": "^0.10.0",
 		"typescript": ">=7.1.2 <7.2.0-0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"contentHash": "38635036d53df6d9c26f74e7215499477c0a280e3a5991800988c66cac71f608"
+	"contentHash": "bc502181b801b4617edac0333a4d25fe3cb1a6b87978698d1e7b0f2defc9072e"
 }
