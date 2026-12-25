@@ -26,6 +26,15 @@ const entries = {
 };
 const measured = "PerformanceMeasure & { readonly startTime: PerformanceTimestamp; readonly duration: Milliseconds }";
 const seconds = { signatures: ["(): Seconds"] };
+// What an `unknown` that upstream types `any` says in API.md. Each replaces upstream's overload
+// where it is, after any more specific one (WebGL's getExtension).
+const check = "`unknown` rather than `any`: check the value before using it.";
+const unknownResult = (parameters = "") => ({
+	comment: check,
+	inPlace: true as const,
+	signatures: [`(${parameters}): unknown`],
+});
+const unknownJson = unknownResult();
 const wellFormedText = { signatures: ["(): Promise<WellFormedString>"] };
 
 export default {
@@ -328,7 +337,7 @@ export default {
 	"NavigationHistoryEntry": { properties: { url: "AbsoluteUrl | null", index: "SafeInteger" } },
 	"XMLHttpRequest": {
 		comment: "responseURL is empty until a response arrives, and after a network error. timeout is 0 for none.",
-		properties: { responseURL: 'AbsoluteUrl | ""', timeout: "Milliseconds" },
+		properties: { responseURL: 'AbsoluteUrl | ""', timeout: "Milliseconds", response: "unknown" },
 	},
 	"StyleSheet": {
 		comment: "null for an inline or a constructed sheet.",
@@ -636,4 +645,110 @@ export default {
 		comment: "-1 or less takes an element out of sequential focus.",
 		properties: { tabIndex: "SafeInteger" },
 	},
+
+	// `unknown` where upstream says `any`. SVGElement#className and BeforeUnloadEvent#returnValue
+	// stay: they have to fit Element's string and Event's boolean. So does what a stream source's `start` returns: the runtime only waits
+	// for it, and a property entry can't name the source's type parameter.
+	"DOMMatrixReadOnly#toJSON": unknownJson,
+	"DOMPointReadOnly#toJSON": unknownJson,
+	"DOMQuad#toJSON": unknownJson,
+	"DOMRectReadOnly#toJSON": unknownJson,
+	"DigitalCredential#toJSON": unknownJson,
+	"GeolocationCoordinates#toJSON": unknownJson,
+	"GeolocationPosition#toJSON": unknownJson,
+	"LargestContentfulPaint#toJSON": unknownJson,
+	"MediaDeviceInfo#toJSON": unknownJson,
+	"PaymentAddress#toJSON": unknownJson,
+	"PaymentResponse#toJSON": unknownJson,
+	"Performance#toJSON": unknownJson,
+	"PerformanceEntry#toJSON": unknownJson,
+	"PerformanceEventTiming#toJSON": unknownJson,
+	"PerformanceNavigation#toJSON": unknownJson,
+	"PerformanceNavigationTiming#toJSON": unknownJson,
+	"PerformancePaintTiming#toJSON": unknownJson,
+	"PerformanceResourceTiming#toJSON": unknownJson,
+	"PerformanceServerTiming#toJSON": unknownJson,
+	"PerformanceTiming#toJSON": unknownJson,
+	"IDBIndex#get": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>"],
+	},
+	"IDBIndex#getAll": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>"],
+	},
+	"IDBObjectStore#get": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(query: IDBValidKey | IDBKeyRange): IDBRequest<unknown>"],
+	},
+	"IDBObjectStore#getAll": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<unknown[]>"],
+	},
+	"IDBCursorWithValue": { comment: check, properties: { value: "unknown" } },
+	"IDBKeyRange": { comment: check, properties: { lower: "unknown", upper: "unknown" } },
+	"NavigationDestination#getState": unknownResult(),
+	"NavigationHistoryEntry#getState": unknownResult(),
+	"NavigateEvent": { comment: check, properties: { info: "unknown" } },
+	"History": { comment: check, properties: { state: "unknown" } },
+	"PopStateEvent": { comment: check, properties: { state: "unknown" } },
+	"Scheduler#postTask": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(callback: SchedulerPostTaskCallback, options?: SchedulerPostTaskOptions): Promise<unknown>"],
+	},
+	"AbortSignal": { comment: check, properties: { reason: "unknown" } },
+	"ErrorEvent": { comment: check, properties: { error: "unknown" } },
+	"PromiseRejectionEvent": { comment: check, properties: { promise: "Promise<unknown>", reason: "unknown" } },
+	"HTMLFormElement": { comment: check, properties: { "[string]": "unknown" } },
+	"Window": { comment: check, properties: { opener: "unknown" } },
+	// `window` is a Window & typeof globalThis, so the global's type has to change too.
+	"opener": { comment: check, constant: "unknown", only: ["lib"] },
+	"Notification": { comment: check, properties: { data: "unknown" } },
+	"DigitalCredential": { comment: check, properties: { data: "unknown" } },
+	"PaymentResponse": { comment: check, properties: { details: "unknown" } },
+	"PaymentMethodChangeEvent": { comment: check, properties: { methodDetails: "unknown" } },
+	"PaymentMethodData": { comment: check, properties: { data: "unknown" } },
+	"PaymentDetailsModifier": { comment: check, properties: { data: "unknown" } },
+	"PaymentDetailsUpdate": { comment: check, properties: { paymentMethodErrors: "unknown" } },
+	"PerformanceMark": { comment: check, properties: { detail: "unknown" } },
+	"PerformanceMeasure": { comment: check, properties: { detail: "unknown" } },
+	"WebAssembly.Exception#getArg": unknownResult("exceptionTag: Tag, index: number"),
+	"WebAssembly.Table#get": unknownResult("index: AddressValue"),
+	"WebAssembly.ValueTypeMap": { comment: check, properties: { externref: "unknown" } },
+	"XSLTProcessor#getParameter": unknownResult("namespaceURI: string | null, localName: string"),
+	"WebGLRenderingContextBase#getBufferParameter": unknownResult("target: GLenum, pname: GLenum"),
+	"WebGLRenderingContextBase#getExtension": unknownResult("name: string"),
+	"WebGLRenderingContextBase#getFramebufferAttachmentParameter": unknownResult(
+		"target: GLenum, attachment: GLenum, pname: GLenum",
+	),
+	"WebGLRenderingContextBase#getParameter": unknownResult("pname: GLenum"),
+	"WebGLRenderingContextBase#getProgramParameter": unknownResult("program: WebGLProgram, pname: GLenum"),
+	"WebGLRenderingContextBase#getRenderbufferParameter": unknownResult("target: GLenum, pname: GLenum"),
+	"WebGLRenderingContextBase#getShaderParameter": unknownResult("shader: WebGLShader, pname: GLenum"),
+	"WebGLRenderingContextBase#getTexParameter": unknownResult("target: GLenum, pname: GLenum"),
+	"WebGLRenderingContextBase#getUniform": unknownResult("program: WebGLProgram, location: WebGLUniformLocation"),
+	"WebGLRenderingContextBase#getVertexAttrib": unknownResult("index: GLuint, pname: GLenum"),
+	"WebGL2RenderingContextBase#getActiveUniformBlockParameter": unknownResult(
+		"program: WebGLProgram, uniformBlockIndex: GLuint, pname: GLenum",
+	),
+	"WebGL2RenderingContextBase#getActiveUniforms": {
+		comment: check,
+		inPlace: true,
+		signatures: [
+			"(program: WebGLProgram, uniformIndices: GLuint[], pname: GLenum): unknown",
+			"(program: WebGLProgram, uniformIndices: Iterable<GLuint>, pname: GLenum): unknown",
+		],
+	},
+	"WebGL2RenderingContextBase#getIndexedParameter": unknownResult("target: GLenum, index: GLuint"),
+	"WebGL2RenderingContextBase#getInternalformatParameter": unknownResult(
+		"target: GLenum, internalformat: GLenum, pname: GLenum",
+	),
+	"WebGL2RenderingContextBase#getQueryParameter": unknownResult("query: WebGLQuery, pname: GLenum"),
+	"WebGL2RenderingContextBase#getSamplerParameter": unknownResult("sampler: WebGLSampler, pname: GLenum"),
+	"WebGL2RenderingContextBase#getSyncParameter": unknownResult("sync: WebGLSync, pname: GLenum"),
 } satisfies Table;

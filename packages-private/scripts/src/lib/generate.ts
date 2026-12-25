@@ -419,6 +419,8 @@ type Probe = { key: string; signature: string; corrects: string | undefined } & 
 			member: string;
 			// A class's constructor, which the check calls with `new`.
 			construct?: true;
+			// What the signature's `this` parameter says, which the check calls the API on.
+			self?: string;
 	  }
 );
 type CheckedProbe = Exclude<Probe, { skipped: string }>;
@@ -904,6 +906,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 				? written
 				: written.replace(new RegExp(`^(asserts\\s+)?${named}\\b`), `$1p${j}`);
 		};
+		const thisType = declaration.parameters.find((p) => p.name.getText() === "this")?.type;
 		const combinations = parameters.reduce((all, p) => all.flatMap((list) => p.members.map((m) => [...list, m])), [
 			[],
 		] as string[][]);
@@ -920,6 +923,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			split: combinations.length > 1 && combinations.length <= 32 ? combinations : [],
 			returns: predicate ? (predicate.assertsModifier ? "void" : "boolean") : returned,
 			...(site.kind === "construct" || site.kind === "new" ? { construct: true as const } : {}),
+			...(thisType ? { self: spelled(thisType) } : {}),
 			member: `${own.length ? `<${own.map((p) => p.text).join(", ")}>` : ""}(${declaration.parameters
 				.map(
 					(p, j) =>
@@ -1209,9 +1213,11 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const kept = originals.filter((d: Declaration) => !dropped.includes(d));
 		const lastKey = originalKey(originals.at(-1));
 
-		// With `inPlace`, a branded overload that replaces an original in another file, like es2020's
-		// merged into an interface es5 declares, goes there: it can name a type only that lib declares
-		// (LocalesArgument), and a later lib's overloads come first in the merged interface.
+		// With `inPlace`, a branded overload that replaces an original goes where the original is: in
+		// another file, like es2020's merged into an interface es5 declares, it can name a type only
+		// that lib declares (LocalesArgument), and a later lib's overloads come first in the merged
+		// interface; a fallback, like Object.assign's `...sources: any[]`, stays after the overloads
+		// a call picks first.
 		const declareAt = (node: Declaration, s: string) => {
 			const source = node.getSourceFile();
 			// A constructor declares no return type, and its modifiers stay.
@@ -1237,9 +1243,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			return `${prefix}${name}${qualify(key, prepare(s), { at: node, wrap })};`;
 		};
 		const elsewhere = new Map(
-			dropped
-				.filter((d: Declaration) => entry.inPlace && d.getSourceFile() !== at.getSourceFile())
-				.map((d: Declaration) => [originalKey(d), d]),
+			dropped.filter((d: Declaration) => entry.inPlace && d !== at).map((d: Declaration) => [originalKey(d), d]),
 		);
 		const declare = (s: string) => declareAt(at, s);
 		const source = at.getSourceFile();
@@ -2230,7 +2234,9 @@ const checkPassSignatures = (target: Target, { label, probes, config }: Pass) =>
 		mark(probe, "types", `type Returns${i}${all} = ${returns};`);
 		mark(probe, "types", `type Arguments${i}${all} = [${parameters.join(", ")}];`);
 		mark(probe, "types", `declare const arguments${i}: Arguments${i}${given};`);
-		const callee = probe.construct ? `new upstream${i}` : `upstream${i}`;
+		// A signature that says what `this` is (Function#call) is called as a method of such a value.
+		if (probe.self) mark(probe, "types", `declare const self${i}: (${probe.self}) & { f: typeof upstream${i} };`);
+		const callee = probe.construct ? `new upstream${i}` : probe.self ? `self${i}.f` : `upstream${i}`;
 		mark(probe, "call", `const result${i} = ${callee}(...arguments${i});`);
 		mark(probe, "returns", `export const returns${i}: typeof result${i} = null! as Returns${i}${given};`);
 		split.forEach((members, j) => {

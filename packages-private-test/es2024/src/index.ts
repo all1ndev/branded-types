@@ -332,3 +332,57 @@ expectTypeOf([1, undefined, null].filter(Boolean)).toEqualTypeOf<number[]>();
 declare const words: readonly (string | false)[];
 expectTypeOf(words.filter(Boolean)).toEqualTypeOf<string[]>();
 expectTypeOf([1, 2].filter((n) => n > 1)).toEqualTypeOf<number[]>();
+expectTypeOf(eval(text)).toEqualTypeOf<unknown>();
+declare const fn: Function;
+expectTypeOf(fn.apply(undefined, [])).toEqualTypeOf<unknown>();
+expectTypeOf(fn.call(undefined)).toEqualTypeOf<unknown>();
+expectTypeOf(fn.bind(undefined)).toEqualTypeOf<unknown>();
+expectTypeOf(fn.prototype).toEqualTypeOf<unknown>();
+expectTypeOf(fn.arguments).toEqualTypeOf<unknown>();
+// A typed function's call() still gives its result: CallableFunction's overloads come first.
+expectTypeOf(((n: number) => n).call(undefined, 1)).toEqualTypeOf<number>();
+expectTypeOf(Reflect.apply(fn, undefined, [])).toEqualTypeOf<unknown>();
+expectTypeOf(Reflect.apply((n: number) => n, undefined, [1])).toEqualTypeOf<number>();
+expectTypeOf(Reflect.construct(fn, [])).toEqualTypeOf<unknown>();
+declare const point: { x: number };
+expectTypeOf(Reflect.get(point, "x")).toEqualTypeOf<number>();
+expectTypeOf(Reflect.get(point, "y")).toEqualTypeOf<unknown>();
+expectTypeOf(Reflect.getOwnPropertyDescriptor(point, "y")).toEqualTypeOf<
+	TypedPropertyDescriptor<unknown> | undefined
+>();
+expectTypeOf(Object.create(null)).toEqualTypeOf<unknown>();
+expectTypeOf(Object.getPrototypeOf(point)).toEqualTypeOf<unknown>();
+expectTypeOf(Object.setPrototypeOf(point, null)).toEqualTypeOf<unknown>();
+// The generic overloads still come first; only the fallback gives unknown.
+expectTypeOf(Object.assign(point, { y: 1 })).toEqualTypeOf<{ x: number } & { y: number }>();
+declare const sources: object[];
+expectTypeOf(Object.assign(point, ...sources)).toEqualTypeOf<unknown>();
+// A type literal has an implicit index signature, which the generic overload reads; an interface doesn't.
+interface Shape {
+	a: number;
+	b: string;
+}
+declare const shape: Shape;
+expectTypeOf(Object.values(shape)).toEqualTypeOf<unknown[]>();
+expectTypeOf(Object.entries(shape)).toEqualTypeOf<[string, unknown][]>();
+expectTypeOf(Object.values({ a: 1, b: "" })).toEqualTypeOf<(string | number)[]>();
+declare const aggregate: AggregateError;
+expectTypeOf(aggregate.errors).toEqualTypeOf<unknown[]>();
+declare const settled: PromiseRejectedResult;
+expectTypeOf(settled.reason).toEqualTypeOf<unknown>();
+declare const handler: Required<ProxyHandler<object>>;
+expectTypeOf(handler.get({}, "key", undefined)).toEqualTypeOf<unknown>();
+expectTypeOf(handler.apply({}, undefined, [])).toEqualTypeOf<unknown>();
+expectTypeOf(Array.prototype).toEqualTypeOf<unknown[]>();
+expectTypeOf(Map.prototype).toEqualTypeOf<Map<unknown, unknown>>();
+expectTypeOf(Set.prototype).toEqualTypeOf<Set<unknown>>();
+expectTypeOf(WeakMap.prototype).toEqualTypeOf<WeakMap<WeakKey, unknown>>();
+expectTypeOf(Promise.prototype).toEqualTypeOf<Promise<unknown>>();
+expectTypeOf(WeakRef.prototype).toEqualTypeOf<WeakRef<WeakKey>>();
+expectTypeOf(FinalizationRegistry.prototype).toEqualTypeOf<FinalizationRegistry<unknown>>();
+expectTypeOf(new Array(3)).toEqualTypeOf<unknown[]>();
+expectTypeOf(Array(3)).toEqualTypeOf<unknown[]>();
+expectTypeOf(new Array<number>(3)).toEqualTypeOf<number[]>();
+expectTypeOf(new Array(1, 2)).toEqualTypeOf<number[]>();
+expectTypeOf(Object(1)).toEqualTypeOf<unknown>();
+expectTypeOf(Object()).toEqualTypeOf<unknown>();

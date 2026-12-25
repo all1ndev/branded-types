@@ -156,3 +156,11 @@ expectTypeOf(AbortSignal.timeout(workerDelay)).toEqualTypeOf<AbortSignal>();
 
 declare const response: Response;
 expectTypeOf(response.json()).toEqualTypeOf<Promise<unknown>>();
+declare const fetchEvent: FetchEvent;
+expectTypeOf(fetchEvent.preloadResponse).toEqualTypeOf<Promise<unknown>>();
+declare const transformer: RTCRtpScriptTransformer;
+expectTypeOf(transformer.options).toEqualTypeOf<unknown>();
+declare const message: ExtendableMessageEvent;
+expectTypeOf(message.data).toEqualTypeOf<unknown>();
+declare const push: PushMessageData;
+expectTypeOf(push.json()).toEqualTypeOf<unknown>();

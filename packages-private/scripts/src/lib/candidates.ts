@@ -352,6 +352,16 @@ for (const program of programs)
 						);
 					continue;
 				}
+				// What calling the type gives (NodeJS.Require's `(id: string): any`, which `require()` is).
+				if (
+					anyMode &&
+					!input &&
+					(is.isCallSignatureDeclaration(member) || is.isConstructSignatureDeclaration(member))
+				) {
+					const name = is.isCallSignatureDeclaration(member) ? "()" : "new()";
+					add(`${prefix}${name}`, owner, member, member.type, "call", false, name);
+					continue;
+				}
 				if (!input && is.isConstructorDeclaration(member)) {
 					parameters(`${prefix}constructor`, owner, member);
 					continue;

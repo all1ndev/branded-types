@@ -43,6 +43,10 @@ const timeValue = (parameters: string) => ({
 	signatures: [`(${parameters}): ValidEpochMilliseconds | NaN`],
 });
 
+// What an `unknown` that upstream types `any` says in API.md.
+const check = "`unknown` rather than `any`: check the value before using it.";
+const implemented = "What the runtime gets back is `unknown` rather than `any`; any function still fits.";
+
 // What ts-reset's filter-boolean does: Boolean as the predicate keeps only the truthy values.
 const filterBoolean = {
 	comment: '`filter(Boolean)` leaves out the falsy types: `false`, `0`, `0n`, `""`, `null` and `undefined`.',
@@ -346,6 +350,67 @@ export default {
 	},
 	"Array#filter": filterBoolean,
 	"ReadonlyArray#filter": filterBoolean,
+	"eval": { comment: check, signatures: ["(x: string): unknown"] },
+	"Function#apply": { comment: check, signatures: ["(this: Function, thisArg: any, argArray?: any): unknown"] },
+	"Function#call": { comment: check, signatures: ["(this: Function, thisArg: any, ...argArray: any[]): unknown"] },
+	"Function#bind": { comment: check, signatures: ["(this: Function, thisArg: any, ...argArray: any[]): unknown"] },
+	"Function": { comment: check, properties: { prototype: "unknown", arguments: "unknown" } },
+	"Reflect.apply": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(target: Function, thisArgument: any, argumentsList: ArrayLike<any>): unknown"],
+	},
+	"Reflect.construct": {
+		comment: check,
+		inPlace: true,
+		signatures: ["(target: Function, argumentsList: ArrayLike<any>, newTarget?: Function): unknown"],
+	},
+	"Reflect.get": {
+		comment: check,
+		signatures: [
+			"<T extends object, P extends PropertyKey>(target: T, propertyKey: P, receiver?: unknown): P extends keyof T ? T[P] : unknown",
+		],
+	},
+	"Reflect.getOwnPropertyDescriptor": {
+		comment: check,
+		signatures: [
+			"<T extends object, P extends PropertyKey>(target: T, propertyKey: P): TypedPropertyDescriptor<P extends keyof T ? T[P] : unknown> | undefined",
+		],
+	},
+	"Object.create": {
+		comment: check,
+		signatures: [
+			"(o: object | null): unknown",
+			"(o: object | null, properties: PropertyDescriptorMap & ThisType<any>): unknown",
+		],
+	},
+	"Object.getPrototypeOf": { comment: check, signatures: ["(o: any): unknown"] },
+	"Object.setPrototypeOf": { comment: check, signatures: ["(o: any, proto: object | null): unknown"] },
+	"Object.assign": { comment: check, inPlace: true, signatures: ["(target: object, ...sources: any[]): unknown"] },
+	"Object.values": { comment: check, inPlace: true, signatures: ["(o: {}): unknown[]"] },
+	"Object.entries": { comment: check, inPlace: true, signatures: ["(o: {}): [string, unknown][]"] },
+	// Object.fromEntries stays: es2019 declares it, and es2019 has no copy to write it into.
+	"AggregateError": { comment: check, properties: { errors: "unknown[]" } },
+	"PromiseRejectedResult": { comment: check, properties: { reason: "unknown" } },
+	"ProxyHandler#apply": { comment: implemented, signatures: ["(target: T, thisArg: any, argArray: any[]): unknown"] },
+	"ProxyHandler#get": {
+		comment: implemented,
+		signatures: ["(target: T, p: string | symbol, receiver: any): unknown"],
+	},
+	"Array": {
+		comment:
+			"`Array(n)` and `new Array(n)` without a type argument are `unknown[]` rather than `any[]`, as `new Map()` is a `Map<unknown, unknown>`.",
+		signatures: ["(arrayLength?: number): unknown[]"],
+	},
+	"ArrayConstructor#constructor": { signatures: ["(arrayLength?: number): unknown[]"] },
+	"Object": { comment: check, inPlace: true, signatures: ["(): unknown", "(value: any): unknown"] },
+	"ArrayConstructor": { comment: check, properties: { prototype: "unknown[]" } },
+	"MapConstructor": { comment: check, properties: { prototype: "Map<unknown, unknown>" } },
+	"SetConstructor": { comment: check, properties: { prototype: "Set<unknown>" } },
+	"WeakMapConstructor": { comment: check, properties: { prototype: "WeakMap<WeakKey, unknown>" } },
+	"PromiseConstructor": { comment: check, properties: { prototype: "Promise<unknown>" } },
+	"WeakRefConstructor": { comment: check, properties: { prototype: "WeakRef<WeakKey>" } },
+	"FinalizationRegistryConstructor": { comment: check, properties: { prototype: "FinalizationRegistry<unknown>" } },
 	"Array#keys": { signatures: ["(): ArrayIterator<SafeInteger>"] },
 	"Array#entries": { signatures: ["(): ArrayIterator<[SafeInteger, T]>"] },
 	"ReadonlyArray#keys": { signatures: ["(): ArrayIterator<SafeInteger>"] },
