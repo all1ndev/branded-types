@@ -152,6 +152,7 @@ export const ZeroBased: Guard<number, B.ZeroBased> = /* @__PURE__ */ number("Zer
 export type OneBased = B.OneBased;
 export const OneBased: Guard<number, B.OneBased> = /* @__PURE__ */ number("OneBased", positive);
 // Named so that importing it doesn't shadow the global NaN.
+export type NotANumber = B.NaN;
 export const NotANumber: Guard<number, B.NaN> = /* @__PURE__ */ number("NaN", Number.isNaN);
 
 // ## Encodings
