@@ -420,7 +420,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 		const exports = ["index.ts", "node.ts"].flatMap((file) =>
 			fs
 				.readFileSync(path.join(import.meta.dirname, file), "utf8")
-				.split("\n")
+				.split(/\r?\n/)
 				.filter((line) => line.startsWith("export "))
 				.filter((line) => !/^export (interface Guard<|function guard<)/.test(line))
 				.map((line) => ({ file, line })),
