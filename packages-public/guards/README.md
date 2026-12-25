@@ -38,7 +38,7 @@ function open(input: string, port: number) {
 npm i @branded-types/guards
 ```
 
-It depends on `@branded-types/builtins` for the brand types, and has no other dependency.
+It depends on `@branded-types/builtins` for the brand types, and has no other dependency. A bundler keeps only the guards you import.
 
 ## 📚 Usage
 
@@ -50,7 +50,7 @@ Each export is both a brand's type and its guard:
 | `Brand.is(value)`     | whether the value is the brand, narrowing it when it is       |
 | `Brand.assert(value)` | throws a `TypeError` unless the value is the brand, narrowing |
 
-`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well.
+`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well. An error names the brand and the value, a string quoted: `Expected Port, got "8080"`.
 
 The brands that need Node.js to check are in `@branded-types/guards/node`: `AbsolutePath` (the platform's path rules), `IPv4`, `IPv6` and `Cidr` (`node:net`'s parser). The guard of the `NaN` brand is `NotANumber`, so that importing it doesn't shadow the global.
 
