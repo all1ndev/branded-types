@@ -392,7 +392,6 @@
 	"Plugin#item(index)",
 	"PluginArray#item(index)",
 	"PointerEvent#persistentDeviceId",
-	"PointerEvent#pointerId",
 	"QueuingStrategy#highWaterMark",
 	"QueuingStrategyInit#highWaterMark",
 	"RTCConfiguration#iceCandidatePoolSize",
