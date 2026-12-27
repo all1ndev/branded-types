@@ -63,3 +63,23 @@ What a value can show, and nothing more:
 - **An id the runtime hands out** (`Pid`, `FileDescriptor`, `TimerId`) is checked for its range: `Pid(1234)` doesn't ask the system whether that process exists.
 
 The repo's tests run every guard on the values the branded APIs return, so a guard never rejects what the runtime gives.
+
+## 📤 In a published library
+
+A library can call guards in its own code, like an app. What changes is its boundary:
+
+- **`@branded-types/guards` goes in `dependencies`**, since a guard is code that runs. Your users don't need the copies or `@branded-types/builtins` for it.
+- **Write your exported types with [`@branded-types/shim`](https://github.com/all1ndev/branded-types/tree/main/packages-public/shim#readme)'s.** A guard returns the brand of `@branded-types/builtins`, so an export whose type is inferred from a guard puts that brand in your declaration files, and a parameter typed with it makes your users without the copies cast. Shim's type is the brand for users who opt in and the plain type for everyone else, and a guard's result fits it either way:
+
+```ts
+import { Milliseconds } from "@branded-types/guards";
+import type * as Public from "@branded-types/shim";
+
+export const FORMAT_WAIT_MS: Public.Milliseconds = Milliseconds(60_000);
+
+export function waitFor(ms: Public.Milliseconds) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+```
+
+To check, nothing should print here: `grep -rlE "@branded-types/(builtins|guards)" dist --include="*.d.ts"`.
