@@ -35,6 +35,9 @@
 		"dist",
 		"CHANGELOG.md"
 	],
+	"engines": {
+		"typescript": ">=7.1.2"
+	},
 	"dependencies": {
 		"@branded-types/builtins": "workspace:^"
 	},
@@ -42,9 +45,6 @@
 		"@branded-types/typescript-config": "workspace:*",
 		"@types/node": "workspace:@branded-types/node@*",
 		"expect-type": "^1.4.0"
-	},
-	"peerDependencies": {
-		"typescript": ">=7.1.2"
 	},
 	"publishConfig": {
 		"access": "public"
