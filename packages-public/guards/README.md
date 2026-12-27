@@ -64,6 +64,24 @@ What a value can show, and nothing more:
 
 The repo's tests run every guard on the values the branded APIs return, so a guard never rejects what the runtime gives.
 
+## 🏷️ Your own brands
+
+A route's name, a file's hash, a role's id: brand your own values the way the built-in ones are, with `Brand` from `@branded-types/builtins` for the type and `guard()` for its guard:
+
+```ts
+import type { Brand } from "@branded-types/builtins";
+import { guard } from "@branded-types/guards";
+
+export type RouteName = Brand<string, "RouteName">;
+export const RouteName = guard<string, RouteName>("RouteName", "string", (value) => /^[a-z][a-z0-9-]*$/.test(value));
+
+RouteName("public-images"); // RouteName, or a TypeError
+```
+
+`guard(name, type, test)` takes the brand's name for its errors, the `typeof` of its values, and a test of a value of that type. Name both type arguments, the plain type and the brand: without them, the test's value is `string | number | bigint` and the guard returns no brand, so neither compiles where a brand goes. The test is the only thing that makes a value the brand, so check what a value can show, as the guards here do. A test that accepts every value, `() => true`, fits a unit only, where the brand is your statement.
+
+The guard is where a brand gets made, so a lint rule can ban casts and hand-written type predicates everywhere else.
+
 ## 📤 In a published library
 
 A library can call guards in its own code, like an app. What changes is its boundary:
