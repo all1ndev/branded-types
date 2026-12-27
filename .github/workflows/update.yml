@@ -106,13 +106,14 @@ jobs:
               with:
                   node-version: 26
             - run: pnpm install --frozen-lockfile
-            # The brand types' peer range, not @latest: a range that starts at a prerelease still
-            # installs it until a stable release satisfies it. Set in the catalog, so every package gets
+            # The TypeScript range the brand types serve (their engines.typescript), not @latest: a
+            # range that starts at a prerelease still installs it until a stable release satisfies
+            # it. Set in the catalog, so every package gets
             # the same TypeScript, and upstream's @types/node with it. Saved to pnpm-workspace.yaml, package.json and the
             # lockfile, which this job doesn't commit. Like every install here, a version less than a
             # day old fails it.
             - run: |
-                  range=$(node -p "require('./packages-public/builtins/package.json').peerDependencies.typescript")
+                  range=$(node -p "require('./packages-public/builtins/package.json').engines.typescript")
                   sed -i "s|^    typescript: .*|    typescript: \"$range\"|" pnpm-workspace.yaml
                   latest=$(npm view @types/node version)
                   sed -i "s|^    \"@types-upstream/node\": .*|    \"@types-upstream/node\": npm:@types/node@^$latest|" pnpm-workspace.yaml

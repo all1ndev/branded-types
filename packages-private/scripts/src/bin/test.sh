@@ -26,5 +26,6 @@ node packages-private-test/brands/src/index.ts
 node packages-private/scripts/node_modules/typescript/bin/tsc -p packages-public/guards
 node --test-reporter=dot packages-public/guards/src/guards.test.ts
 node packages-private/scripts/src/lib/checks/versions.js
+node packages-private/scripts/src/lib/checks/manifests.js
 node packages-private/scripts/src/lib/checks/generator.js
 node packages-private/scripts/src/lib/checks/install.js

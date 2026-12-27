@@ -45,11 +45,20 @@ type PackageJson = {
 	files?: string[];
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
-	peerDependencies: Record<string, string>;
+	peerDependencies?: Record<string, string>;
+	engines?: Record<string, string>;
 };
 // The copies' JSON.parse returns `unknown`, so a reader says what the file holds: a package.json of
 // the workspace's or of upstream's, which have the fields the generator reads.
 const readJson = <T>(file: string) => JSON.parse(fs.readFileSync(file, "utf8")) as T;
+// The TypeScript versions a package serves go in `engines`, which package managers don't enforce,
+// rather than a peer on `typescript`: pnpm installs a copy of a package for each `typescript` that
+// satisfies a peer, and two copies of @branded-types/builtins have brands that don't fit each other.
+const typescriptEngine = (pkg: PackageJson) => {
+	const range = pkg.engines?.["typescript"];
+	if (range === undefined) throw new Error(`${pkg.name} has no engines.typescript`);
+	return range;
+};
 const brandsManifest = () => readJson<PackageJson>(path.join(root, "packages-public/builtins/package.json"));
 // What the generator does for a copy: where its tables and upstream are, and where it goes. The
 // two copies are told apart by name: the @types/node copy is one package from a folder of upstream's,
@@ -1560,7 +1569,8 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		// No "type": "module", as upstream: its modules' `export =` is CommonJS.
 		types: upstream.types,
 		dependencies: upstream.dependencies,
-		peerDependencies: { [brandsModule]: brandsRange(pkg.version), typescript: pkg.peerDependencies["typescript"] },
+		peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
+		engines: { typescript: typescriptEngine(pkg) },
 		// Scoped packages are private by default.
 		publishConfig: { access: "public" },
 	};
@@ -1692,10 +1702,8 @@ const libPackages = (
 			license: "Apache-2.0",
 			// No "type": "module", as upstream's @typescript/lib-* packages.
 			...(names.includes("index.d.ts") ? { types: "index.d.ts" } : {}),
-			peerDependencies: {
-				[brandsModule]: brandsRange(pkg.version),
-				typescript: typescriptRange(),
-			},
+			peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
+			engines: { typescript: typescriptRange() },
 			// Scoped packages are private by default.
 			publishConfig: { access: "public" },
 		};
@@ -1751,11 +1759,9 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 		license: pkg.license,
 		// No "type": "module", as the lib copies it installs.
 		dependencies,
-		// The lib packages' peers, which a package manager resolves from the project above the bundle.
-		peerDependencies: {
-			[brandsModule]: brandsRange(pkg.version),
-			typescript: typescriptRange(),
-		},
+		// The lib packages' peer, which a package manager resolves from the project above the bundle.
+		peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
+		engines: { typescript: typescriptRange() },
 		publishConfig: { access: "public" },
 	};
 	return manifest;

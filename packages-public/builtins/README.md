@@ -341,7 +341,7 @@ A published library's public API, parameters included. Spell its types with the 
 
 ### ⚠️ Use with care
 
-Returning brands of this package from a published library. A brand still fits wherever a plain `string` or `number` does, but declaration files that infer brands import `@branded-types/builtins`, so it goes in `dependencies` (see [Install](#-install)), and its TypeScript peer comes with it: users on an older TypeScript get a peer conflict. The shim's types avoid both.
+Returning brands of this package from a published library. A brand still fits wherever a plain `string` or `number` does, but declaration files that infer brands import `@branded-types/builtins`, so it goes in `dependencies` (see [Install](#-install)), and your users install it whatever TypeScript they have. The shim's types avoid the dependency.
 
 ### ❌ Never
 
@@ -373,7 +373,7 @@ function readPost(file: AbsolutePath) {}
 
 |                  | Supported                                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **TypeScript**   | 7.1.2 or later                                                                                                                |
+| **TypeScript**   | 7.1.2 or later, in each package's `engines.typescript`: a record, not a peer, which package managers don't check              |
 | **Node.js**      | Through `@branded-types/node`, a copy of `@types/node` 26                                                                     |
 | **ES and DOM**   | Through `@branded-types/lib-*`, copies of the lib files of the TypeScript minor in their version, for any `lib` from `es5` up |
 | **Module style** | ES modules, with `fs` and `node:fs` style imports. `require()` and `module.exports` are `unknown`                             |
