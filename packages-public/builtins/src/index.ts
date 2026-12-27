@@ -1,14 +1,14 @@
 // Brand types only. Built-in APIs return them with the lib copies (@branded-types/lib-*)
 // installed as @typescript/lib-*, and @branded-types/node installed as @types/node.
 
-// Not exported, so branded values can only come from the branded APIs.
-declare const brand: unique symbol;
-
 // A map of tags rather than a single tag, so brands can stack: a SafeInteger is also an Integer.
 // A named interface, so declaration emit can still name a brand that an intersection has flattened,
 // as in `Stats & { size: Bytes }`.
+// Keyed by a string rather than a unique symbol, so every copy of this package, of any version, makes
+// the same brands: the copies depend on it, and a project that also installs it, or a second
+// TypeScript that gets its own copy, still gets brands that fit each other.
 export interface BrandTags<B extends string> {
-	readonly [brand]: { readonly [K in B]: true };
+	readonly "@branded-types/brand": { readonly [K in B]: true };
 }
 type Brand<T, B extends string> = T & BrandTags<B>;
 

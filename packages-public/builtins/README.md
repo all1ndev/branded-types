@@ -329,7 +329,7 @@ The copies replace `@types/node` and TypeScript's lib files for a whole compilat
 Every consumer is one of your own projects, so brands can cross package boundaries, as parameters too (`load(file: AbsolutePath)`), as long as:
 
 - every package compiles against the copies: override `@types/node` for the whole workspace (pnpm's `overrides`) and set `libReplacement` in the shared base `tsconfig.json`. A package that lists `@types/node` itself otherwise gets upstream's, and its values are plain;
-- the workspace has exactly one version of `@branded-types/builtins` (a pnpm catalog, and `pnpm why @branded-types/builtins` to check). Brands are keyed on a `unique symbol`, so two versions' `AbsolutePath`s don't fit each other;
+- every package uses brand names that the copies' `@branded-types/builtins` still has. Brands are keyed by a string, so two versions of it make `AbsolutePath`s that fit each other, but a brand one of them renamed doesn't;
 - a package whose emitted `.d.ts` files infer brands lists `@branded-types/builtins` in its own `dependencies`;
 - tools that type-check with their own config (`ts-jest`, `vue-tsc`) extend the shared `tsconfig.json`.
 
@@ -389,7 +389,7 @@ Stricter types are the point of these packages, so code that relied on a plain t
 | **`@branded-types/shim`**                              | `@branded-types/builtins`'s version: the two release together                           | adds the types of new brands                                | follows a builtins minor, and can rename too |
 
 - **`@branded-types/builtins`**: npm's default range, `^0.9.4`, takes only `0.9.x`, so it keeps out a release that can rename a brand. From 1.0, renaming or removing a brand type will take a major release.
-- **The copies**: a patch comes with a new upstream release or a brand change. npm's `^` and `~` ranges both take a patch. Each copy peers on the `@branded-types/builtins` minor it was built against (`^0.9.4`), so it doesn't install with a minor that renamed a brand it names.
+- **The copies**: a patch comes with a new upstream release or a brand change. npm's `^` and `~` ranges both take a patch. Each copy depends on the `@branded-types/builtins` minor it was built against (`^0.9.4`), so it brings the brands it names, whichever version your project installs: brands from two versions fit each other wherever the name is the same.
 - **`@branded-types/shim`**: its types stay plain for every user who hasn't opted in, whatever the release.
 
 So:

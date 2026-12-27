@@ -1320,38 +1320,101 @@ importers:
 
   packages-private/typescript-config: {}
 
-  packages-public-generated/lib-dom: {}
+  packages-public-generated/lib-dom:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2015: {}
+  packages-public-generated/lib-es2015:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2016: {}
+  packages-public-generated/lib-es2016:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2017: {}
+  packages-public-generated/lib-es2017:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2018: {}
+  packages-public-generated/lib-es2018:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2020: {}
+  packages-public-generated/lib-es2020:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2021: {}
+  packages-public-generated/lib-es2021:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2022: {}
+  packages-public-generated/lib-es2022:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2023: {}
+  packages-public-generated/lib-es2023:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2024: {}
+  packages-public-generated/lib-es2024:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2025: {}
+  packages-public-generated/lib-es2025:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es2026: {}
+  packages-public-generated/lib-es2026:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-es5: {}
+  packages-public-generated/lib-es5:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-esnext: {}
+  packages-public-generated/lib-esnext:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
-  packages-public-generated/lib-webworker: {}
+  packages-public-generated/lib-webworker:
+    dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
 
   packages-public-generated/node:
     dependencies:
+      '@branded-types/builtins':
+        specifier: workspace:^
+        version: link:../../packages-public/builtins
       undici-types:
         specifier: ~8.9.0
         version: 8.9.0

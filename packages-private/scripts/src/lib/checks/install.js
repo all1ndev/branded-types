@@ -25,6 +25,7 @@ try {
 	const bundle = /** @type {{ version: string; dependencies: Record<string, string> }} */ (
 		JSON.parse(fs.readFileSync(path.join(root, "packages-public-generated/lib/package.json"), "utf8"))
 	);
+	const builtins = pack("./packages-public/builtins");
 	const copies = Object.entries(bundle.dependencies).map(([name, spec]) => {
 		const packageName = spec.match(/^npm:(.+)@[^@]+$/)?.[1];
 		if (!packageName) throw new Error(`${name}: ${spec} is not an npm: alias`);
@@ -36,9 +37,19 @@ try {
 		if (!spec.endsWith(`@${version}`)) throw new Error(`${spec} doesn't name ${folder}'s version ${version}`);
 		if (version !== bundle.version)
 			throw new Error(`${folder} is at ${version}, not the bundle's version ${bundle.version}`);
-		return { name, folder, tarball: pack(`./${folder}`) };
+		// The copy depends on the brand types as `workspace:^`, which pnpm publish writes as a range of
+		// the registry's: here, the tarball packed above.
+		const copyDir = path.join(tmp, "copies", path.basename(folder));
+		fs.cpSync(path.join(root, folder), copyDir, { recursive: true });
+		const manifest = /** @type {{ dependencies?: Record<string, string> }} */ (
+			JSON.parse(fs.readFileSync(path.join(copyDir, "package.json"), "utf8"))
+		);
+		if (manifest.dependencies?.["@branded-types/builtins"] !== "workspace:^")
+			throw new Error(`${folder} doesn't depend on @branded-types/builtins as workspace:^`);
+		manifest.dependencies["@branded-types/builtins"] = `file:${builtins}`;
+		fs.writeFileSync(path.join(copyDir, "package.json"), JSON.stringify(manifest));
+		return { name, folder, tarball: pack(copyDir) };
 	});
-	const builtins = pack("./packages-public/builtins");
 	const bundleDir = path.join(tmp, "bundle");
 	fs.cpSync(path.join(root, "packages-public-generated/lib"), bundleDir, { recursive: true });
 	fs.writeFileSync(

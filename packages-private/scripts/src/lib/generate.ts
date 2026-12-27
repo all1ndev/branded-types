@@ -1568,8 +1568,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		license: upstream.license,
 		// No "type": "module", as upstream: its modules' `export =` is CommonJS.
 		types: upstream.types,
-		dependencies: upstream.dependencies,
-		peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
+		dependencies: { ...upstream.dependencies, [brandsModule]: brandsDependency },
 		engines: { typescript: typescriptEngine(pkg) },
 		// Scoped packages are private by default.
 		publishConfig: { access: "public" },
@@ -1702,7 +1701,7 @@ const libPackages = (
 			license: "Apache-2.0",
 			// No "type": "module", as upstream's @typescript/lib-* packages.
 			...(names.includes("index.d.ts") ? { types: "index.d.ts" } : {}),
-			peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
+			dependencies: { [brandsModule]: brandsDependency },
 			engines: { typescript: typescriptRange() },
 			// Scoped packages are private by default.
 			publishConfig: { access: "public" },
@@ -1758,9 +1757,8 @@ const bundleManifest = (target: LibTarget, libs: Map<string, string[]>, pkg: Pac
 		repository: { ...pkg.repository, directory: `${target.out}/${folder}` },
 		license: pkg.license,
 		// No "type": "module", as the lib copies it installs.
+		// The lib packages bring the brand types themselves.
 		dependencies,
-		// The lib packages' peer, which a package manager resolves from the project above the bundle.
-		peerDependencies: { [brandsModule]: brandsRange(pkg.version) },
 		engines: { typescript: typescriptRange() },
 		publishConfig: { access: "public" },
 	};
@@ -1838,7 +1836,10 @@ const syncReleaseConfig = () => {
 
 // The versions of the brands package a copy accepts: a caret range. In 0.x a minor can rename or
 // remove a brand the copy names (see the package's README), and ^0.9.4 takes only 0.9.x.
-const brandsRange = (version: string) => `^${version}`;
+// The copies depend on the brand types, not peer on them: brands are keyed by a string, so a second
+// copy of @branded-types/builtins (the project's own, of another version) makes brands that fit. In
+// the workspace it links packages-public/builtins, and pnpm publish writes `^<its version>`.
+const brandsDependency = "workspace:^";
 
 // The READMEs whose install snippets name the copies by a range: @types/node's major and TypeScript's
 // major and minor. Only a new one of those changes them, which each run rewrites, and --verify fails
