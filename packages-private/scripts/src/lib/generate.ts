@@ -2061,8 +2061,17 @@ const writeCopy = (target: Target, { outFile: out, files, snapshot }: Copy) => {
 	fs.mkdirSync(path.dirname(path.join(root, snapshot.file)), { recursive: true });
 	fs.writeFileSync(path.join(root, snapshot.file), snapshot.text);
 	fs.mkdirSync(out, { recursive: true });
-	for (const name of fs.readdirSync(out))
-		if (isGenerated(target, name)) fs.rmSync(path.join(out, name), { recursive: true });
+	// A lib copy that's still generated keeps the node_modules pnpm linked its dependencies into, or
+	// the next pnpm command finds the install out of date.
+	const libFolders = new Set([...files.keys()].map((f) => f.split("/")[0]));
+	for (const name of fs.readdirSync(out)) {
+		if (!isGenerated(target, name)) continue;
+		const dir = path.join(out, name);
+		if (target.name === "lib" && libFolders.has(name) && fs.statSync(dir).isDirectory()) {
+			for (const entry of fs.readdirSync(dir))
+				if (entry !== "node_modules") fs.rmSync(path.join(dir, entry), { recursive: true });
+		} else fs.rmSync(dir, { recursive: true });
+	}
 	for (const [file, text] of files) {
 		fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
 		fs.writeFileSync(path.join(out, file), text);

@@ -1,5 +1,5 @@
 // Installs @branded-types/lib the way a user does, with npm and with pnpm, and checks that TypeScript
-// loads every lib copy from it. The bundle's dependencies point at the copies on npm, so each is packed
+// loads every lib copy from it, emitting declarations that name the brands it infers. The bundle's dependencies point at the copies on npm, so each is packed
 // here and the bundle's dependencies are rewritten to the tarballs, under the same names. Runs after
 // the build, which writes the copies.
 import { execFileSync } from "node:child_process";
@@ -78,7 +78,9 @@ try {
 						types: [],
 						libReplacement: true,
 						strict: true,
-						noEmit: true,
+						declaration: true,
+						emitDeclarationOnly: true,
+						outDir: "out",
 					},
 					files: ["index.ts"],
 				}),
@@ -89,6 +91,8 @@ try {
 				`import type { AbsoluteUrl, EpochMilliseconds } from "@branded-types/builtins";`,
 				`Date.now() satisfies EpochMilliseconds;`,
 				`new URL("https://example.com").toString() satisfies AbsoluteUrl;`,
+				`export const now = Date.now();`,
+				`export const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;`,
 			].join("\n"),
 		);
 		// Peers aren't installed: TypeScript is the repo's, and nothing may come from the registry.
