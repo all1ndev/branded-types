@@ -82,4 +82,12 @@ export function waitFor(ms: Public.Milliseconds) {
 }
 ```
 
-To check, nothing should print here: `grep -rlE "@branded-types/(builtins|guards)" dist --include="*.d.ts"`.
+Watch the names: a guard's own type, `import { Milliseconds } from "@branded-types/guards"` used as `: Milliseconds`, is the brand of `@branded-types/builtins`, not shim's type of the same name. `isolatedDeclarations` makes you write every exported type out, but it takes either one. To catch it, check what you publish, in CI or before each publish:
+
+```json
+{
+	"scripts": {
+		"prepublishOnly": "! grep -rlE '@branded-types/(builtins|guards)' dist --include='*.d.ts'"
+	}
+}
+```

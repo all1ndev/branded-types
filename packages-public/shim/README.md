@@ -74,7 +74,7 @@ Build with the copies and the registration (see [Setup](#%EF%B8%8F-setup)), so t
 
 > **✅ Checklist**
 >
-> - **Write the exported types out.** A type inferred from a built-in, such as a function's result that comes from `path.resolve()`, is the brand of `@branded-types/builtins`, and your declaration files import that package. Annotate it with this package's type instead. To check, nothing should print here: `grep -rl "@branded-types/builtins" dist`.
+> - **Write the exported types out.** A type inferred from a built-in, such as a function's result that comes from `path.resolve()`, is the brand of `@branded-types/builtins`, and your declaration files import that package. Annotate it with this package's type instead, and turn on `isolatedDeclarations`, so the compiler refuses an export whose type you didn't write. A guard's type from `@branded-types/guards` is the brand too, though it has the same name as this package's. To check, nothing should print here: `grep -rlE "@branded-types/(builtins|guards)" dist --include="*.d.ts"`.
 > - **Keep `@branded-types/builtins` and the copies in `devDependencies`.** Your users don't need them.
 > - **Turning a parameter into one of these types doesn't break anyone**: it stays the plain type for every user who hasn't opted in. A user who has gets the brand, which they asked for.
 
