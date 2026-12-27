@@ -191,6 +191,25 @@ npx tsc --noEmit | grep -o 'error TS[0-9]*' | sort | uniq -c | sort -rn
 
 Fix them in your own code rather than casting at the call: a cast says nothing a guard doesn't, and a guard also checks the range. Code you can't fix yet can keep its plain types for a while with `// @ts-expect-error`, which fails once the line compiles.
 
+#### 🔁 Instead of a cast
+
+Each cast or hand-written type predicate an upgrade tempts you into has a form the compiler checks:
+
+| Instead of                                           | Write                                                                                                                                                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1000 as Milliseconds`                               | the brand's guard, `Milliseconds(1000)`, from [`@branded-types/guards`](https://github.com/all1ndev/branded-types/tree/main/packages-public/guards#readme)                 |
+| `.filter((v): v is string => typeof v === "string")` | `.filter((v) => typeof v === "string")`: TypeScript infers the predicate, and an inferred one can't be wrong                                                               |
+| `isRecord(v): v is Record<string, unknown>`          | `(v: unknown) => typeof v === "object" && v !== null`, which TypeScript infers as `v is object`; then `"key" in v` to read a key, and `Object.entries(v)` to read them all |
+| `JSON.parse(text) as Manifest`                       | check what you read, as below, or parse it with a schema library                                                                                                           |
+| `id as string` for an id of your own                 | a brand of your own and its guard (see [`guard()`](https://github.com/all1ndev/branded-types/tree/main/packages-public/guards#%EF%B8%8F-your-own-brands))                  |
+
+```ts
+const parsed = JSON.parse('{"version":"1.2.0"}');
+if (typeof parsed === "object" && parsed !== null && "version" in parsed && typeof parsed.version === "string") {
+	parsed.version.split("."); // a string, with no cast
+}
+```
+
 ## 🏷️ Brands
 
 <!-- generated: brand-groups -->

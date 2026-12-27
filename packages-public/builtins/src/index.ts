@@ -10,7 +10,11 @@
 export interface BrandTags<B extends string> {
 	readonly "@branded-types/brand": { readonly [K in B]: true };
 }
-type Brand<T, B extends string> = T & BrandTags<B>;
+/**
+ * A brand of your own: `type RouteName = Brand<string, "RouteName">`. Make values of it with a guard
+ * from `@branded-types/guards`'s `guard()`, as for the brands here.
+ */
+export type Brand<T, B extends string> = T & BrandTags<B>;
 
 // The brands, in the groups and the order that API.md and the README list them: packages-private/scripts/src/lib/docs.ts
 // writes both tables from here. A group starts at its "// ## Title" line, and the line under it
