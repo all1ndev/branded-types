@@ -112,7 +112,7 @@ Everything [API.md](https://github.com/all1ndev/branded-types/blob/main/packages
 
 ## ⚠️ Caveats
 
-- **One TypeScript minor per version.** Lib files change between minors, so each version peers on the TypeScript minor it was copied from. Update them with TypeScript.
+- **One TypeScript minor per version.** Lib files change between minors, so each version names the TypeScript minor it was copied from in `engines.typescript`. Update them with TypeScript.
 - **One package per lib.** TypeScript looks up one package per lib name, at the top of `node_modules`. `@branded-types/lib` only installs them there, so a lib the package manager can't put there (your project has its own `@typescript/lib-*` at another version) keeps its plain types.
 
 ## 📄 License
