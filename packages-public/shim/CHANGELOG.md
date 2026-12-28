@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.1](https://github.com/all1ndev/branded-types/compare/shim@0.10.0...shim@0.10.1) (2026-12-28)
+
+### Features
+
+- **builtins:** add MimeType, MimeEssence and DottedExtension ([#121](https://github.com/all1ndev/branded-types/issues/121)) ([f075f53](https://github.com/all1ndev/branded-types/commit/f075f53d20a0a9b0a8ec4237be23a38c308cc82d))
+
+### Documentation
+
+- **guards:** how a published library uses guards: in dependencies, with shim's types at its boundary ([#117](https://github.com/all1ndev/branded-types/issues/117)) ([eee13ba](https://github.com/all1ndev/branded-types/commit/eee13ba68c28cae8beca28f59a46d77a50c5fe30))
+
 ## [0.10.0](https://github.com/all1ndev/branded-types/compare/shim@0.9.11...shim@0.10.0) (2026-12-25)
 
 ### Chores

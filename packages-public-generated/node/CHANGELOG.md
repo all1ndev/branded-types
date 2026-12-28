@@ -1,5 +1,25 @@
 # Changelog
 
+## [26.6.37](https://github.com/all1ndev/branded-types/compare/node@26.6.36...node@26.6.37) (2026-12-28)
+
+
+### Features
+
+* **builtins:** add MimeType, MimeEssence and DottedExtension ([#121](https://github.com/all1ndev/branded-types/issues/121)) ([f075f53](https://github.com/all1ndev/branded-types/commit/f075f53d20a0a9b0a8ec4237be23a38c308cc82d))
+
+
+### Bug Fixes
+
+* key brands by a string, so the copies depend on builtins instead of peering on it ([#116](https://github.com/all1ndev/branded-types/issues/116)) ([3dc93de](https://github.com/all1ndev/branded-types/commit/3dc93de5887a4aa5c31c4748348b06096cd8381e))
+* name the supported TypeScript in engines.typescript, not a typescript peer ([#114](https://github.com/all1ndev/branded-types/issues/114)) ([0a2d49c](https://github.com/all1ndev/branded-types/commit/0a2d49c1b603539ac77a4530a27beb2238acc238))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @branded-types/builtins bumped to 0.10.1
+
 ## [26.6.36](https://github.com/all1ndev/branded-types/compare/node@26.6.35...node@26.6.36) (2026-12-25)
 
 
