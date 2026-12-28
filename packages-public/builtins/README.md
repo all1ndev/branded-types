@@ -227,7 +227,7 @@ if (typeof parsed === "object" && parsed !== null && "version" in parsed && type
 | 📝 Text            | `WellFormedString`, `NfcString`, `NfdString`, `NfkcString`, `NfkdString`, `RegExpSource`, `CssIdentifier`                                                                                                        | `String#toWellFormed()`, `String#normalize()`, `RegExp.escape()`              |
 | 🪪 Identity        | `UUID`, `Uid`, `Gid`, `Pid`, `AsyncId`, `TimerId`, `AnimationFrameId`, `IdleCallbackId`, `ThreadId`, `ClusterWorkerId`, `Http2StreamId`, `TestId`, `InteractionId`, `PointerId`, `GeolocationWatchId`, `Pointer` | `crypto.randomUUID()`, `process.pid`, `requestAnimationFrame()`               |
 | 🌍 Locales         | `LanguageTag`, `TimeZoneId`, `CurrencyCode`                                                                                                                                                                      | `Intl.getCanonicalLocales()`, `Temporal.Now.timeZoneId()`                     |
-| 🌐 Network         | `IPv4`, `IPv6`, `Port`, `Cidr`, `MacAddress`, `HeaderName`, `LowercaseHeaderName`, `MimeType`, `MimeEssence`                                                                                                     | `net.isIPv4()`, `dns.promises.resolve4()`, `server.address().port`            |
+| 🌐 Network         | `IPv4`, `IPv6`, `Port`, `Cidr`, `MacAddress`, `HeaderName`, `LowercaseHeaderName`, `MimeType`, `MimeEssence`, `MimeRange`                                                                                        | `net.isIPv4()`, `dns.promises.resolve4()`, `server.address().port`            |
 
 <!-- /generated -->
 

@@ -231,3 +231,5 @@ export type LowercaseHeaderName = Brand<string, "HeaderName" | "LowercaseHeaderN
 export type MimeType = Brand<string, "MimeType">;
 /** A MIME type's essence: its type and subtype in lowercase, without parameters, `text/html`. */
 export type MimeEssence = Brand<string, "MimeType" | "MimeEssence">;
+/** A pattern for MIME types, as an `Accept` header's media range writes one: a type and a subtype in lowercase without parameters, `image/png`, or with `*` for the whole subtype, `image/*`, or for both parts. A part is never partly `*`. No built-in returns one. */
+export type MimeRange = Brand<string, "MimeRange">;

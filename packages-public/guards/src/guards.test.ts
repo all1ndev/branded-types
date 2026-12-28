@@ -379,6 +379,24 @@ const cases: { [K in Name]: Cases } = {
 		["text/html", "image/svg+xml", "application/vnd.api+json", "a/b"],
 		["", "Text/HTML", "text/html;charset=utf-8", "text/html ", "text", "text/html/x", "tëxt/html"],
 	),
+	MimeRange: string(
+		["image/png", "image/*", "*/*", "image/svg+xml", "application/vnd.api+json", "a/b"],
+		[
+			"",
+			"*/png",
+			"ima*ge/p*g",
+			"image/p*g",
+			"image/**",
+			"*",
+			"image",
+			"Image/PNG",
+			"image/*;q=0.8",
+			"text/html;charset=utf-8",
+			" image/png",
+			"image/png ",
+			"image/png/x",
+		],
+	),
 	MimeType: string(
 		[
 			"text/html",

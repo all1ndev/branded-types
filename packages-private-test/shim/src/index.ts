@@ -89,6 +89,8 @@ expectTypeOf<shim.DottedExtension>().toEqualTypeOf<brands.DottedExtension>();
 expectTypeOf<shim.DotlessExtension>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeType>().toEqualTypeOf<brands.MimeType>();
 expectTypeOf<shim.MimeEssence>().toEqualTypeOf<brands.MimeEssence>();
+// No copy returns a MimeRange, so nothing registers it.
+expectTypeOf<shim.MimeRange>().toEqualTypeOf<string>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<brands.Pointer>();
 expectTypeOf<shim.LanguageTag>().toEqualTypeOf<brands.LanguageTag>();
 expectTypeOf<shim.TimeZoneId>().toEqualTypeOf<brands.TimeZoneId>();
