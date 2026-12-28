@@ -2,17 +2,15 @@
 
 ## [0.10.1](https://github.com/all1ndev/branded-types/compare/builtins@0.10.0...builtins@0.10.1) (2026-12-28)
 
-
 ### Features
 
-* **builtins:** add MimeType, MimeEssence and DottedExtension ([#121](https://github.com/all1ndev/branded-types/issues/121)) ([f075f53](https://github.com/all1ndev/branded-types/commit/f075f53d20a0a9b0a8ec4237be23a38c308cc82d))
-* **builtins:** export Brand, for brands of your own made with guards' guard() ([#118](https://github.com/all1ndev/branded-types/issues/118)) ([6f9f3f0](https://github.com/all1ndev/branded-types/commit/6f9f3f0f41c4a08c94bdf3c7d53e390ba8099022))
-
+- **builtins:** add MimeType, MimeEssence and DottedExtension ([#121](https://github.com/all1ndev/branded-types/issues/121)) ([f075f53](https://github.com/all1ndev/branded-types/commit/f075f53d20a0a9b0a8ec4237be23a38c308cc82d))
+- **builtins:** export Brand, for brands of your own made with guards' guard() ([#118](https://github.com/all1ndev/branded-types/issues/118)) ([6f9f3f0](https://github.com/all1ndev/branded-types/commit/6f9f3f0f41c4a08c94bdf3c7d53e390ba8099022))
 
 ### Bug Fixes
 
-* key brands by a string, so the copies depend on builtins instead of peering on it ([#116](https://github.com/all1ndev/branded-types/issues/116)) ([3dc93de](https://github.com/all1ndev/branded-types/commit/3dc93de5887a4aa5c31c4748348b06096cd8381e))
-* name the supported TypeScript in engines.typescript, not a typescript peer ([#114](https://github.com/all1ndev/branded-types/issues/114)) ([0a2d49c](https://github.com/all1ndev/branded-types/commit/0a2d49c1b603539ac77a4530a27beb2238acc238))
+- key brands by a string, so the copies depend on builtins instead of peering on it ([#116](https://github.com/all1ndev/branded-types/issues/116)) ([3dc93de](https://github.com/all1ndev/branded-types/commit/3dc93de5887a4aa5c31c4748348b06096cd8381e))
+- name the supported TypeScript in engines.typescript, not a typescript peer ([#114](https://github.com/all1ndev/branded-types/issues/114)) ([0a2d49c](https://github.com/all1ndev/branded-types/commit/0a2d49c1b603539ac77a4530a27beb2238acc238))
 
 ## [0.10.0](https://github.com/all1ndev/branded-types/compare/builtins@0.9.11...builtins@0.10.0) (2026-12-25)
 
