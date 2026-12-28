@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.9](https://github.com/all1ndev/branded-types/compare/guards@0.1.8...guards@0.1.9) (2026-12-28)
+
+### Features
+
+- **builtins:** add MimeRange ([#125](https://github.com/all1ndev/branded-types/issues/125)) ([61b0bef](https://github.com/all1ndev/branded-types/commit/61b0bef4910480485694c7a6a7ccaab933e9aba3))
+
+### Dependencies
+
+- The following workspace dependencies were updated
+    - dependencies
+        - @branded-types/builtins bumped to 0.10.3
+
 ## [0.1.8](https://github.com/all1ndev/branded-types/compare/guards@0.1.7...guards@0.1.8) (2026-12-28)
 
 ### Features
