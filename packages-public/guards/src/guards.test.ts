@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import * as core from "./index.ts";
-import type { Guard } from "./index.ts";
+import type { Guard, LiteralArgument } from "./index.ts";
 import * as node from "./node.ts";
 
 const { guard: makeGuard, BrandError, ...anywhere } = core;
@@ -395,6 +395,8 @@ const cases: { [K in Name]: Cases } = {
 			" image/png",
 			"image/png ",
 			"image/png/x",
+			'image/"png"',
+			"image/png\n",
 		],
 	),
 	MimeType: string(
@@ -407,6 +409,7 @@ const cases: { [K in Name]: Cases } = {
 			'video/webm; codecs="vp8, opus"',
 			"video/webm;codecs=vp8,opus",
 			'text/plain;x="a\\"b"',
+			"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 		],
 		[
 			"",
@@ -423,6 +426,7 @@ const cases: { [K in Name]: Cases } = {
 			'text/plain;x="a',
 			"text/html;charset=utf 8",
 			"tëxt/html",
+			"application/vnd.openxmlformats-officedocument.wordprocessingml.document;",
 		],
 	),
 };
@@ -460,6 +464,170 @@ const show = (value: unknown) =>
 // The brand's name, as the guard's errors say it: the NaN brand's guard is NotANumber.
 const brandName = (name: string) => (name === "NotANumber" ? "NaN" : name);
 
+// The guards that check a literal while it's a type too. Each of their cases above is a key here,
+// with what their call's parameter type gives it: the literal itself when the guard takes it, or
+// the error. The table type-checks only when every value is that type, and the test below has the
+// runtime give the same answer, so the type-level copy of each check and its message can't drift
+// from the guard's.
+type LiteralName = "DottedExtension" | "DotlessExtension" | "MimeType" | "MimeEssence" | "MimeRange";
+type Problems<V extends string> = {
+	DottedExtension: core.DottedExtensionProblem<V>;
+	DotlessExtension: core.DotlessExtensionProblem<V>;
+	MimeType: core.MimeTypeProblem<V>;
+	MimeEssence: core.MimeEssenceProblem<V>;
+	MimeRange: core.MimeRangeProblem<V>;
+};
+type Answer<N extends LiteralName, V extends string> = LiteralArgument<
+	N,
+	ReturnType<(typeof core)[N]>,
+	V,
+	Problems<V>[N]
+>;
+const literalAnswers = {
+	DottedExtension: {
+		".pdf": ".pdf",
+		".PDF": ".PDF",
+		".a b": ".a b",
+		".x\\y": ".x\\y",
+		".-": ".-",
+		"": 'Expected DottedExtension, received "": not a dot and a name without dots or slashes, such as .pdf',
+		".": 'Expected DottedExtension, received ".": not a dot and a name without dots or slashes, such as .pdf',
+		"..": 'Expected DottedExtension, received "..": not a dot and a name without dots or slashes, such as .pdf',
+		"pdf": 'Expected DottedExtension, received "pdf": not a dot and a name without dots or slashes, such as .pdf',
+		".tar.gz":
+			'Expected DottedExtension, received ".tar.gz": not a dot and a name without dots or slashes, such as .pdf',
+		"./a": 'Expected DottedExtension, received "./a": not a dot and a name without dots or slashes, such as .pdf',
+		".a/b": 'Expected DottedExtension, received ".a/b": not a dot and a name without dots or slashes, such as .pdf',
+		"a.pdf":
+			'Expected DottedExtension, received "a.pdf": not a dot and a name without dots or slashes, such as .pdf',
+	},
+	DotlessExtension: {
+		"pdf": "pdf",
+		"PDF": "PDF",
+		"a b": "a b",
+		"x\\y": "x\\y",
+		"-": "-",
+		"": 'Expected DotlessExtension, received "": not a name without dots or slashes, such as pdf',
+		".": 'Expected DotlessExtension, received ".": not a name without dots or slashes, such as pdf',
+		".pdf": 'Expected DotlessExtension, received ".pdf": not a name without dots or slashes, such as pdf',
+		"tar.gz": 'Expected DotlessExtension, received "tar.gz": not a name without dots or slashes, such as pdf',
+		"a/b": 'Expected DotlessExtension, received "a/b": not a name without dots or slashes, such as pdf',
+		"/": 'Expected DotlessExtension, received "/": not a name without dots or slashes, such as pdf',
+	},
+	MimeType: {
+		"text/html": "text/html",
+		"text/html;charset=utf-8": "text/html;charset=utf-8",
+		"IMAGE/PNG": "IMAGE/PNG",
+		"application/vnd.api+json": "application/vnd.api+json",
+		"image/*": "image/*",
+		'video/webm; codecs="vp8, opus"': 'video/webm; codecs="vp8, opus"',
+		"video/webm;codecs=vp8,opus": "video/webm;codecs=vp8,opus",
+		'text/plain;x="a\\"b"': 'text/plain;x="a\\"b"',
+		"application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+			"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+		"": 'Expected MimeType, received "": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text": 'Expected MimeType, received "text": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/":
+			'Expected MimeType, received "text/": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"/html":
+			'Expected MimeType, received "/html": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html/x":
+			'Expected MimeType, received "text/html/x": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text /html":
+			'Expected MimeType, received "text /html": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		" text/html":
+			'Expected MimeType, received " text/html": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html ":
+			'Expected MimeType, received "text/html ": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html;":
+			'Expected MimeType, received "text/html;": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html;charset":
+			'Expected MimeType, received "text/html;charset": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html;charset=":
+			'Expected MimeType, received "text/html;charset=": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		'text/plain;x="a':
+			'Expected MimeType, received "text/plain;x=\\"a": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"text/html;charset=utf 8":
+			'Expected MimeType, received "text/html;charset=utf 8": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"tëxt/html":
+			'Expected MimeType, received "tëxt/html": not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+		"application/vnd.openxmlformats-officedocument.wordprocessingml.document;":
+			'Expected MimeType, received "application/vnd.openxmlformats-officedocument.wordprocessi…: not a type and a subtype, then any parameters, such as text/html;charset=utf-8',
+	},
+	MimeEssence: {
+		"text/html": "text/html",
+		"image/svg+xml": "image/svg+xml",
+		"application/vnd.api+json": "application/vnd.api+json",
+		"a/b": "a/b",
+		"": 'Expected MimeEssence, received "": not a type and a subtype in lowercase without parameters, such as text/html',
+		"Text/HTML":
+			'Expected MimeEssence, received "Text/HTML": not a type and a subtype in lowercase without parameters, such as text/html',
+		"text/html;charset=utf-8":
+			'Expected MimeEssence, received "text/html;charset=utf-8": not a type and a subtype in lowercase without parameters, such as text/html',
+		"text/html ":
+			'Expected MimeEssence, received "text/html ": not a type and a subtype in lowercase without parameters, such as text/html',
+		"text": 'Expected MimeEssence, received "text": not a type and a subtype in lowercase without parameters, such as text/html',
+		"text/html/x":
+			'Expected MimeEssence, received "text/html/x": not a type and a subtype in lowercase without parameters, such as text/html',
+		"tëxt/html":
+			'Expected MimeEssence, received "tëxt/html": not a type and a subtype in lowercase without parameters, such as text/html',
+	},
+	MimeRange: {
+		"image/png": "image/png",
+		"image/*": "image/*",
+		"*/*": "*/*",
+		"image/svg+xml": "image/svg+xml",
+		"application/vnd.api+json": "application/vnd.api+json",
+		"a/b": "a/b",
+		"": 'Expected MimeRange, received "": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"*/png":
+			'Expected MimeRange, received "*/png": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"ima*ge/p*g":
+			'Expected MimeRange, received "ima*ge/p*g": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/p*g":
+			'Expected MimeRange, received "image/p*g": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/**":
+			'Expected MimeRange, received "image/**": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"*": 'Expected MimeRange, received "*": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image":
+			'Expected MimeRange, received "image": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"Image/PNG":
+			'Expected MimeRange, received "Image/PNG": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/*;q=0.8":
+			'Expected MimeRange, received "image/*;q=0.8": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"text/html;charset=utf-8":
+			'Expected MimeRange, received "text/html;charset=utf-8": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		" image/png":
+			'Expected MimeRange, received " image/png": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/png ":
+			'Expected MimeRange, received "image/png ": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/png/x":
+			'Expected MimeRange, received "image/png/x": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		'image/"png"':
+			'Expected MimeRange, received "image/\\"png\\"": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+		"image/png\n":
+			'Expected MimeRange, received "image/png\\n": not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*',
+	},
+} as const;
+const pinned: { [N in LiteralName]: { readonly [V in keyof (typeof literalAnswers)[N] & string]: Answer<N, V> } } =
+	literalAnswers;
+
+describe("literal checks", () => {
+	for (const name of Object.keys(pinned) as LiteralName[]) {
+		const answers: Record<string, string> = pinned[name];
+		it(`lists each of ${name}'s cases once`, () => {
+			const { valid, invalid } = cases[name];
+			assert.deepEqual(Object.keys(answers).toSorted(), [...valid, ...invalid].map(String).toSorted());
+		});
+		it(`gives ${name}'s answer at runtime too`, () => {
+			const guard = guards[name] as Guard<unknown, unknown>;
+			for (const [value, answer] of Object.entries(answers))
+				if (answer === value) assert.equal(guard(value), value);
+				else assert.throws(() => guard(value), { name: "BrandError", message: answer });
+		});
+	}
+});
+
 describe("every guard has its cases, and every brand its guard", () => {
 	it("lists each guard once", () => {
 		assert.deepEqual(Object.keys(cases).toSorted(), Object.keys(guards).toSorted());
@@ -477,14 +645,19 @@ describe("every guard has its cases, and every brand its guard", () => {
 				.readFileSync(path.join(import.meta.dirname, file), "utf8")
 				.split(/\r?\n/)
 				.filter((line) => line.startsWith("export "))
-				.filter((line) => !/^export (interface Guard<|function guard<|class BrandError )/.test(line))
+				.filter(
+					(line) =>
+						!/^export (interface (Guard|LiteralGuard)<|function guard<|class BrandError |type (LiteralArgument|\w+Problem)<)/.test(
+							line,
+						),
+				)
 				.map((line) => ({ file, line })),
 		);
 		const types = new Map<string, string>();
 		const values = new Map<string, string>();
 		for (const { file, line } of exports) {
 			const type = /^export type (\w+) = B\.(\w+);$/.exec(line);
-			const value = /^export const (\w+): Guard<\w+, B\.(\w+)> = /.exec(line);
+			const value = /^export const (\w+): (?:Guard<\w+|LiteralGuard<"\1"), B\.(\w+)> = /.exec(line);
 			const [, name, brand] = type ?? value ?? [];
 			assert.ok(name && brand, `${file}: an export the test doesn't read: ${line}`);
 			assert.equal(brand, brandName(name), `${file}: ${name} is typed with B.${brand}`);

@@ -68,6 +68,32 @@ try {
 
 The brands that need Node.js to check are in `@branded-types/guards/node`: `AbsolutePath` (the platform's path rules), `IPv4`, `IPv6` and `Cidr` (`node:net`'s parser). The guard of the `NaN` brand is `NotANumber`, so that importing it doesn't shadow the global.
 
+## 🧷 Literals checked while they're types
+
+The guards of `MimeType`, `MimeEssence`, `MimeRange`, `DottedExtension` and `DotlessExtension` also check a string literal at compile time: a literal the guard would refuse is a type error, and the parameter's type is the error the call would throw.
+
+```ts
+import { MimeRange } from "@branded-types/guards";
+
+MimeRange("image/*"); // MimeRange
+MimeRange("Image/PNG"); // ❌ Expected MimeRange, received "Image/PNG": not a type and a subtype in lowercase …
+```
+
+A plain `string`, a template literal with holes (`` `image/${subtype}` ``) and a value already branded are checked when the call runs, as before. Their type is a `LiteralGuard`, which still fits where a `Guard<string, T>` goes.
+
+For a literal check of your own, the reasons are exported as types (`MimeRangeProblem<V>` and one per guard above: the reason as a string literal, or `never`), and so is the parameter type, `LiteralArgument`:
+
+```ts
+import type { LiteralArgument } from "@branded-types/guards";
+
+type Folder = string & { readonly folder: true };
+type FolderProblem<V extends string> = V extends `/${string}` ? "starts with a slash" : never;
+declare function folder<const V extends string>(value: LiteralArgument<"Folder", Folder, V, FolderProblem<V>>): Folder;
+
+folder("uploads");
+folder("/uploads"); // ❌ Expected Folder, received "/uploads": starts with a slash
+```
+
 ## 🔍 What a guard checks
 
 What a value can show, and nothing more:

@@ -4,7 +4,11 @@
 import type * as B from "@branded-types/builtins";
 import {
 	type Guard,
+	type LiteralArgument,
+	type MimeRangeProblem,
 	AbsoluteUrl,
+	DotlessExtension,
+	MimeRange,
 	BigIntNanoseconds,
 	Bytes,
 	Milliseconds,
@@ -78,3 +82,32 @@ Port(unknown);
 // The guards' type is exported for a guard of your own.
 expectTypeOf(Port).toExtend<Guard<number, B.Port>>();
 expectTypeOf<Guard<string, B.UUID>>().toEqualTypeOf<typeof UUID>();
+
+// A string guard with a format a type can check refuses a bad literal at compile time, with the
+// error the call would throw as the parameter's type. A plain string, one with holes, and a value
+// already branded are left to the runtime check.
+expectTypeOf(MimeRange("image/*")).toEqualTypeOf<B.MimeRange>();
+expectTypeOf(MimeRange(text)).toEqualTypeOf<B.MimeRange>();
+expectTypeOf(MimeRange(`image/${text}`)).toEqualTypeOf<B.MimeRange>();
+expectTypeOf(MimeRange(MimeRange("image/png"))).toEqualTypeOf<B.MimeRange>();
+expectTypeOf(["image/png"].map(MimeRange)).toEqualTypeOf<B.MimeRange[]>();
+// @ts-expect-error TS2345: not lowercase
+MimeRange("Image/PNG");
+// @ts-expect-error TS2345: a union is refused when one of its members is
+MimeRange(Math.random() < 0.5 ? "image/png" : "image/p*g");
+// @ts-expect-error TS2345: a dot in a DotlessExtension
+DotlessExtension("tar.gz");
+expectTypeOf(MimeRange).toExtend<Guard<string, B.MimeRange>>();
+
+// The problem types are exported for a literal check of your own, as is the parameter type.
+expectTypeOf<MimeRangeProblem<"image/png">>().toBeNever();
+expectTypeOf<MimeRangeProblem<string>>().toBeNever();
+expectTypeOf<
+	MimeRangeProblem<"image/p*g">
+>().toEqualTypeOf<"not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*">();
+type Folder = string & { readonly folder: true };
+type FolderProblem<V extends string> = V extends `/${string}` ? "starts with a slash" : never;
+declare function folder<const V extends string>(value: LiteralArgument<"Folder", Folder, V, FolderProblem<V>>): Folder;
+expectTypeOf(folder("uploads")).toEqualTypeOf<Folder>();
+// @ts-expect-error TS2345: the parameter's type is `Expected Folder, received "/uploads": starts with a slash`
+folder("/uploads");
