@@ -104,5 +104,6 @@ declare global {
 			: string;
 		MimeType: BrandedTypesReturned extends { MimeType: true } ? brands.MimeType : string;
 		MimeEssence: BrandedTypesReturned extends { MimeEssence: true } ? brands.MimeEssence : string;
+		MimeRange: BrandedTypesReturned extends { MimeRange: true } ? brands.MimeRange : string;
 	}
 }

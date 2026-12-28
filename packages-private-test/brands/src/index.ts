@@ -290,10 +290,11 @@ for (const input of ["Text/HTML; Charset=UTF-8", 'video/webm; codecs="vp8, opus"
 }
 
 // The brands no value here can have: the DOM's, which Node doesn't run, node:ffi's, which needs a
-// flag, a dotless extension, which no built-in returns, and a user's and a group's id on Windows,
-// which has neither.
+// flag, a dotless extension and a MIME range, which no built-in returns, and a user's and a group's
+// id on Windows, which has neither.
 const absent = new Set<Name>([
 	"DotlessExtension",
+	"MimeRange",
 	"DataUrl",
 	"CssIdentifier",
 	"TimerId",

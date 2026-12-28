@@ -84,6 +84,7 @@ expectTypeOf<shim.DottedExtension>().toEqualTypeOf<string>();
 expectTypeOf<shim.DotlessExtension>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeType>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeEssence>().toEqualTypeOf<string>();
+expectTypeOf<shim.MimeRange>().toEqualTypeOf<string>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<bigint>();
 expectTypeOf<shim.LanguageTag>().toEqualTypeOf<string>();
 expectTypeOf<shim.TimeZoneId>().toEqualTypeOf<string>();

@@ -118,6 +118,7 @@ const matches = (pattern: string, problem: string) => {
 const token = /^[!#$%&'*+.^_`|~\w-]+$/;
 const mimeToken = "[!#$%&'*+.^_`|~\\w-]+";
 const lowercaseMimeToken = "[!#$%&'*+.^_`|~0-9a-z-]+";
+const lowercaseMimeTokenWithoutStar = "[!#$%&'+.^_`|~0-9a-z-]+";
 const date = String.raw`[+-]?\d{4,6}-\d\d-\d\d`;
 const time = String.raw`\d\d:\d\d(:\d\d(\.\d+)?)?`;
 const calendar = String.raw`(\[u-ca=[\w-]+\])?`;
@@ -504,5 +505,13 @@ export const MimeEssence: Guard<string, B.MimeEssence> = /* @__PURE__ */ string(
 	/* @__PURE__ */ matches(
 		`${lowercaseMimeToken}/${lowercaseMimeToken}`,
 		"not a type and a subtype in lowercase without parameters, such as text/html",
+	),
+);
+export type MimeRange = B.MimeRange;
+export const MimeRange: Guard<string, B.MimeRange> = /* @__PURE__ */ string(
+	"MimeRange",
+	/* @__PURE__ */ matches(
+		`(\\*/\\*|${lowercaseMimeTokenWithoutStar}/(\\*|${lowercaseMimeTokenWithoutStar}))`,
+		"not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*",
 	),
 );

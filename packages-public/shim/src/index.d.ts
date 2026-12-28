@@ -173,3 +173,5 @@ export type LowercaseHeaderName = Resolve<"LowercaseHeaderName", string>;
 export type MimeType = Resolve<"MimeType", string>;
 /** A MIME type's essence: its type and subtype in lowercase, without parameters, `text/html`. The plain `string` unless the program registers the brand. */
 export type MimeEssence = Resolve<"MimeEssence", string>;
+/** A pattern for MIME types, as an `Accept` header's media range writes one: a type and a subtype in lowercase without parameters, `image/png`, or with `*` for the whole subtype, `image/*`, or for both parts. A part is never partly `*`. No built-in returns one. The plain `string` unless the program registers the brand. */
+export type MimeRange = Resolve<"MimeRange", string>;
