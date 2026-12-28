@@ -17,6 +17,8 @@ export type FileDescriptor = Resolve<"FileDescriptor", number>;
 export type FileMode = Resolve<"FileMode", number>;
 /** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. The plain `string` unless the program registers the brand. */
 export type DottedExtension = Resolve<"DottedExtension", string>;
+/** A file name's extension without its dot, as file-type and MIME databases list it: a name without dots or slashes, `pdf`. No built-in returns one. The plain `string` unless the program registers the brand. */
+export type DotlessExtension = Resolve<"DotlessExtension", string>;
 /** Milliseconds since the Unix epoch, as returned by `Date.now()`. The plain `number` unless the program registers the brand. */
 export type EpochMilliseconds = Resolve<"EpochMilliseconds", number>;
 /** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. The plain `number` unless the program registers the brand. */

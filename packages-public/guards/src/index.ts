@@ -136,6 +136,11 @@ export const DottedExtension: Guard<string, B.DottedExtension> = /* @__PURE__ */
 	"DottedExtension",
 	/* @__PURE__ */ matches(String.raw`\.[^./]+`, "not a dot and a name without dots or slashes, such as .pdf"),
 );
+export type DotlessExtension = B.DotlessExtension;
+export const DotlessExtension: Guard<string, B.DotlessExtension> = /* @__PURE__ */ string(
+	"DotlessExtension",
+	/* @__PURE__ */ matches("[^./]+", "not a name without dots or slashes, such as pdf"),
+);
 
 // ## Time
 

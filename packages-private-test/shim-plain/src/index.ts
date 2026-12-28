@@ -81,6 +81,7 @@ expectTypeOf<shim.InteractionId>().toEqualTypeOf<number>();
 expectTypeOf<shim.PointerId>().toEqualTypeOf<number>();
 expectTypeOf<shim.GeolocationWatchId>().toEqualTypeOf<number>();
 expectTypeOf<shim.DottedExtension>().toEqualTypeOf<string>();
+expectTypeOf<shim.DotlessExtension>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeType>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeEssence>().toEqualTypeOf<string>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<bigint>();

@@ -12,6 +12,7 @@ declare global {
 		FileDescriptor: BrandedTypesReturned extends { FileDescriptor: true } ? brands.FileDescriptor : number;
 		FileMode: BrandedTypesReturned extends { FileMode: true } ? brands.FileMode : number;
 		DottedExtension: BrandedTypesReturned extends { DottedExtension: true } ? brands.DottedExtension : string;
+		DotlessExtension: BrandedTypesReturned extends { DotlessExtension: true } ? brands.DotlessExtension : string;
 		EpochMilliseconds: BrandedTypesReturned extends { EpochMilliseconds: true } ? brands.EpochMilliseconds : number;
 		ValidEpochMilliseconds: BrandedTypesReturned extends { ValidEpochMilliseconds: true }
 			? brands.ValidEpochMilliseconds

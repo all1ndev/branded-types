@@ -85,6 +85,8 @@ expectTypeOf<shim.InteractionId>().toEqualTypeOf<brands.InteractionId>();
 expectTypeOf<shim.PointerId>().toEqualTypeOf<brands.PointerId>();
 expectTypeOf<shim.GeolocationWatchId>().toEqualTypeOf<brands.GeolocationWatchId>();
 expectTypeOf<shim.DottedExtension>().toEqualTypeOf<brands.DottedExtension>();
+// No copy returns a DotlessExtension, so nothing registers it.
+expectTypeOf<shim.DotlessExtension>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeType>().toEqualTypeOf<brands.MimeType>();
 expectTypeOf<shim.MimeEssence>().toEqualTypeOf<brands.MimeEssence>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<brands.Pointer>();

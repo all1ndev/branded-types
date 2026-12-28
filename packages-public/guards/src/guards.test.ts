@@ -64,6 +64,7 @@ const cases: { [K in Name]: Cases } = {
 		[".pdf", ".PDF", ".a b", ".x\\y", ".-"],
 		["", ".", "..", "pdf", ".tar.gz", "./a", ".a/b", "a.pdf"],
 	),
+	DotlessExtension: string(["pdf", "PDF", "a b", "x\\y", "-"], ["", ".", ".pdf", "tar.gz", "a/b", "/"]),
 
 	// Time
 	EpochMilliseconds: unit,
