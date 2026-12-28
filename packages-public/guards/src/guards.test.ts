@@ -15,7 +15,7 @@ import * as core from "./index.ts";
 import type { Guard } from "./index.ts";
 import * as node from "./node.ts";
 
-const { guard: makeGuard, ...anywhere } = core;
+const { guard: makeGuard, BrandError, ...anywhere } = core;
 const guards = { ...anywhere, ...node };
 type Name = keyof typeof guards;
 type Primitive = "string" | "number" | "bigint";
@@ -422,7 +422,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 				.readFileSync(path.join(import.meta.dirname, file), "utf8")
 				.split(/\r?\n/)
 				.filter((line) => line.startsWith("export "))
-				.filter((line) => !/^export (interface Guard<|function guard<)/.test(line))
+				.filter((line) => !/^export (interface Guard<|function guard<|class BrandError )/.test(line))
 				.map((line) => ({ file, line })),
 		);
 		const types = new Map<string, string>();
@@ -452,7 +452,7 @@ describe("every guard has its cases, and every brand its guard", () => {
 });
 
 // The guards whose refusal of a value of their own type adds nothing to the brand's name and the
-// value: `Expected Milliseconds, got NaN`, `Expected Finite, got Infinity`.
+// value: `Expected Milliseconds, received NaN`, `Expected Finite, received Infinity`.
 const unexplained = new Set<Name>([
 	"EpochMilliseconds",
 	"Hours",
@@ -469,7 +469,7 @@ const unexplained = new Set<Name>([
 for (const name of Object.keys(cases) as Name[]) {
 	const { type, valid, invalid } = cases[name];
 	const guard = guards[name] as Guard<unknown, unknown>;
-	const message = new RegExp(`^Expected ${brandName(name)}, got `);
+	const message = new RegExp(`^Expected ${brandName(name)}, received `);
 	describe(name, () => {
 		for (const value of valid)
 			it(`takes ${show(value)}`, () => {
@@ -480,8 +480,8 @@ for (const name of Object.keys(cases) as Name[]) {
 		for (const value of [...invalid, ...others[type], ...neither])
 			it(`refuses ${show(value)}`, () => {
 				assert.equal(guard.is(value), false);
-				assert.throws(() => guard.assert(value), { name: "TypeError", message });
-				assert.throws(() => guard(value), { name: "TypeError", message });
+				assert.throws(() => guard.assert(value), { name: "BrandError", message });
+				assert.throws(() => guard(value), { name: "BrandError", message });
 			});
 		for (const value of [...others[type], ...neither])
 			it(`says ${show(value)} is not a ${type}`, () => {
@@ -490,7 +490,7 @@ for (const name of Object.keys(cases) as Name[]) {
 		if (!unexplained.has(name))
 			for (const value of invalid)
 				it(`says why it refuses ${show(value)}`, () => {
-					assert.throws(() => guard(value), { message: /^Expected \w+, got .+: \S/s });
+					assert.throws(() => guard(value), { message: /^Expected \w+, received .+: \S/s });
 				});
 	});
 }
@@ -507,10 +507,36 @@ describe("guard()", () => {
 		assert.equal(calls, 1);
 	});
 	it("names the brand and the value in its errors, a string quoted", () => {
-		assert.throws(() => Even(3), { name: "TypeError", message: "Expected Even, got 3" });
-		assert.throws(() => Even.assert("8"), { name: "TypeError", message: 'Expected Even, got "8": not a number' });
-		assert.throws(() => Even.assert(-0.5), { name: "TypeError", message: "Expected Even, got -0.5" });
-		assert.throws(() => Even.assert(1n), { name: "TypeError", message: "Expected Even, got 1n: not a number" });
+		assert.throws(() => Even(3), { name: "BrandError", message: "Expected Even, received 3" });
+		assert.throws(() => Even.assert("8"), {
+			name: "BrandError",
+			message: 'Expected Even, received "8": not a number',
+		});
+		assert.throws(() => Even.assert(-0.5), { name: "BrandError", message: "Expected Even, received -0.5" });
+		assert.throws(() => Even.assert(1n), {
+			name: "BrandError",
+			message: "Expected Even, received 1n: not a number",
+		});
+	});
+	it("throws a BrandError, a TypeError with the brand, the value and the reason", () => {
+		const caught = (run: () => unknown): unknown => {
+			try {
+				run();
+			} catch (error) {
+				return error;
+			}
+			assert.fail("did not throw");
+		};
+		const error = caught(() => core.Port(70000));
+		assert.ok(error instanceof BrandError);
+		assert.ok(error instanceof TypeError);
+		assert.equal(error.name, "BrandError");
+		assert.equal(error.brand, "Port");
+		assert.equal(error.value, 70000);
+		assert.equal(error.reason, "not a safe integer from 0 to 65535");
+		const silent = caught(() => core.Milliseconds(NaN));
+		assert.ok(silent instanceof BrandError);
+		assert.equal(silent.reason, "");
 	});
 	it("adds what the test says is wrong", () => {
 		const Short = makeGuard<string, string>(
@@ -520,32 +546,35 @@ describe("guard()", () => {
 		);
 		assert.equal(Short.is("abc"), true);
 		assert.equal(Short.is("abcd"), false);
-		assert.throws(() => Short("abcd"), { name: "TypeError", message: 'Expected Short, got "abcd": 4 long' });
+		assert.throws(() => Short("abcd"), { name: "BrandError", message: 'Expected Short, received "abcd": 4 long' });
 		const Silent = makeGuard<string, string>("Silent", "string", () => "");
-		assert.throws(() => Silent("a"), { name: "TypeError", message: 'Expected Silent, got "a"' });
+		assert.throws(() => Silent("a"), { name: "BrandError", message: 'Expected Silent, received "a"' });
 	});
 	it("describes a value it can't print", () => {
 		assert.throws(() => Even.assert(Symbol("s")), {
-			name: "TypeError",
-			message: "Expected Even, got Symbol(s): not a number",
+			name: "BrandError",
+			message: "Expected Even, received Symbol(s): not a number",
 		});
-		assert.throws(() => Even.assert(null), { name: "TypeError", message: "Expected Even, got null: not a number" });
+		assert.throws(() => Even.assert(null), {
+			name: "BrandError",
+			message: "Expected Even, received null: not a number",
+		});
 		assert.throws(() => Even.assert([2]), {
-			name: "TypeError",
-			message: "Expected Even, got an array: not a number",
+			name: "BrandError",
+			message: "Expected Even, received an array: not a number",
 		});
 		assert.throws(() => Even.assert({}), {
-			name: "TypeError",
-			message: "Expected Even, got an object: not a number",
+			name: "BrandError",
+			message: "Expected Even, received an object: not a number",
 		});
 		assert.throws(() => Even.assert(() => 2), {
-			name: "TypeError",
-			message: "Expected Even, got a function: not a number",
+			name: "BrandError",
+			message: "Expected Even, received a function: not a number",
 		});
 	});
 	it("cuts a long string short", () => {
-		const message = `Expected Even, got "${"x".repeat(58)}…: not a number`;
-		assert.throws(() => Even.assert("x".repeat(100)), { name: "TypeError", message });
+		const message = `Expected Even, received "${"x".repeat(58)}…: not a number`;
+		assert.throws(() => Even.assert("x".repeat(100)), { name: "BrandError", message });
 	});
 	it("works detached from its guard", () => {
 		const { is, assert: check } = Even;

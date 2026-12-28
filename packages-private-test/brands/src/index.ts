@@ -32,7 +32,7 @@ import * as node from "../../../packages-public/guards/src/node.ts";
 // Every brand's guard, under the brand's name: the NaN brand's guard is named NotANumber, so that
 // importing it doesn't shadow the global. Imported from the source, which Node runs with its types
 // stripped, so the Windows job needs no install.
-const { guard: _guard, NotANumber, ...anywhere } = core;
+const { guard: _guard, BrandError: _BrandError, NotANumber, ...anywhere } = core;
 const guards = { ...anywhere, ...node, NaN: NotANumber };
 type Name = keyof typeof guards;
 type Value<K extends Name> = (typeof guards)[K] extends Guard<infer _P, infer T> ? T : never;

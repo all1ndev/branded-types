@@ -50,7 +50,21 @@ Each export is both a brand's type and its guard:
 | `Brand.is(value)`     | whether the value is the brand, narrowing it when it is       |
 | `Brand.assert(value)` | throws a `TypeError` unless the value is the brand, narrowing |
 
-`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well. An error names the brand and the value, a string quoted, and says what's wrong with it: `Expected Port, got 70000: not a safe integer from 0 to 65535`, `Expected Port, got "8080": not a number`. A unit says nothing more than its name: `Expected Milliseconds, got NaN`.
+`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well. An error names the brand and the value it received, a string quoted, and says what's wrong with it: `Expected Port, received 70000: not a safe integer from 0 to 65535`, `Expected Port, received "8080": not a number`. A unit says nothing more than its name: `Expected Milliseconds, received NaN`. The error is a `BrandError`, a `TypeError` that carries the brand, the value and the reason as properties too, for code that acts on it, such as a form showing the reason next to its field:
+
+```ts
+import { BrandError, Port } from "@branded-types/guards";
+
+try {
+	Port(70000);
+} catch (error) {
+	if (error instanceof BrandError) {
+		error.brand; // "Port"
+		error.value; // 70000
+		error.reason; // "not a safe integer from 0 to 65535", or "" when the brand's name says it all
+	}
+}
+```
 
 The brands that need Node.js to check are in `@branded-types/guards/node`: `AbsolutePath` (the platform's path rules), `IPv4`, `IPv6` and `Cidr` (`node:net`'s parser). The guard of the `NaN` brand is `NotANumber`, so that importing it doesn't shadow the global.
 
@@ -80,7 +94,7 @@ export const RouteName = guard<string, RouteName>(
 );
 
 RouteName("public-images"); // RouteName
-RouteName("Images"); // TypeError: Expected RouteName, got "Images": not lowercase letters, digits and dashes, such as public-images
+RouteName("Images"); // BrandError: Expected RouteName, received "Images": not lowercase letters, digits and dashes, such as public-images
 ```
 
 `guard(name, type, test)` takes the brand's name for its errors, the `typeof` of its values, and a test of a value of that type. The test returns `true` for a brand, and otherwise `false` or a string that says what's wrong, which the error adds after the value. A test can work out the string from the value, as `Origin` does with `its origin is "https://example.com"`. Name both type arguments, the plain type and the brand: without them, the test's value is `string | number | bigint` and the guard returns no brand, so neither compiles where a brand goes. The test is the only thing that makes a value the brand, so check what a value can show, as the guards here do. A test that accepts every value, `() => true`, fits a unit only, where the brand is your statement.

@@ -38,9 +38,27 @@ const describe = (value: unknown): string => {
 	}
 };
 
+// The error a guard throws: a TypeError that also says, as properties, which brand the value
+// failed, the value, and what's wrong with it, so code can act on it without reading the message.
+export class BrandError extends TypeError {
+	override name = "BrandError";
+	// The brand's name, as in `Expected Port`.
+	readonly brand: string;
+	// The value the guard received.
+	readonly value: unknown;
+	// What's wrong with the value, or "" when the guard doesn't say more than the brand's name.
+	readonly reason: string;
+	constructor(brand: string, value: unknown, reason: string) {
+		super(`Expected ${brand}, received ${describe(value)}${reason && `: ${reason}`}`);
+		this.brand = brand;
+		this.value = value;
+		this.reason = reason;
+	}
+}
+
 // Builds a guard from the brand's name, its primitive's `typeof`, and a test of a value of that type.
 // The test returns true for a brand, and for anything else false, or what's wrong with the value,
-// which the error adds after the value: `Expected Port, got 70000: not a safe integer from 0 to 65535`.
+// which the error adds after the value: `Expected Port, received 70000: not a safe integer from 0 to 65535`.
 export function guard<P extends string | number | bigint, T extends P>(
 	name: string,
 	type: "string" | "number" | "bigint",
@@ -55,8 +73,7 @@ export function guard<P extends string | number | bigint, T extends P>(
 	const is = (value: unknown): value is T => problem(value) === undefined;
 	const assert: (value: unknown) => asserts value is T = (value) => {
 		const found = problem(value);
-		if (found !== undefined)
-			throw new TypeError(`Expected ${name}, got ${describe(value)}${found && `: ${found}`}`);
+		if (found !== undefined) throw new BrandError(name, value, found);
 	};
 	return Object.assign(
 		(value: P): T => {
