@@ -451,6 +451,21 @@ describe("every guard has its cases, and every brand its guard", () => {
 	});
 });
 
+// The guards whose refusal of a value of their own type adds nothing to the brand's name and the
+// value: `Expected Milliseconds, got NaN`, `Expected Finite, got Infinity`.
+const unexplained = new Set<Name>([
+	"EpochMilliseconds",
+	"Hours",
+	"Minutes",
+	"Seconds",
+	"Milliseconds",
+	"Microseconds",
+	"Nanoseconds",
+	"Finite",
+	"Integer",
+	"NotANumber",
+]);
+
 for (const name of Object.keys(cases) as Name[]) {
 	const { type, valid, invalid } = cases[name];
 	const guard = guards[name] as Guard<unknown, unknown>;
@@ -468,6 +483,15 @@ for (const name of Object.keys(cases) as Name[]) {
 				assert.throws(() => guard.assert(value), { name: "TypeError", message });
 				assert.throws(() => guard(value), { name: "TypeError", message });
 			});
+		for (const value of [...others[type], ...neither])
+			it(`says ${show(value)} is not a ${type}`, () => {
+				assert.throws(() => guard(value), { message: new RegExp(`: not a ${type}$`) });
+			});
+		if (!unexplained.has(name))
+			for (const value of invalid)
+				it(`says why it refuses ${show(value)}`, () => {
+					assert.throws(() => guard(value), { message: /^Expected \w+, got .+: \S/s });
+				});
 	});
 }
 
@@ -484,19 +508,43 @@ describe("guard()", () => {
 	});
 	it("names the brand and the value in its errors, a string quoted", () => {
 		assert.throws(() => Even(3), { name: "TypeError", message: "Expected Even, got 3" });
-		assert.throws(() => Even.assert("8"), { name: "TypeError", message: 'Expected Even, got "8"' });
+		assert.throws(() => Even.assert("8"), { name: "TypeError", message: 'Expected Even, got "8": not a number' });
 		assert.throws(() => Even.assert(-0.5), { name: "TypeError", message: "Expected Even, got -0.5" });
-		assert.throws(() => Even.assert(1n), { name: "TypeError", message: "Expected Even, got 1n" });
+		assert.throws(() => Even.assert(1n), { name: "TypeError", message: "Expected Even, got 1n: not a number" });
+	});
+	it("adds what the test says is wrong", () => {
+		const Short = makeGuard<string, string>(
+			"Short",
+			"string",
+			(value) => value.length <= 3 || `${value.length} long`,
+		);
+		assert.equal(Short.is("abc"), true);
+		assert.equal(Short.is("abcd"), false);
+		assert.throws(() => Short("abcd"), { name: "TypeError", message: 'Expected Short, got "abcd": 4 long' });
+		const Silent = makeGuard<string, string>("Silent", "string", () => "");
+		assert.throws(() => Silent("a"), { name: "TypeError", message: 'Expected Silent, got "a"' });
 	});
 	it("describes a value it can't print", () => {
-		assert.throws(() => Even.assert(Symbol("s")), { name: "TypeError", message: "Expected Even, got Symbol(s)" });
-		assert.throws(() => Even.assert(null), { name: "TypeError", message: "Expected Even, got null" });
-		assert.throws(() => Even.assert([2]), { name: "TypeError", message: "Expected Even, got an array" });
-		assert.throws(() => Even.assert({}), { name: "TypeError", message: "Expected Even, got an object" });
-		assert.throws(() => Even.assert(() => 2), { name: "TypeError", message: "Expected Even, got a function" });
+		assert.throws(() => Even.assert(Symbol("s")), {
+			name: "TypeError",
+			message: "Expected Even, got Symbol(s): not a number",
+		});
+		assert.throws(() => Even.assert(null), { name: "TypeError", message: "Expected Even, got null: not a number" });
+		assert.throws(() => Even.assert([2]), {
+			name: "TypeError",
+			message: "Expected Even, got an array: not a number",
+		});
+		assert.throws(() => Even.assert({}), {
+			name: "TypeError",
+			message: "Expected Even, got an object: not a number",
+		});
+		assert.throws(() => Even.assert(() => 2), {
+			name: "TypeError",
+			message: "Expected Even, got a function: not a number",
+		});
 	});
 	it("cuts a long string short", () => {
-		const message = `Expected Even, got "${"x".repeat(58)}…`;
+		const message = `Expected Even, got "${"x".repeat(58)}…: not a number`;
 		assert.throws(() => Even.assert("x".repeat(100)), { name: "TypeError", message });
 	});
 	it("works detached from its guard", () => {

@@ -50,7 +50,7 @@ Each export is both a brand's type and its guard:
 | `Brand.is(value)`     | whether the value is the brand, narrowing it when it is       |
 | `Brand.assert(value)` | throws a `TypeError` unless the value is the brand, narrowing |
 
-`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well. An error names the brand and the value, a string quoted: `Expected Port, got "8080"`.
+`is` and `assert` take any value and check its `typeof` first, so they work on parsed JSON as well. An error names the brand and the value, a string quoted, and says what's wrong with it: `Expected Port, got 70000: not a safe integer from 0 to 65535`, `Expected Port, got "8080": not a number`. A unit says nothing more than its name: `Expected Milliseconds, got NaN`.
 
 The brands that need Node.js to check are in `@branded-types/guards/node`: `AbsolutePath` (the platform's path rules), `IPv4`, `IPv6` and `Cidr` (`node:net`'s parser). The guard of the `NaN` brand is `NotANumber`, so that importing it doesn't shadow the global.
 
@@ -73,12 +73,17 @@ import type { Brand } from "@branded-types/builtins";
 import { guard } from "@branded-types/guards";
 
 export type RouteName = Brand<string, "RouteName">;
-export const RouteName = guard<string, RouteName>("RouteName", "string", (value) => /^[a-z][a-z0-9-]*$/.test(value));
+export const RouteName = guard<string, RouteName>(
+	"RouteName",
+	"string",
+	(value) => /^[a-z][a-z0-9-]*$/.test(value) || "not lowercase letters, digits and dashes, such as public-images",
+);
 
-RouteName("public-images"); // RouteName, or a TypeError
+RouteName("public-images"); // RouteName
+RouteName("Images"); // TypeError: Expected RouteName, got "Images": not lowercase letters, digits and dashes, such as public-images
 ```
 
-`guard(name, type, test)` takes the brand's name for its errors, the `typeof` of its values, and a test of a value of that type. Name both type arguments, the plain type and the brand: without them, the test's value is `string | number | bigint` and the guard returns no brand, so neither compiles where a brand goes. The test is the only thing that makes a value the brand, so check what a value can show, as the guards here do. A test that accepts every value, `() => true`, fits a unit only, where the brand is your statement.
+`guard(name, type, test)` takes the brand's name for its errors, the `typeof` of its values, and a test of a value of that type. The test returns `true` for a brand, and otherwise `false` or a string that says what's wrong, which the error adds after the value. A test can work out the string from the value, as `Origin` does with `its origin is "https://example.com"`. Name both type arguments, the plain type and the brand: without them, the test's value is `string | number | bigint` and the guard returns no brand, so neither compiles where a brand goes. The test is the only thing that makes a value the brand, so check what a value can show, as the guards here do. A test that accepts every value, `() => true`, fits a unit only, where the brand is your statement.
 
 The guard is where a brand gets made, so a lint rule can ban casts and hand-written type predicates everywhere else.
 
