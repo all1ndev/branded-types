@@ -6,6 +6,11 @@ import { expectTypeOf } from "expect-type";
 
 declare const raw: string;
 declare const blob: Blob;
+declare const decoder: ImageDecoder;
+expectTypeOf(decoder.type).toEqualTypeOf<B.MimeType>();
+// @ts-expect-error TS2345: the type is a MimeType
+void ImageDecoder.isTypeSupported(raw);
+expectTypeOf<ImageEncodeOptions["type"]>().toEqualTypeOf<B.MimeType | undefined>();
 
 // Shared with the DOM lib.
 expectTypeOf(crypto.randomUUID()).toEqualTypeOf<B.UUID>();

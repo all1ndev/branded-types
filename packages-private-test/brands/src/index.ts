@@ -68,6 +68,11 @@ fs.closeSync(descriptor);
 const stats = fs.statSync(file);
 check("FileMode", stats.mode);
 check("FileMode", process.umask());
+for (const name of ["a.pdf", "/a/b.tar.gz", ".a.b", "a. b"]) {
+	const extension = path.extname(name);
+	assert.ok(extension !== "." && extension !== "", name);
+	check("DottedExtension", extension);
+}
 
 // Time and durations
 check("EpochMilliseconds", stats.mtimeMs);
@@ -278,6 +283,11 @@ check("HeaderName", header);
 const message = new http.OutgoingMessage();
 message.setHeader(header, "text/plain");
 for (const name of message.getHeaderNames()) check("LowercaseHeaderName", name);
+for (const input of ["Text/HTML; Charset=UTF-8", 'video/webm; codecs="vp8, opus"', "image/svg+xml", 'a/b;c="d;e"']) {
+	const mime = new util.MIMEType(input);
+	check("MimeEssence", mime.essence);
+	check("MimeType", mime.toString());
+}
 
 // The brands no value here can have: the DOM's, which Node doesn't run, node:ffi's, which needs a
 // flag, and a user's and a group's id on Windows, which has neither.

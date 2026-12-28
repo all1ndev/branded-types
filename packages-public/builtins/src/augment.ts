@@ -11,6 +11,7 @@ declare global {
 		AbsolutePath: BrandedTypesReturned extends { AbsolutePath: true } ? brands.AbsolutePath : string;
 		FileDescriptor: BrandedTypesReturned extends { FileDescriptor: true } ? brands.FileDescriptor : number;
 		FileMode: BrandedTypesReturned extends { FileMode: true } ? brands.FileMode : number;
+		DottedExtension: BrandedTypesReturned extends { DottedExtension: true } ? brands.DottedExtension : string;
 		EpochMilliseconds: BrandedTypesReturned extends { EpochMilliseconds: true } ? brands.EpochMilliseconds : number;
 		ValidEpochMilliseconds: BrandedTypesReturned extends { ValidEpochMilliseconds: true }
 			? brands.ValidEpochMilliseconds
@@ -100,5 +101,7 @@ declare global {
 		LowercaseHeaderName: BrandedTypesReturned extends { LowercaseHeaderName: true }
 			? brands.LowercaseHeaderName
 			: string;
+		MimeType: BrandedTypesReturned extends { MimeType: true } ? brands.MimeType : string;
+		MimeEssence: BrandedTypesReturned extends { MimeEssence: true } ? brands.MimeEssence : string;
 	}
 }

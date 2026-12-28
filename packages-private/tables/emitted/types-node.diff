@@ -247,6 +247,18 @@
 -function isAbsolute(path: string): boolean;
 +function isAbsolute(path: string): path is import("@branded-types/builtins").AbsolutePath;
 
+@@ path.extname @@ path.d.ts
+-function extname(path: string): string;
++function extname(path: string): import("@branded-types/builtins").DottedExtension | "." | "";
+
+@@ util.MIMEType @@ util.d.ts
+-essence: string
++essence: import("@branded-types/builtins").MimeEssence
+
+@@ util.MIMEType#toString @@ util.d.ts
+-toString(): string;
++toString(): import("@branded-types/builtins").MimeType;
+
 @@ url.fileURLToPath @@ url.d.ts
 +function fileURLToPath(url: string | URL, options?: FileUrlToPathOptions & { windows?: false | undefined }): import("@branded-types/builtins").AbsolutePath;
 

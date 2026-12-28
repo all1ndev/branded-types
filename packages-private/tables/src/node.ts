@@ -152,6 +152,12 @@ export default {
 	"path.toNamespacedPath": { signatures: ["(path: AbsolutePath): AbsolutePath"] },
 	"path.parse": { signatures: ["(path: AbsolutePath): ParsedPath & { root: AbsolutePath; dir: AbsolutePath }"] },
 	"path.isAbsolute": { signatures: ["(path: string): path is AbsolutePath"] },
+	"path.extname": {
+		comment: '"" for a name without a dot, and "." for one that ends in a dot.',
+		signatures: ['(path: string): DottedExtension | "." | ""'],
+	},
+	"util.MIMEType": { properties: { essence: "MimeEssence" } },
+	"util.MIMEType#toString": { signatures: ["(): MimeType"] },
 	"url.fileURLToPath": {
 		comment: '`windows: true` gives a Windows path, which isn\'t absolute on POSIX, and "C:" for file:///C:.',
 		signatures: [

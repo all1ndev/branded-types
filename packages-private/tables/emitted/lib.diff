@@ -1245,7 +1245,31 @@
 
 @@ HTMLCanvasElement#toDataURL @@ lib.dom.d.ts
 -toDataURL(type?: string, quality?: number): string;
-+toDataURL(type?: string, quality?: number): import("@branded-types/builtins").DataUrl;
++toDataURL(type?: import("@branded-types/builtins").MimeType, quality?: number): import("@branded-types/builtins").DataUrl;
+
+@@ HTMLCanvasElement#toBlob @@ lib.dom.d.ts
+-toBlob(callback: BlobCallback, type?: string, quality?: number): void;
++toBlob(callback: BlobCallback, type?: import("@branded-types/builtins").MimeType, quality?: number): void;
+
+@@ MediaSource.isTypeSupported @@ lib.dom.d.ts
+-isTypeSupported(type: string): boolean;
++isTypeSupported(type: import("@branded-types/builtins").MimeType): boolean;
+
+@@ MediaRecorder.isTypeSupported @@ lib.dom.d.ts
+-isTypeSupported(type: string): boolean;
++isTypeSupported(type: import("@branded-types/builtins").MimeType): boolean;
+
+@@ ImageDecoder.isTypeSupported @@ lib.dom.d.ts
+-isTypeSupported(type: string): Promise<boolean>;
++isTypeSupported(type: import("@branded-types/builtins").MimeType): Promise<boolean>;
+
+@@ ImageDecoder @@ lib.dom.d.ts
+-type: string
++type: import("@branded-types/builtins").MimeType
+
+@@ ImageEncodeOptions @@ lib.dom.d.ts
+-type: string
++type: import("@branded-types/builtins").MimeType | undefined
 
 @@ Headers#[Symbol.iterator] @@ lib.dom.d.ts
 -[Symbol.iterator](): HeadersIterator<[string, string]>;
@@ -1554,6 +1578,8 @@
 +URL: import("@branded-types/builtins").AbsoluteUrl
 -documentURI: string
 +documentURI: import("@branded-types/builtins").AbsoluteUrl
+-contentType: string
++contentType: import("@branded-types/builtins").MimeEssence
 
 @@ Node @@ lib.dom.d.ts
 -baseURI: string
@@ -3588,6 +3614,18 @@
 @@ Body#json @@ lib.webworker.d.ts
 -json(): Promise<any>;
 +json(): Promise<unknown>;
+
+@@ ImageDecoder.isTypeSupported @@ lib.webworker.d.ts
+-isTypeSupported(type: string): Promise<boolean>;
++isTypeSupported(type: import("@branded-types/builtins").MimeType): Promise<boolean>;
+
+@@ ImageDecoder @@ lib.webworker.d.ts
+-type: string
++type: import("@branded-types/builtins").MimeType
+
+@@ ImageEncodeOptions @@ lib.webworker.d.ts
+-type: string
++type: import("@branded-types/builtins").MimeType | undefined
 
 @@ Headers#[Symbol.iterator] @@ lib.webworker.d.ts
 -[Symbol.iterator](): HeadersIterator<[string, string]>;

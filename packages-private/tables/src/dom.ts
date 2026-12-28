@@ -154,8 +154,18 @@ export default {
 	"Location#toString": { signatures: ["(): AbsoluteUrl"] },
 	"HTMLCanvasElement#toDataURL": {
 		comment: '"data:," for a canvas with no pixels, which is still a data URL.',
-		signatures: ["(type?: string, quality?: number): DataUrl"],
+		signatures: ["(type?: MimeType, quality?: number): DataUrl"],
+		strict: true,
 	},
+	"HTMLCanvasElement#toBlob": {
+		signatures: ["(callback: BlobCallback, type?: MimeType, quality?: number): void"],
+		strict: true,
+	},
+	"MediaSource.isTypeSupported": { signatures: ["(type: MimeType): boolean"], strict: true },
+	"MediaRecorder.isTypeSupported": { signatures: ["(type: MimeType): boolean"], strict: true },
+	"ImageDecoder.isTypeSupported": { signatures: ["(type: MimeType): Promise<boolean>"], strict: true },
+	"ImageDecoder": { properties: { type: "MimeType" } },
+	"ImageEncodeOptions": { properties: { type: "MimeType | undefined" } },
 
 	"Headers#[Symbol.iterator]": {
 		comment: "Iteration lowercases the names.",
@@ -330,7 +340,12 @@ export default {
 	"Document": {
 		unknownResults: true,
 		comment: "referrer is empty when there is none, or the referrer policy hides it.",
-		properties: { referrer: 'AbsoluteUrl | ""', URL: "AbsoluteUrl", documentURI: "AbsoluteUrl" },
+		properties: {
+			referrer: 'AbsoluteUrl | ""',
+			URL: "AbsoluteUrl",
+			documentURI: "AbsoluteUrl",
+			contentType: "MimeEssence",
+		},
 	},
 	"Node": { properties: { baseURI: "AbsoluteUrl" } },
 	"ServiceWorker": { unknownResults: true, properties: { scriptURL: "AbsoluteUrl" } },
