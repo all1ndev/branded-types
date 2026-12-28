@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.1.7](https://github.com/all1ndev/branded-types/compare/guards@0.1.6...guards@0.1.7) (2026-12-28)
+
+
+### Features
+
+* **builtins:** add MimeType, MimeEssence and DottedExtension ([#121](https://github.com/all1ndev/branded-types/issues/121)) ([f075f53](https://github.com/all1ndev/branded-types/commit/f075f53d20a0a9b0a8ec4237be23a38c308cc82d))
+* **builtins:** export Brand, for brands of your own made with guards' guard() ([#118](https://github.com/all1ndev/branded-types/issues/118)) ([6f9f3f0](https://github.com/all1ndev/branded-types/commit/6f9f3f0f41c4a08c94bdf3c7d53e390ba8099022))
+* **guards:** say why a guard refuses a value, in a BrandError ([#120](https://github.com/all1ndev/branded-types/issues/120)) ([d3264ca](https://github.com/all1ndev/branded-types/commit/d3264ca2478e946136205ccb19ff852c4c7bd57e))
+
+
+### Bug Fixes
+
+* name the supported TypeScript in engines.typescript, not a typescript peer ([#114](https://github.com/all1ndev/branded-types/issues/114)) ([0a2d49c](https://github.com/all1ndev/branded-types/commit/0a2d49c1b603539ac77a4530a27beb2238acc238))
+
+
+### Documentation
+
+* **guards:** how a published library uses guards: in dependencies, with shim's types at its boundary ([#117](https://github.com/all1ndev/branded-types/issues/117)) ([eee13ba](https://github.com/all1ndev/branded-types/commit/eee13ba68c28cae8beca28f59a46d77a50c5fe30))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @branded-types/builtins bumped to 0.10.1
+
 ## [0.1.6](https://github.com/all1ndev/branded-types/compare/guards@0.1.5...guards@0.1.6) (2026-12-25)
 
 ### Features
