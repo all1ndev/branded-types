@@ -38,15 +38,42 @@ const describe = (value: unknown): string => {
 	}
 };
 
+// The error a guard throws: a TypeError that also says, as properties, which brand the value
+// failed, the value, and what's wrong with it, so code can act on it without reading the message.
+export class BrandError extends TypeError {
+	override name = "BrandError";
+	// The brand's name, as in `Expected Port`.
+	readonly brand: string;
+	// The value the guard received.
+	readonly value: unknown;
+	// What's wrong with the value, or "" when the guard doesn't say more than the brand's name.
+	readonly reason: string;
+	constructor(brand: string, value: unknown, reason: string) {
+		super(`Expected ${brand}, received ${describe(value)}${reason && `: ${reason}`}`);
+		this.brand = brand;
+		this.value = value;
+		this.reason = reason;
+	}
+}
+
 // Builds a guard from the brand's name, its primitive's `typeof`, and a test of a value of that type.
+// The test returns true for a brand, and for anything else false, or what's wrong with the value,
+// which the error adds after the value: `Expected Port, received 70000: not a safe integer from 0 to 65535`.
 export function guard<P extends string | number | bigint, T extends P>(
 	name: string,
 	type: "string" | "number" | "bigint",
-	test: (value: P) => boolean,
+	test: (value: P) => boolean | string,
 ): Guard<P, T> {
-	const is = (value: unknown): value is T => typeof value === type && test(value as P);
+	// What's wrong with the value: undefined for none, "" when the test doesn't say.
+	const problem = (value: unknown): string | undefined => {
+		if (typeof value !== type) return `not a ${type}`;
+		const result = test(value as P);
+		return result === true ? undefined : result || "";
+	};
+	const is = (value: unknown): value is T => problem(value) === undefined;
 	const assert: (value: unknown) => asserts value is T = (value) => {
-		if (!is(value)) throw new TypeError(`Expected ${name}, got ${describe(value)}`);
+		const found = problem(value);
+		if (found !== undefined) throw new BrandError(name, value, found);
 	};
 	return Object.assign(
 		(value: P): T => {
@@ -60,29 +87,33 @@ export function guard<P extends string | number | bigint, T extends P>(
 // Each guard below is built by a call marked pure, as are the calls in its arguments, so that a
 // bundler drops the guards an import leaves unused: sideEffects in package.json covers whole
 // modules only.
-const string = <T extends string>(name: string, test: (value: string) => boolean): Guard<string, T> =>
+const string = <T extends string>(name: string, test: (value: string) => boolean | string): Guard<string, T> =>
 	guard(name, "string", test);
-const number = <T extends number>(name: string, test: (value: number) => boolean): Guard<number, T> =>
+const number = <T extends number>(name: string, test: (value: number) => boolean | string): Guard<number, T> =>
 	guard(name, "number", test);
 const bigint = <T extends bigint>(name: string): Guard<bigint, T> => guard(name, "bigint", () => true);
 
 // A unit: any number but NaN.
 const unit = (value: number) => !Number.isNaN(value);
 // A count, an index or an id: a safe integer from 0.
-const count = (value: number) => Number.isSafeInteger(value) && value >= 0;
-const positive = (value: number) => count(value) && value > 0;
-const within = (max: number) => (value: number) => count(value) && value <= max;
+const count = (value: number) => (Number.isSafeInteger(value) && value >= 0) || "not a safe integer from 0";
+const positive = (value: number) => (Number.isSafeInteger(value) && value > 0) || "not a safe integer from 1";
+const within =
+	(max: number, shown = String(max)) =>
+	(value: number) =>
+		(Number.isSafeInteger(value) && value >= 0 && value <= max) || `not a safe integer from 0 to ${shown}`;
+// Whether parse() returns, and if it throws, its error's message.
 const parses = (parse: () => unknown) => {
 	try {
 		parse();
 		return true;
-	} catch {
-		return false;
+	} catch (error) {
+		return error instanceof Error ? error.message : String(error);
 	}
 };
-const matches = (pattern: string) => {
+const matches = (pattern: string, problem: string) => {
 	const regexp = new RegExp(`^${pattern}$`);
-	return (value: string) => regexp.test(value);
+	return (value: string) => regexp.test(value) || problem;
 };
 const token = /^[!#$%&'*+.^_`|~\w-]+$/;
 const date = String.raw`[+-]?\d{4,6}-\d\d-\d\d`;
@@ -94,7 +125,10 @@ const calendar = String.raw`(\[u-ca=[\w-]+\])?`;
 export type FileDescriptor = B.FileDescriptor;
 export const FileDescriptor: Guard<number, B.FileDescriptor> = /* @__PURE__ */ number("FileDescriptor", count);
 export type FileMode = B.FileMode;
-export const FileMode: Guard<number, B.FileMode> = /* @__PURE__ */ number("FileMode", /* @__PURE__ */ within(0o177777));
+export const FileMode: Guard<number, B.FileMode> = /* @__PURE__ */ number(
+	"FileMode",
+	/* @__PURE__ */ within(0o177777, "0o177777"),
+);
 
 // ## Time
 
@@ -103,12 +137,13 @@ export const EpochMilliseconds: Guard<number, B.EpochMilliseconds> = /* @__PURE_
 export type ValidEpochMilliseconds = B.ValidEpochMilliseconds;
 export const ValidEpochMilliseconds: Guard<number, B.ValidEpochMilliseconds> = /* @__PURE__ */ number(
 	"ValidEpochMilliseconds",
-	(value) => Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15,
+	(value) =>
+		(Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15) || "not a safe integer from -8.64e15 to 8.64e15",
 );
 export type PerformanceTimestamp = B.PerformanceTimestamp;
 export const PerformanceTimestamp: Guard<number, B.PerformanceTimestamp> = /* @__PURE__ */ number(
 	"PerformanceTimestamp",
-	(value) => unit(value) && value >= 0,
+	(value) => (unit(value) && value >= 0) || "not a number from 0",
 );
 export type EpochNanoseconds = B.EpochNanoseconds;
 export const EpochNanoseconds: Guard<bigint, B.EpochNanoseconds> = /* @__PURE__ */ bigint("EpochNanoseconds");
@@ -144,9 +179,15 @@ export const Finite: Guard<number, B.Finite> = /* @__PURE__ */ number("Finite", 
 export type Integer = B.Integer;
 export const Integer: Guard<number, B.Integer> = /* @__PURE__ */ number("Integer", Number.isInteger);
 export type SafeInteger = B.SafeInteger;
-export const SafeInteger: Guard<number, B.SafeInteger> = /* @__PURE__ */ number("SafeInteger", Number.isSafeInteger);
+export const SafeInteger: Guard<number, B.SafeInteger> = /* @__PURE__ */ number(
+	"SafeInteger",
+	(value) => Number.isSafeInteger(value) || "not an integer from -(2 ** 53 - 1) to 2 ** 53 - 1",
+);
 export type Uint32 = B.Uint32;
-export const Uint32: Guard<number, B.Uint32> = /* @__PURE__ */ number("Uint32", /* @__PURE__ */ within(2 ** 32 - 1));
+export const Uint32: Guard<number, B.Uint32> = /* @__PURE__ */ number(
+	"Uint32",
+	/* @__PURE__ */ within(2 ** 32 - 1, "2 ** 32 - 1"),
+);
 export type ZeroBased = B.ZeroBased;
 export const ZeroBased: Guard<number, B.ZeroBased> = /* @__PURE__ */ number("ZeroBased", count);
 export type OneBased = B.OneBased;
@@ -158,142 +199,180 @@ export const NotANumber: Guard<number, B.NaN> = /* @__PURE__ */ number("NaN", Nu
 // ## Encodings
 
 export type Hex = B.Hex;
-export const Hex: Guard<string, B.Hex> = /* @__PURE__ */ string("Hex", /* @__PURE__ */ matches("([0-9a-f]{2})*"));
+export const Hex: Guard<string, B.Hex> = /* @__PURE__ */ string(
+	"Hex",
+	/* @__PURE__ */ matches("([0-9a-f]{2})*", "not pairs of lowercase hex digits"),
+);
 export type Base64 = B.Base64;
 // Padded to a multiple of 4, as btoa() and Buffer give it.
 export const Base64: Guard<string, B.Base64> = /* @__PURE__ */ string(
 	"Base64",
-	/* @__PURE__ */ matches("([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"),
+	/* @__PURE__ */ matches(
+		"([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?",
+		"not base64 padded with = to a multiple of 4 characters",
+	),
 );
 export type Base64Url = B.Base64Url;
 // Padded (Uint8Array#toBase64 by default) or not (Buffer's "base64url"), but never a lone last character.
 export const Base64Url: Guard<string, B.Base64Url> = /* @__PURE__ */ string(
 	"Base64Url",
-	/* @__PURE__ */ matches("([A-Za-z0-9_-]{4})*([A-Za-z0-9_-]{2}(==)?|[A-Za-z0-9_-]{3}=?)?"),
+	/* @__PURE__ */ matches(
+		"([A-Za-z0-9_-]{4})*([A-Za-z0-9_-]{2}(==)?|[A-Za-z0-9_-]{3}=?)?",
+		"not base64url (A-Z, a-z, 0-9, - and _)",
+	),
 );
 export type Json = B.Json;
 export const Json: Guard<string, B.Json> = /* @__PURE__ */ string("Json", (value) => parses(() => JSON.parse(value)));
 export type Pem = B.Pem;
 export const Pem: Guard<string, B.Pem> = /* @__PURE__ */ string(
 	"Pem",
-	/* @__PURE__ */ matches(String.raw`(-----BEGIN [A-Z0-9 ]+-----\n[A-Za-z0-9+/=\n]+-----END [A-Z0-9 ]+-----\n?)+`),
+	/* @__PURE__ */ matches(
+		String.raw`(-----BEGIN [A-Z0-9 ]+-----\n[A-Za-z0-9+/=\n]+-----END [A-Z0-9 ]+-----\n?)+`,
+		"not PEM blocks from -----BEGIN …----- to -----END …-----",
+	),
 );
 export type ColonHexFingerprint = B.ColonHexFingerprint;
 export const ColonHexFingerprint: Guard<string, B.ColonHexFingerprint> = /* @__PURE__ */ string(
 	"ColonHexFingerprint",
-	/* @__PURE__ */ matches("[0-9A-F]{2}(:[0-9A-F]{2})+"),
+	/* @__PURE__ */ matches(
+		"[0-9A-F]{2}(:[0-9A-F]{2})+",
+		"not pairs of uppercase hex digits joined by colons, such as AB:CD",
+	),
 );
 
 // ## URLs
 
 export type AbsoluteUrl = B.AbsoluteUrl;
-export const AbsoluteUrl: Guard<string, B.AbsoluteUrl> = /* @__PURE__ */ string("AbsoluteUrl", (value) =>
-	URL.canParse(value),
+export const AbsoluteUrl: Guard<string, B.AbsoluteUrl> = /* @__PURE__ */ string(
+	"AbsoluteUrl",
+	(value) => URL.canParse(value) || "not a URL that URL.canParse() takes",
 );
 export type DataUrl = B.DataUrl;
 export const DataUrl: Guard<string, B.DataUrl> = /* @__PURE__ */ string(
 	"DataUrl",
-	(value) => value.startsWith("data:") && URL.canParse(value),
+	(value) => (value.startsWith("data:") && URL.canParse(value)) || "not a URL that starts with data:",
 );
 export type Origin = B.Origin;
-export const Origin: Guard<string, B.Origin> = /* @__PURE__ */ string(
-	"Origin",
-	(value) => URL.canParse(value) && new URL(value).origin === value,
-);
+export const Origin: Guard<string, B.Origin> = /* @__PURE__ */ string("Origin", (value) => {
+	if (!URL.canParse(value)) return "not a URL";
+	const { origin } = new URL(value);
+	return origin === value || `its origin is ${describe(origin)}`;
+});
 export type EncodedUri = B.EncodedUri;
 export const EncodedUri: Guard<string, B.EncodedUri> = /* @__PURE__ */ string(
 	"EncodedUri",
 	// What encodeURI() leaves as it is, and its escapes.
-	(value) => /^[\w;,/?:@&=+$.!~*'()#%-]*$/.test(value) && parses(() => decodeURI(value)),
+	(value) =>
+		(/^[\w;,/?:@&=+$.!~*'()#%-]*$/.test(value) && parses(() => decodeURI(value)) === true) ||
+		"not what encodeURI() returns",
 );
 export type EncodedUriComponent = B.EncodedUriComponent;
 export const EncodedUriComponent: Guard<string, B.EncodedUriComponent> = /* @__PURE__ */ string(
 	"EncodedUriComponent",
-	(value) => /^[\w.!~*'()%-]*$/.test(value) && parses(() => decodeURIComponent(value)),
+	(value) =>
+		(/^[\w.!~*'()%-]*$/.test(value) && parses(() => decodeURIComponent(value)) === true) ||
+		"not what encodeURIComponent() returns",
 );
 export type FormUrlEncoded = B.FormUrlEncoded;
-export const FormUrlEncoded: Guard<string, B.FormUrlEncoded> = /* @__PURE__ */ string(
-	"FormUrlEncoded",
-	(value) => new URLSearchParams(value).toString() === value,
-);
+export const FormUrlEncoded: Guard<string, B.FormUrlEncoded> = /* @__PURE__ */ string("FormUrlEncoded", (value) => {
+	const written = new URLSearchParams(value).toString();
+	return written === value || `URLSearchParams writes it as ${describe(written)}`;
+});
 
 // ## Dates
 
 export type IsoUtcString = B.IsoUtcString;
 export const IsoUtcString: Guard<string, B.IsoUtcString> = /* @__PURE__ */ string(
 	"IsoUtcString",
-	/* @__PURE__ */ matches(String.raw`([+-]\d{6}|\d{4})-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z`),
+	/* @__PURE__ */ matches(
+		String.raw`([+-]\d{6}|\d{4})-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z`,
+		"not what Date#toISOString() returns, such as 2026-01-31T12:00:00.000Z",
+	),
 );
 export type IsoInstant = B.IsoInstant;
 export const IsoInstant: Guard<string, B.IsoInstant> = /* @__PURE__ */ string(
 	"IsoInstant",
-	/* @__PURE__ */ matches(String.raw`${date}T${time}(Z|[+-]\d\d:\d\d)`),
+	/* @__PURE__ */ matches(
+		String.raw`${date}T${time}(Z|[+-]\d\d:\d\d)`,
+		"not a date and time with Z or an offset, such as 2026-01-31T12:00Z",
+	),
 );
 export type IsoDate = B.IsoDate;
 export const IsoDate: Guard<string, B.IsoDate> = /* @__PURE__ */ string(
 	"IsoDate",
-	/* @__PURE__ */ matches(date + calendar),
+	/* @__PURE__ */ matches(date + calendar, "not a date such as 2026-01-31"),
 );
 export type IsoTime = B.IsoTime;
-export const IsoTime: Guard<string, B.IsoTime> = /* @__PURE__ */ string("IsoTime", /* @__PURE__ */ matches(time));
+export const IsoTime: Guard<string, B.IsoTime> = /* @__PURE__ */ string(
+	"IsoTime",
+	/* @__PURE__ */ matches(time, "not a time such as 12:00 or 12:00:00"),
+);
 export type IsoDateTime = B.IsoDateTime;
 export const IsoDateTime: Guard<string, B.IsoDateTime> = /* @__PURE__ */ string(
 	"IsoDateTime",
-	/* @__PURE__ */ matches(`${date}T${time}${calendar}`),
+	/* @__PURE__ */ matches(`${date}T${time}${calendar}`, "not a date and time such as 2026-01-31T12:00"),
 );
 export type IsoZonedDateTime = B.IsoZonedDateTime;
 export const IsoZonedDateTime: Guard<string, B.IsoZonedDateTime> = /* @__PURE__ */ string(
 	"IsoZonedDateTime",
-	/* @__PURE__ */ matches(String.raw`${date}T${time}[+-]\d\d:\d\d(\[[^\]]+\])+`),
+	/* @__PURE__ */ matches(
+		String.raw`${date}T${time}[+-]\d\d:\d\d(\[[^\]]+\])+`,
+		"not a date and time with an offset and a time zone, such as 2026-01-31T12:00+01:00[Europe/Paris]",
+	),
 );
 export type IsoYearMonth = B.IsoYearMonth;
 export const IsoYearMonth: Guard<string, B.IsoYearMonth> = /* @__PURE__ */ string(
 	"IsoYearMonth",
-	/* @__PURE__ */ matches(String.raw`[+-]?\d{4,6}-\d\d(-\d\d${calendar})?`),
+	/* @__PURE__ */ matches(String.raw`[+-]?\d{4,6}-\d\d(-\d\d${calendar})?`, "not a year and month such as 2026-01"),
 );
 export type IsoMonthDay = B.IsoMonthDay;
 export const IsoMonthDay: Guard<string, B.IsoMonthDay> = /* @__PURE__ */ string(
 	"IsoMonthDay",
-	/* @__PURE__ */ matches(String.raw`(${date}${calendar}|\d\d-\d\d)`),
+	/* @__PURE__ */ matches(String.raw`(${date}${calendar}|\d\d-\d\d)`, "not a month and day such as 01-31"),
 );
 export type IsoDuration = B.IsoDuration;
 export const IsoDuration: Guard<string, B.IsoDuration> = /* @__PURE__ */ string(
 	"IsoDuration",
-	/* @__PURE__ */ matches(String.raw`[+-]?P(?=.)(\d+[YMWD])*(T(\d+(\.\d+)?[HMS])+)?`),
+	/* @__PURE__ */ matches(
+		String.raw`[+-]?P(?=.)(\d+[YMWD])*(T(\d+(\.\d+)?[HMS])+)?`,
+		"not a duration such as PT1H30M",
+	),
 );
 export type HttpDate = B.HttpDate;
 export const HttpDate: Guard<string, B.HttpDate> = /* @__PURE__ */ string(
 	"HttpDate",
 	/* @__PURE__ */ matches(
 		String.raw`(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d\d (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d\d:\d\d:\d\d GMT`,
+		"not an HTTP date such as Sat, 31 Jan 2026 12:00:00 GMT",
 	),
 );
 
 // ## Text
 
 export type WellFormedString = B.WellFormedString;
-export const WellFormedString: Guard<string, B.WellFormedString> = /* @__PURE__ */ string("WellFormedString", (value) =>
-	value.isWellFormed(),
+export const WellFormedString: Guard<string, B.WellFormedString> = /* @__PURE__ */ string(
+	"WellFormedString",
+	(value) => value.isWellFormed() || "has a lone surrogate",
 );
 export type NfcString = B.NfcString;
 export const NfcString: Guard<string, B.NfcString> = /* @__PURE__ */ string(
 	"NfcString",
-	(value) => value.normalize("NFC") === value,
+	(value) => value.normalize("NFC") === value || "not in NFC",
 );
 export type NfdString = B.NfdString;
 export const NfdString: Guard<string, B.NfdString> = /* @__PURE__ */ string(
 	"NfdString",
-	(value) => value.normalize("NFD") === value,
+	(value) => value.normalize("NFD") === value || "not in NFD",
 );
 export type NfkcString = B.NfkcString;
 export const NfkcString: Guard<string, B.NfkcString> = /* @__PURE__ */ string(
 	"NfkcString",
-	(value) => value.normalize("NFKC") === value,
+	(value) => value.normalize("NFKC") === value || "not in NFKC",
 );
 export type NfkdString = B.NfkdString;
 export const NfkdString: Guard<string, B.NfkdString> = /* @__PURE__ */ string(
 	"NfkdString",
-	(value) => value.normalize("NFKD") === value,
+	(value) => value.normalize("NFKD") === value || "not in NFKD",
 );
 export type RegExpSource = B.RegExpSource;
 export const RegExpSource: Guard<string, B.RegExpSource> = /* @__PURE__ */ string("RegExpSource", (value) =>
@@ -306,7 +385,10 @@ const cssEscape = String.raw`\\([0-9A-Fa-f]{1,6}[ \t\n]?|[^\n\r\f0-9A-Fa-f])`;
 const cssName = String.raw`([A-Za-z0-9_-]|[^\x00-\x7F]|${cssEscape})`;
 export const CssIdentifier: Guard<string, B.CssIdentifier> = /* @__PURE__ */ string(
 	"CssIdentifier",
-	/* @__PURE__ */ matches(String.raw`(--|-?([A-Za-z_]|[^\x00-\x7F]|${cssEscape}))${cssName}*`),
+	/* @__PURE__ */ matches(
+		String.raw`(--|-?([A-Za-z_]|[^\x00-\x7F]|${cssEscape}))${cssName}*`,
+		"not a CSS identifier as CSS.escape() writes one",
+	),
 );
 
 // ## Identity
@@ -314,7 +396,10 @@ export const CssIdentifier: Guard<string, B.CssIdentifier> = /* @__PURE__ */ str
 export type UUID = B.UUID;
 export const UUID: Guard<string, B.UUID> = /* @__PURE__ */ string(
 	"UUID",
-	/* @__PURE__ */ matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"),
+	/* @__PURE__ */ matches(
+		"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}",
+		"not a lowercase UUID in 8-4-4-4-12 hex digits",
+	),
 );
 export type Uid = B.Uid;
 export const Uid: Guard<number, B.Uid> = /* @__PURE__ */ number("Uid", count);
@@ -337,7 +422,7 @@ export const ClusterWorkerId: Guard<number, B.ClusterWorkerId> = /* @__PURE__ */
 export type Http2StreamId = B.Http2StreamId;
 export const Http2StreamId: Guard<number, B.Http2StreamId> = /* @__PURE__ */ number(
 	"Http2StreamId",
-	/* @__PURE__ */ within(2 ** 31 - 1),
+	/* @__PURE__ */ within(2 ** 31 - 1, "2 ** 31 - 1"),
 );
 export type TestId = B.TestId;
 export const TestId: Guard<number, B.TestId> = /* @__PURE__ */ number("TestId", count);
@@ -356,12 +441,12 @@ export const Pointer: Guard<bigint, B.Pointer> = /* @__PURE__ */ bigint("Pointer
 // ## Locales
 
 export type LanguageTag = B.LanguageTag;
-export const LanguageTag: Guard<string, B.LanguageTag> = /* @__PURE__ */ string("LanguageTag", (value) =>
-	parses(() => {
-		const [canonical, ...more] = Intl.getCanonicalLocales(value);
-		if (canonical !== value || more.length) throw new RangeError(value);
-	}),
-);
+export const LanguageTag: Guard<string, B.LanguageTag> = /* @__PURE__ */ string("LanguageTag", (value) => {
+	const found = parses(() => Intl.getCanonicalLocales(value));
+	if (found !== true) return found;
+	const [canonical] = Intl.getCanonicalLocales(value);
+	return canonical === value || `its canonical form is ${describe(canonical)}`;
+});
 export type TimeZoneId = B.TimeZoneId;
 export const TimeZoneId: Guard<string, B.TimeZoneId> = /* @__PURE__ */ string("TimeZoneId", (value) =>
 	parses(() => new Intl.DateTimeFormat("en", { timeZone: value })),
@@ -369,7 +454,7 @@ export const TimeZoneId: Guard<string, B.TimeZoneId> = /* @__PURE__ */ string("T
 export type CurrencyCode = B.CurrencyCode;
 export const CurrencyCode: Guard<string, B.CurrencyCode> = /* @__PURE__ */ string(
 	"CurrencyCode",
-	/* @__PURE__ */ matches("[A-Z]{3}"),
+	/* @__PURE__ */ matches("[A-Z]{3}", "not three uppercase letters, such as USD"),
 );
 
 // ## Network
@@ -379,14 +464,15 @@ export const Port: Guard<number, B.Port> = /* @__PURE__ */ number("Port", /* @__
 export type MacAddress = B.MacAddress;
 export const MacAddress: Guard<string, B.MacAddress> = /* @__PURE__ */ string(
 	"MacAddress",
-	/* @__PURE__ */ matches("[0-9a-f]{2}(:[0-9a-f]{2}){5}"),
+	/* @__PURE__ */ matches("[0-9a-f]{2}(:[0-9a-f]{2}){5}", "not six pairs of lowercase hex digits joined by colons"),
 );
 export type HeaderName = B.HeaderName;
-export const HeaderName: Guard<string, B.HeaderName> = /* @__PURE__ */ string("HeaderName", (value) =>
-	token.test(value),
+export const HeaderName: Guard<string, B.HeaderName> = /* @__PURE__ */ string(
+	"HeaderName",
+	(value) => token.test(value) || "not an HTTP token",
 );
 export type LowercaseHeaderName = B.LowercaseHeaderName;
 export const LowercaseHeaderName: Guard<string, B.LowercaseHeaderName> = /* @__PURE__ */ string(
 	"LowercaseHeaderName",
-	(value) => token.test(value) && value === value.toLowerCase(),
+	(value) => (token.test(value) ? value === value.toLowerCase() || "not lowercase" : "not an HTTP token"),
 );
