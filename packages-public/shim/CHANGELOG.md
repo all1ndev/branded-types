@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.2](https://github.com/all1ndev/branded-types/compare/shim@0.10.1...shim@0.10.2) (2026-12-28)
+
+### Features
+
+- **builtins:** add DotlessExtension ([#123](https://github.com/all1ndev/branded-types/issues/123)) ([437eb85](https://github.com/all1ndev/branded-types/commit/437eb85a4536a9bad051ca004d548588dedc0955))
+
 ## [0.10.1](https://github.com/all1ndev/branded-types/compare/shim@0.10.0...shim@0.10.1) (2026-12-28)
 
 ### Features

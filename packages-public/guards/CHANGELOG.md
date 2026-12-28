@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.8](https://github.com/all1ndev/branded-types/compare/guards@0.1.7...guards@0.1.8) (2026-12-28)
+
+### Features
+
+- **builtins:** add DotlessExtension ([#123](https://github.com/all1ndev/branded-types/issues/123)) ([437eb85](https://github.com/all1ndev/branded-types/commit/437eb85a4536a9bad051ca004d548588dedc0955))
+
+### Dependencies
+
+- The following workspace dependencies were updated
+    - dependencies
+        - @branded-types/builtins bumped to 0.10.2
+
 ## [0.1.7](https://github.com/all1ndev/branded-types/compare/guards@0.1.6...guards@0.1.7) (2026-12-28)
 
 ### Features
