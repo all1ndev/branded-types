@@ -31,6 +31,8 @@ export type FileDescriptor = Brand<number, "FileDescriptor">;
 export type FileMode = Brand<number, "FileMode">;
 /** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. */
 export type DottedExtension = Brand<string, "DottedExtension">;
+/** A file name's extension without its dot, as file-type and MIME databases list it: a name without dots or slashes, `pdf`. No built-in returns one. */
+export type DotlessExtension = Brand<string, "DotlessExtension">;
 
 // ## ⏱️ Time
 // `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`
