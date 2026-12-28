@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.3](https://github.com/all1ndev/branded-types/compare/shim@0.10.2...shim@0.10.3) (2026-12-28)
+
+
+### Features
+
+* **builtins:** add MimeRange ([#125](https://github.com/all1ndev/branded-types/issues/125)) ([61b0bef](https://github.com/all1ndev/branded-types/commit/61b0bef4910480485694c7a6a7ccaab933e9aba3))
+
 ## [0.10.2](https://github.com/all1ndev/branded-types/compare/shim@0.10.1...shim@0.10.2) (2026-12-28)
 
 ### Features

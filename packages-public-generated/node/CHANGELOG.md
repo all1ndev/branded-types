@@ -1,5 +1,14 @@
 # Changelog
 
+## [26.6.39](https://github.com/all1ndev/branded-types/compare/node@26.6.38...node@26.6.39) (2026-12-28)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @branded-types/builtins bumped to 0.10.3
+
 ## [26.6.38](https://github.com/all1ndev/branded-types/compare/node@26.6.37...node@26.6.38) (2026-12-28)
 
 
