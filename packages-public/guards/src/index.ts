@@ -116,6 +116,8 @@ const matches = (pattern: string, problem: string) => {
 	return (value: string) => regexp.test(value) || problem;
 };
 const token = /^[!#$%&'*+.^_`|~\w-]+$/;
+const mimeToken = "[!#$%&'*+.^_`|~\\w-]+";
+const lowercaseMimeToken = "[!#$%&'*+.^_`|~0-9a-z-]+";
 const date = String.raw`[+-]?\d{4,6}-\d\d-\d\d`;
 const time = String.raw`\d\d:\d\d(:\d\d(\.\d+)?)?`;
 const calendar = String.raw`(\[u-ca=[\w-]+\])?`;
@@ -128,6 +130,11 @@ export type FileMode = B.FileMode;
 export const FileMode: Guard<number, B.FileMode> = /* @__PURE__ */ number(
 	"FileMode",
 	/* @__PURE__ */ within(0o177777, "0o177777"),
+);
+export type DottedExtension = B.DottedExtension;
+export const DottedExtension: Guard<string, B.DottedExtension> = /* @__PURE__ */ string(
+	"DottedExtension",
+	/* @__PURE__ */ matches(String.raw`\.[^./]+`, "not a dot and a name without dots or slashes, such as .pdf"),
 );
 
 // ## Time
@@ -475,4 +482,22 @@ export type LowercaseHeaderName = B.LowercaseHeaderName;
 export const LowercaseHeaderName: Guard<string, B.LowercaseHeaderName> = /* @__PURE__ */ string(
 	"LowercaseHeaderName",
 	(value) => (token.test(value) ? value === value.toLowerCase() || "not lowercase" : "not an HTTP token"),
+);
+export type MimeType = B.MimeType;
+// A type and a subtype, then parameters, each a name and a value that is a token, a quoted string,
+// or other visible characters but ";" and '"', as browsers write `codecs=vp8,opus`.
+export const MimeType: Guard<string, B.MimeType> = /* @__PURE__ */ string(
+	"MimeType",
+	/* @__PURE__ */ matches(
+		String.raw`${mimeToken}/${mimeToken}([ \t]*;[ \t]*${mimeToken}=("([^"\\]|\\.)*"|[!#-:<-~]+))*`,
+		"not a type and a subtype, then any parameters, such as text/html;charset=utf-8",
+	),
+);
+export type MimeEssence = B.MimeEssence;
+export const MimeEssence: Guard<string, B.MimeEssence> = /* @__PURE__ */ string(
+	"MimeEssence",
+	/* @__PURE__ */ matches(
+		`${lowercaseMimeToken}/${lowercaseMimeToken}`,
+		"not a type and a subtype in lowercase without parameters, such as text/html",
+	),
 );

@@ -89,7 +89,26 @@ expectTypeOf(CSS.escape(raw)).toEqualTypeOf<B.CssIdentifier>();
 
 declare const canvas: HTMLCanvasElement;
 expectTypeOf(canvas.toDataURL()).toEqualTypeOf<B.DataUrl>();
-expectTypeOf(canvas.toDataURL("image/webp", 0.8)).toExtend<B.AbsoluteUrl>();
+declare const webp: B.MimeType;
+expectTypeOf(canvas.toDataURL(webp, 0.8)).toExtend<B.AbsoluteUrl>();
+// @ts-expect-error TS2345: the type is a MimeType
+canvas.toDataURL("image/webp");
+canvas.toBlob(() => {}, webp);
+// @ts-expect-error TS2345: the type is a MimeType
+canvas.toBlob(() => {}, "image/webp");
+expectTypeOf(document.contentType).toEqualTypeOf<B.MimeEssence>();
+expectTypeOf(document.contentType).toExtend<B.MimeType>();
+expectTypeOf(MediaSource.isTypeSupported(webp)).toEqualTypeOf<boolean>();
+// @ts-expect-error TS2345: the type is a MimeType
+MediaSource.isTypeSupported(raw);
+// @ts-expect-error TS2345: the type is a MimeType
+MediaRecorder.isTypeSupported(raw);
+// @ts-expect-error TS2345: the type is a MimeType
+void ImageDecoder.isTypeSupported(raw);
+declare const decoder: ImageDecoder;
+expectTypeOf(decoder.type).toEqualTypeOf<B.MimeType>();
+expectTypeOf<ImageEncodeOptions["type"]>().toEqualTypeOf<B.MimeType | undefined>();
+expectTypeOf(new Blob().type).not.toExtend<B.MimeType>();
 expectTypeOf(new URL(raw).toString()).not.toExtend<B.DataUrl>();
 expectTypeOf(performance.getEntriesByType("resource")[0]?.transferSize).toEqualTypeOf<B.Bytes | undefined>();
 expectTypeOf(entryList.getEntriesByType("resource")[0]?.decodedBodySize).toEqualTypeOf<B.Bytes | undefined>();

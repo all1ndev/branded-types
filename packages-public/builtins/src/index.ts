@@ -29,6 +29,8 @@ export type AbsolutePath = Brand<string, "AbsolutePath">;
 export type FileDescriptor = Brand<number, "FileDescriptor">;
 /** File type and permission bits, as in `Stats#mode` and `process.umask()`. */
 export type FileMode = Brand<number, "FileMode">;
+/** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. */
+export type DottedExtension = Brand<string, "DottedExtension">;
 
 // ## ⏱️ Time
 // `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`
@@ -223,3 +225,7 @@ export type MacAddress = Brand<string, "MacAddress">;
 export type HeaderName = Brand<string, "HeaderName">;
 /** An HTTP header name in lowercase. */
 export type LowercaseHeaderName = Brand<string, "HeaderName" | "LowercaseHeaderName">;
+/** A MIME type: a type and a subtype, then any parameters, `text/html;charset=utf-8`. */
+export type MimeType = Brand<string, "MimeType">;
+/** A MIME type's essence: its type and subtype in lowercase, without parameters, `text/html`. */
+export type MimeEssence = Brand<string, "MimeType" | "MimeEssence">;

@@ -15,6 +15,8 @@ export type AbsolutePath = Resolve<"AbsolutePath", string>;
 export type FileDescriptor = Resolve<"FileDescriptor", number>;
 /** File type and permission bits, as in `Stats#mode` and `process.umask()`. The plain `number` unless the program registers the brand. */
 export type FileMode = Resolve<"FileMode", number>;
+/** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. The plain `string` unless the program registers the brand. */
+export type DottedExtension = Resolve<"DottedExtension", string>;
 /** Milliseconds since the Unix epoch, as returned by `Date.now()`. The plain `number` unless the program registers the brand. */
 export type EpochMilliseconds = Resolve<"EpochMilliseconds", number>;
 /** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. The plain `number` unless the program registers the brand. */
@@ -165,3 +167,7 @@ export type MacAddress = Resolve<"MacAddress", string>;
 export type HeaderName = Resolve<"HeaderName", string>;
 /** An HTTP header name in lowercase. The plain `string` unless the program registers the brand. */
 export type LowercaseHeaderName = Resolve<"LowercaseHeaderName", string>;
+/** A MIME type: a type and a subtype, then any parameters, `text/html;charset=utf-8`. The plain `string` unless the program registers the brand. */
+export type MimeType = Resolve<"MimeType", string>;
+/** A MIME type's essence: its type and subtype in lowercase, without parameters, `text/html`. The plain `string` unless the program registers the brand. */
+export type MimeEssence = Resolve<"MimeEssence", string>;

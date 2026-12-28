@@ -60,6 +60,10 @@ const cases: { [K in Name]: Cases } = {
 		: string(["/", "/tmp", "/tmp/a b", "//a", "/a/../b"], ["", "a", "./a", "../a", "~/a", "C:\\a"]),
 	FileDescriptor: count,
 	FileMode: upTo(0o177777),
+	DottedExtension: string(
+		[".pdf", ".PDF", ".a b", ".x\\y", ".-"],
+		["", ".", "..", "pdf", ".tar.gz", "./a", ".a/b", "a.pdf"],
+	),
 
 	// Time
 	EpochMilliseconds: unit,
@@ -370,6 +374,38 @@ const cases: { [K in Name]: Cases } = {
 		["", "a b", "a:b", "é", "a\nb", "a\tb", "(a)", "a/b", '"a"'],
 	),
 	LowercaseHeaderName: string(["content-type", "x-1", "a"], ["", "Content-Type", "X", "a b", "a:b"]),
+	MimeEssence: string(
+		["text/html", "image/svg+xml", "application/vnd.api+json", "a/b"],
+		["", "Text/HTML", "text/html;charset=utf-8", "text/html ", "text", "text/html/x", "tëxt/html"],
+	),
+	MimeType: string(
+		[
+			"text/html",
+			"text/html;charset=utf-8",
+			"IMAGE/PNG",
+			"application/vnd.api+json",
+			"image/*",
+			'video/webm; codecs="vp8, opus"',
+			"video/webm;codecs=vp8,opus",
+			'text/plain;x="a\\"b"',
+		],
+		[
+			"",
+			"text",
+			"text/",
+			"/html",
+			"text/html/x",
+			"text /html",
+			" text/html",
+			"text/html ",
+			"text/html;",
+			"text/html;charset",
+			"text/html;charset=",
+			'text/plain;x="a',
+			"text/html;charset=utf 8",
+			"tëxt/html",
+		],
+	),
 };
 
 // Values of every other kind, which no guard takes.
