@@ -22,7 +22,10 @@ the code around it, not just the changed lines.
 - **Release impact.** The PR title becomes the squash commit on `main`, and release-please reads it
   for every package folder the change touches. A change to what a package publishes (its code,
   types, `package.json` exports or ranges, or a copy's `contentHash`) titled `chore`, `ci`, `test`,
-  `refactor` or `build` releases nothing; a breaking change titled without `!` releases as a patch.
+  `refactor` or `build` releases nothing. A breaking change titled without `!` is left out of the
+  changelog's breaking changes, and `@branded-types/builtins`, `shim` and `guards` (pre-1.0, with
+  `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`) release it as a patch instead of a
+  minor; `node` and `lib` bump the patch either way (`always-bump-patch`).
 - **Tests.** Is the new behaviour tested, including the case that would have caught the bug it
   fixes? Would the tests fail if the change were reverted? Type-level behaviour needs a type test
   (`expectTypeOf`, `@ts-expect-error`), not just a runtime one.
