@@ -1,0 +1,69 @@
+name: review
+
+# Claude reviews each pull request adversarially (.github/review/system-prompt.md), posts its comments
+# in the Conventional Comments format (https://conventionalcomments.org/), and fails the check while any
+# comment is `blocking`.
+on:
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    review:
+        name: Adversarial review
+        # Drafts wait until they're ready. Forks get no secrets, and claude-code-action skips them anyway.
+        if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: write
+            # claude-code-action trades the job's OIDC token for the Claude GitHub App's token.
+            id-token: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The whole history, to diff against the base.
+                  fetch-depth: 0
+                  persist-credentials: false
+            - id: review
+              uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+              with:
+                  anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+                  prompt: |
+                      REPO: ${{ github.repository }}
+                      PR NUMBER: ${{ github.event.pull_request.number }}
+                      BASE: origin/${{ github.event.pull_request.base.ref }}
+
+                      Review this pull request. The diff is `git diff BASE...HEAD`.
+                  # On a PR from an author without write access, the action reads --system-prompt-file
+                  # from the base branch, so a PR can't rewrite its own reviewer.
+                  claude_args: |
+                      --model claude-opus-5-5
+                      --system-prompt-file .github/review/system-prompt.md
+                      --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
+                      --disallowedTools "Edit,Write,Bash(git push:*)"
+                      --json-schema '{"type":"object","properties":{"verdict":{"type":"string"},"comments":{"type":"array","items":{"type":"object","properties":{"label":{"enum":["praise","nitpick","suggestion","issue","todo","question","thought","chore","note"]},"blocking":{"type":"boolean"},"decorations":{"type":"array","items":{"type":"string"}},"subject":{"type":"string"},"path":{"type":"string"},"line":{"type":"integer"}},"required":["label","blocking","decorations","subject"]}}},"required":["verdict","comments"]}'
+            # The review's text goes through an environment variable, never into the script text.
+            - name: Fail on blocking comments
+              env:
+                  OUTPUT: ${{ steps.review.outputs.structured_output }}
+              run: |
+                  if [ -z "$OUTPUT" ]; then
+                      echo "::error::The review returned no result."
+                      exit 1
+                  fi
+                  printf '%s\n' "$OUTPUT" | jq -r '.verdict'
+                  blocking=$(printf '%s\n' "$OUTPUT" | jq '[.comments[] | select(.blocking)] | length')
+                  # One annotation per blocking comment, on its line when it has one.
+                  printf '%s\n' "$OUTPUT" | jq -r '.comments[] | select(.blocking)
+                      | "::error\(if .path then " file=\(.path),line=\(.line // 1)" else "" end)::\(.label) (\(.decorations | join(", "))): \(.subject)"'
+                  if [ "$blocking" -gt 0 ]; then
+                      echo "$blocking blocking comment(s) to address."
+                      exit 1
+                  fi
