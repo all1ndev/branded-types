@@ -668,6 +668,19 @@ export default {
 		],
 		strict: true,
 	},
+	"crypto.pseudoRandomBytes": {
+		signatures: [
+			"(size: Bytes): NonSharedBuffer",
+			"(size: Bytes, callback: (err: Error | null, buf: NonSharedBuffer) => void): void",
+		],
+		strict: true,
+	},
+	"url.URL.createObjectURL": { comment: "A blob: URL.", signatures: ["(blob: Blob): AbsoluteUrl"] },
+	"stream/iter.Writer#end": {
+		comment: "The total bytes written; endSync gives -1 when it can't end synchronously.",
+		signatures: ["(options?: WriteOptions): Promise<Bytes>"],
+	},
+	"stream/iter.Writer#endSync": { signatures: ["(): Bytes | -1"] },
 	"crypto.randomUUID": { signatures: ["(options?: RandomUUIDOptions): BrandedUUID"] },
 	"crypto.randomInt": {
 		comment: "Node requires max - min < 2 ** 48, so the result is always safe.",
@@ -1005,6 +1018,15 @@ export default {
 		},
 	},
 	"quic.SNIEntry": { properties: { port: "Port | undefined" } },
+	"quic.CreateStreamOptions": { properties: { highWaterMark: "Bytes | undefined" } },
+	"quic.QuicStream": { properties: { highWaterMark: "Bytes" } },
+	"stream/iter.ToReadableOptions": { properties: { highWaterMark: "Bytes | undefined" } },
+	"stream/iter.ToReadableSyncOptions": { properties: { highWaterMark: "Bytes | undefined" } },
+	"v8.CPUProfileOptions": { properties: { sampleInterval: "Milliseconds | undefined" } },
+	"v8.HeapProfileOptions": {
+		comment: "sampleInterval is the average number of bytes allocated between samples.",
+		properties: { sampleInterval: "Bytes | undefined" },
+	},
 	"child_process.CommonOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"child_process.MessagingOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"dns.ResolverOptions": {
@@ -1274,6 +1296,13 @@ export default {
 		properties: { line: "OneBased | undefined", column: "OneBased | undefined" },
 	},
 	"inspector.Profiler.PositionTickInfo": { properties: { line: "OneBased" } },
+	"inspector.Runtime.ConsoleAPICalledEventDataType": {
+		comment: "The protocol's Runtime.Timestamp: milliseconds since the epoch.",
+		properties: { timestamp: "EpochMilliseconds" },
+	},
+	"inspector.Runtime.ExceptionThrownEventDataType": { properties: { timestamp: "EpochMilliseconds" } },
+	"inspector.HeapProfiler.SamplingHeapProfileNode": { properties: { selfSize: "Bytes" } },
+	"inspector.Profiler.SetSamplingIntervalParameterType": { properties: { interval: "Microseconds" } },
 	"stream/iter.Broadcast": { properties: { consumerCount: "Integer" } },
 	"stream/iter.Share": { properties: { consumerCount: "Integer" } },
 	"stream/iter.SyncShare": { properties: { consumerCount: "Integer" } },

@@ -162,6 +162,14 @@ export default {
 		strict: true,
 	},
 	"MediaSource.isTypeSupported": { signatures: ["(type: MimeType): boolean"], strict: true },
+	"URL.createObjectURL": [
+		{ comment: "A blob: URL.", signatures: ["(obj: Blob | MediaSource): AbsoluteUrl"], only: ["lib"] },
+		{ signatures: ["(obj: Blob): AbsoluteUrl"], only: ["webworker"] },
+	],
+	"WebGL2RenderingContextBase#clientWaitSync": {
+		signatures: ["(sync: WebGLSync, flags: GLbitfield, timeout: Nanoseconds): GLenum"],
+		strict: true,
+	},
 	"MediaRecorder.isTypeSupported": { signatures: ["(type: MimeType): boolean"], strict: true },
 	"ImageDecoder.isTypeSupported": { signatures: ["(type: MimeType): Promise<boolean>"], strict: true },
 	"ImageDecoder": { properties: { type: "MimeType" } },
@@ -314,6 +322,8 @@ export default {
 	},
 	"WebTransportDatagramDuplexStream": { properties: { maxDatagramSize: "Bytes" } },
 	"GPUBuffer": { properties: { size: "Bytes" } },
+	"GPUBufferDescriptor": { properties: { size: "Bytes" } },
+	"GPUPipelineLayoutDescriptor": { properties: { immediateSize: "Bytes" } },
 	"GPUSupportedLimits": {
 		comment: "The limits WebGPU counts in bytes: buffer and binding sizes, strides and offset alignments.",
 		properties: {
@@ -330,6 +340,7 @@ export default {
 	"RTCIceCandidate": {
 		properties: { port: "Port | null", relatedPort: "Port | null", sdpMLineIndex: "SafeInteger | null" },
 	},
+	"RTCIceCandidateInit": { properties: { sdpMLineIndex: "SafeInteger | null" } },
 	"RTCPeerConnectionIceErrorEvent": { properties: { port: "Port | null" } },
 	"RTCCertificate": { properties: { expires: "EpochMilliseconds" } },
 	"PushSubscription": { properties: { endpoint: "AbsoluteUrl", expirationTime: "EpochMilliseconds | null" } },
@@ -396,6 +407,7 @@ export default {
 		comment: "On the clock of BaseAudioContext#currentTime.",
 		properties: { playbackTime: "Seconds" },
 	},
+	"AudioProcessingEventInit": { properties: { playbackTime: "Seconds" } },
 	"DeviceMotionEvent": { properties: { interval: "Milliseconds" } },
 	"HTMLMediaElement": {
 		unknownResults: true,
@@ -430,12 +442,21 @@ export default {
 		properties: { index: "SafeInteger", timestamp: "PerformanceTimestamp" },
 	},
 	"GPUQuerySet": { properties: { count: "SafeInteger" } },
+	"GPUQuerySetDescriptor": { properties: { count: "SafeInteger" } },
 	"GPUTexture": { properties: { mipLevelCount: "SafeInteger", sampleCount: "SafeInteger" } },
+	"GPUTextureDescriptor": {
+		properties: { mipLevelCount: "SafeInteger", sampleCount: "SafeInteger" },
+	},
+	"GPUTextureViewDescriptor": {
+		properties: { mipLevelCount: "SafeInteger", arrayLayerCount: "SafeInteger" },
+	},
 	"HTMLOptionElement": { properties: { index: "SafeInteger" } },
 	"HTMLTableCellElement": { properties: { cellIndex: "SafeInteger" } },
 	"HTMLTableRowElement": { properties: { rowIndex: "SafeInteger", sectionRowIndex: "SafeInteger" } },
 	"SpeechRecognitionEvent": { properties: { resultIndex: "SafeInteger" } },
+	"SpeechRecognitionEventInit": { properties: { resultIndex: "SafeInteger" } },
 	"SpeechSynthesisEvent": { properties: { charIndex: "SafeInteger" } },
+	"SpeechSynthesisEventInit": { properties: { charIndex: "SafeInteger" } },
 	// ImportMeta#url stays plain: DOM and @types/node merge the interface, so a branded copy of one
 	// conflicts with a stock copy of the other.
 	// Writable properties and the dictionaries callers fill in: the brand types assigning too, so a
@@ -600,7 +621,7 @@ export default {
 		comment: "null until the application sets a target.",
 		properties: { jitterBufferTarget: "Milliseconds | null" },
 	},
-	"RTCRtpContributingSource": { properties: { rtpTimestamp: "Uint32" } },
+	"RTCRtpContributingSource": { properties: { rtpTimestamp: "Uint32", timestamp: "EpochMilliseconds" } },
 	"RTCEncodedFrameMetadata": { properties: { rtpTimestamp: "Uint32" } },
 	"RTCEncodedVideoFrameMetadata": {
 		comment: "timestamp is the frame's presentation time, in microseconds like a VideoFrame's.",
@@ -648,10 +669,15 @@ export default {
 	"PushSubscriptionJSON": { properties: { expirationTime: "EpochMilliseconds | null" } },
 	"Report": { properties: { url: "AbsoluteUrl" } },
 	"AudioNode": { properties: { channelCount: "SafeInteger" } },
+	"AudioNodeOptions": { properties: { channelCount: "SafeInteger" } },
+	"MediaTrackSettings": { properties: { channelCount: "SafeInteger" } },
 	"AudioBufferSourceNode": { properties: { loopStart: "Seconds", loopEnd: "Seconds" } },
+	"AudioBufferSourceOptions": { properties: { loopStart: "Seconds", loopEnd: "Seconds" } },
 	"AudioTimestamp": { properties: { contextTime: "Seconds", performanceTime: "PerformanceTimestamp" } },
 	"MediaSessionActionDetails": { properties: { seekTime: "Seconds" } },
 	"SourceBuffer": { unknownResults: true, properties: { appendWindowStart: "Seconds", appendWindowEnd: "Seconds" } },
+	"SourceBuffer#remove": { signatures: ["(start: Seconds, end: Seconds): void"], strict: true },
+	"MediaSource#setLiveSeekableRange": { signatures: ["(start: Seconds, end: Seconds): void"], strict: true },
 	"TextTrackCue": { unknownResults: true, properties: { startTime: "Seconds", endTime: "Seconds" } },
 	"HTMLOListElement": { properties: { start: "SafeInteger" } },
 	"HTMLInputElement": {
