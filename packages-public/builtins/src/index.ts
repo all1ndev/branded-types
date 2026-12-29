@@ -27,7 +27,7 @@ export type Brand<T, B extends string> = T & BrandTags<B>;
 export type AbsolutePath = Brand<string, "AbsolutePath">;
 /** A file descriptor returned by `fs.openSync()`. */
 export type FileDescriptor = Brand<number, "FileDescriptor">;
-/** File type and permission bits, as in `Stats#mode` and `process.umask()`. */
+/** File type and permission bits, as in `Stats#mode` and `process.umask()`. Node's docs call them file modes; not @types/node's `fs.Mode`, which also takes an octal string such as `"755"`. */
 export type FileMode = Brand<number, "FileMode">;
 /** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. */
 export type DottedExtension = Brand<string, "DottedExtension">;
@@ -81,7 +81,7 @@ export type Finite = Brand<number, "Finite">;
 export type Integer = Brand<number, "Finite" | "Integer">;
 /** An integer between `Number.MIN_SAFE_INTEGER` and `Number.MAX_SAFE_INTEGER`. */
 export type SafeInteger = Brand<number, "Finite" | "Integer" | "SafeInteger">;
-/** An integer from 0 to 2³² − 1. */
+/** An integer from 0 to 2³² − 1, ECMAScript's `ToUint32` range, as `Uint32Array` holds. Web IDL's `unsigned long`, which WebGL names `GLuint` and WebGPU `GPUSize32` and `GPUIndex32`: those names are each one API's. */
 export type Uint32 = Brand<number, "Finite" | "Integer" | "SafeInteger" | "Uint32">;
 /** A line or column number counted from 0, as the DevTools protocol's `0-based` line numbers are. Not WebGPU's `GPUIndex32`, a 32-bit index into a GPU resource. */
 export type ZeroBased = Brand<number, "Finite" | "Integer" | "SafeInteger" | "ZeroBased">;
