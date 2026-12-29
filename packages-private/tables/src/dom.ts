@@ -184,9 +184,11 @@ export default {
 	"ImportMeta#resolve": { signatures: ["(specifier: string): AbsoluteUrl"] },
 
 	"CSS.escape": { signatures: ["(ident: string): CssIdentifier"] },
+	// WebGL 2's IDL returns a GLuint, `typedef unsigned long GLuint;`, and declares
+	// `const GLenum INVALID_INDEX = 0xFFFFFFFF;`, which is still a Uint32.
 	"WebGL2RenderingContextBase#getUniformBlockIndex": {
 		comment: "INVALID_INDEX, which is 2 ** 32 - 1, for a name that is no active uniform block.",
-		signatures: ["(program: WebGLProgram, uniformBlockName: string): SafeInteger"],
+		signatures: ["(program: WebGLProgram, uniformBlockName: string): Uint32"],
 	},
 
 	// Properties of objects only the browser creates. Undici's Request, WebSocket and EventSource back
@@ -444,15 +446,15 @@ export default {
 		comment: "timestamp is when the gamepad's data last changed.",
 		properties: { index: "SafeInteger", timestamp: "PerformanceTimestamp" },
 	},
-	"GPUQuerySet": { properties: { count: "SafeInteger" } },
-	"GPUQuerySetDescriptor": { properties: { count: "SafeInteger" } },
-	"GPUTexture": { properties: { mipLevelCount: "SafeInteger", sampleCount: "SafeInteger" } },
-	"GPUTextureDescriptor": {
-		properties: { mipLevelCount: "SafeInteger", sampleCount: "SafeInteger" },
-	},
-	"GPUTextureViewDescriptor": {
-		properties: { mipLevelCount: "SafeInteger", arrayLayerCount: "SafeInteger" },
-	},
+	// WebGPU's counts are 32-bit: `typedef [EnforceRange] unsigned long GPUSize32;` and
+	// `GPUIntegerCoordinate`, and `typedef unsigned long GPUSize32Out;` and `GPUIntegerCoordinateOut`
+	// for what the runtime reports. The descriptors are Uint32 too: [EnforceRange] throws on a number
+	// outside that range.
+	"GPUQuerySet": { properties: { count: "Uint32" } },
+	"GPUQuerySetDescriptor": { properties: { count: "Uint32" } },
+	"GPUTexture": { properties: { mipLevelCount: "Uint32", sampleCount: "Uint32" } },
+	"GPUTextureDescriptor": { properties: { mipLevelCount: "Uint32", sampleCount: "Uint32" } },
+	"GPUTextureViewDescriptor": { properties: { mipLevelCount: "Uint32", arrayLayerCount: "Uint32" } },
 	"HTMLOptionElement": { properties: { index: "SafeInteger" } },
 	"HTMLTableCellElement": { properties: { cellIndex: "SafeInteger" } },
 	"HTMLTableRowElement": { properties: { rowIndex: "SafeInteger", sectionRowIndex: "SafeInteger" } },
@@ -657,9 +659,12 @@ export default {
 	},
 	"GPUBufferBinding": { properties: { size: "Bytes" } },
 	"GPUBufferBindingLayout": { properties: { minBindingSize: "Bytes" } },
+	// bytesPerRow and the timestamp write indexes are GPUSize32 too, but keep Bytes and ZeroBased: what
+	// they count says more than their width, and a Uint32 stacked on each would need brands of its own.
 	"GPUTexelCopyBufferLayout": { properties: { bytesPerRow: "Bytes" } },
-	"GPUMultisampleState": { properties: { count: "SafeInteger" } },
-	"GPURenderPassLayout": { properties: { sampleCount: "SafeInteger" } },
+	// `GPUSize32 count = 1;` and `GPUSize32 sampleCount = 1;` in WebGPU's IDL.
+	"GPUMultisampleState": { properties: { count: "Uint32" } },
+	"GPURenderPassLayout": { properties: { sampleCount: "Uint32" } },
 	"GPUComputePassTimestampWrites": {
 		properties: { beginningOfPassWriteIndex: "ZeroBased", endOfPassWriteIndex: "ZeroBased" },
 	},
