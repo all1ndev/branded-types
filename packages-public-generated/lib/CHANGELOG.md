@@ -1,5 +1,20 @@
 # Changelog
 
+## [7.1.32](https://github.com/all1ndev/branded-types/compare/lib@7.1.31...lib@7.1.32) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **lib:** brand WebGPU's and WebGL's 32-bit values as Uint32 ([#141](https://github.com/all1ndev/branded-types/issues/141))
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136))
+
+### Features
+
+* brand the candidates a docs-checked review found ([#134](https://github.com/all1ndev/branded-types/issues/134)) ([d8bf23c](https://github.com/all1ndev/branded-types/commit/d8bf23c49114e0455023f7e5b0a600298ea8cbb2))
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136)) ([8358591](https://github.com/all1ndev/branded-types/commit/835859116159047e79a521a97d165ea68e84d627))
+* **lib:** brand Intl.DateTimeFormatOptions#timeZone and quic.SNIEntry#port ([#130](https://github.com/all1ndev/branded-types/issues/130)) ([48e4112](https://github.com/all1ndev/branded-types/commit/48e41127a1206a38d2c89a3d052815220c862d33))
+* **lib:** brand WebGPU's and WebGL's 32-bit values as Uint32 ([#141](https://github.com/all1ndev/branded-types/issues/141)) ([8fdb78a](https://github.com/all1ndev/branded-types/commit/8fdb78a717fd47c0b298acca2ec80f082fe27caf))
+
 ## [7.1.31](https://github.com/all1ndev/branded-types/compare/lib@7.1.30...lib@7.1.31) (2026-12-28)
 
 

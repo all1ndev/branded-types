@@ -1,6 +1,6 @@
 {
 	"name": "@branded-types/lib-webworker",
-	"version": "7.1.31",
+	"version": "7.1.32",
 	"description": "TypeScript 7.1.2's \"webworker\" lib files with the brands of @branded-types/builtins written in. Install it as an npm alias of @typescript/lib-webworker.",
 	"keywords": [
 		"typescript",
