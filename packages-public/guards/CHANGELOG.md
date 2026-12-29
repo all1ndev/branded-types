@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/all1ndev/branded-types/compare/guards@0.1.9...guards@0.1.10) (2026-12-29)
+
+
+### Features
+
+* **guards:** check string literals at compile time ([#127](https://github.com/all1ndev/branded-types/issues/127)) ([b164f4f](https://github.com/all1ndev/branded-types/commit/b164f4f8c5c47a7220b5ac0817f160a10dcf8323))
+
 ## [0.1.9](https://github.com/all1ndev/branded-types/compare/guards@0.1.8...guards@0.1.9) (2026-12-28)
 
 ### Features
