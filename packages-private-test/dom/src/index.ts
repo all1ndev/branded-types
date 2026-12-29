@@ -976,10 +976,8 @@ expectTypeOf(URL.createObjectURL(source)).toEqualTypeOf<B.AbsoluteUrl>();
 for (const contributor of receiver.getContributingSources())
 	expectTypeOf(contributor.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
 declare const byteStrategy: ByteLengthQueuingStrategy;
-expectTypeOf(byteStrategy.highWaterMark).toEqualTypeOf<B.Bytes>();
-declare const countStrategy: CountQueuingStrategy;
-// chunks, not bytes
-expectTypeOf(countStrategy.highWaterMark).not.toExtend<B.Bytes>();
+// the caller's number, Infinity included
+expectTypeOf(byteStrategy.highWaterMark).not.toExtend<B.Bytes>();
 
 // Media times and WebGL timeouts the caller passes in.
 sourceBuffer.remove(seconds, seconds);

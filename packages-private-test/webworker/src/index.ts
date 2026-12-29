@@ -192,5 +192,15 @@ declare const workerTimeout: B.Nanoseconds;
 expectTypeOf(workerGl.clientWaitSync(workerSync, 0, workerTimeout)).toEqualTypeOf<GLenum>();
 // @ts-expect-error TS2345: takes Nanoseconds
 workerGl.clientWaitSync(workerSync, 0, 1_000_000);
-declare const workerStrategy: ByteLengthQueuingStrategy;
-expectTypeOf(workerStrategy.highWaterMark).toEqualTypeOf<B.Bytes>();
+declare const workerQuerySet: GPUQuerySetDescriptor;
+expectTypeOf(workerQuerySet.count).toEqualTypeOf<B.SafeInteger>();
+declare const workerTexture: GPUTextureDescriptor;
+expectTypeOf(workerTexture.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerTexture.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const workerView: GPUTextureViewDescriptor;
+expectTypeOf(workerView.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerView.arrayLayerCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const workerBuffer: GPUBufferDescriptor;
+expectTypeOf(workerBuffer.size).toEqualTypeOf<B.Bytes>();
+declare const workerLayout: GPUPipelineLayoutDescriptor;
+expectTypeOf(workerLayout.immediateSize).toEqualTypeOf<B.Bytes | undefined>();

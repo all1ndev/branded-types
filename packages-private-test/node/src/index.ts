@@ -1081,7 +1081,8 @@ declare const streamOptions: quic.CreateStreamOptions;
 expectTypeOf(streamOptions.highWaterMark).toEqualTypeOf<B.Bytes | undefined>();
 declare const quicStream: quic.QuicStream;
 expectTypeOf(quicStream.highWaterMark).toEqualTypeOf<B.Bytes>();
-expectTypeOf(new NodeByteStrategy({ highWaterMark: 1024 }).highWaterMark).toEqualTypeOf<B.Bytes>();
+// the caller's number, Infinity included
+expectTypeOf(new NodeByteStrategy({ highWaterMark: Infinity }).highWaterMark).not.toExtend<B.Bytes>();
 const cpuProfileOptions: v8.CPUProfileOptions = { sampleInterval: waitFor };
 expectTypeOf(cpuProfileOptions.sampleInterval).toEqualTypeOf<B.Milliseconds | undefined>();
 // @ts-expect-error TS2322: takes Milliseconds

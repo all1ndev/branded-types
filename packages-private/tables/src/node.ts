@@ -1270,7 +1270,6 @@ export default {
 		properties: { autoAllocateChunkSize: "Bytes" },
 	},
 	"stream/web.UnderlyingSource": { properties: { autoAllocateChunkSize: "Bytes" } },
-	"stream/web.ByteLengthQueuingStrategy": { properties: { highWaterMark: "Bytes" } },
 	"zlib.ZipEntryCreateOptionsBase": { properties: { mode: "FileMode | undefined" } },
 	"test.test.TestShard": { properties: { index: "OneBased" } },
 	"inspector.Runtime.ExceptionDetails": {

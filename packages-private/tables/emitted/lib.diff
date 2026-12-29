@@ -1527,10 +1527,6 @@
 -maxDatagramSize: number
 +maxDatagramSize: import("@branded-types/builtins").Bytes
 
-@@ ByteLengthQueuingStrategy @@ lib.dom.d.ts
--highWaterMark: number
-+highWaterMark: import("@branded-types/builtins").Bytes
-
 @@ GPUBuffer @@ lib.dom.d.ts
 -size: GPUSize64Out
 +size: import("@branded-types/builtins").Bytes
@@ -3830,10 +3826,6 @@
 @@ WebTransportDatagramDuplexStream @@ lib.webworker.d.ts
 -maxDatagramSize: number
 +maxDatagramSize: import("@branded-types/builtins").Bytes
-
-@@ ByteLengthQueuingStrategy @@ lib.webworker.d.ts
--highWaterMark: number
-+highWaterMark: import("@branded-types/builtins").Bytes
 
 @@ GPUBuffer @@ lib.webworker.d.ts
 -size: GPUSize64Out

@@ -321,7 +321,6 @@ export default {
 		properties: { bufferedAmount: "Bytes", maxPacketLifeTime: "Milliseconds | null" },
 	},
 	"WebTransportDatagramDuplexStream": { properties: { maxDatagramSize: "Bytes" } },
-	"ByteLengthQueuingStrategy": { properties: { highWaterMark: "Bytes" } },
 	"GPUBuffer": { properties: { size: "Bytes" } },
 	"GPUBufferDescriptor": { properties: { size: "Bytes" } },
 	"GPUPipelineLayoutDescriptor": { properties: { immediateSize: "Bytes" } },

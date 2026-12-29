@@ -1916,10 +1916,6 @@
 -autoAllocateChunkSize: number
 +autoAllocateChunkSize: import("@branded-types/builtins").Bytes
 
-@@ stream/web.ByteLengthQueuingStrategy @@ stream/web.d.ts
--highWaterMark: number
-+highWaterMark: import("@branded-types/builtins").Bytes
-
 @@ zlib.ZipEntryCreateOptionsBase @@ zlib.d.ts
 -mode: number | undefined
 +mode: import("@branded-types/builtins").FileMode | undefined
