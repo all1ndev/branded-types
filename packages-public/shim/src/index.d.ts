@@ -19,9 +19,9 @@ export type FileMode = Resolve<"FileMode", number>;
 export type DottedExtension = Resolve<"DottedExtension", string>;
 /** A file name's extension without its dot, as file-type and MIME databases list it: a name without dots or slashes, `pdf`. No built-in returns one. The plain `string` unless the program registers the brand. */
 export type DotlessExtension = Resolve<"DotlessExtension", string>;
-/** Milliseconds since the Unix epoch, as returned by `Date.now()`: Temporal's `epochMilliseconds`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative. The plain `number` unless the program registers the brand. */
+/** Milliseconds since the Unix epoch, as returned by `Date.now()`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative; nor the DevTools protocol's `Runtime.Timestamp`, which names no clock or unit beside its `Network.TimeSinceEpoch` in seconds. The plain `number` unless the program registers the brand. */
 export type EpochMilliseconds = Resolve<"EpochMilliseconds", number>;
-/** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. The plain `number` unless the program registers the brand. */
+/** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` and `Temporal.Instant#epochMilliseconds` return. Also an `EpochMilliseconds` and a `SafeInteger`. The plain `number` unless the program registers the brand. */
 export type ValidEpochMilliseconds = Resolve<"ValidEpochMilliseconds", number>;
 /** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. Not the DOM's `DOMHighResTimeStamp`, which also types durations (`PerformanceEntry#duration`) and WebRTC's epoch times (`RTCStats#timestamp`). The plain `number` unless the program registers the brand. */
 export type PerformanceTimestamp = Resolve<"PerformanceTimestamp", number>;

@@ -37,9 +37,9 @@ export type DotlessExtension = Brand<string, "DotlessExtension">;
 // ## ⏱️ Time
 // `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`
 
-/** Milliseconds since the Unix epoch, as returned by `Date.now()`: Temporal's `epochMilliseconds`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative. */
+/** Milliseconds since the Unix epoch, as returned by `Date.now()`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative; nor the DevTools protocol's `Runtime.Timestamp`, which names no clock or unit beside its `Network.TimeSinceEpoch` in seconds. */
 export type EpochMilliseconds = Brand<number, "EpochMilliseconds">;
-/** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. */
+/** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` and `Temporal.Instant#epochMilliseconds` return. Also an `EpochMilliseconds` and a `SafeInteger`. */
 export type ValidEpochMilliseconds = Brand<number, "Finite" | "Integer" | "SafeInteger" | "EpochMilliseconds">;
 /** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. Not the DOM's `DOMHighResTimeStamp`, which also types durations (`PerformanceEntry#duration`) and WebRTC's epoch times (`RTCStats#timestamp`). */
 export type PerformanceTimestamp = Brand<number, "PerformanceTimestamp">;
