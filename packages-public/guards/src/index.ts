@@ -18,6 +18,152 @@ export interface Guard<P, T extends P> {
 	assert(value: unknown): asserts value is T;
 }
 
+// What a guard's call takes as the value V, for a guard that checks string literals while they're
+// still types: V itself when it's a plain string or one with holes (checked when the call runs), a
+// value already branded T, or a literal with no Problem; otherwise the error the call would throw,
+// `Expected Name, received "V": Problem`, so a literal the guard refuses is a type error that says
+// why. Problem is what's wrong with V, or never: a guard of your own types its call
+// `<const V extends string>(value: LiteralArgument<"Name", T, V, NameProblem<V>>): T`.
+export type LiteralArgument<Name extends string, T extends string, V extends string, Problem extends string> = [
+	V,
+] extends [T]
+	? V
+	: {} extends Record<V, 1>
+		? V
+		: [Problem] extends [never]
+			? V
+			: `Expected ${Name}, received ${Quoted<V>}: ${Problem}`;
+
+// V as BrandError's message quotes it: JSON's escapes, and cut to 60 characters.
+type Quoted<V extends string> = Cut<`"${Escaped<V>}"`>;
+type Escapes = { '"': '\\"'; "\\": "\\\\"; "\n": "\\n"; "\r": "\\r"; "\t": "\\t"; "\b": "\\b"; "\f": "\\f" };
+type Escaped<S extends string, Done extends string = ""> = S extends `${infer C}${infer Rest}`
+	? Escaped<Rest, `${Done}${C extends keyof Escapes ? Escapes[C] : C}`>
+	: Done;
+type Cut<S extends string, Done extends string = "", Count extends 0[] = []> = S extends `${infer C}${infer Rest}`
+	? Count["length"] extends 59
+		? Rest extends ""
+			? `${Done}${C}`
+			: `${Done}…`
+		: Cut<Rest, `${Done}${C}`, [...Count, 0]>
+	: Done;
+
+// What's wrong with each literal a guard below checks while it's a type, by the guard: the reason
+// its runtime check gives, or never. A union is refused when any of its members is.
+type Problem<Name extends keyof Literals<string>, V extends string> = V extends unknown
+	? {} extends Record<V, 1>
+		? never
+		: Literals<V>[Name] extends true
+			? never
+			: Reasons[Name]
+	: never;
+// The reasons the checks below give, each written once for both the type and the runtime check.
+interface Reasons {
+	DottedExtension: "not a dot and a name without dots or slashes, such as .pdf";
+	DotlessExtension: "not a name without dots or slashes, such as pdf";
+	MimeType: "not a type and a subtype, then any parameters, such as text/html;charset=utf-8";
+	MimeEssence: "not a type and a subtype in lowercase without parameters, such as text/html";
+	MimeRange: "not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*";
+}
+// Whether the literal V is the brand, by the guard: each a type-level copy of the guard's pattern below.
+interface Literals<V extends string> {
+	DottedExtension: V extends `.${infer Name}` ? Literals<Name>["DotlessExtension"] : false;
+	DotlessExtension: V extends "" | `${string}${"." | "/"}${string}` ? false : true;
+	MimeType: V extends `${infer Type}/${infer Rest}`
+		? Every<Type, MimeTokenChar> extends true
+			? Span<Rest, MimeTokenChar> extends [infer Subtype extends string, infer Parameters extends string]
+				? Subtype extends ""
+					? false
+					: MimeParameters<Parameters>
+				: false
+			: false
+		: false;
+	MimeEssence: V extends `${infer Type}/${infer Subtype}`
+		? Every<Type, LowercaseMimeTokenChar> extends true
+			? Every<Subtype, LowercaseMimeTokenChar>
+			: false
+		: false;
+	MimeRange: V extends "*/*"
+		? true
+		: V extends `${infer Type}/${infer Subtype}`
+			? Every<Type, Exclude<LowercaseMimeTokenChar, "*">> extends true
+				? Subtype extends "*"
+					? true
+					: Every<Subtype, Exclude<LowercaseMimeTokenChar, "*">>
+				: false
+			: false;
+}
+export type DottedExtensionProblem<V extends string> = Problem<"DottedExtension", V>;
+export type DotlessExtensionProblem<V extends string> = Problem<"DotlessExtension", V>;
+export type MimeTypeProblem<V extends string> = Problem<"MimeType", V>;
+export type MimeEssenceProblem<V extends string> = Problem<"MimeEssence", V>;
+export type MimeRangeProblem<V extends string> = Problem<"MimeRange", V>;
+
+// The guard of a string brand that also checks a literal while it's a type: `MimeRange("Image/PNG")`
+// is a type error whose text is the error the call would throw. Its call is generic, so it isn't a
+// Guard<string, T>, but it fits where one goes.
+export interface LiteralGuard<Name extends keyof Literals<string>, T extends string> {
+	// Returns the value as the brand, or throws a TypeError when it isn't one: a literal it refuses
+	// is a type error.
+	<const V extends string>(value: LiteralArgument<Name, T, V, Problem<Name, V>>): T;
+	// Whether the value is the brand.
+	is(value: unknown): value is T;
+	// Throws a TypeError when the value isn't the brand.
+	assert(value: unknown): asserts value is T;
+}
+
+// Whether S is one or more characters, each of C.
+type Every<S extends string, C extends string> = S extends `${infer First}${infer Rest}`
+	? First extends C
+		? Rest extends ""
+			? true
+			: Every<Rest, C>
+		: false
+	: false;
+// S's longest start made of characters of C, and the rest.
+type Span<S extends string, C extends string, Done extends string = ""> = S extends `${infer First}${infer Rest}`
+	? First extends C
+		? Span<Rest, C, `${Done}${First}`>
+		: [Done, S]
+	: [Done, ""];
+type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+type Lower = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m";
+type LowerToo = "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z";
+// A token's characters in a MIME type: `[!#$%&'*+.^_\`|~\w-]`, and without uppercase letters.
+type LowercaseMimeTokenChar =
+	"!" | "#" | "$" | "%" | "&" | "'" | "*" | "+" | "." | "^" | "_" | "`" | "|" | "~" | "-" | Digit | Lower | LowerToo;
+type MimeTokenChar = LowercaseMimeTokenChar | Uppercase<Lower | LowerToo>;
+// A parameter's unquoted value: visible characters but '"' and ";", `[!#-:<-~]`.
+type MimeValueChar =
+	MimeTokenChar | "(" | ")" | "," | "/" | ":" | "<" | "=" | ">" | "?" | "@" | "[" | "\\" | "]" | "{" | "}";
+type Blank<S extends string> = S extends `${" " | "\t"}${infer Rest}` ? Blank<Rest> : S;
+// Whether S is any number of parameters, each `;name=value` with blanks around the ";".
+type MimeParameters<S extends string> = S extends ""
+	? true
+	: Blank<S> extends `;${infer Parameter}`
+		? Span<Blank<Parameter>, MimeTokenChar> extends [infer Name extends string, `=${infer Value}`]
+			? Name extends ""
+				? false
+				: Value extends `"${infer Quoted}`
+					? MimeQuoted<Quoted>
+					: Span<Value, MimeValueChar> extends [infer Unquoted extends string, infer Rest extends string]
+						? Unquoted extends ""
+							? false
+							: MimeParameters<Rest>
+						: false
+			: false
+		: false;
+// Whether S is the rest of a quoted string, its closing quote, then any parameters.
+type MimeQuoted<S extends string> = S extends `"${infer Rest}`
+	? MimeParameters<Rest>
+	: S extends `\\${infer C}${infer Rest}`
+		? C extends "\n" | "\r" | "\u2028" | "\u2029"
+			? false
+			: MimeQuoted<Rest>
+		: S extends `${infer _}${infer Rest}`
+			? MimeQuoted<Rest>
+			: false;
+
 // A value as an error message shows it: a string quoted, so `"8080"` doesn't read as the number.
 const describe = (value: unknown): string => {
 	switch (typeof value) {
@@ -91,6 +237,12 @@ const string = <T extends string>(name: string, test: (value: string) => boolean
 	guard(name, "string", test);
 const number = <T extends number>(name: string, test: (value: number) => boolean | string): Guard<number, T> =>
 	guard(name, "number", test);
+// A string guard that checks literals while they're types too, with the reason Reasons gives it.
+const literal = <Name extends keyof Literals<string>, T extends string>(
+	name: Name,
+	pattern: string,
+	reason: Reasons[Name],
+): LiteralGuard<Name, T> => guard<string, T>(name, "string", matches(pattern, reason));
 const bigint = <T extends bigint>(name: string): Guard<bigint, T> => guard(name, "bigint", () => true);
 
 // A unit: any number but NaN.
@@ -133,14 +285,16 @@ export const FileMode: Guard<number, B.FileMode> = /* @__PURE__ */ number(
 	/* @__PURE__ */ within(0o177777, "0o177777"),
 );
 export type DottedExtension = B.DottedExtension;
-export const DottedExtension: Guard<string, B.DottedExtension> = /* @__PURE__ */ string(
+export const DottedExtension: LiteralGuard<"DottedExtension", B.DottedExtension> = /* @__PURE__ */ literal(
 	"DottedExtension",
-	/* @__PURE__ */ matches(String.raw`\.[^./]+`, "not a dot and a name without dots or slashes, such as .pdf"),
+	String.raw`\.[^./]+`,
+	"not a dot and a name without dots or slashes, such as .pdf",
 );
 export type DotlessExtension = B.DotlessExtension;
-export const DotlessExtension: Guard<string, B.DotlessExtension> = /* @__PURE__ */ string(
+export const DotlessExtension: LiteralGuard<"DotlessExtension", B.DotlessExtension> = /* @__PURE__ */ literal(
 	"DotlessExtension",
-	/* @__PURE__ */ matches("[^./]+", "not a name without dots or slashes, such as pdf"),
+	"[^./]+",
+	"not a name without dots or slashes, such as pdf",
 );
 
 // ## Time
@@ -492,26 +646,20 @@ export const LowercaseHeaderName: Guard<string, B.LowercaseHeaderName> = /* @__P
 export type MimeType = B.MimeType;
 // A type and a subtype, then parameters, each a name and a value that is a token, a quoted string,
 // or other visible characters but ";" and '"', as browsers write `codecs=vp8,opus`.
-export const MimeType: Guard<string, B.MimeType> = /* @__PURE__ */ string(
+export const MimeType: LiteralGuard<"MimeType", B.MimeType> = /* @__PURE__ */ literal(
 	"MimeType",
-	/* @__PURE__ */ matches(
-		String.raw`${mimeToken}/${mimeToken}([ \t]*;[ \t]*${mimeToken}=("([^"\\]|\\.)*"|[!#-:<-~]+))*`,
-		"not a type and a subtype, then any parameters, such as text/html;charset=utf-8",
-	),
+	String.raw`${mimeToken}/${mimeToken}([ \t]*;[ \t]*${mimeToken}=("([^"\\]|\\.)*"|[!#-:<-~]+))*`,
+	"not a type and a subtype, then any parameters, such as text/html;charset=utf-8",
 );
 export type MimeEssence = B.MimeEssence;
-export const MimeEssence: Guard<string, B.MimeEssence> = /* @__PURE__ */ string(
+export const MimeEssence: LiteralGuard<"MimeEssence", B.MimeEssence> = /* @__PURE__ */ literal(
 	"MimeEssence",
-	/* @__PURE__ */ matches(
-		`${lowercaseMimeToken}/${lowercaseMimeToken}`,
-		"not a type and a subtype in lowercase without parameters, such as text/html",
-	),
+	`${lowercaseMimeToken}/${lowercaseMimeToken}`,
+	"not a type and a subtype in lowercase without parameters, such as text/html",
 );
 export type MimeRange = B.MimeRange;
-export const MimeRange: Guard<string, B.MimeRange> = /* @__PURE__ */ string(
+export const MimeRange: LiteralGuard<"MimeRange", B.MimeRange> = /* @__PURE__ */ literal(
 	"MimeRange",
-	/* @__PURE__ */ matches(
-		`(\\*/\\*|${lowercaseMimeTokenWithoutStar}/(\\*|${lowercaseMimeTokenWithoutStar}))`,
-		"not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*",
-	),
+	`(\\*/\\*|${lowercaseMimeTokenWithoutStar}/(\\*|${lowercaseMimeTokenWithoutStar}))`,
+	"not a type and a subtype in lowercase without parameters, type/* or */*, such as image/png or image/*",
 );
