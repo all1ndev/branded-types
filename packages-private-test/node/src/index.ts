@@ -872,6 +872,11 @@ await postMessageToThread(threadId, "message", delay);
 import type * as quic from "node:quic";
 const endpointOptions: quic.EndpointOptions = { idleTimeout: lifetime };
 expectTypeOf(endpointOptions.idleTimeout).toEqualTypeOf<B.Seconds | undefined>();
+declare const sni: Omit<quic.SNIEntry, "port">;
+const sniEntry: quic.SNIEntry = { ...sni, port };
+expectTypeOf(sniEntry.port).toEqualTypeOf<B.Port | undefined>();
+// @ts-expect-error TS2322: takes a Port
+sniEntry.port = 443;
 
 // Timer, thread and stream ids, and performance options, the caller passes in.
 import { AsyncResource as Resource } from "node:async_hooks";

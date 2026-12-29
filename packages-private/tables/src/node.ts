@@ -1004,6 +1004,7 @@ export default {
 			udpSendBufferSize: "Bytes | undefined",
 		},
 	},
+	"quic.SNIEntry": { properties: { port: "Port | undefined" } },
 	"child_process.CommonOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"child_process.MessagingOptions": { properties: { timeout: "Milliseconds | undefined" } },
 	"dns.ResolverOptions": {

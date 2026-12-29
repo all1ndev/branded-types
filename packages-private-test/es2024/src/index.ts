@@ -161,6 +161,11 @@ expectTypeOf(new Intl.Locale(raw).toString()).toEqualTypeOf<B.LanguageTag>();
 expectTypeOf(raw).not.toExtend<B.LanguageTag>();
 expectTypeOf(Intl.supportedValuesOf("timeZone")).toEqualTypeOf<B.TimeZoneId[]>();
 expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().timeZone).toEqualTypeOf<B.TimeZoneId>();
+declare const zone: B.TimeZoneId;
+new Intl.DateTimeFormat("en", { timeZone: zone });
+new Date().toLocaleString("en", { timeZone: zone });
+// @ts-expect-error TS2769: takes a TimeZoneId
+new Intl.DateTimeFormat("en", { timeZone: raw });
 expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
 expectTypeOf(new Intl.Collator().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
 expectTypeOf(new Intl.NumberFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();

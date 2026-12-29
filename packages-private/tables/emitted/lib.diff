@@ -512,6 +512,10 @@
 -toString(): UnicodeBCP47LocaleIdentifier;
 +toString(): import("@branded-types/builtins").LanguageTag;
 
+@@ Intl.DateTimeFormatOptions @@ lib.es5.d.ts
+-timeZone: string | undefined
++timeZone: import("@branded-types/builtins").TimeZoneId | undefined
+
 @@ Intl.DateTimeFormat#resolvedOptions @@ lib.es5.d.ts
 -resolvedOptions(): ResolvedDateTimeFormatOptions;
 +resolvedOptions(): ResolvedDateTimeFormatOptions & { locale: import("@branded-types/builtins").LanguageTag; timeZone: import("@branded-types/builtins").TimeZoneId };

@@ -1415,6 +1415,10 @@
 -udpSendBufferSize: number | undefined
 +udpSendBufferSize: import("@branded-types/builtins").Bytes | undefined
 
+@@ quic.SNIEntry @@ quic.d.ts
+-port: number | undefined
++port: import("@branded-types/builtins").Port | undefined
+
 @@ child_process.CommonOptions @@ child_process.d.ts
 -timeout: number | undefined
 +timeout: import("@branded-types/builtins").Milliseconds | undefined

@@ -263,7 +263,10 @@ h2Server.close();
 // Locales
 for (const tag of Intl.getCanonicalLocales(["EN-us", "zh-hant"])) check("LanguageTag", tag);
 check("LanguageTag", navigator.language);
-check("TimeZoneId", new Intl.DateTimeFormat("en", { timeZone: "Europe/Paris" }).resolvedOptions().timeZone);
+check(
+	"TimeZoneId",
+	new Intl.DateTimeFormat("en", { timeZone: core.TimeZoneId("Europe/Paris") }).resolvedOptions().timeZone,
+);
 for (const currency of Intl.supportedValuesOf("currency")) check("CurrencyCode", currency);
 
 // Network
