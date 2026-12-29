@@ -41,11 +41,11 @@ jobs:
                       BASE: origin/${{ github.event.pull_request.base.ref }}
 
                       Review this pull request. The diff is `git diff BASE...HEAD`.
-                  # On a PR from an author without write access, the action reads --system-prompt-file
+                  # On a PR from an author without write access, the action reads --append-system-prompt-file
                   # from the base branch, so a PR can't rewrite its own reviewer.
                   claude_args: |
                       --model claude-opus-5-5
-                      --system-prompt-file .github/review/system-prompt.md
+                      --append-system-prompt-file .github/review/system-prompt.md
                       --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
                       --disallowedTools "Edit,Write,Bash(git push:*)"
                       --json-schema '{"type":"object","properties":{"verdict":{"type":"string"},"comments":{"type":"array","items":{"type":"object","properties":{"label":{"enum":["praise","nitpick","suggestion","issue","todo","question","thought","chore","note"]},"blocking":{"type":"boolean"},"decorations":{"type":"array","items":{"type":"string"}},"subject":{"type":"string"},"path":{"type":"string"},"line":{"type":"integer"}},"required":["label","blocking","decorations","subject"]}}},"required":["verdict","comments"]}'
