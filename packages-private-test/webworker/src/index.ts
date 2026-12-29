@@ -183,3 +183,14 @@ expectTypeOf<AnyResults<DedicatedWorkerGlobalScope>>().toEqualTypeOf<never>();
 expectTypeOf<AnyResults<SharedWorkerGlobalScope>>().toEqualTypeOf<never>();
 expectTypeOf<AnyResults<ServiceWorkerGlobalScope>>().toEqualTypeOf<never>();
 expectTypeOf<AnyResults<typeof globalThis>>().toEqualTypeOf<never>();
+
+declare const workerBlob: Blob;
+expectTypeOf(URL.createObjectURL(workerBlob)).toEqualTypeOf<B.AbsoluteUrl>();
+declare const workerGl: WebGL2RenderingContext;
+declare const workerSync: WebGLSync;
+declare const workerTimeout: B.Nanoseconds;
+expectTypeOf(workerGl.clientWaitSync(workerSync, 0, workerTimeout)).toEqualTypeOf<GLenum>();
+// @ts-expect-error TS2345: takes Nanoseconds
+workerGl.clientWaitSync(workerSync, 0, 1_000_000);
+declare const workerStrategy: ByteLengthQueuingStrategy;
+expectTypeOf(workerStrategy.highWaterMark).toEqualTypeOf<B.Bytes>();

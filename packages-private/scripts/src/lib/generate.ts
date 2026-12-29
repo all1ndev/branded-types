@@ -1286,20 +1286,23 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			return;
 		}
 		const branded = entry.signatures;
-		const keyOf = new Map(branded.map((s: string) => [keyFor(s), s]));
-		// What a strict signature replaces is read with each alias of a primitive written as it, as
-		// MIDIOutput#send's DOMHighResTimeStamp is a number.
+		// A strict signature and what it replaces are read with each alias of a primitive written as
+		// it, as MIDIOutput#send's DOMHighResTimeStamp is a number: so a strict signature can keep
+		// upstream's names for the parameters it doesn't brand (clientWaitSync's GLbitfield).
 		const primitiveKinds = [SyntaxKind.NumberKeyword, SyntaxKind.StringKeyword, SyntaxKind.BigIntKeyword];
-		const originalKey = (d: Declaration) => {
-			const key = parametersKey(signatureText(d));
-			if (!entry.strict) return key;
-			return key.replace(/\b[A-Z]\w*\b/g, (name) => {
+		const reduce = (key: string, d: Declaration) =>
+			key.replace(/\b[A-Z]\w*\b/g, (name) => {
 				const symbol = resolveSymbol(checker.resolveName(name, SymbolFlags.Type, d, false));
 				const alias = symbol && declarationsOf(symbol)[0];
 				return alias && is.isTypeAliasDeclaration(alias) && primitiveKinds.includes(alias.type.kind)
 					? alias.type.getText()
 					: name;
 			});
+		const brandedKey = (s: string) => (entry.strict ? reduce(keyFor(s), originals[0]) : keyFor(s));
+		const keyOf = new Map(branded.map((s: string) => [brandedKey(s), s]));
+		const originalKey = (d: Declaration) => {
+			const key = parametersKey(signatureText(d));
+			return entry.strict ? reduce(key, d) : key;
 		};
 		if (entry.strict)
 			for (const [k, s] of keyOf)
@@ -1349,7 +1352,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const source = at.getSourceFile();
 		const indent = lineIndent(at);
 		const block = branded
-			.filter((s: string) => !elsewhere.has(keyFor(s)))
+			.filter((s: string) => !elsewhere.has(brandedKey(s)))
 			.map(declare)
 			.join(`\n${indent}`);
 		// The block goes after the first original's comment, which then documents it. A kept original
@@ -1371,7 +1374,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		if (
 			keyOf.has(lastKey) &&
 			!elsewhere.has(lastKey) &&
-			(kept.length || keyFor(branded.at(-1) ?? "") !== lastKey)
+			(kept.length || brandedKey(branded.at(-1) ?? "") !== lastKey)
 		) {
 			const after = kept.at(-1) ?? at;
 			addEdit(after, {

@@ -22,7 +22,7 @@ expectTypeOf<shim.Minutes>().toEqualTypeOf<brands.Minutes>();
 expectTypeOf<shim.Seconds>().toEqualTypeOf<number>();
 expectTypeOf<shim.Milliseconds>().toEqualTypeOf<brands.Milliseconds>();
 expectTypeOf<shim.Microseconds>().toEqualTypeOf<brands.Microseconds>();
-expectTypeOf<shim.Nanoseconds>().toEqualTypeOf<number>();
+expectTypeOf<shim.Nanoseconds>().toEqualTypeOf<brands.Nanoseconds>();
 expectTypeOf<shim.BigIntNanoseconds>().toEqualTypeOf<bigint>();
 expectTypeOf<shim.Bytes>().toEqualTypeOf<brands.Bytes>();
 expectTypeOf<shim.Kilobytes>().toEqualTypeOf<number>();

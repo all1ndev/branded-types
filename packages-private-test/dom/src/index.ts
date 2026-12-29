@@ -931,3 +931,65 @@ expectTypeOf(document.onclick).toEqualTypeOf<((this: GlobalEventHandlers, ev: Po
 // Any handler still fits, whatever it returns.
 document.onclick = () => false;
 onclick = () => "ignored";
+
+// The inits and options behind properties branded above take the same brands.
+declare const seconds: B.Seconds;
+declare const count: B.SafeInteger;
+const nodeOptions: AudioNodeOptions = { channelCount: count };
+expectTypeOf(nodeOptions.channelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+// @ts-expect-error TS2322: takes a SafeInteger
+nodeOptions.channelCount = 2;
+declare const trackSettings: MediaTrackSettings;
+expectTypeOf(trackSettings.channelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+const sourceOptions: AudioBufferSourceOptions = { loopStart: seconds, loopEnd: seconds };
+expectTypeOf(sourceOptions.loopStart).toEqualTypeOf<B.Seconds | undefined>();
+expectTypeOf(sourceOptions.loopEnd).toEqualTypeOf<B.Seconds | undefined>();
+declare const processingInit: AudioProcessingEventInit;
+expectTypeOf(processingInit.playbackTime).toEqualTypeOf<B.Seconds>();
+declare const candidateInit: RTCIceCandidateInit;
+expectTypeOf(candidateInit.sdpMLineIndex).toEqualTypeOf<B.SafeInteger | null | undefined>();
+declare const recognitionInit: SpeechRecognitionEventInit;
+expectTypeOf(recognitionInit.resultIndex).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const synthesisInit: SpeechSynthesisEventInit;
+expectTypeOf(synthesisInit.charIndex).toEqualTypeOf<B.SafeInteger | undefined>();
+// seconds by the specification, and milliseconds in browsers that predate it
+expectTypeOf(synthesisInit.elapsedTime).not.toExtend<B.Seconds | undefined>();
+declare const querySetDescriptor: GPUQuerySetDescriptor;
+expectTypeOf(querySetDescriptor.count).toEqualTypeOf<B.SafeInteger>();
+declare const textureDescriptor: GPUTextureDescriptor;
+expectTypeOf(textureDescriptor.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(textureDescriptor.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+declare const viewDescriptor: GPUTextureViewDescriptor;
+expectTypeOf(viewDescriptor.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(viewDescriptor.arrayLayerCount).toEqualTypeOf<B.SafeInteger | undefined>();
+// a layer, not a count
+expectTypeOf(viewDescriptor.baseArrayLayer).not.toExtend<B.SafeInteger | undefined>();
+const bufferDescriptor: GPUBufferDescriptor = { size: byteCount, usage: GPUBufferUsage.VERTEX };
+expectTypeOf(bufferDescriptor.size).toEqualTypeOf<B.Bytes>();
+declare const layoutDescriptor: GPUPipelineLayoutDescriptor;
+expectTypeOf(layoutDescriptor.immediateSize).toEqualTypeOf<B.Bytes | undefined>();
+
+// What the runtime returns.
+declare const blobForUrl: Blob;
+expectTypeOf(URL.createObjectURL(blobForUrl)).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(URL.createObjectURL(source)).toEqualTypeOf<B.AbsoluteUrl>();
+for (const contributor of receiver.getContributingSources())
+	expectTypeOf(contributor.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
+declare const byteStrategy: ByteLengthQueuingStrategy;
+expectTypeOf(byteStrategy.highWaterMark).toEqualTypeOf<B.Bytes>();
+declare const countStrategy: CountQueuingStrategy;
+// chunks, not bytes
+expectTypeOf(countStrategy.highWaterMark).not.toExtend<B.Bytes>();
+
+// Media times and WebGL timeouts the caller passes in.
+sourceBuffer.remove(seconds, seconds);
+// @ts-expect-error TS2345: takes Seconds
+sourceBuffer.remove(0, Infinity);
+source.setLiveSeekableRange(seconds, seconds);
+// @ts-expect-error TS2345: takes Seconds
+source.setLiveSeekableRange(0, 10);
+declare const sync: WebGLSync;
+declare const timeout: B.Nanoseconds;
+expectTypeOf(gl2.clientWaitSync(sync, 0, timeout)).toEqualTypeOf<GLenum>();
+// @ts-expect-error TS2345: takes Nanoseconds
+gl2.clientWaitSync(sync, 0, 1_000_000);

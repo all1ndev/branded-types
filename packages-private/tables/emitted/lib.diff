@@ -1259,6 +1259,14 @@
 -isTypeSupported(type: string): boolean;
 +isTypeSupported(type: import("@branded-types/builtins").MimeType): boolean;
 
+@@ URL.createObjectURL @@ lib.dom.d.ts
+-createObjectURL(obj: Blob | MediaSource): string;
++createObjectURL(obj: Blob | MediaSource): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ WebGL2RenderingContextBase#clientWaitSync @@ lib.dom.d.ts
+-clientWaitSync(sync: WebGLSync, flags: GLbitfield, timeout: GLuint64): GLenum;
++clientWaitSync(sync: WebGLSync, flags: GLbitfield, timeout: import("@branded-types/builtins").Nanoseconds): GLenum;
+
 @@ MediaRecorder.isTypeSupported @@ lib.dom.d.ts
 -isTypeSupported(type: string): boolean;
 +isTypeSupported(type: import("@branded-types/builtins").MimeType): boolean;
@@ -1519,9 +1527,21 @@
 -maxDatagramSize: number
 +maxDatagramSize: import("@branded-types/builtins").Bytes
 
+@@ ByteLengthQueuingStrategy @@ lib.dom.d.ts
+-highWaterMark: number
++highWaterMark: import("@branded-types/builtins").Bytes
+
 @@ GPUBuffer @@ lib.dom.d.ts
 -size: GPUSize64Out
 +size: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferDescriptor @@ lib.dom.d.ts
+-size: GPUSize64
++size: import("@branded-types/builtins").Bytes
+
+@@ GPUPipelineLayoutDescriptor @@ lib.dom.d.ts
+-immediateSize: GPUSize32
++immediateSize: import("@branded-types/builtins").Bytes
 
 @@ GPUSupportedLimits @@ lib.dom.d.ts
 -maxBufferSize: number
@@ -1546,6 +1566,10 @@
 +port: import("@branded-types/builtins").Port | null
 -relatedPort: number | null
 +relatedPort: import("@branded-types/builtins").Port | null
+-sdpMLineIndex: number | null
++sdpMLineIndex: import("@branded-types/builtins").SafeInteger | null
+
+@@ RTCIceCandidateInit @@ lib.dom.d.ts
 -sdpMLineIndex: number | null
 +sdpMLineIndex: import("@branded-types/builtins").SafeInteger | null
 
@@ -1683,6 +1707,10 @@
 -playbackTime: number
 +playbackTime: import("@branded-types/builtins").Seconds
 
+@@ AudioProcessingEventInit @@ lib.dom.d.ts
+-playbackTime: number
++playbackTime: import("@branded-types/builtins").Seconds
+
 @@ DeviceMotionEvent @@ lib.dom.d.ts
 -interval: number
 +interval: import("@branded-types/builtins").Milliseconds
@@ -1745,11 +1773,27 @@
 -count: GPUSize32Out
 +count: import("@branded-types/builtins").SafeInteger
 
+@@ GPUQuerySetDescriptor @@ lib.dom.d.ts
+-count: GPUSize32
++count: import("@branded-types/builtins").SafeInteger
+
 @@ GPUTexture @@ lib.dom.d.ts
 -mipLevelCount: GPUIntegerCoordinateOut
 +mipLevelCount: import("@branded-types/builtins").SafeInteger
 -sampleCount: GPUSize32Out
 +sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTextureDescriptor @@ lib.dom.d.ts
+-mipLevelCount: GPUIntegerCoordinate
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-sampleCount: GPUSize32
++sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTextureViewDescriptor @@ lib.dom.d.ts
+-mipLevelCount: GPUIntegerCoordinate
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-arrayLayerCount: GPUIntegerCoordinate
++arrayLayerCount: import("@branded-types/builtins").SafeInteger
 
 @@ HTMLOptionElement @@ lib.dom.d.ts
 -index: number
@@ -1769,7 +1813,15 @@
 -resultIndex: number
 +resultIndex: import("@branded-types/builtins").SafeInteger
 
+@@ SpeechRecognitionEventInit @@ lib.dom.d.ts
+-resultIndex: number
++resultIndex: import("@branded-types/builtins").SafeInteger
+
 @@ SpeechSynthesisEvent @@ lib.dom.d.ts
+-charIndex: number
++charIndex: import("@branded-types/builtins").SafeInteger
+
+@@ SpeechSynthesisEventInit @@ lib.dom.d.ts
 -charIndex: number
 +charIndex: import("@branded-types/builtins").SafeInteger
 
@@ -2104,6 +2156,8 @@
 @@ RTCRtpContributingSource @@ lib.dom.d.ts
 -rtpTimestamp: number
 +rtpTimestamp: import("@branded-types/builtins").Uint32
+-timestamp: DOMHighResTimeStamp
++timestamp: import("@branded-types/builtins").EpochMilliseconds
 
 @@ RTCEncodedFrameMetadata @@ lib.dom.d.ts
 -rtpTimestamp: number
@@ -2217,7 +2271,21 @@
 -channelCount: number
 +channelCount: import("@branded-types/builtins").SafeInteger
 
+@@ AudioNodeOptions @@ lib.dom.d.ts
+-channelCount: number
++channelCount: import("@branded-types/builtins").SafeInteger
+
+@@ MediaTrackSettings @@ lib.dom.d.ts
+-channelCount: number
++channelCount: import("@branded-types/builtins").SafeInteger
+
 @@ AudioBufferSourceNode @@ lib.dom.d.ts
+-loopStart: number
++loopStart: import("@branded-types/builtins").Seconds
+-loopEnd: number
++loopEnd: import("@branded-types/builtins").Seconds
+
+@@ AudioBufferSourceOptions @@ lib.dom.d.ts
 -loopStart: number
 +loopStart: import("@branded-types/builtins").Seconds
 -loopEnd: number
@@ -2248,6 +2316,14 @@
 +appendWindowStart: import("@branded-types/builtins").Seconds
 -appendWindowEnd: number
 +appendWindowEnd: import("@branded-types/builtins").Seconds
+
+@@ SourceBuffer#remove @@ lib.dom.d.ts
+-remove(start: number, end: number): void;
++remove(start: import("@branded-types/builtins").Seconds, end: import("@branded-types/builtins").Seconds): void;
+
+@@ MediaSource#setLiveSeekableRange @@ lib.dom.d.ts
+-setLiveSeekableRange(start: number, end: number): void;
++setLiveSeekableRange(start: import("@branded-types/builtins").Seconds, end: import("@branded-types/builtins").Seconds): void;
 
 @@ TextTrackCue @@ lib.dom.d.ts
 -onenter: ((this: TextTrackCue, ev: Event) => any) | null
@@ -3619,6 +3695,14 @@
 -json(): Promise<any>;
 +json(): Promise<unknown>;
 
+@@ URL.createObjectURL @@ lib.webworker.d.ts
+-createObjectURL(obj: Blob): string;
++createObjectURL(obj: Blob): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ WebGL2RenderingContextBase#clientWaitSync @@ lib.webworker.d.ts
+-clientWaitSync(sync: WebGLSync, flags: GLbitfield, timeout: GLuint64): GLenum;
++clientWaitSync(sync: WebGLSync, flags: GLbitfield, timeout: import("@branded-types/builtins").Nanoseconds): GLenum;
+
 @@ ImageDecoder.isTypeSupported @@ lib.webworker.d.ts
 -isTypeSupported(type: string): Promise<boolean>;
 +isTypeSupported(type: import("@branded-types/builtins").MimeType): Promise<boolean>;
@@ -3747,9 +3831,21 @@
 -maxDatagramSize: number
 +maxDatagramSize: import("@branded-types/builtins").Bytes
 
+@@ ByteLengthQueuingStrategy @@ lib.webworker.d.ts
+-highWaterMark: number
++highWaterMark: import("@branded-types/builtins").Bytes
+
 @@ GPUBuffer @@ lib.webworker.d.ts
 -size: GPUSize64Out
 +size: import("@branded-types/builtins").Bytes
+
+@@ GPUBufferDescriptor @@ lib.webworker.d.ts
+-size: GPUSize64
++size: import("@branded-types/builtins").Bytes
+
+@@ GPUPipelineLayoutDescriptor @@ lib.webworker.d.ts
+-immediateSize: GPUSize32
++immediateSize: import("@branded-types/builtins").Bytes
 
 @@ GPUSupportedLimits @@ lib.webworker.d.ts
 -maxBufferSize: number
@@ -3834,11 +3930,27 @@
 -count: GPUSize32Out
 +count: import("@branded-types/builtins").SafeInteger
 
+@@ GPUQuerySetDescriptor @@ lib.webworker.d.ts
+-count: GPUSize32
++count: import("@branded-types/builtins").SafeInteger
+
 @@ GPUTexture @@ lib.webworker.d.ts
 -mipLevelCount: GPUIntegerCoordinateOut
 +mipLevelCount: import("@branded-types/builtins").SafeInteger
 -sampleCount: GPUSize32Out
 +sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTextureDescriptor @@ lib.webworker.d.ts
+-mipLevelCount: GPUIntegerCoordinate
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-sampleCount: GPUSize32
++sampleCount: import("@branded-types/builtins").SafeInteger
+
+@@ GPUTextureViewDescriptor @@ lib.webworker.d.ts
+-mipLevelCount: GPUIntegerCoordinate
++mipLevelCount: import("@branded-types/builtins").SafeInteger
+-arrayLayerCount: GPUIntegerCoordinate
++arrayLayerCount: import("@branded-types/builtins").SafeInteger
 
 @@ SchedulerPostTaskOptions @@ lib.webworker.d.ts
 -delay: number
