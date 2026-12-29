@@ -37,7 +37,7 @@ export type DotlessExtension = Brand<string, "DotlessExtension">;
 // ## ⏱️ Time
 // `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`
 
-/** Milliseconds since the Unix epoch, as returned by `Date.now()`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative; nor the DevTools protocol's `Runtime.Timestamp`, which names no clock or unit beside its `Network.TimeSinceEpoch` in seconds. */
+/** Milliseconds since the Unix epoch, as returned by `Date.now()`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative. The DevTools protocol's `Runtime.Timestamp` means the same, but its bare name `Timestamp` says neither the clock nor the unit. */
 export type EpochMilliseconds = Brand<number, "EpochMilliseconds">;
 /** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` and `Temporal.Instant#epochMilliseconds` return. Also an `EpochMilliseconds` and a `SafeInteger`. */
 export type ValidEpochMilliseconds = Brand<number, "Finite" | "Integer" | "SafeInteger" | "EpochMilliseconds">;
