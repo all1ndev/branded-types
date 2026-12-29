@@ -1281,16 +1281,22 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			);
 			if (!own.length) fail(key, label, `${upstreamName} doesn't declare ${site.interface.name}`);
 			const last = originals.at(-1);
-			const listed = [...entry.signatures];
-			if (keyFor(listed.at(-1) ?? "") !== parametersKey(signatureText(last)))
-				listed.push(signatureText(last, { thisNever: originals.length > 1 }));
+			const listed = entry.signatures.map((line) =>
+				qualify(key, prepare(line), { at: own[0], origin: originals[0], wrap }),
+			);
+			// Upstream's last overload, repeated last, is upstream's own text, read where it's declared.
+			if (keyFor(entry.signatures.at(-1) ?? "") !== parametersKey(signatureText(last)))
+				listed.push(
+					qualify(key, prepare(signatureText(last, { thisNever: originals.length > 1 })), {
+						at: own[0],
+						origin: last,
+						wrap,
+						upstream: true,
+					}),
+				);
 			let addition = additions.find((a) => sameNode(a.home, own[0]));
 			if (!addition) additions.push((addition = { home: own[0], members: [] }));
-			for (const line of listed)
-				addition.members.push({
-					key,
-					text: `${site.name}${qualify(key, prepare(line), { at: own[0], origin: originals[0], wrap })};`,
-				});
+			for (const line of listed) addition.members.push({ key, text: `${site.name}${line};` });
 			return;
 		}
 		const branded = entry.signatures;
