@@ -1061,3 +1061,41 @@ expectTypeOf(Buffer.from(bytesView.buffer)).toEqualTypeOf<Buffer<ArrayBufferLike
 expectTypeOf(Buffer.from("text")).toEqualTypeOf<Buffer<ArrayBuffer>>();
 // @ts-expect-error TS2769: takes Bytes
 Buffer.from(bytesView.buffer, 4);
+
+// Sizes, intervals and timestamps the docs give a unit for.
+import type * as streamIter from "node:stream/iter";
+import { ByteLengthQueuingStrategy as NodeByteStrategy } from "node:stream/web";
+import { URL as NodeURL } from "node:url";
+expectTypeOf(NodeURL.createObjectURL(new NodeBlob([]))).toEqualTypeOf<B.AbsoluteUrl>();
+expectTypeOf(crypto.pseudoRandomBytes(randomSize)).toEqualTypeOf<NonSharedBuffer>();
+// @ts-expect-error TS2345: takes Bytes
+crypto.pseudoRandomBytes(16);
+declare const iterWriter: streamIter.Writer;
+expectTypeOf(iterWriter.end()).toEqualTypeOf<Promise<B.Bytes>>();
+expectTypeOf(iterWriter.endSync()).toEqualTypeOf<B.Bytes | -1>();
+declare const toReadableOptions: streamIter.ToReadableOptions;
+expectTypeOf(toReadableOptions.highWaterMark).toEqualTypeOf<B.Bytes | undefined>();
+declare const toReadableSyncOptions: streamIter.ToReadableSyncOptions;
+expectTypeOf(toReadableSyncOptions.highWaterMark).toEqualTypeOf<B.Bytes | undefined>();
+declare const streamOptions: quic.CreateStreamOptions;
+expectTypeOf(streamOptions.highWaterMark).toEqualTypeOf<B.Bytes | undefined>();
+declare const quicStream: quic.QuicStream;
+expectTypeOf(quicStream.highWaterMark).toEqualTypeOf<B.Bytes>();
+expectTypeOf(new NodeByteStrategy({ highWaterMark: 1024 }).highWaterMark).toEqualTypeOf<B.Bytes>();
+const cpuProfileOptions: v8.CPUProfileOptions = { sampleInterval: waitFor };
+expectTypeOf(cpuProfileOptions.sampleInterval).toEqualTypeOf<B.Milliseconds | undefined>();
+// @ts-expect-error TS2322: takes Milliseconds
+cpuProfileOptions.sampleInterval = 1;
+const heapProfileOptions: v8.HeapProfileOptions = { sampleInterval: eight };
+expectTypeOf(heapProfileOptions.sampleInterval).toEqualTypeOf<B.Bytes | undefined>();
+declare const consoleCalled: inspector.Runtime.ConsoleAPICalledEventDataType;
+expectTypeOf(consoleCalled.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
+declare const exceptionThrown: inspector.Runtime.ExceptionThrownEventDataType;
+expectTypeOf(exceptionThrown.timestamp).toEqualTypeOf<B.EpochMilliseconds>();
+declare const heapNode: inspector.HeapProfiler.SamplingHeapProfileNode;
+expectTypeOf(heapNode.selfSize).toEqualTypeOf<B.Bytes>();
+declare const samplingInterval: inspector.Profiler.SetSamplingIntervalParameterType;
+expectTypeOf(samplingInterval.interval).toEqualTypeOf<B.Microseconds>();
+declare const lastSeen: inspector.HeapProfiler.LastSeenObjectIdEventDataType;
+// the protocol gives no clock
+expectTypeOf(lastSeen.timestamp).not.toExtend<B.EpochMilliseconds>();

@@ -872,6 +872,24 @@
 +function randomBytes(size: import("@branded-types/builtins").Bytes, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
 -function randomBytes(size: number, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
 
+@@ crypto.pseudoRandomBytes @@ crypto.d.ts
+-function pseudoRandomBytes(size: number): NonSharedBuffer;
++function pseudoRandomBytes(size: import("@branded-types/builtins").Bytes): NonSharedBuffer;
++function pseudoRandomBytes(size: import("@branded-types/builtins").Bytes, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
+-function pseudoRandomBytes(size: number, callback: (err: Error | null, buf: NonSharedBuffer) => void): void;
+
+@@ url.URL.createObjectURL @@ url.d.ts
+-createObjectURL(blob: Blob): string;
++createObjectURL(blob: Blob): import("@branded-types/builtins").AbsoluteUrl;
+
+@@ stream/iter.Writer#end @@ stream/iter.d.ts
+-end(options?: WriteOptions): Promise<number>;
++end(options?: WriteOptions): Promise<import("@branded-types/builtins").Bytes>;
+
+@@ stream/iter.Writer#endSync @@ stream/iter.d.ts
+-endSync(): number;
++endSync(): import("@branded-types/builtins").Bytes | -1;
+
 @@ crypto.randomUUID @@ crypto.d.ts
 -function randomUUID(options?: RandomUUIDOptions): UUID;
 +function randomUUID(options?: RandomUUIDOptions): (import("@branded-types/builtins").UUID);
@@ -1419,6 +1437,30 @@
 -port: number | undefined
 +port: import("@branded-types/builtins").Port | undefined
 
+@@ quic.CreateStreamOptions @@ quic.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ quic.QuicStream @@ quic.d.ts
+-highWaterMark: number
++highWaterMark: import("@branded-types/builtins").Bytes
+
+@@ stream/iter.ToReadableOptions @@ stream/iter.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ stream/iter.ToReadableSyncOptions @@ stream/iter.d.ts
+-highWaterMark: number | undefined
++highWaterMark: import("@branded-types/builtins").Bytes | undefined
+
+@@ v8.CPUProfileOptions @@ v8.d.ts
+-sampleInterval: number | undefined
++sampleInterval: import("@branded-types/builtins").Milliseconds | undefined
+
+@@ v8.HeapProfileOptions @@ v8.d.ts
+-sampleInterval: number | undefined
++sampleInterval: import("@branded-types/builtins").Bytes | undefined
+
 @@ child_process.CommonOptions @@ child_process.d.ts
 -timeout: number | undefined
 +timeout: import("@branded-types/builtins").Milliseconds | undefined
@@ -1874,6 +1916,10 @@
 -autoAllocateChunkSize: number
 +autoAllocateChunkSize: import("@branded-types/builtins").Bytes
 
+@@ stream/web.ByteLengthQueuingStrategy @@ stream/web.d.ts
+-highWaterMark: number
++highWaterMark: import("@branded-types/builtins").Bytes
+
 @@ zlib.ZipEntryCreateOptionsBase @@ zlib.d.ts
 -mode: number | undefined
 +mode: import("@branded-types/builtins").FileMode | undefined
@@ -1937,6 +1983,22 @@
 @@ inspector.Profiler.PositionTickInfo @@ inspector.generated.d.ts
 -line: number
 +line: import("@branded-types/builtins").OneBased
+
+@@ inspector.Runtime.ConsoleAPICalledEventDataType @@ inspector.generated.d.ts
+-timestamp: Timestamp
++timestamp: import("@branded-types/builtins").EpochMilliseconds
+
+@@ inspector.Runtime.ExceptionThrownEventDataType @@ inspector.generated.d.ts
+-timestamp: Timestamp
++timestamp: import("@branded-types/builtins").EpochMilliseconds
+
+@@ inspector.HeapProfiler.SamplingHeapProfileNode @@ inspector.generated.d.ts
+-selfSize: number
++selfSize: import("@branded-types/builtins").Bytes
+
+@@ inspector.Profiler.SetSamplingIntervalParameterType @@ inspector.generated.d.ts
+-interval: number
++interval: import("@branded-types/builtins").Microseconds
 
 @@ stream/iter.Broadcast @@ stream/iter.d.ts
 -consumerCount: number
