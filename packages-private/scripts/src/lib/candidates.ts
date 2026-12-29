@@ -115,7 +115,7 @@ const rules: {
 	{ type: "string", last: ["address", "ip"], brand: "IPv4 or IPv6", outputsOnly: true },
 	{ type: "string", last: ["cidr"], brand: "Cidr" },
 	{ type: "string", last: ["mac"], brand: "MacAddress" },
-	{ type: "string", last: ["locale", "lang", "language", "locales"], brand: "UnicodeBCP47LocaleIdentifier" },
+	{ type: "string", last: ["locale", "lang", "language", "locales"], brand: "UnicodeCanonicalizedLocaleIdentifier" },
 	{ type: "string", last: ["zone"], words: ["time"], brand: "TimeZoneId" },
 	{ type: "string", last: ["currency"], brand: "CurrencyCode" },
 	{ type: "string", last: ["hex", "digest"], brand: "Hex" },

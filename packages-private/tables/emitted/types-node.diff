@@ -2373,8 +2373,8 @@
 +Event { readonly timeStamp: import("@branded-types/builtins").PerformanceTimestamp;
 
 @@ Navigator @@ web-globals/navigator.d.ts
-+Navigator { readonly language: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier;
-+Navigator { readonly languages: readonly import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
++Navigator { readonly language: import("@branded-types/builtins").UnicodeCanonicalizedLocaleIdentifier;
++Navigator { readonly languages: readonly import("@branded-types/builtins").UnicodeCanonicalizedLocaleIdentifier[];
 
 @@ AbortSignal @@ web-globals/abortcontroller.d.ts
 +AbortSignal { readonly reason: unknown;

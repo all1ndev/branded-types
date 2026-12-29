@@ -149,8 +149,8 @@ export type PointerId = Resolve<"PointerId", number>;
 export type GeolocationWatchId = Resolve<"GeolocationWatchId", number>;
 /** A native memory address, as `node:ffi` returns. The plain `bigint` unless the program registers the brand. */
 export type Pointer = Resolve<"Pointer", bigint>;
-/** A Unicode BCP 47 locale identifier, as `Intl.getCanonicalLocales()` returns: what ECMA-402 calls it and the lib names `Intl.UnicodeBCP47LocaleIdentifier`. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
-export type UnicodeBCP47LocaleIdentifier = Resolve<"UnicodeBCP47LocaleIdentifier", string>;
+/** A locale identifier in its canonical form, as `Intl.getCanonicalLocales()` returns: `en-US`, not `EN-us`. ECMA-402's name for it; not the lib's `Intl.UnicodeBCP47LocaleIdentifier`, which also takes any casing. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
+export type UnicodeCanonicalizedLocaleIdentifier = Resolve<"UnicodeCanonicalizedLocaleIdentifier", string>;
 /** A time zone identifier: an IANA name or a UTC offset. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
 export type TimeZoneId = Resolve<"TimeZoneId", string>;
 /** An ISO 4217 currency code in uppercase: `USD`. The plain `string` unless the program registers the brand. */

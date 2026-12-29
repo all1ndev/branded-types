@@ -242,12 +242,12 @@ export default {
 	"SharedArrayBuffer#grow": { signatures: ["(newByteLength?: Bytes): void"], strict: true },
 
 	"Intl.getCanonicalLocales": {
-		signatures: ["(locale?: string | readonly string[]): UnicodeBCP47LocaleIdentifier[]"],
+		signatures: ["(locale?: string | readonly string[]): UnicodeCanonicalizedLocaleIdentifier[]"],
 	},
 	"Intl.supportedValuesOf": {
 		signatures: ['(key: "timeZone"): TimeZoneId[]', '(key: "currency"): CurrencyCode[]'],
 	},
-	"Intl.Locale#toString": { signatures: ["(): UnicodeBCP47LocaleIdentifier"] },
+	"Intl.Locale#toString": { signatures: ["(): UnicodeCanonicalizedLocaleIdentifier"] },
 	"Intl.DateTimeFormatOptions": {
 		comment: "TimeZoneId's guard accepts what Intl.DateTimeFormat does.",
 		properties: { timeZone: "TimeZoneId | undefined" },
@@ -255,81 +255,81 @@ export default {
 	"Intl.DateTimeFormat#resolvedOptions": {
 		comment: "Resolved locales are canonicalized, and currency codes uppercased.",
 		signatures: [
-			"(): ResolvedDateTimeFormatOptions & { locale: UnicodeBCP47LocaleIdentifier; timeZone: TimeZoneId }",
+			"(): ResolvedDateTimeFormatOptions & { locale: UnicodeCanonicalizedLocaleIdentifier; timeZone: TimeZoneId }",
 		],
 	},
 	"Intl.Collator#resolvedOptions": {
-		signatures: ["(): ResolvedCollatorOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedCollatorOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.NumberFormat#resolvedOptions": {
 		signatures: [
-			"(): ResolvedNumberFormatOptions & { locale: UnicodeBCP47LocaleIdentifier; currency?: CurrencyCode }",
+			"(): ResolvedNumberFormatOptions & { locale: UnicodeCanonicalizedLocaleIdentifier; currency?: CurrencyCode }",
 		],
 	},
 	"Intl.PluralRules#resolvedOptions": {
-		signatures: ["(): ResolvedPluralRulesOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedPluralRulesOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.RelativeTimeFormat#resolvedOptions": {
-		signatures: ["(): ResolvedRelativeTimeFormatOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedRelativeTimeFormatOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.DisplayNames#resolvedOptions": {
-		signatures: ["(): ResolvedDisplayNamesOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedDisplayNamesOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.ListFormat#resolvedOptions": {
-		signatures: ["(): ResolvedListFormatOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedListFormatOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.Segmenter#resolvedOptions": {
-		signatures: ["(): ResolvedSegmenterOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedSegmenterOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 	"Intl.DateTimeFormat.supportedLocalesOf": {
 		// es5 (es2018 for PluralRules) declares the string overload and es2020 the LocalesArgument one,
 		// which a lower lib doesn't declare: inPlace keeps each in its lib.
 		inPlace: true,
 		signatures: [
-			"(locales: string | string[], options?: DateTimeFormatOptions): UnicodeBCP47LocaleIdentifier[]",
-			"(locales: LocalesArgument, options?: DateTimeFormatOptions): UnicodeBCP47LocaleIdentifier[]",
+			"(locales: string | string[], options?: DateTimeFormatOptions): UnicodeCanonicalizedLocaleIdentifier[]",
+			"(locales: LocalesArgument, options?: DateTimeFormatOptions): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.Collator.supportedLocalesOf": {
 		inPlace: true,
 		signatures: [
-			"(locales: string | string[], options?: CollatorOptions): UnicodeBCP47LocaleIdentifier[]",
-			"(locales: LocalesArgument, options?: CollatorOptions): UnicodeBCP47LocaleIdentifier[]",
+			"(locales: string | string[], options?: CollatorOptions): UnicodeCanonicalizedLocaleIdentifier[]",
+			"(locales: LocalesArgument, options?: CollatorOptions): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.NumberFormat.supportedLocalesOf": {
 		inPlace: true,
 		signatures: [
-			"(locales: string | string[], options?: NumberFormatOptions): UnicodeBCP47LocaleIdentifier[]",
-			"(locales: LocalesArgument, options?: NumberFormatOptions): UnicodeBCP47LocaleIdentifier[]",
+			"(locales: string | string[], options?: NumberFormatOptions): UnicodeCanonicalizedLocaleIdentifier[]",
+			"(locales: LocalesArgument, options?: NumberFormatOptions): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.PluralRules.supportedLocalesOf": {
 		inPlace: true,
 		signatures: [
-			'(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): UnicodeBCP47LocaleIdentifier[]',
-			'(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): UnicodeBCP47LocaleIdentifier[]',
+			'(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): UnicodeCanonicalizedLocaleIdentifier[]',
+			'(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): UnicodeCanonicalizedLocaleIdentifier[]',
 		],
 	},
 
 	"Intl.RelativeTimeFormat.supportedLocalesOf": {
 		signatures: [
-			"(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): UnicodeBCP47LocaleIdentifier[]",
+			"(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.DisplayNames.supportedLocalesOf": {
 		signatures: [
-			"(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): UnicodeBCP47LocaleIdentifier[]",
+			"(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.ListFormat.supportedLocalesOf": {
 		signatures: [
-			'(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[]',
+			'(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): UnicodeCanonicalizedLocaleIdentifier[]',
 		],
 	},
 	"Intl.Segmenter.supportedLocalesOf": {
 		signatures: [
-			'(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[]',
+			'(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): UnicodeCanonicalizedLocaleIdentifier[]',
 		],
 	},
 
@@ -460,8 +460,8 @@ export default {
 	"RegExpExecArray": { properties: { index: "ZeroBased" } },
 	"Intl.SegmentData": { properties: { index: "ZeroBased" } },
 	"Intl.Locale": {
-		comment: "The language subtag, itself a Unicode BCP 47 locale identifier.",
-		properties: { language: "UnicodeBCP47LocaleIdentifier" },
+		comment: "The language subtag, itself a Unicode canonicalized locale identifier.",
+		properties: { language: "UnicodeCanonicalizedLocaleIdentifier" },
 	},
 
 	// Properties of objects only the runtime creates.

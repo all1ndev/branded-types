@@ -15,10 +15,10 @@ export default {
 	},
 	"Intl.DurationFormat.supportedLocalesOf": {
 		signatures: [
-			"(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): UnicodeBCP47LocaleIdentifier[]",
+			"(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): UnicodeCanonicalizedLocaleIdentifier[]",
 		],
 	},
 	"Intl.DurationFormat#resolvedOptions": {
-		signatures: ["(): ResolvedDurationFormatOptions & { locale: UnicodeBCP47LocaleIdentifier }"],
+		signatures: ["(): ResolvedDurationFormatOptions & { locale: UnicodeCanonicalizedLocaleIdentifier }"],
 	},
 } satisfies Table;

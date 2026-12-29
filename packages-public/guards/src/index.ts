@@ -607,16 +607,14 @@ export const Pointer: Guard<bigint, B.Pointer> = /* @__PURE__ */ bigint("Pointer
 
 // ## Locales
 
-export type UnicodeBCP47LocaleIdentifier = B.UnicodeBCP47LocaleIdentifier;
-export const UnicodeBCP47LocaleIdentifier: Guard<string, B.UnicodeBCP47LocaleIdentifier> = /* @__PURE__ */ string(
-	"UnicodeBCP47LocaleIdentifier",
-	(value) => {
+export type UnicodeCanonicalizedLocaleIdentifier = B.UnicodeCanonicalizedLocaleIdentifier;
+export const UnicodeCanonicalizedLocaleIdentifier: Guard<string, B.UnicodeCanonicalizedLocaleIdentifier> =
+	/* @__PURE__ */ string("UnicodeCanonicalizedLocaleIdentifier", (value) => {
 		const found = parses(() => Intl.getCanonicalLocales(value));
 		if (found !== true) return found;
 		const [canonical] = Intl.getCanonicalLocales(value);
 		return canonical === value || `its canonical form is ${describe(canonical)}`;
-	},
-);
+	});
 export type TimeZoneId = B.TimeZoneId;
 export const TimeZoneId: Guard<string, B.TimeZoneId> = /* @__PURE__ */ string("TimeZoneId", (value) =>
 	// The copies' timeZone option takes a TimeZoneId: this is the check that makes one.

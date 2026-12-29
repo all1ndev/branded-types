@@ -43,8 +43,10 @@ expectTypeOf(
 	Temporal.Now.zonedDateTimeISO().toString({ offset: "never", timeZoneName: "never" }),
 ).not.toExtend<B.IsoZonedDateTime>();
 expectTypeOf(Temporal.Now.instant().toString()).not.toExtend<B.IsoUtcString>();
-expectTypeOf(new Intl.DurationFormat().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
-expectTypeOf(Intl.DurationFormat.supportedLocalesOf("en")).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(
+	new Intl.DurationFormat().resolvedOptions().locale,
+).toEqualTypeOf<B.UnicodeCanonicalizedLocaleIdentifier>();
+expectTypeOf(Intl.DurationFormat.supportedLocalesOf("en")).toEqualTypeOf<B.UnicodeCanonicalizedLocaleIdentifier[]>();
 
 // Passed as a value or reflected, the original signatures apply.
 expectTypeOf("").toEqualTypeOf<ReturnType<Temporal.Instant["toString"]>>();

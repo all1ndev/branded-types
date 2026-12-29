@@ -92,7 +92,7 @@ expectTypeOf<shim.MimeEssence>().toEqualTypeOf<brands.MimeEssence>();
 // No copy returns a MimeRange, so nothing registers it.
 expectTypeOf<shim.MimeRange>().toEqualTypeOf<string>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<brands.Pointer>();
-expectTypeOf<shim.UnicodeBCP47LocaleIdentifier>().toEqualTypeOf<brands.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf<shim.UnicodeCanonicalizedLocaleIdentifier>().toEqualTypeOf<brands.UnicodeCanonicalizedLocaleIdentifier>();
 expectTypeOf<shim.TimeZoneId>().toEqualTypeOf<string>();
 expectTypeOf<shim.CurrencyCode>().toEqualTypeOf<string>();
 expectTypeOf<shim.IPv4>().toEqualTypeOf<brands.IPv4>();

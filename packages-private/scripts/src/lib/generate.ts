@@ -757,8 +757,8 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			const name = id.text;
 			if (isLocalTypeParameter(id) || local.has(name)) continue;
 			const start = id.getStart(source) - before.length;
-			// A brand's name in upstream's own text means upstream's type of that name: the
-			// `UnicodeBCP47LocaleIdentifier` of Intl's declarations is Intl's string alias.
+			// A brand's name in upstream's own text means upstream's type of that name, as Intl's
+			// string alias `UnicodeBCP47LocaleIdentifier` would if a brand had its name.
 			if (modules.has(name) && !upstream) edits.push([start, start, `import("${modules.get(name)}").`]);
 			// Expanded once its arguments are qualified.
 			else if (preludes.has(name)) continue;

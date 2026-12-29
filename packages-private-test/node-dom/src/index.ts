@@ -25,5 +25,5 @@ nodeUrl.href = "https://b";
 expectTypeOf(location.href).toEqualTypeOf<B.AbsoluteUrl>();
 
 // The DOM's Navigator and Node's merge, and both brand the languages.
-expectTypeOf(navigator.language).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
-expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(navigator.language).toEqualTypeOf<B.UnicodeCanonicalizedLocaleIdentifier>();
+expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.UnicodeCanonicalizedLocaleIdentifier[]>();

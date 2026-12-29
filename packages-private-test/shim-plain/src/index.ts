@@ -86,7 +86,7 @@ expectTypeOf<shim.MimeType>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeEssence>().toEqualTypeOf<string>();
 expectTypeOf<shim.MimeRange>().toEqualTypeOf<string>();
 expectTypeOf<shim.Pointer>().toEqualTypeOf<bigint>();
-expectTypeOf<shim.UnicodeBCP47LocaleIdentifier>().toEqualTypeOf<string>();
+expectTypeOf<shim.UnicodeCanonicalizedLocaleIdentifier>().toEqualTypeOf<string>();
 expectTypeOf<shim.TimeZoneId>().toEqualTypeOf<string>();
 expectTypeOf<shim.CurrencyCode>().toEqualTypeOf<string>();
 expectTypeOf<shim.IPv4>().toEqualTypeOf<string>();

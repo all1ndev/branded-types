@@ -421,8 +421,8 @@ export default {
 		comment:
 			"The browser's configured languages, which it doesn't validate: an edited preference can hold anything.",
 		properties: {
-			language: "UnicodeBCP47LocaleIdentifier",
-			languages: "ReadonlyArray<UnicodeBCP47LocaleIdentifier>",
+			language: "UnicodeCanonicalizedLocaleIdentifier",
+			languages: "ReadonlyArray<UnicodeCanonicalizedLocaleIdentifier>",
 		},
 	},
 

@@ -329,7 +329,7 @@ const cases: { [K in Name]: Cases } = {
 	Pointer: anyBigInt,
 
 	// Locales
-	UnicodeBCP47LocaleIdentifier: string(
+	UnicodeCanonicalizedLocaleIdentifier: string(
 		["en", "en-US", "zh-Hant-TW", "und", "de-CH-1996", "sr-Latn"],
 		["", "en_US", "EN-us", "en-us", "x", "en-", "-en", "en US", "123"],
 	),
@@ -657,7 +657,8 @@ describe("every guard has its cases, and every brand its guard", () => {
 		const values = new Map<string, string>();
 		for (const { file, line } of exports) {
 			const type = /^export type (\w+) = B\.(\w+);$/.exec(line);
-			const value = /^export const (\w+): (?:Guard<\w+|LiteralGuard<"\1"), B\.(\w+)> = /.exec(line);
+			// Prettier puts a long guard's value on the next line, after the `=`.
+			const value = /^export const (\w+): (?:Guard<\w+|LiteralGuard<"\1"), B\.(\w+)> =( |$)/.exec(line);
 			const [, name, brand] = type ?? value ?? [];
 			assert.ok(name && brand, `${file}: an export the test doesn't read: ${line}`);
 			assert.equal(brand, brandName(name), `${file}: ${name} is typed with B.${brand}`);
