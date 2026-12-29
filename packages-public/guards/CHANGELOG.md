@@ -2,22 +2,20 @@
 
 ## [0.2.0](https://github.com/all1ndev/branded-types/compare/guards@0.1.10...guards@0.2.0) (2026-12-29)
 
-
 ### ⚠ BREAKING CHANGES
 
-* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136))
+- **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136))
 
 ### Features
 
-* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136)) ([8358591](https://github.com/all1ndev/branded-types/commit/835859116159047e79a521a97d165ea68e84d627))
-* **lib:** brand Intl.DateTimeFormatOptions#timeZone and quic.SNIEntry#port ([#130](https://github.com/all1ndev/branded-types/issues/130)) ([48e4112](https://github.com/all1ndev/branded-types/commit/48e41127a1206a38d2c89a3d052815220c862d33))
-
+- **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136)) ([8358591](https://github.com/all1ndev/branded-types/commit/835859116159047e79a521a97d165ea68e84d627))
+- **lib:** brand Intl.DateTimeFormatOptions#timeZone and quic.SNIEntry#port ([#130](https://github.com/all1ndev/branded-types/issues/130)) ([48e4112](https://github.com/all1ndev/branded-types/commit/48e41127a1206a38d2c89a3d052815220c862d33))
 
 ### Dependencies
 
-* The following workspace dependencies were updated
-  * dependencies
-    * @branded-types/builtins bumped to 0.11.0
+- The following workspace dependencies were updated
+    - dependencies
+        - @branded-types/builtins bumped to 0.11.0
 
 ## [0.1.10](https://github.com/all1ndev/branded-types/compare/guards@0.1.9...guards@0.1.10) (2026-12-29)
 
