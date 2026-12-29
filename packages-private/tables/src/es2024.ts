@@ -460,7 +460,7 @@ export default {
 	"RegExpExecArray": { properties: { index: "ZeroBased" } },
 	"Intl.SegmentData": { properties: { index: "ZeroBased" } },
 	"Intl.Locale": {
-		comment: "The language subtag, itself a language tag.",
+		comment: "The language subtag, itself a Unicode BCP 47 locale identifier.",
 		properties: { language: "UnicodeBCP47LocaleIdentifier" },
 	},
 
