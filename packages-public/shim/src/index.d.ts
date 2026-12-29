@@ -117,7 +117,7 @@ export type NfkdString = Resolve<"NfkdString", string>;
 export type RegExpSource = Resolve<"RegExpSource", string>;
 /** Output of `CSS.escape()`: an identifier that matches the escaped string literally in a selector. The plain `string` unless the program registers the brand. */
 export type CssIdentifier = Resolve<"CssIdentifier", string>;
-/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a number. The plain ``${string}-${string}-${string}-${string}-${string}`` unless the program registers the brand. */
+/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a 16- or 32-bit alias number or a name such as `"heart_rate"`. The plain ``${string}-${string}-${string}-${string}-${string}`` unless the program registers the brand. */
 export type UUID = Resolve<"UUID", `${string}-${string}-${string}-${string}-${string}`>;
 /** A POSIX user id, as `process.getuid()` returns. The plain `number` unless the program registers the brand. */
 export type Uid = Resolve<"Uid", number>;

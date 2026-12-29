@@ -167,7 +167,7 @@ export type CssIdentifier = Brand<string, "CssIdentifier">;
 // ## 🪪 Identity
 // `crypto.randomUUID()`, `process.pid`, `requestAnimationFrame()`
 
-/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a number. */
+/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a 16- or 32-bit alias number or a name such as `"heart_rate"`. */
 export type UUID = Brand<`${string}-${string}-${string}-${string}-${string}`, "UUID">;
 /** A POSIX user id, as `process.getuid()` returns. */
 export type Uid = Brand<number, "Uid">;
