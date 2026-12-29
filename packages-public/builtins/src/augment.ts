@@ -90,7 +90,11 @@ declare global {
 			? brands.GeolocationWatchId
 			: number;
 		Pointer: BrandedTypesReturned extends { Pointer: true } ? brands.Pointer : bigint;
-		LanguageTag: BrandedTypesReturned extends { LanguageTag: true } ? brands.LanguageTag : string;
+		UnicodeCanonicalizedLocaleIdentifier: BrandedTypesReturned extends {
+			UnicodeCanonicalizedLocaleIdentifier: true;
+		}
+			? brands.UnicodeCanonicalizedLocaleIdentifier
+			: string;
 		TimeZoneId: BrandedTypesReturned extends { TimeZoneId: true } ? brands.TimeZoneId : string;
 		CurrencyCode: BrandedTypesReturned extends { CurrencyCode: true } ? brands.CurrencyCode : string;
 		IPv4: BrandedTypesReturned extends { IPv4: true } ? brands.IPv4 : string;

@@ -9,7 +9,7 @@ expectTypeOf(new Date().toISOString()).toEqualTypeOf<B.IsoUtcString>();
 expectTypeOf(JSON.stringify(raw)).toEqualTypeOf<B.Json>();
 expectTypeOf(encodeURIComponent(raw)).toEqualTypeOf<B.EncodedUriComponent>();
 expectTypeOf(NaN).toEqualTypeOf<B.NaN>();
-expectTypeOf(Intl.Collator.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.Collator.supportedLocalesOf(raw)).toEqualTypeOf<B.UnicodeCanonicalizedLocaleIdentifier[]>();
+expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf([raw])).toEqualTypeOf<B.UnicodeCanonicalizedLocaleIdentifier[]>();
 // @ts-expect-error TS2550: no es2015 copy, so Number.isNaN isn't declared
 Number.isNaN(raw);

@@ -13,7 +13,7 @@ type Resolve<K extends string, Plain> = BrandedTypesRegistry extends { [P in K]:
 export type AbsolutePath = Resolve<"AbsolutePath", string>;
 /** A file descriptor returned by `fs.openSync()`. The plain `number` unless the program registers the brand. */
 export type FileDescriptor = Resolve<"FileDescriptor", number>;
-/** File type and permission bits, as in `Stats#mode` and `process.umask()`. The plain `number` unless the program registers the brand. */
+/** File type and permission bits, as in `Stats#mode` and `process.umask()`. Node's docs call them file modes; not @types/node's `fs.Mode`, which also takes an octal string such as `"755"`. The plain `number` unless the program registers the brand. */
 export type FileMode = Resolve<"FileMode", number>;
 /** A file name's extension with its dot, as `path.extname()` gives it: a dot and a name without dots or slashes, `.pdf`. The plain `string` unless the program registers the brand. */
 export type DottedExtension = Resolve<"DottedExtension", string>;
@@ -51,7 +51,7 @@ export type Finite = Resolve<"Finite", number>;
 export type Integer = Resolve<"Integer", number>;
 /** An integer between `Number.MIN_SAFE_INTEGER` and `Number.MAX_SAFE_INTEGER`. The plain `number` unless the program registers the brand. */
 export type SafeInteger = Resolve<"SafeInteger", number>;
-/** An integer from 0 to 2³² − 1. The plain `number` unless the program registers the brand. */
+/** An integer from 0 to 2³² − 1, ECMAScript's `ToUint32` range, as `Uint32Array` holds. Web IDL's `unsigned long`, which WebGL names `GLuint` and WebGPU `GPUSize32` and `GPUIndex32`: those names are each one API's. The plain `number` unless the program registers the brand. */
 export type Uint32 = Resolve<"Uint32", number>;
 /** A line or column number counted from 0, as the DevTools protocol's `0-based` line numbers are. Not WebGPU's `GPUIndex32`, a 32-bit index into a GPU resource. The plain `number` unless the program registers the brand. */
 export type ZeroBased = Resolve<"ZeroBased", number>;
@@ -149,8 +149,8 @@ export type PointerId = Resolve<"PointerId", number>;
 export type GeolocationWatchId = Resolve<"GeolocationWatchId", number>;
 /** A native memory address, as `node:ffi` returns. The plain `bigint` unless the program registers the brand. */
 export type Pointer = Resolve<"Pointer", bigint>;
-/** A Unicode BCP 47 locale identifier, as `Intl.getCanonicalLocales()` returns. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
-export type LanguageTag = Resolve<"LanguageTag", string>;
+/** A locale identifier in its canonical form, as `Intl.getCanonicalLocales()` returns: `en-US`, not `EN-us`. ECMA-402's name for it; not the lib's `Intl.UnicodeBCP47LocaleIdentifier`, which also takes any casing. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
+export type UnicodeCanonicalizedLocaleIdentifier = Resolve<"UnicodeCanonicalizedLocaleIdentifier", string>;
 /** A time zone identifier: an IANA name or a UTC offset. One read from the host's configuration can be invalid. The plain `string` unless the program registers the brand. */
 export type TimeZoneId = Resolve<"TimeZoneId", string>;
 /** An ISO 4217 currency code in uppercase: `USD`. The plain `string` unless the program registers the brand. */

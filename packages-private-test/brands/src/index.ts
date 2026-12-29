@@ -261,8 +261,8 @@ if (h2Address !== null && typeof h2Address === "object") {
 h2Server.close();
 
 // Locales
-for (const tag of Intl.getCanonicalLocales(["EN-us", "zh-hant"])) check("LanguageTag", tag);
-check("LanguageTag", navigator.language);
+for (const tag of Intl.getCanonicalLocales(["EN-us", "zh-hant"])) check("UnicodeCanonicalizedLocaleIdentifier", tag);
+check("UnicodeCanonicalizedLocaleIdentifier", navigator.language);
 check(
 	"TimeZoneId",
 	new Intl.DateTimeFormat("en", { timeZone: core.TimeZoneId("Europe/Paris") }).resolvedOptions().timeZone,

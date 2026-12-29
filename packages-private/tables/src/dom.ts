@@ -420,7 +420,10 @@ export default {
 	"NavigatorLanguage": {
 		comment:
 			"The browser's configured languages, which it doesn't validate: an edited preference can hold anything.",
-		properties: { language: "LanguageTag", languages: "ReadonlyArray<LanguageTag>" },
+		properties: {
+			language: "UnicodeCanonicalizedLocaleIdentifier",
+			languages: "ReadonlyArray<UnicodeCanonicalizedLocaleIdentifier>",
+		},
 	},
 
 	// Counts and indexes: Web IDL declares them as integers, and converts a caller's number to one.

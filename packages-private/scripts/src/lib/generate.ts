@@ -745,7 +745,8 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			at,
 			origin = at,
 			wrap = (t) => `type T = ${t};`,
-		}: { at?: Declaration; origin?: Declaration; wrap?: (text: string) => string } = {},
+			upstream = false,
+		}: { at?: Declaration; origin?: Declaration; wrap?: (text: string) => string; upstream?: boolean } = {},
 	): string => {
 		const [before = ""] = wrap("\0").split("\0");
 		const source = parse(wrap(text));
@@ -756,7 +757,9 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			const name = id.text;
 			if (isLocalTypeParameter(id) || local.has(name)) continue;
 			const start = id.getStart(source) - before.length;
-			if (modules.has(name)) edits.push([start, start, `import("${modules.get(name)}").`]);
+			// A brand's name in upstream's own text means upstream's type of that name, as Intl's
+			// string alias `UnicodeBCP47LocaleIdentifier` would if a brand had its name.
+			if (modules.has(name) && !upstream) edits.push([start, start, `import("${modules.get(name)}").`]);
 			// Expanded once its arguments are qualified.
 			else if (preludes.has(name)) continue;
 			else {
@@ -793,6 +796,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 					const type = qualify(key, declaration.type.getText().replace(/\s*\n\s*/g, " "), {
 						at,
 						origin: declaration,
+						upstream: true,
 						...(parameters.length ? { wrap: inAlias } : {}),
 					});
 					local.set(name, { parameters, type });
@@ -845,6 +849,8 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		site: Site,
 		origin: Declaration,
 		probes: Probe[],
+		// The signature is upstream's own text rather than a table's.
+		upstreamText = false,
 	) => {
 		// The type parameters of the API's type, which upstream's type and the signature both name.
 		const owner =
@@ -857,11 +863,13 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			ownerParameters = (owner?.typeParameters ?? []).map((p: Declaration) => ({
 				name: p.name.text,
 				constraint:
-					p.constraint && qualify(key, text(p.constraint), { at: scope, origin: owner, wrap: inOwner }),
+					p.constraint &&
+					qualify(key, text(p.constraint), { at: scope, origin: owner, wrap: inOwner, upstream: true }),
 			}));
 			qualified = qualify(key, signature, {
 				at: scope,
 				origin,
+				upstream: upstreamText,
 				wrap: (t) => `interface X<${names.join(", ")}> { f${t}; }`,
 			});
 		} catch (error) {
@@ -1264,7 +1272,7 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 		const blocks = [...new Set(originals.map((d: Declaration) => d.parent))].reverse();
 		for (const block of blocks)
 			for (const original of originals.filter((d: Declaration) => d.parent === block))
-				addProbe(key, entry, signatureText(original), site, original, upstreamOverloads);
+				addProbe(key, entry, signatureText(original), site, original, upstreamOverloads, true);
 		const wrap = (t: string) => `declare function f${t};`;
 		if (inherited) {
 			if (!entry.signatures) return fail(key, label, "inherits the method; list its signatures");
@@ -1273,16 +1281,22 @@ const generatePass = async (target: Target, variant?: LibVariant): Promise<Gener
 			);
 			if (!own.length) fail(key, label, `${upstreamName} doesn't declare ${site.interface.name}`);
 			const last = originals.at(-1);
-			const listed = [...entry.signatures];
-			if (keyFor(listed.at(-1) ?? "") !== parametersKey(signatureText(last)))
-				listed.push(signatureText(last, { thisNever: originals.length > 1 }));
+			const listed = entry.signatures.map((line) =>
+				qualify(key, prepare(line), { at: own[0], origin: originals[0], wrap }),
+			);
+			// Upstream's last overload, repeated last, is upstream's own text, read where it's declared.
+			if (keyFor(entry.signatures.at(-1) ?? "") !== parametersKey(signatureText(last)))
+				listed.push(
+					qualify(key, prepare(signatureText(last, { thisNever: originals.length > 1 })), {
+						at: own[0],
+						origin: last,
+						wrap,
+						upstream: true,
+					}),
+				);
 			let addition = additions.find((a) => sameNode(a.home, own[0]));
 			if (!addition) additions.push((addition = { home: own[0], members: [] }));
-			for (const line of listed)
-				addition.members.push({
-					key,
-					text: `${site.name}${qualify(key, prepare(line), { at: own[0], origin: originals[0], wrap })};`,
-				});
+			for (const line of listed) addition.members.push({ key, text: `${site.name}${line};` });
 			return;
 		}
 		const branded = entry.signatures;
