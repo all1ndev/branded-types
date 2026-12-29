@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.11.0](https://github.com/all1ndev/branded-types/compare/shim@0.10.3...shim@0.11.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136))
+
+### Features
+
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136)) ([8358591](https://github.com/all1ndev/branded-types/commit/835859116159047e79a521a97d165ea68e84d627))
+
+
+### Documentation
+
+* **builtins:** say why brands keep their names over upstream's near ones ([#135](https://github.com/all1ndev/branded-types/issues/135)) ([5caea9c](https://github.com/all1ndev/branded-types/commit/5caea9ceb98d6800e6b3afa67dde5f56114ad135))
+
 ## [0.10.3](https://github.com/all1ndev/branded-types/compare/shim@0.10.2...shim@0.10.3) (2026-12-28)
 
 ### Features

@@ -1,5 +1,25 @@
 # Changelog
 
+## [26.6.40](https://github.com/all1ndev/branded-types/compare/node@26.6.39...node@26.6.40) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136))
+
+### Features
+
+* brand the candidates a docs-checked review found ([#134](https://github.com/all1ndev/branded-types/issues/134)) ([d8bf23c](https://github.com/all1ndev/branded-types/commit/d8bf23c49114e0455023f7e5b0a600298ea8cbb2))
+* **builtins:** rename LanguageTag to UnicodeCanonicalizedLocaleIdentifier ([#136](https://github.com/all1ndev/branded-types/issues/136)) ([8358591](https://github.com/all1ndev/branded-types/commit/835859116159047e79a521a97d165ea68e84d627))
+* **lib:** brand Intl.DateTimeFormatOptions#timeZone and quic.SNIEntry#port ([#130](https://github.com/all1ndev/branded-types/issues/130)) ([48e4112](https://github.com/all1ndev/branded-types/commit/48e41127a1206a38d2c89a3d052815220c862d33))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @branded-types/builtins bumped to 0.11.0
+
 ## [26.6.39](https://github.com/all1ndev/branded-types/compare/node@26.6.38...node@26.6.39) (2026-12-28)
 
 
