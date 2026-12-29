@@ -2,7 +2,8 @@ name: review
 
 # Claude reviews each pull request adversarially (.github/review/system-prompt.md), posts its comments
 # in the Conventional Comments format (https://conventionalcomments.org/), and fails the check while any
-# comment is `blocking`. See CONTRIBUTING.md, "Claude review".
+# comment is `blocking`. See CONTRIBUTING.md, "Claude review". Comments are posted as claude[bot],
+# which needs the Claude GitHub App (https://github.com/apps/claude) installed on the repository.
 on:
     pull_request:
         # `edited`: a new title or description can settle a comment (say, `feat!:` declaring a break).
@@ -33,6 +34,9 @@ jobs:
         permissions:
             contents: read
             pull-requests: write
+            # claude-code-action trades the job's OIDC token for the Claude GitHub App's token, so its
+            # comments come from claude[bot] rather than github-actions[bot].
+            id-token: write
         # No GH_TOKEN here: each step that runs gh sets it, so it's in fewer environments.
         env:
             REPO: ${{ github.repository }}
@@ -66,13 +70,14 @@ jobs:
                   fi
 
             # What the reviewer reads instead of running gh: the PR, its diff, and earlier comments by
-            # people with write access and by this workflow. Anyone can comment on a public repo, and a
-            # comment could carry instructions to the reviewer, so other comments are left out.
+            # people with write access and by the reviewer (claude[bot]; github-actions[bot] posted the
+            # reviews for a while before it). Anyone can comment on a public repo, and a comment could
+            # carry instructions to the reviewer, so other comments are left out.
             - name: Collect the PR, its diff and earlier comments
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  trusted='select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR" or .user.login == "github-actions[bot]")'
+                  trusted='select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR" or .user.login == "claude[bot]" or .user.login == "github-actions[bot]")'
                   gh pr view "$PR" -R "$REPO" --json number,title,body,author,baseRefName,headRefName,headRefOid,files > "$REVIEW_DIR/pr.json"
                   # GitHub refuses diffs past its limits (HTTP 406: about 20k lines, 1 MB or 300 files),
                   # which a regenerated copy can reach. Then the diff comes from git: the checkout is the
@@ -102,9 +107,9 @@ jobs:
               uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
               with:
                   claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-                  # The workflow's own token, so the Claude GitHub App isn't needed, and a PR that changes
-                  # this workflow is reviewed too (the App's token is only given to the default branch's copy).
-                  github_token: ${{ github.token }}
+                  # No github_token: the action gets the Claude GitHub App's token through OIDC. The token
+                  # exchange refuses a workflow file that differs from the default branch's, and the action
+                  # then exits without a review; the steps below let such a PR pass with a warning.
                   prompt: |
                       REPO: ${{ github.repository }}
                       PR NUMBER: ${{ github.event.pull_request.number }}
@@ -120,41 +125,68 @@ jobs:
                       --add-dir ${{ runner.temp }}/review
                       --disallowedTools Bash
                       --allowedTools "Read(./**),Grep(./**),Glob(./**),Read(/${{ runner.temp }}/review/**),Grep(/${{ runner.temp }}/review/**),Glob(/${{ runner.temp }}/review/**),mcp__github_inline_comment__create_inline_comment"
-                      --json-schema '{"type":"object","properties":{"verdict":{"type":"string"},"body":{"type":"string","description":"The summary comment in Markdown"},"comments":{"type":"array","items":{"type":"object","properties":{"label":{"enum":["praise","nitpick","suggestion","issue","todo","question","thought","chore","note"]},"blocking":{"type":"boolean"},"decorations":{"type":"array","items":{"type":"string"}},"subject":{"type":"string"},"path":{"type":"string"},"line":{"type":"integer"}},"required":["label","blocking","decorations","subject"]}}},"required":["verdict","body","comments"]}'
+                      --json-schema '{"type":"object","properties":{"verdict":{"type":"string","description":"One-line verdict"},"body":{"type":"string","description":"The summary comment in Markdown: verdict line, then the comments"},"comments":{"type":"array","description":"Every comment that still applies: new ones and earlier ones the diff does not address","items":{"type":"object","properties":{"label":{"enum":["praise","nitpick","suggestion","issue","todo","question","thought","chore","note"]},"blocking":{"type":"boolean"},"decorations":{"type":"array","items":{"type":"string"}},"subject":{"type":"string"},"path":{"type":"string","description":"Repository-relative path, when the comment is about a file"},"line":{"type":"integer","minimum":1}},"required":["label","blocking","decorations","subject"],"additionalProperties":false}}},"required":["verdict","body","comments"],"additionalProperties":false}'
 
-            # Finds the summary by its marker, so it never edits another comment by github-actions[bot].
-            # The review's text goes through environment variables and files, never into the script text.
-            - name: Post the summary comment
+            # No result is a failure, except on a PR that changes this workflow: the token exchange refuses
+            # it (see the Review step), so it can't be reviewed until the change is on the base branch.
+            - name: Check the result
+              id: result
               env:
-                  GH_TOKEN: ${{ github.token }}
+                  OUTPUT: ${{ steps.review.outputs.structured_output }}
+                  WORKFLOW_PATH: .github/workflows/review.yml
+              run: |
+                  if jq -e '.verdict and .body and (.comments | type == "array")' <<<"$OUTPUT" > /dev/null 2>&1; then
+                      echo "reviewed=true" >> "$GITHUB_OUTPUT"
+                  elif jq -e --arg path "$WORKFLOW_PATH" 'any(.files[]; .path == $path)' "$REVIEW_DIR/pr.json" > /dev/null; then
+                      echo "::warning::This PR changes $WORKFLOW_PATH, which claude-code-action won't run until it's on the base branch: no review."
+                      echo "reviewed=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "::error::The review returned no result."
+                      exit 1
+                  fi
+
+            # Posted with the Claude GitHub App's token, which the action outputs, so the summary comes
+            # from claude[bot] like the inline comments. Finds the summary by its marker, so it never edits
+            # another comment by claude[bot]. The review's text reaches the shell only through OUTPUT.
+            - name: Post the summary comment
+              if: steps.result.outputs.reviewed == 'true'
+              env:
+                  GH_TOKEN: ${{ steps.review.outputs.github_token }}
                   OUTPUT: ${{ steps.review.outputs.structured_output }}
                   MARKER: "<!-- claude-adversarial-review -->"
               run: |
-                  jq -er '.body' <<<"$OUTPUT" > "$REVIEW_DIR/body.md" || { echo "::error::The review returned no result."; exit 1; }
-                  payload=$(jq -n --arg marker "$MARKER" --rawfile body "$REVIEW_DIR/body.md" '{body: ($marker + "\n" + $body)}')
+                  payload=$(jq '{body: (env.MARKER + "\n" + .body)}' <<<"$OUTPUT")
                   id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
-                      --jq '.[] | select(.user.login == "github-actions[bot]") | {id, body}' \
-                      | jq -r --arg marker "$MARKER" 'select(.body | startswith($marker)) | .id' | tail -n1)
+                      --jq '.[] | select(.user.login == "claude[bot]") | {id, body}' \
+                      | jq -r 'select(.body | startswith(env.MARKER)) | .id' | tail -n1)
                   if [ -n "$id" ]; then
                       gh api -X PATCH "repos/$REPO/issues/comments/$id" --input - <<<"$payload" > /dev/null
                   else
                       gh api -X POST "repos/$REPO/issues/$PR/comments" --input - <<<"$payload" > /dev/null
                   fi
 
-            # A missing or malformed result fails too: a review that didn't finish passed nothing.
+            # The count comes from the comments themselves. Each blocking comment becomes an annotation, on
+            # its line when it has one. `%`, CR and LF are escaped as workflow commands require (and `:`
+            # and `,` in properties), so a subject can't end the annotation and start another command.
             - name: Fail on blocking comments
+              if: steps.result.outputs.reviewed == 'true'
               env:
                   OUTPUT: ${{ steps.review.outputs.structured_output }}
               run: |
-                  blocking=$(jq -e '[.comments[] | select(.blocking)] | length' <<<"$OUTPUT") || { echo "::error::The review returned no result."; exit 1; }
+                  blocking=$(jq '[.comments[] | select(.blocking)] | length' <<<"$OUTPUT")
                   jq -r '.verdict' <<<"$OUTPUT"
                   {
                       echo "### Claude review: $blocking blocking comment(s)"
                       jq -r '.verdict' <<<"$OUTPUT"
                   } >> "$GITHUB_STEP_SUMMARY"
-                  # One annotation per blocking comment, on its line when it has one.
-                  jq -r '.comments[] | select(.blocking)
-                      | "::error\(if .path then " file=\(.path),line=\(.line // 1)" else "" end)::\(.label) (\(.decorations | join(", "))): \(.subject)"' <<<"$OUTPUT"
+                  jq -r '
+                      def esc: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+                      def prop: esc | gsub(":"; "%3A") | gsub(","; "%2C");
+                      .comments[] | select(.blocking)
+                      | "::error"
+                        + (if .path then " file=\(.path | prop),line=\(.line // 1)" else "" end)
+                        + "::" + ("\(.label) (\(.decorations | join(", "))): \(.subject)" | esc)
+                  ' <<<"$OUTPUT"
                   if [ "$blocking" -gt 0 ]; then
                       echo "$blocking blocking comment(s) to address."
                       exit 1
