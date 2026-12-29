@@ -329,7 +329,7 @@ const cases: { [K in Name]: Cases } = {
 	Pointer: anyBigInt,
 
 	// Locales
-	LanguageTag: string(
+	UnicodeBCP47LocaleIdentifier: string(
 		["en", "en-US", "zh-Hant-TW", "und", "de-CH-1996", "sr-Latn"],
 		["", "en_US", "EN-us", "en-us", "x", "en-", "-en", "en US", "123"],
 	),

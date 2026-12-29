@@ -297,9 +297,9 @@ expectTypeOf(testCoverage.summary.thresholds.line).not.toExtend<B.OneBased>();
 expectTypeOf(maxHeaderSize).toEqualTypeOf<B.Bytes>();
 expectTypeOf(http.maxHeaderSize).toEqualTypeOf<B.Bytes>();
 
-expectTypeOf(navigator.language).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.LanguageTag[]>();
-expectTypeOf(navigator.platform).not.toExtend<B.LanguageTag>();
+expectTypeOf(navigator.language).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(navigator.platform).not.toExtend<B.UnicodeBCP47LocaleIdentifier>();
 
 expectTypeOf(threadId).toEqualTypeOf<B.ThreadId>();
 declare const thread: Worker;

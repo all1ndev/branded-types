@@ -376,10 +376,10 @@ expectTypeOf(importRule.href).not.toExtend<B.AbsoluteUrl>();
 declare const image: HTMLImageElement;
 // a source that doesn't parse is kept as written
 expectTypeOf(image.currentSrc).not.toExtend<B.AbsoluteUrl | "">();
-expectTypeOf(navigator.language).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.LanguageTag[]>();
+expectTypeOf(navigator.language).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(navigator.languages).toEqualTypeOf<readonly B.UnicodeBCP47LocaleIdentifier[]>();
 // the caller's string
-expectTypeOf(new Notification(raw).lang).not.toExtend<B.LanguageTag>();
+expectTypeOf(new Notification(raw).lang).not.toExtend<B.UnicodeBCP47LocaleIdentifier>();
 
 declare const datagrams: WebTransportDatagramDuplexStream;
 expectTypeOf(datagrams.maxDatagramSize).toEqualTypeOf<B.Bytes>();

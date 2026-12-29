@@ -502,7 +502,7 @@
 
 @@ Intl.getCanonicalLocales @@ lib.es2016.intl.d.ts
 -function getCanonicalLocales(locale?: string | readonly string[]): string[];
-+function getCanonicalLocales(locale?: string | readonly string[]): import("@branded-types/builtins").LanguageTag[];
++function getCanonicalLocales(locale?: string | readonly string[]): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.supportedValuesOf @@ lib.es2022.intl.d.ts
 +function supportedValuesOf(key: "timeZone"): import("@branded-types/builtins").TimeZoneId[];
@@ -510,7 +510,7 @@
 
 @@ Intl.Locale#toString @@ lib.es2020.intl.d.ts
 -toString(): UnicodeBCP47LocaleIdentifier;
-+toString(): import("@branded-types/builtins").LanguageTag;
++toString(): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier;
 
 @@ Intl.DateTimeFormatOptions @@ lib.es5.d.ts
 -timeZone: string | undefined
@@ -518,83 +518,83 @@
 
 @@ Intl.DateTimeFormat#resolvedOptions @@ lib.es5.d.ts
 -resolvedOptions(): ResolvedDateTimeFormatOptions;
-+resolvedOptions(): ResolvedDateTimeFormatOptions & { locale: import("@branded-types/builtins").LanguageTag; timeZone: import("@branded-types/builtins").TimeZoneId };
++resolvedOptions(): ResolvedDateTimeFormatOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier; timeZone: import("@branded-types/builtins").TimeZoneId };
 
 @@ Intl.Collator#resolvedOptions @@ lib.es5.d.ts
 -resolvedOptions(): ResolvedCollatorOptions;
-+resolvedOptions(): ResolvedCollatorOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedCollatorOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.NumberFormat#resolvedOptions @@ lib.es5.d.ts
 -resolvedOptions(): ResolvedNumberFormatOptions;
-+resolvedOptions(): ResolvedNumberFormatOptions & { locale: import("@branded-types/builtins").LanguageTag; currency?: import("@branded-types/builtins").CurrencyCode };
++resolvedOptions(): ResolvedNumberFormatOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier; currency?: import("@branded-types/builtins").CurrencyCode };
 
 @@ Intl.PluralRules#resolvedOptions @@ lib.es2018.intl.d.ts
 -resolvedOptions(): ResolvedPluralRulesOptions;
-+resolvedOptions(): ResolvedPluralRulesOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedPluralRulesOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.RelativeTimeFormat#resolvedOptions @@ lib.es2020.intl.d.ts
 -resolvedOptions(): ResolvedRelativeTimeFormatOptions;
-+resolvedOptions(): ResolvedRelativeTimeFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedRelativeTimeFormatOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.DisplayNames#resolvedOptions @@ lib.es2020.intl.d.ts
 -resolvedOptions(): ResolvedDisplayNamesOptions;
-+resolvedOptions(): ResolvedDisplayNamesOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedDisplayNamesOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.ListFormat#resolvedOptions @@ lib.es2021.intl.d.ts
 -resolvedOptions(): ResolvedListFormatOptions;
-+resolvedOptions(): ResolvedListFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedListFormatOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.Segmenter#resolvedOptions @@ lib.es2022.intl.d.ts
 -resolvedOptions(): ResolvedSegmenterOptions;
-+resolvedOptions(): ResolvedSegmenterOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedSegmenterOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Intl.DateTimeFormat.supportedLocalesOf @@ lib.es5.d.ts
 -supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): string[];
-+supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.DateTimeFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): string[];
-+supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.Collator.supportedLocalesOf @@ lib.es5.d.ts
 -supportedLocalesOf(locales: string | string[], options?: CollatorOptions): string[];
-+supportedLocalesOf(locales: string | string[], options?: CollatorOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: string | string[], options?: CollatorOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.Collator.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): string[];
-+supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.NumberFormat.supportedLocalesOf @@ lib.es5.d.ts
 -supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): string[];
-+supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.NumberFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): string[];
-+supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.PluralRules.supportedLocalesOf @@ lib.es2018.intl.d.ts
 -supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit"; }): string[];
-+supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.PluralRules.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit"; }): string[];
-+supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: "lookup" | "best fit" }): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.RelativeTimeFormat.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf( locales?: LocalesArgument, options?: RelativeTimeFormatOptions, ): UnicodeBCP47LocaleIdentifier[];
-+supportedLocalesOf(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales?: LocalesArgument, options?: RelativeTimeFormatOptions): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.DisplayNames.supportedLocalesOf @@ lib.es2020.intl.d.ts
 -supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher; }): UnicodeBCP47LocaleIdentifier[];
-+supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher }): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.ListFormat.supportedLocalesOf @@ lib.es2021.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[];
-+supportedLocalesOf(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: Pick<ListFormatOptions, "localeMatcher">): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.Segmenter.supportedLocalesOf @@ lib.es2022.intl.d.ts
 -supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): UnicodeBCP47LocaleIdentifier[];
-+supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales: LocalesArgument, options?: Pick<SegmenterOptions, "localeMatcher">): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ JSON.parse @@ lib.es5.d.ts
 -parse(text: string, reviver?: (this: any, key: string, value: any) => any): any;
@@ -808,7 +808,7 @@
 
 @@ Intl.Locale @@ lib.es2020.intl.d.ts
 -language: string
-+language: import("@branded-types/builtins").LanguageTag
++language: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier
 
 @@ ArrayBuffer @@ lib.es5.d.ts
 -byteLength: number
@@ -946,11 +946,11 @@
 
 @@ Intl.DurationFormat.supportedLocalesOf @@ lib.es2025.intl.d.ts
 -supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher; }): UnicodeBCP47LocaleIdentifier[];
-+supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): import("@branded-types/builtins").LanguageTag[];
++supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: DurationFormatLocaleMatcher }): import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier[];
 
 @@ Intl.DurationFormat#resolvedOptions @@ lib.es2025.intl.d.ts
 -resolvedOptions(): ResolvedDurationFormatOptions;
-+resolvedOptions(): ResolvedDurationFormatOptions & { locale: import("@branded-types/builtins").LanguageTag };
++resolvedOptions(): ResolvedDurationFormatOptions & { locale: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier };
 
 @@ Uint8Array#toBase64 @@ lib.es2026.typedarrays.d.ts
 +toBase64(options?: { alphabet?: "base64" | undefined; omitPadding?: boolean | undefined }): import("@branded-types/builtins").Base64;
@@ -1725,9 +1725,9 @@
 
 @@ NavigatorLanguage @@ lib.dom.d.ts
 -language: string
-+language: import("@branded-types/builtins").LanguageTag
++language: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier
 -languages: ReadonlyArray<string>
-+languages: ReadonlyArray<import("@branded-types/builtins").LanguageTag>
++languages: ReadonlyArray<import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier>
 
 @@ AnalyserNode @@ lib.dom.d.ts
 -frequencyBinCount: number
@@ -3906,9 +3906,9 @@
 
 @@ NavigatorLanguage @@ lib.webworker.d.ts
 -language: string
-+language: import("@branded-types/builtins").LanguageTag
++language: import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier
 -languages: ReadonlyArray<string>
-+languages: ReadonlyArray<import("@branded-types/builtins").LanguageTag>
++languages: ReadonlyArray<import("@branded-types/builtins").UnicodeBCP47LocaleIdentifier>
 
 @@ ImageTrack @@ lib.webworker.d.ts
 -frameCount: number

@@ -155,10 +155,10 @@ growable.resize(1024);
 declare const shared: SharedArrayBuffer;
 shared.grow(at);
 
-expectTypeOf(Intl.getCanonicalLocales(raw)).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.getCanonicalLocales()).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(new Intl.Locale(raw).toString()).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(raw).not.toExtend<B.LanguageTag>();
+expectTypeOf(Intl.getCanonicalLocales(raw)).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.getCanonicalLocales()).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(new Intl.Locale(raw).toString()).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(raw).not.toExtend<B.UnicodeBCP47LocaleIdentifier>();
 expectTypeOf(Intl.supportedValuesOf("timeZone")).toEqualTypeOf<B.TimeZoneId[]>();
 expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().timeZone).toEqualTypeOf<B.TimeZoneId>();
 declare const zone: B.TimeZoneId;
@@ -166,27 +166,33 @@ new Intl.DateTimeFormat("en", { timeZone: zone });
 new Date().toLocaleString("en", { timeZone: zone });
 // @ts-expect-error TS2769: takes a TimeZoneId
 new Intl.DateTimeFormat("en", { timeZone: raw });
-expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.Collator().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.NumberFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.DateTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.Collator().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.NumberFormat().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
 expectTypeOf(new Intl.NumberFormat().resolvedOptions().currency).toEqualTypeOf<B.CurrencyCode | undefined>();
-expectTypeOf(new Intl.PluralRules().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.RelativeTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.DisplayNames(raw, { type: "region" }).resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.ListFormat().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.Segmenter().resolvedOptions().locale).toEqualTypeOf<B.LanguageTag>();
-expectTypeOf(new Intl.NumberFormat().resolvedOptions().numberingSystem).not.toExtend<B.LanguageTag>();
-expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.Collator.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.NumberFormat.supportedLocalesOf(raw, { style: "currency" })).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.PluralRules.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.RelativeTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.DisplayNames.supportedLocalesOf()).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.ListFormat.supportedLocalesOf([raw])).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.Segmenter.supportedLocalesOf(raw)).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(new Intl.PluralRules().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.RelativeTimeFormat().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(
+	new Intl.DisplayNames(raw, { type: "region" }).resolvedOptions().locale,
+).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.ListFormat().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.Segmenter().resolvedOptions().locale).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(new Intl.NumberFormat().resolvedOptions().numberingSystem).not.toExtend<B.UnicodeBCP47LocaleIdentifier>();
+expectTypeOf(Intl.DateTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.Collator.supportedLocalesOf([raw])).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.NumberFormat.supportedLocalesOf(raw, { style: "currency" })).toEqualTypeOf<
+	B.UnicodeBCP47LocaleIdentifier[]
+>();
+expectTypeOf(Intl.PluralRules.supportedLocalesOf(raw)).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.RelativeTimeFormat.supportedLocalesOf(raw)).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.DisplayNames.supportedLocalesOf()).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.ListFormat.supportedLocalesOf([raw])).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.Segmenter.supportedLocalesOf(raw)).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
 // es2020's overload, which es5's copy can't declare: LocalesArgument is es2020's.
-expectTypeOf(Intl.Collator.supportedLocalesOf(new Intl.Locale(raw))).toEqualTypeOf<B.LanguageTag[]>();
-expectTypeOf(Intl.PluralRules.supportedLocalesOf([new Intl.Locale(raw)])).toEqualTypeOf<B.LanguageTag[]>();
+expectTypeOf(Intl.Collator.supportedLocalesOf(new Intl.Locale(raw))).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier[]>();
+expectTypeOf(Intl.PluralRules.supportedLocalesOf([new Intl.Locale(raw)])).toEqualTypeOf<
+	B.UnicodeBCP47LocaleIdentifier[]
+>();
 expectTypeOf(Intl.supportedValuesOf("currency")).toEqualTypeOf<B.CurrencyCode[]>();
 expectTypeOf(Intl.supportedValuesOf("unit")).not.toExtend<B.CurrencyCode[]>();
 expectTypeOf(Intl.supportedValuesOf("currency")).not.toExtend<B.TimeZoneId[]>();
@@ -296,7 +302,7 @@ sticky.lastIndex = -1;
 declare const execArray: RegExpExecArray;
 expectTypeOf(execArray.index).toEqualTypeOf<B.ZeroBased>();
 for (const segment of new Intl.Segmenter().segment(raw)) expectTypeOf(segment.index).toEqualTypeOf<B.ZeroBased>();
-expectTypeOf(new Intl.Locale(raw).language).toEqualTypeOf<B.LanguageTag>();
+expectTypeOf(new Intl.Locale(raw).language).toEqualTypeOf<B.UnicodeBCP47LocaleIdentifier>();
 expectTypeOf(new ArrayBuffer(8, { maxByteLength: 16 }).maxByteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new SharedArrayBuffer(8).byteLength).toEqualTypeOf<B.Bytes>();
 expectTypeOf(new Uint8Array(8).byteLength).toEqualTypeOf<B.Bytes>();

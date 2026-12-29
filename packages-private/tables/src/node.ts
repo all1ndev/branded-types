@@ -1420,7 +1420,7 @@ export default {
 	},
 	"Navigator": {
 		comment: "The default locale of the process, as Intl resolves it.",
-		properties: { language: "LanguageTag", languages: "readonly LanguageTag[]" },
+		properties: { language: "UnicodeBCP47LocaleIdentifier", languages: "readonly UnicodeBCP47LocaleIdentifier[]" },
 	},
 
 	// `unknown` where upstream says `any`, each replacing upstream's overload where it is. The values

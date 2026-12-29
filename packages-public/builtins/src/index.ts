@@ -203,8 +203,8 @@ export type Pointer = Brand<bigint, "Pointer">;
 // ## 🌍 Locales
 // `Intl.getCanonicalLocales()`, `Temporal.Now.timeZoneId()`
 
-/** A Unicode BCP 47 locale identifier, as `Intl.getCanonicalLocales()` returns. One read from the host's configuration can be invalid. */
-export type LanguageTag = Brand<string, "LanguageTag">;
+/** A Unicode BCP 47 locale identifier, as `Intl.getCanonicalLocales()` returns: what ECMA-402 calls it and the lib names `Intl.UnicodeBCP47LocaleIdentifier`. One read from the host's configuration can be invalid. */
+export type UnicodeBCP47LocaleIdentifier = Brand<string, "UnicodeBCP47LocaleIdentifier">;
 /** A time zone identifier: an IANA name or a UTC offset. One read from the host's configuration can be invalid. */
 export type TimeZoneId = Brand<string, "TimeZoneId">;
 /** An ISO 4217 currency code in uppercase: `USD`. */

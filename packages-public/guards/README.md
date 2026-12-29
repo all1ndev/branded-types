@@ -98,7 +98,7 @@ folder("/uploads"); // ❌ Expected Folder, received "/uploads": starts with a s
 
 What a value can show, and nothing more:
 
-- **A format or a range** is checked in full: `Port` is an integer from 0 to 65535, `Origin` is what `new URL(value).origin` gives back, `LanguageTag` is its own canonical form, `UUID` is lowercase hex in 8-4-4-4-12.
+- **A format or a range** is checked in full: `Port` is an integer from 0 to 65535, `Origin` is what `new URL(value).origin` gives back, `UnicodeBCP47LocaleIdentifier` is its own canonical form, `UUID` is lowercase hex in 8-4-4-4-12.
 - **A unit** is checked only for being a number: nothing in `250` says milliseconds, so `Milliseconds(250)` is your statement that it is.
 - **An id the runtime hands out** (`Pid`, `FileDescriptor`, `TimerId`) is checked for its range: `Pid(1234)` doesn't ask the system whether that process exists.
 
