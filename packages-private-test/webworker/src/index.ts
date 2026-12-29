@@ -114,9 +114,9 @@ expectTypeOf(workerBindingLayout.minBindingSize).toEqualTypeOf<B.Bytes | undefin
 declare const workerCopyLayout: GPUTexelCopyBufferLayout;
 expectTypeOf(workerCopyLayout.bytesPerRow).toEqualTypeOf<B.Bytes | undefined>();
 declare const workerMultisample: GPUMultisampleState;
-expectTypeOf(workerMultisample.count).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerMultisample.count).toEqualTypeOf<B.Uint32 | undefined>();
 declare const workerPassLayout: GPURenderPassLayout;
-expectTypeOf(workerPassLayout.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerPassLayout.sampleCount).toEqualTypeOf<B.Uint32 | undefined>();
 declare const workerComputeWrites: GPUComputePassTimestampWrites;
 expectTypeOf(workerComputeWrites.endOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
 declare const workerRenderWrites: GPURenderPassTimestampWrites;
@@ -193,13 +193,20 @@ expectTypeOf(workerGl.clientWaitSync(workerSync, 0, workerTimeout)).toEqualTypeO
 // @ts-expect-error TS2345: takes Nanoseconds
 workerGl.clientWaitSync(workerSync, 0, 1_000_000);
 declare const workerQuerySet: GPUQuerySetDescriptor;
-expectTypeOf(workerQuerySet.count).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(workerQuerySet.count).toEqualTypeOf<B.Uint32>();
 declare const workerTexture: GPUTextureDescriptor;
-expectTypeOf(workerTexture.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
-expectTypeOf(workerTexture.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerTexture.mipLevelCount).toEqualTypeOf<B.Uint32 | undefined>();
+expectTypeOf(workerTexture.sampleCount).toEqualTypeOf<B.Uint32 | undefined>();
+declare const workerQuerySetObject: GPUQuerySet;
+expectTypeOf(workerQuerySetObject.count).toEqualTypeOf<B.Uint32>();
+declare const workerTextureObject: GPUTexture;
+expectTypeOf(workerTextureObject.mipLevelCount).toEqualTypeOf<B.Uint32>();
+expectTypeOf(workerTextureObject.sampleCount).toEqualTypeOf<B.Uint32>();
+declare const workerProgram: WebGLProgram;
+expectTypeOf(workerGl.getUniformBlockIndex(workerProgram, raw)).toEqualTypeOf<B.Uint32>();
 declare const workerView: GPUTextureViewDescriptor;
-expectTypeOf(workerView.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
-expectTypeOf(workerView.arrayLayerCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(workerView.mipLevelCount).toEqualTypeOf<B.Uint32 | undefined>();
+expectTypeOf(workerView.arrayLayerCount).toEqualTypeOf<B.Uint32 | undefined>();
 declare const workerBuffer: GPUBufferDescriptor;
 expectTypeOf(workerBuffer.size).toEqualTypeOf<B.Bytes>();
 declare const workerLayout: GPUPipelineLayoutDescriptor;

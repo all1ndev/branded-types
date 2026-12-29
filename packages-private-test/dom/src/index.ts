@@ -433,15 +433,15 @@ expectTypeOf(navigator.getGamepads()[0]?.timestamp).toEqualTypeOf<B.PerformanceT
 declare const gpuBuffer: GPUBuffer;
 expectTypeOf(gpuBuffer.size).toEqualTypeOf<B.Bytes>();
 declare const querySet: GPUQuerySet;
-expectTypeOf(querySet.count).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(querySet.count).toEqualTypeOf<B.Uint32>();
 declare const texture: GPUTexture;
-expectTypeOf(texture.mipLevelCount).toEqualTypeOf<B.SafeInteger>();
-expectTypeOf(texture.sampleCount).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(texture.mipLevelCount).toEqualTypeOf<B.Uint32>();
+expectTypeOf(texture.sampleCount).toEqualTypeOf<B.Uint32>();
 // pixels, which have no brand
 expectTypeOf(texture.width).not.toExtend<B.SafeInteger>();
 declare const gl: WebGL2RenderingContext;
 declare const program: WebGLProgram;
-expectTypeOf(gl.getUniformBlockIndex(program, raw)).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(gl.getUniformBlockIndex(program, raw)).toEqualTypeOf<B.Uint32>();
 // a location is an object
 expectTypeOf(gl.getUniformLocation(program, raw)).not.toExtend<B.SafeInteger>();
 declare const activeInfo: WebGLActiveInfo;
@@ -568,9 +568,9 @@ expectTypeOf(bindingLayout.minBindingSize).toEqualTypeOf<B.Bytes | undefined>();
 declare const copyLayout: GPUTexelCopyBufferLayout;
 expectTypeOf(copyLayout.bytesPerRow).toEqualTypeOf<B.Bytes | undefined>();
 declare const multisample: GPUMultisampleState;
-expectTypeOf(multisample.count).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(multisample.count).toEqualTypeOf<B.Uint32 | undefined>();
 declare const passLayout: GPURenderPassLayout;
-expectTypeOf(passLayout.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(passLayout.sampleCount).toEqualTypeOf<B.Uint32 | undefined>();
 declare const computeWrites: GPUComputePassTimestampWrites;
 expectTypeOf(computeWrites.beginningOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
 expectTypeOf(computeWrites.endOfPassWriteIndex).toEqualTypeOf<B.ZeroBased | undefined>();
@@ -955,13 +955,15 @@ expectTypeOf(synthesisInit.charIndex).toEqualTypeOf<B.SafeInteger | undefined>()
 // seconds by the specification, and milliseconds in browsers that predate it
 expectTypeOf(synthesisInit.elapsedTime).not.toExtend<B.Seconds | undefined>();
 declare const querySetDescriptor: GPUQuerySetDescriptor;
-expectTypeOf(querySetDescriptor.count).toEqualTypeOf<B.SafeInteger>();
+expectTypeOf(querySetDescriptor.count).toEqualTypeOf<B.Uint32>();
 declare const textureDescriptor: GPUTextureDescriptor;
-expectTypeOf(textureDescriptor.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
-expectTypeOf(textureDescriptor.sampleCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(textureDescriptor.mipLevelCount).toEqualTypeOf<B.Uint32 | undefined>();
+expectTypeOf(textureDescriptor.sampleCount).toEqualTypeOf<B.Uint32 | undefined>();
+// @ts-expect-error TS2322: a SafeInteger can be past 2 ** 32 - 1, which [EnforceRange] throws on
+textureDescriptor.sampleCount = count;
 declare const viewDescriptor: GPUTextureViewDescriptor;
-expectTypeOf(viewDescriptor.mipLevelCount).toEqualTypeOf<B.SafeInteger | undefined>();
-expectTypeOf(viewDescriptor.arrayLayerCount).toEqualTypeOf<B.SafeInteger | undefined>();
+expectTypeOf(viewDescriptor.mipLevelCount).toEqualTypeOf<B.Uint32 | undefined>();
+expectTypeOf(viewDescriptor.arrayLayerCount).toEqualTypeOf<B.Uint32 | undefined>();
 // a layer, not a count
 expectTypeOf(viewDescriptor.baseArrayLayer).not.toExtend<B.SafeInteger | undefined>();
 const bufferDescriptor: GPUBufferDescriptor = { size: byteCount, usage: GPUBufferUsage.VERTEX };

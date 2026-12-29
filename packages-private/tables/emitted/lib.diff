@@ -1305,7 +1305,7 @@
 
 @@ WebGL2RenderingContextBase#getUniformBlockIndex @@ lib.dom.d.ts
 -getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): GLuint;
-+getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
++getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").Uint32;
 
 @@ Performance @@ lib.dom.d.ts
 -onresourcetimingbufferfull: ((this: Performance, ev: Event) => any) | null
@@ -1767,29 +1767,29 @@
 
 @@ GPUQuerySet @@ lib.dom.d.ts
 -count: GPUSize32Out
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPUQuerySetDescriptor @@ lib.dom.d.ts
 -count: GPUSize32
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPUTexture @@ lib.dom.d.ts
 -mipLevelCount: GPUIntegerCoordinateOut
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -sampleCount: GPUSize32Out
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUTextureDescriptor @@ lib.dom.d.ts
 -mipLevelCount: GPUIntegerCoordinate
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -sampleCount: GPUSize32
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUTextureViewDescriptor @@ lib.dom.d.ts
 -mipLevelCount: GPUIntegerCoordinate
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -arrayLayerCount: GPUIntegerCoordinate
-+arrayLayerCount: import("@branded-types/builtins").SafeInteger
++arrayLayerCount: import("@branded-types/builtins").Uint32
 
 @@ HTMLOptionElement @@ lib.dom.d.ts
 -index: number
@@ -2225,11 +2225,11 @@
 
 @@ GPUMultisampleState @@ lib.dom.d.ts
 -count: GPUSize32
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPURenderPassLayout @@ lib.dom.d.ts
 -sampleCount: GPUSize32
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUComputePassTimestampWrites @@ lib.dom.d.ts
 -beginningOfPassWriteIndex: GPUSize32
@@ -3729,7 +3729,7 @@
 
 @@ WebGL2RenderingContextBase#getUniformBlockIndex @@ lib.webworker.d.ts
 -getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): GLuint;
-+getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").SafeInteger;
++getUniformBlockIndex(program: WebGLProgram, uniformBlockName: string): import("@branded-types/builtins").Uint32;
 
 @@ Performance @@ lib.webworker.d.ts
 -onresourcetimingbufferfull: ((this: Performance, ev: Event) => any) | null
@@ -3920,29 +3920,29 @@
 
 @@ GPUQuerySet @@ lib.webworker.d.ts
 -count: GPUSize32Out
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPUQuerySetDescriptor @@ lib.webworker.d.ts
 -count: GPUSize32
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPUTexture @@ lib.webworker.d.ts
 -mipLevelCount: GPUIntegerCoordinateOut
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -sampleCount: GPUSize32Out
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUTextureDescriptor @@ lib.webworker.d.ts
 -mipLevelCount: GPUIntegerCoordinate
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -sampleCount: GPUSize32
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUTextureViewDescriptor @@ lib.webworker.d.ts
 -mipLevelCount: GPUIntegerCoordinate
-+mipLevelCount: import("@branded-types/builtins").SafeInteger
++mipLevelCount: import("@branded-types/builtins").Uint32
 -arrayLayerCount: GPUIntegerCoordinate
-+arrayLayerCount: import("@branded-types/builtins").SafeInteger
++arrayLayerCount: import("@branded-types/builtins").Uint32
 
 @@ SchedulerPostTaskOptions @@ lib.webworker.d.ts
 -delay: number
@@ -4062,11 +4062,11 @@
 
 @@ GPUMultisampleState @@ lib.webworker.d.ts
 -count: GPUSize32
-+count: import("@branded-types/builtins").SafeInteger
++count: import("@branded-types/builtins").Uint32
 
 @@ GPURenderPassLayout @@ lib.webworker.d.ts
 -sampleCount: GPUSize32
-+sampleCount: import("@branded-types/builtins").SafeInteger
++sampleCount: import("@branded-types/builtins").Uint32
 
 @@ GPUComputePassTimestampWrites @@ lib.webworker.d.ts
 -beginningOfPassWriteIndex: GPUSize32
