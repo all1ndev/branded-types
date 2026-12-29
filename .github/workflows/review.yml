@@ -53,8 +53,15 @@ jobs:
             - name: Fail on blocking comments
               env:
                   OUTPUT: ${{ steps.review.outputs.structured_output }}
+                  BASE_REF: ${{ github.event.pull_request.base.ref }}
               run: |
                   if [ -z "$OUTPUT" ]; then
+                      # The action only runs this workflow as it is on the default branch: a PR that
+                      # changes it gets no review.
+                      if ! git diff --quiet "origin/$BASE_REF...HEAD" -- .github/workflows/review.yml; then
+                          echo "::warning::This PR changes the review workflow, which claude-code-action won't run until it's on $BASE_REF."
+                          exit 0
+                      fi
                       echo "::error::The review returned no result."
                       exit 1
                   fi
