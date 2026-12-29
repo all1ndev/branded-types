@@ -246,6 +246,10 @@ export default {
 		signatures: ['(key: "timeZone"): TimeZoneId[]', '(key: "currency"): CurrencyCode[]'],
 	},
 	"Intl.Locale#toString": { signatures: ["(): LanguageTag"] },
+	"Intl.DateTimeFormatOptions": {
+		comment: "TimeZoneId's guard accepts what Intl.DateTimeFormat does.",
+		properties: { timeZone: "TimeZoneId | undefined" },
+	},
 	"Intl.DateTimeFormat#resolvedOptions": {
 		comment: "Resolved locales are canonicalized, and currency codes uppercased.",
 		signatures: ["(): ResolvedDateTimeFormatOptions & { locale: LanguageTag; timeZone: TimeZoneId }"],

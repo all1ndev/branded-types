@@ -616,7 +616,8 @@ export const LanguageTag: Guard<string, B.LanguageTag> = /* @__PURE__ */ string(
 });
 export type TimeZoneId = B.TimeZoneId;
 export const TimeZoneId: Guard<string, B.TimeZoneId> = /* @__PURE__ */ string("TimeZoneId", (value) =>
-	parses(() => new Intl.DateTimeFormat("en", { timeZone: value })),
+	// The copies' timeZone option takes a TimeZoneId: this is the check that makes one.
+	parses(() => new Intl.DateTimeFormat("en", { timeZone: value as B.TimeZoneId })),
 );
 export type CurrencyCode = B.CurrencyCode;
 export const CurrencyCode: Guard<string, B.CurrencyCode> = /* @__PURE__ */ string(
