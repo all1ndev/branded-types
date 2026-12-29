@@ -19,11 +19,11 @@ export type FileMode = Resolve<"FileMode", number>;
 export type DottedExtension = Resolve<"DottedExtension", string>;
 /** A file name's extension without its dot, as file-type and MIME databases list it: a name without dots or slashes, `pdf`. No built-in returns one. The plain `string` unless the program registers the brand. */
 export type DotlessExtension = Resolve<"DotlessExtension", string>;
-/** Milliseconds since the Unix epoch, as returned by `Date.now()`. The plain `number` unless the program registers the brand. */
+/** Milliseconds since the Unix epoch, as returned by `Date.now()`: Temporal's `epochMilliseconds`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative. The plain `number` unless the program registers the brand. */
 export type EpochMilliseconds = Resolve<"EpochMilliseconds", number>;
 /** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. The plain `number` unless the program registers the brand. */
 export type ValidEpochMilliseconds = Resolve<"ValidEpochMilliseconds", number>;
-/** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. The plain `number` unless the program registers the brand. */
+/** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. Not the DOM's `DOMHighResTimeStamp`, which also types durations (`PerformanceEntry#duration`) and WebRTC's epoch times (`RTCStats#timestamp`). The plain `number` unless the program registers the brand. */
 export type PerformanceTimestamp = Resolve<"PerformanceTimestamp", number>;
 /** Nanoseconds since the Unix epoch, as a bigint: `Temporal.Instant#epochNanoseconds`. The plain `bigint` unless the program registers the brand. */
 export type EpochNanoseconds = Resolve<"EpochNanoseconds", bigint>;
@@ -41,7 +41,7 @@ export type Microseconds = Resolve<"Microseconds", number>;
 export type Nanoseconds = Resolve<"Nanoseconds", number>;
 /** A duration in nanoseconds, as a bigint. The plain `bigint` unless the program registers the brand. */
 export type BigIntNanoseconds = Resolve<"BigIntNanoseconds", bigint>;
-/** A size, length or offset in bytes. The plain `number` unless the program registers the brand. */
+/** A size, length or offset in bytes. No one name upstream covers all three: WebGPU's `GPUSize64` also types counts, and WebGL has `GLsizeiptr` for sizes and `GLintptr` for offsets. The plain `number` unless the program registers the brand. */
 export type Bytes = Resolve<"Bytes", number>;
 /** A size in kilobytes of 1024 bytes, as `process.resourceUsage().maxRSS` is. The plain `number` unless the program registers the brand. */
 export type Kilobytes = Resolve<"Kilobytes", number>;
@@ -53,7 +53,7 @@ export type Integer = Resolve<"Integer", number>;
 export type SafeInteger = Resolve<"SafeInteger", number>;
 /** An integer from 0 to 2³² − 1. The plain `number` unless the program registers the brand. */
 export type Uint32 = Resolve<"Uint32", number>;
-/** A line or column number counted from 0. The plain `number` unless the program registers the brand. */
+/** A line or column number counted from 0, as the DevTools protocol's `0-based` line numbers are. Not WebGPU's `GPUIndex32`, a 32-bit index into a GPU resource. The plain `number` unless the program registers the brand. */
 export type ZeroBased = Resolve<"ZeroBased", number>;
 /** A line or column number counted from 1, as in stack traces. The plain `number` unless the program registers the brand. */
 export type OneBased = Resolve<"OneBased", number>;
@@ -63,7 +63,7 @@ export type NaN = Resolve<"NaN", number>;
 export type Hex = Resolve<"Hex", string>;
 /** Base64 with the standard alphabet (`+/`). Padding may be omitted. The plain `string` unless the program registers the brand. */
 export type Base64 = Resolve<"Base64", string>;
-/** Base64 with the URL-safe alphabet (`-_`). Padding may be omitted. The plain `string` unless the program registers the brand. */
+/** Base64 with the URL-safe alphabet (`-_`), `Uint8Array#toBase64()`'s `"base64url"`. Padding may be omitted. Not WebAuthn's `Base64URLString`, which never has padding. The plain `string` unless the program registers the brand. */
 export type Base64Url = Resolve<"Base64Url", string>;
 /** Output of `JSON.stringify()`. The plain `string` unless the program registers the brand. */
 export type Json = Resolve<"Json", string>;
@@ -117,7 +117,7 @@ export type NfkdString = Resolve<"NfkdString", string>;
 export type RegExpSource = Resolve<"RegExpSource", string>;
 /** Output of `CSS.escape()`: an identifier that matches the escaped string literally in a selector. The plain `string` unless the program registers the brand. */
 export type CssIdentifier = Resolve<"CssIdentifier", string>;
-/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. The plain ``${string}-${string}-${string}-${string}-${string}`` unless the program registers the brand. */
+/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a number. The plain ``${string}-${string}-${string}-${string}-${string}`` unless the program registers the brand. */
 export type UUID = Resolve<"UUID", `${string}-${string}-${string}-${string}-${string}`>;
 /** A POSIX user id, as `process.getuid()` returns. The plain `number` unless the program registers the brand. */
 export type Uid = Resolve<"Uid", number>;

@@ -37,11 +37,11 @@ export type DotlessExtension = Brand<string, "DotlessExtension">;
 // ## ⏱️ Time
 // `Date.now()`, `performance.now()`, `Temporal.Now.instant().epochNanoseconds`
 
-/** Milliseconds since the Unix epoch, as returned by `Date.now()`. */
+/** Milliseconds since the Unix epoch, as returned by `Date.now()`: Temporal's `epochMilliseconds`. Not the DOM's `EpochTimeStamp`, a non-negative integer, since `Stats#mtimeMs` has a fraction and a date before 1970 is negative. */
 export type EpochMilliseconds = Brand<number, "EpochMilliseconds">;
 /** The time value of a valid date: a safe integer within ±8.64e15, as `Date.now()` returns. Also an `EpochMilliseconds` and a `SafeInteger`. */
 export type ValidEpochMilliseconds = Brand<number, "Finite" | "Integer" | "SafeInteger" | "EpochMilliseconds">;
-/** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. */
+/** Milliseconds since `performance.timeOrigin`, as returned by `performance.now()`. Not the DOM's `DOMHighResTimeStamp`, which also types durations (`PerformanceEntry#duration`) and WebRTC's epoch times (`RTCStats#timestamp`). */
 export type PerformanceTimestamp = Brand<number, "PerformanceTimestamp">;
 /** Nanoseconds since the Unix epoch, as a bigint: `Temporal.Instant#epochNanoseconds`. */
 export type EpochNanoseconds = Brand<bigint, "EpochNanoseconds">;
@@ -67,7 +67,7 @@ export type BigIntNanoseconds = Brand<bigint, "BigIntNanoseconds">;
 // ## 📦 Sizes
 // `fs.statSync().size`, `Buffer.byteLength()`, `process.resourceUsage().maxRSS`
 
-/** A size, length or offset in bytes. */
+/** A size, length or offset in bytes. No one name upstream covers all three: WebGPU's `GPUSize64` also types counts, and WebGL has `GLsizeiptr` for sizes and `GLintptr` for offsets. */
 export type Bytes = Brand<number, "Bytes">;
 /** A size in kilobytes of 1024 bytes, as `process.resourceUsage().maxRSS` is. */
 export type Kilobytes = Brand<number, "Kilobytes">;
@@ -83,7 +83,7 @@ export type Integer = Brand<number, "Finite" | "Integer">;
 export type SafeInteger = Brand<number, "Finite" | "Integer" | "SafeInteger">;
 /** An integer from 0 to 2³² − 1. */
 export type Uint32 = Brand<number, "Finite" | "Integer" | "SafeInteger" | "Uint32">;
-/** A line or column number counted from 0. */
+/** A line or column number counted from 0, as the DevTools protocol's `0-based` line numbers are. Not WebGPU's `GPUIndex32`, a 32-bit index into a GPU resource. */
 export type ZeroBased = Brand<number, "Finite" | "Integer" | "SafeInteger" | "ZeroBased">;
 /** A line or column number counted from 1, as in stack traces. */
 export type OneBased = Brand<number, "Finite" | "Integer" | "SafeInteger" | "OneBased">;
@@ -97,7 +97,7 @@ export type NaN = Brand<number, "NaN">;
 export type Hex = Brand<string, "Hex">;
 /** Base64 with the standard alphabet (`+/`). Padding may be omitted. */
 export type Base64 = Brand<string, "Base64">;
-/** Base64 with the URL-safe alphabet (`-_`). Padding may be omitted. */
+/** Base64 with the URL-safe alphabet (`-_`), `Uint8Array#toBase64()`'s `"base64url"`. Padding may be omitted. Not WebAuthn's `Base64URLString`, which never has padding. */
 export type Base64Url = Brand<string, "Base64Url">;
 /** Output of `JSON.stringify()`. */
 export type Json = Brand<string, "Json">;
@@ -167,7 +167,7 @@ export type CssIdentifier = Brand<string, "CssIdentifier">;
 // ## 🪪 Identity
 // `crypto.randomUUID()`, `process.pid`, `requestAnimationFrame()`
 
-/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. */
+/** A UUID in lowercase hex, as `crypto.randomUUID()` returns: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Node's `crypto.UUID`; the DOM's `BluetoothServiceUUID` also takes a number. */
 export type UUID = Brand<`${string}-${string}-${string}-${string}-${string}`, "UUID">;
 /** A POSIX user id, as `process.getuid()` returns. */
 export type Uid = Brand<number, "Uid">;
